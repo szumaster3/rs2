@@ -145,7 +145,9 @@ class DrezelDialogueFile : DialogueFile() {
                     sendDialogue(player!!, "You don't have enough inventory space.")
                 } else {
                     npcl(Chathead.FRIENDLY, "Here, take it again, but please try and be more careful this time.")
-                    addItem(player!!, Items.WOLFBANE_2952)
+                    if (!hasAnItem(player!!, Items.WOLFBANE_2952).exists()) {
+                        addItemOrDrop(player!!, Items.WOLFBANE_2952)
+                    }
                     stage = 4
                 }
 

@@ -2,7 +2,7 @@ package content.region.morytania.burghderott.dialogue
 
 import content.data.Quests
 
-import core.api.getQuestStage
+import core.api.isQuestComplete
 import core.api.sendChat
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
@@ -20,10 +20,10 @@ class FlorinDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        if (getQuestStage(player, Quests.IN_AID_OF_THE_MYREQUE.questName) < 1) {
-            end()
+        if (!isQuestComplete(player, Quests.IN_AID_OF_THE_MYREQUE.questName)) {
             npcl(Chathead.HALF_GUILTY, "Get out of it! You'se aint commin' in 'ere to get our's blood or's our food!")
             sendChat(npc, "Get out of it! You'se aint commin' in 'ere to get our's blood or's our food!", 2)
+            stage = END_DIALOGUE
         } else {
             npcl(Chathead.HALF_GUILTY, "Hey it's the Hero! Wow! You're amazing, how on earth did you manage to tackle those two juvinates and Gadderanks? And the town is lovely, you've done a great job!")
         }

@@ -34,7 +34,6 @@ class TrufitusDialogue(player: Player? = null) : Dialogue(player) {
             100 -> {
                 if (!getAttribute(player, "trufitus-post-jp", false)) {
                     npc("My greatest respect Bwana, I have communed with", "my gods and the future")
-                    setAttribute(player, "/save:trufitus-post-jp", true)
                 } else {
                     player("Hello Bwana!")
                     stage = 10
@@ -89,8 +88,11 @@ class TrufitusDialogue(player: Player? = null) : Dialogue(player) {
                 39 -> npc("It grows near vines in an area to the south west where").also { stage++ }
                 40 -> npc("the ground turns soft and the water kisses your feet.").also { stage++ }
                 41 -> {
-                    quest!!.start(player)
-                    end()
+                    if (startQuest(player, Quests.JUNGLE_POTION.questName)) {
+                        end()
+                    } else {
+                        npc("You need to complete Druidic Ritual and have level 3 Herblore before you can help me.").also { stage = END_DIALOGUE }
+                    }
                 }
             }
 
@@ -100,16 +102,14 @@ class TrufitusDialogue(player: Player? = null) : Dialogue(player) {
                     1 -> player("Of course!").also { stage = 10 }
                     2 -> player("Not yet, sorry, what's the clue again?").also { stage = 20 }
                 }
-                10 -> if (!inInventory(player, objective!!.productId)) {
+                10 -> if (!removeItem(player, objective!!.productId)) {
                     npc("Please, don't try to deceive me.").also { stage = 11 }
                 } else {
-                    if (removeItem(player, objective!!.productId)) {
-                        quest!!.setStage(player, quest!!.getStage(player) + 10)
-                        val herbName = getItemName(objective!!.productId)
-                        sendItemDialogue(player, objective!!.productId, "You give the $herbName to Trufitus.")
-                        sendMessage(player, "You hand the $herbName over to Trufitus.")
-                        stage = 50
-                    }
+                    quest!!.setStage(player, quest!!.getStage(player) + 10)
+                    val herbName = getItemName(objective!!.productId)
+                    sendItemDialogue(player, objective!!.productId, "You give the $herbName to Trufitus.")
+                    sendMessage(player, "You hand the $herbName over to Trufitus.")
+                    stage = 50
                 }
                 11 -> {
                     val herbName = getItemName(objective!!.productId)
@@ -140,15 +140,19 @@ class TrufitusDialogue(player: Player? = null) : Dialogue(player) {
                 600 -> npc("Many blessings on you! I must now prepare, please", "excuse me while I make the arrangements.").also { stage = -1 }
                -1 -> sendDialogueLines(player, "Trufitus shows you some techniques in Herblore. You gain some", "experience in Herblore.").also { stage++ }
                 0 -> {
-                    finishQuest(player, Quests.JUNGLE_POTION.questName)
                     end()
+                    finishQuest(player, Quests.JUNGLE_POTION.questName)
                 }
             }
 
             100 -> when (stage) {
                 0 -> npc("looks good for my people. We are happy now that the", "gods are not angry with us.").also { stage++ }
                 1 -> npc("With some blessings we will be safe here.").also { stage++ }
-                2 -> npc("You should deliver the good news to Bwana Timfraku,", "Chief of Tai Bwo Wannai. He lives in a raised hut not", "far from here.").also { stage = END_DIALOGUE }
+                2 -> npc("You should deliver the good news to Bwana Timfraku,", "Chief of Tai Bwo Wannai. He lives in a raised hut not", "far from here.").also { stage++ }
+                3 -> {
+                    setAttribute(player, "/save:trufitus-post-jp", true)
+                    end()
+                }
                 10 -> npc("Greetings! I hope things are going well for you now.", "I have no new information since we last spoke.").also { stage++ }
                 11 -> npc("Needless to say, that if something does come up I", "will certainly get in touch directly.").also { stage = END_DIALOGUE }
             }

@@ -15,15 +15,11 @@ import core.game.node.item.Item
 import core.game.shops.Shops
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
-import core.tools.Log
 import shared.consts.*
 
 class NatureSpiritPlugin : InteractionListener {
 
     companion object {
-        val MIRROR_TAKEN = "/save:ns:mirror_taken"
-        val GROTTO_SEARCHED = "/save:ns:grotto_searched"
-
         private val JOURNAL = Items.JOURNAL_2967
         private val WASHING_BOWL = Items.WASHING_BOWL_2964
         private val MIRROR = Items.MIRROR_2966
@@ -57,18 +53,18 @@ class NatureSpiritPlugin : InteractionListener {
         }
 
         on(GROTTO_TREE, IntType.SCENERY, "search") { player, _ ->
-            if (!getAttribute(player, GROTTO_SEARCHED, false) ||
-                !(inInventory(player, JOURNAL) || inBank(player, JOURNAL))
+            if (getQuestStage(player, Quests.NATURE_SPIRIT.questName) in 10..25 &&
+                !hasAnItem(player, JOURNAL).exists()
             ) {
                 player.dialogueInterpreter.sendItemMessage(
                     JOURNAL,
                     "You search the strange rock. You find a knot and", "inside of it you discover a small tome. The words on", "the front are a bit vague, but you can make out the words", "'Tarlock' and 'journal'.",
                 )
                 addItemOrDrop(player, JOURNAL, 1)
-                setAttribute(player, GROTTO_SEARCHED, true)
                 return@on true
             }
-            return@on false
+            sendMessage(player, "You find nothing else of interest.")
+            return@on true
         }
 
         on(GROTTO_ENTRANCE, IntType.SCENERY, "enter") { player, _ ->
@@ -144,31 +140,39 @@ class NatureSpiritPlugin : InteractionListener {
         }
 
         on(WASHING_BOWL, IntType.GROUND_ITEM, "take") { player, node ->
-            log(this::class.java, Log.FINE, "Running listener")
-            GroundItemManager.create(Item(MIRROR), node.location, player)
+            val before = amountInInventory(player, WASHING_BOWL)
+            val location = node.location
             PickupHandler.take(player, node as GroundItem)
+            if (amountInInventory(player, WASHING_BOWL) > before && !hasAnItem(player, MIRROR).exists() &&
+                GroundItemManager.getItems().none { it.id == MIRROR && it.location == location && it.isActive && it.droppedBy(player) }
+            ) {
+                GroundItemManager.create(Item(MIRROR), location, player)
+            }
             return@on true
         }
 
         on(MIRROR, IntType.GROUND_ITEM, "take") { player, node ->
-            if (getAttribute(player, MIRROR_TAKEN, false) && (inInventory(player, MIRROR) || inBank(player, MIRROR))) {
+            if (hasAnItem(player, MIRROR).exists()) {
                 sendDialogue(player, "I don't need another one of these.")
                 return@on true
             }
-            setAttribute(player, MIRROR_TAKEN, true)
             PickupHandler.take(player, node as GroundItem)
             return@on true
         }
 
         on(SPELLCARD, IntType.ITEM, "cast") { player, node ->
+            if (getQuestStage(player, Quests.NATURE_SPIRIT.questName) !in 40..50) {
+                sendMessage(player, "You need to be blessed by Drezel before casting the spell.")
+                return@on true
+            }
             if (!inBorders(player, getRegionBorders(13620)) && !inBorders(player, getRegionBorders(13621))) {
                 sendMessage(player, "This spell has no effect outside of Mort Myre swamp.")
-                return@on false
+                return@on true
             }
-            if (NSUtils.castBloom(player)) {
+            val spell = node.asItem()
+            if (isInInventorySlot(player, spell, spell.slot) && NSUtils.castBloom(player) && removeItemFromSlot(player, spell)) {
                 sendMessage(player, "You cast this spell in the swamp.")
-                removeItem(player, node.asItem(), Container.INVENTORY)
-                addItem(player, Items.A_USED_SPELL_2969)
+                addItemOrDrop(player, Items.A_USED_SPELL_2969)
             }
             return@on true
         }
@@ -194,25 +198,31 @@ class NatureSpiritPlugin : InteractionListener {
                 }
             }
 
-            if (node.id != Items.DRUID_POUCH_2958) {
-                removeItem(player, node, Container.INVENTORY)
+            val pouch = node.asItem()
+            if (!isInInventorySlot(player, pouch, pouch.slot)) return@on true
+            if (!removeItem(player, Item(itemId, 3), Container.INVENTORY)) return@on true
+            if (node.id != Items.DRUID_POUCH_2958 && !removeItemFromSlot(player, pouch)) {
+                addItemOrDrop(player, itemId, 3)
+                return@on true
             }
-            removeItem(player, Item(itemId, 3), Container.INVENTORY)
-            addItem(player, Items.DRUID_POUCH_2958, pouchAmount)
+            addItemOrDrop(player, Items.DRUID_POUCH_2958, pouchAmount)
             sendMessage(player, "You add 3 natures harvests to your druid pouch.")
             return@on true
         }
 
         onUseWith(IntType.SCENERY, Items.SILVER_SICKLE_2961, NATURE_ALTAR) { player, _, _ ->
+            if (getQuestStage(player, Quests.NATURE_SPIRIT.questName) < 70) return@onUseWith true
             if (removeItem(player, Items.SILVER_SICKLE_2961, Container.INVENTORY)) {
                 sendItemDialogue(player, Items.SILVER_SICKLE_B_2963, "You dump the sickle into the waters.")
-                addItem(player, Items.SILVER_SICKLE_B_2963, 1)
+                addItemOrDrop(player, Items.SILVER_SICKLE_B_2963, 1)
             }
             return@onUseWith true
         }
 
         onUseWith(IntType.NPC, DRUID_POUCH, NPCs.GHAST_INVIS_1052) { player, _, with ->
-            NSUtils.activatePouch(player, with as GhastNPC)
+            val ghast = with as? GhastNPC ?: return@onUseWith true
+            NSUtils.activatePouch(player, ghast)
+            return@onUseWith true
         }
 
         on(NATURE_STONE, IntType.SCENERY, "search") { player, _ ->
@@ -233,33 +243,32 @@ class NatureSpiritPlugin : InteractionListener {
         onUseWith(IntType.SCENERY, items, *stones) { player, used, with ->
 
             fun absorbItem(message: String, onSuccess: () -> Unit) {
-                if (!removeItem(player, used, Container.INVENTORY)) {
+                if (!removeItemFromSlot(player, used.asItem())) {
                     sendMessage(player, "You try to put the item on the stone, but it just moves off.")
                     return
                 }
                 val anim = Animations.HUMAN_PICKUPFLOOR_827
                 animate(player, anim)
                 runTask(player, animationDuration(Animation(anim))) {
-                    produceGroundItem(player, used.id, 1, with.location)
                     sendNPCDialogue(player, NPCs.FILLIMAN_TARLOCK_SPIRIT_1050, "Aha, yes, that seems right well done!")
                     sendMessage(player, message)
-                    onSuccess()
                 }
+                onSuccess()
             }
 
-            if (getQuestStage(player, Quests.NATURE_SPIRIT.questName) == 0) {
+            if (getQuestStage(player, Quests.NATURE_SPIRIT.questName) != 50) {
                 sendMessage(player, "You try to put the item on the stone, but it just moves off.")
                 return@onUseWith true
             }
 
             when {
-                used.id == USED_SPELLCARD && with.id == FREELY_GIVEN_STONE -> {
+                used.id == USED_SPELLCARD && with.id == FREELY_GIVEN_STONE && !NSUtils.hasPlacedCard(player) -> {
                     absorbItem("The stone seems to absorb the used spell scroll.") {
                         NSUtils.flagCardPlaced(player)
                     }
                 }
 
-                used.id == FUNGUS && with.id == NATURE_STONE -> {
+                used.id == FUNGUS && with.id == NATURE_STONE && !NSUtils.hasPlacedFungus(player) -> {
                     absorbItem("The stone seems to absorb the fungus.") {
                         NSUtils.flagFungusPlaced(player)
                     }
@@ -281,13 +290,17 @@ class NatureSpiritPlugin : InteractionListener {
                 sendDialogue(player, "You need 40,000 coins to do this.")
                 return@onUseWith true
             }
-            if (removeItem(player, used) && removeItem(player, Item(Items.COINS_995, 40000))) {
+            if (removeItem(player, Item(Items.COINS_995, 40000))) {
+                if (!removeItemFromSlot(player, used.asItem())) {
+                    addItemOrDrop(player, Items.COINS_995, 40000)
+                    return@onUseWith true
+                }
                 sendItemDialogue(
                     player,
                     Items.MAGIC_SECATEURS_7409,
                     "Your secateurs are enchanted into magic secateurs",
                 )
-                addItem(player, Items.MAGIC_SECATEURS_7409)
+                addItemOrDrop(player, Items.MAGIC_SECATEURS_7409)
             }
             return@onUseWith true
         }

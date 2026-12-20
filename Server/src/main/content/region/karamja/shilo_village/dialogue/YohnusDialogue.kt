@@ -1,5 +1,6 @@
 package content.region.karamja.shilo_village.dialogue
 
+import core.api.getAttribute
 import core.api.removeItem
 import core.api.setAttribute
 import core.game.dialogue.Dialogue
@@ -30,7 +31,9 @@ class YohnusDialogue(player: Player? = null) : Dialogue(player) {
             1 -> options("Use furnace - 20 gold coins", "No thanks!").also { stage++ }
             2 -> when (buttonId) {
                 1 -> {
-                    if (!removeItem(player, Item(Items.COINS_995, 20))) {
+                    if (getAttribute(player, "shilo-village:blacksmith-doors", false)) {
+                        npc(Chathead.FRIENDLY, "Thanks Bwana! Enjoy the facilities!").also { stage = END_DIALOGUE }
+                    } else if (!removeItem(player, Item(Items.COINS_995, 20))) {
                         player("Err, I seem to not have enough gold.").also { stage = END_DIALOGUE }
                     } else {
                         npc(Chathead.FRIENDLY, "Thanks Bwana! Enjoy the facilities!").also { stage = END_DIALOGUE }

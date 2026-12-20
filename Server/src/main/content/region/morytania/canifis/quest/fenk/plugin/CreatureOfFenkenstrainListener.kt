@@ -12,6 +12,7 @@ import core.game.global.action.DoorActionHandler
 import core.game.global.action.PickupHandler
 import core.game.interaction.InteractionListener
 import core.game.node.item.GroundItem
+import core.game.node.item.Item
 import core.game.system.task.Pulse
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
@@ -150,7 +151,8 @@ class CreatureOfFenkenstrainListener : InteractionListener {
         }
 
         onUseWith(ITEM, Items.MARBLE_AMULET_4187, Items.OBSIDIAN_AMULET_4188) { player, _, _ ->
-            if (removeItem(player, Items.MARBLE_AMULET_4187) && removeItem(player, Items.OBSIDIAN_AMULET_4188)) {
+            val parts = arrayOf(Item(Items.MARBLE_AMULET_4187), Item(Items.OBSIDIAN_AMULET_4188))
+            if (player.inventory.containsItems(*parts) && player.inventory.remove(*parts)) {
                 sendItemDialogue(
                     player,
                     Items.STAR_AMULET_4183,
@@ -162,6 +164,7 @@ class CreatureOfFenkenstrainListener : InteractionListener {
         }
 
         onUseWith(SCENERY, Items.STAR_AMULET_4183, Scenery.MEMORIAL_5167) { player, _, _ ->
+            if (getAttribute(player, CreatureOfFenkenstrain.attributeUnlockedMemorial, false)) return@onUseWith true
             if (removeItem(player, Items.STAR_AMULET_4183)) {
                 sendItemDialogue(
                     player,
@@ -190,6 +193,10 @@ class CreatureOfFenkenstrainListener : InteractionListener {
         }
 
         on(Scenery.CHEST_5163, SCENERY, "search") { player, _ ->
+            if (hasAnItem(player, Items.CAVERN_KEY_4184).exists()) {
+                sendMessage(player, "The chest is empty.")
+                return@on true
+            }
             sendItemDialogue(player, Items.CAVERN_KEY_4184, "You take a key out of the chest.")
             addItemOrDrop(player, Items.CAVERN_KEY_4184)
             return@on true
@@ -197,15 +204,17 @@ class CreatureOfFenkenstrainListener : InteractionListener {
 
         on(Items.PICKLED_BRAIN_4199, GROUND_ITEM, "take") { player, node ->
             if (node.location.equals(3492, 3474, 0)) {
-                openDialogue(player, RoavarDialogueFile(2), findLocalNPC(player, NPCs.ROAVAR_1042)!!)
+                val bartender = findLocalNPC(player, NPCs.ROAVAR_1042) ?: return@on true
+                openDialogue(player, RoavarDialogueFile(2), bartender)
             } else {
                 PickupHandler.take(player, node as GroundItem)
             }
             return@on true
         }
 
-        onUseWith(ITEM, Items.PICKLED_BRAIN_4199, Items.DECAPITATED_HEAD_4197) { player, used, with ->
-            if (removeItem(player, used) && removeItem(player, with)) {
+        onUseWith(ITEM, Items.PICKLED_BRAIN_4199, Items.DECAPITATED_HEAD_4197) { player, _, _ ->
+            val parts = arrayOf(Item(Items.PICKLED_BRAIN_4199), Item(Items.DECAPITATED_HEAD_4197))
+            if (player.inventory.containsItems(*parts) && player.inventory.remove(*parts)) {
                 sendItemDialogue(
                     player,
                     Items.DECAPITATED_HEAD_4198,
@@ -340,7 +349,8 @@ class CreatureOfFenkenstrainListener : InteractionListener {
                 sendMessage(player, "You need some bronze wire to tie them together.")
                 return@onUseWith true
             }
-            if (removeItem(player, Items.BRONZE_WIRE_1794) && removeItem(player, used) && removeItem(player, with)) {
+            val parts = arrayOf(Item(Items.BRONZE_WIRE_1794), used.asItem(), with.asItem())
+            if (player.inventory.containsItems(*parts) && player.inventory.remove(*parts)) {
                 sendMessage(player, "You attach the cane to the brush.")
                 when (used.id) {
                     Items.GARDEN_BRUSH_4190 -> {
@@ -360,22 +370,15 @@ class CreatureOfFenkenstrainListener : InteractionListener {
         }
 
         on(Scenery.FIREPLACE_5165, SCENERY, "examine") { player, _ ->
-            if (!inInventory(player, Items.CONDUCTOR_4201)) {
-                sendMessage(player, "You give the chimney a jolly good clean out.")
-                sendItemDialogue(
-                    player,
-                    Items.CONDUCTOR_MOULD_4200,
-                    "A lightning conductor mould falls down out of the chimney.",
-                )
-                addItemOrDrop(player, Items.CONDUCTOR_MOULD_4200)
-                return@on true
-            }
             sendMessage(player, "It looks like it needs a good sweep out.")
             return@on true
         }
 
         onUseWith(SCENERY, Items.EXTENDED_BRUSH_4193, Scenery.FIREPLACE_5165) { player, _, _ ->
             sendMessage(player, "You give the chimney a jolly good clean out.")
+            if (hasAnItem(player, Items.CONDUCTOR_MOULD_4200).exists() || hasAnItem(player, Items.CONDUCTOR_4201).exists()) {
+                return@onUseWith true
+            }
             sendItemDialogue(
                 player,
                 Items.CONDUCTOR_MOULD_4200,
@@ -386,14 +389,16 @@ class CreatureOfFenkenstrainListener : InteractionListener {
         }
 
         on(Scenery.LIGHTNING_CONDUCTOR_5176, SCENERY, "repair") { player, node ->
+            if (getQuestStage(player, Quests.CREATURE_OF_FENKENSTRAIN.questName) != 4) {
+                sendMessage(player, "You have no reason to repair it right now.")
+                return@on true
+            }
             if (!inInventory(player, Items.CONDUCTOR_4201)) {
                 sendMessage(player, "You need to repair it with a conductor.")
                 return@on true
             }
             if (removeItem(player, Items.CONDUCTOR_4201)) {
-                if (getQuestStage(player, Quests.CREATURE_OF_FENKENSTRAIN.questName) == 4) {
-                    setQuestStage(player, Quests.CREATURE_OF_FENKENSTRAIN.questName, 5)
-                }
+                setQuestStage(player, Quests.CREATURE_OF_FENKENSTRAIN.questName, 5)
                 sendDialogue(
                     player,
                     "You repair the lightning conductor not one moment too soon - a tremendous bold of lightning melts the new lightning conductor, and power blazes throughout the castle, if only briefly.",
@@ -427,7 +432,8 @@ class CreatureOfFenkenstrainListener : InteractionListener {
                 sendMessage(player, "You steal the Ring of Charos from Fenkenstrain.")
                 finishQuest(player, Quests.CREATURE_OF_FENKENSTRAIN.questName)
             } else if (getQuestStage(player, Quests.CREATURE_OF_FENKENSTRAIN.questName) > 7 &&
-                hasAnItem(player, Items.RING_OF_CHAROS_4202).container == null
+                !hasAnItem(player, Items.RING_OF_CHAROS_4202).exists() &&
+                !hasAnItem(player, Items.RING_OF_CHAROS_A_6465).exists()
             ) {
                 addItemOrDrop(player, Items.RING_OF_CHAROS_4202, 1)
                 sendMessage(player, "You steal the Ring of Charos from Fenkenstrain.")

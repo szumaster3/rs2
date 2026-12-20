@@ -69,8 +69,8 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
                 return false
             }
 
+            if (!removeItem(player, item)) return false
             setAttribute(player, attribute, true)
-            removeItem(player, item)
             return true
         }
     }
@@ -444,7 +444,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
                     }
 
                     209 -> {
-                        if (getQuestStage(p, Quests.CREATURE_OF_FENKENSTRAIN.questName) == 2) {
+                        if (getQuestStage(p, Quests.CREATURE_OF_FENKENSTRAIN.questName) == 2 && allPartsSubmitted(p)) {
                             setQuestStage(p, Quests.CREATURE_OF_FENKENSTRAIN.questName, 3)
                         }
                         endFile()
@@ -640,7 +640,10 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
                     }
 
                     312 -> {
-                        if (getQuestStage(p, Quests.CREATURE_OF_FENKENSTRAIN.questName) == 3) {
+                        if (getQuestStage(p, Quests.CREATURE_OF_FENKENSTRAIN.questName) == 3 &&
+                            getAttribute(p, CreatureOfFenkenstrain.attributeNeedle, false) &&
+                            getAttribute(p, CreatureOfFenkenstrain.attributeThread, false)
+                        ) {
                             setQuestStage(p, Quests.CREATURE_OF_FENKENSTRAIN.questName, 4)
                         }
                         endFile()
@@ -742,6 +745,9 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
             6 -> {
                 when (stage) {
                     START_DIALOGUE -> {
+                        if (!hasAnItem(p, Items.TOWER_KEY_4185).exists()) {
+                            addItemOrDrop(p, Items.TOWER_KEY_4185)
+                        }
                         npcl("So have you destroyed it?!!?")
                         stage = 600
                     }

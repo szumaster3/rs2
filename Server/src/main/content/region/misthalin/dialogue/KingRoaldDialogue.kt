@@ -8,7 +8,6 @@ import content.region.misthalin.varrock.quest.firedup.dialogue.KingRoaldDialogue
 import content.region.misthalin.varrock.quest.phoenixgang.dialogue.KingRoaldDialogue
 import core.api.getAttribute
 import core.api.getQuestStage
-import core.api.hasStarted
 import core.api.isQuestComplete
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
@@ -27,13 +26,12 @@ class KingRoaldDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if (getAttribute(player, "afu-mini:ring", false) || getAttribute(player, "afu-mini:gloves", false) || getAttribute(player, "afu-mini:adze", false)) {
-            player("Your Majesty! I did it!")
-            loadFile(KingRoaldAFUDialogue())
-            return true
+            addOption("beacon rewards", KingRoaldAFUDialogue())
         }
         if (isQuestComplete(player, Quests.PRIEST_IN_PERIL.questName)) {
-            if (!hasStarted(player, Quests.ALL_FIRED_UP.questName) || getQuestStage(player, Quests.ALL_FIRED_UP.questName) == 90) {
-                addOption(Quests.ALL_FIRED_UP.questName, KingRoaldDialogueFile(getQuestStage(player, Quests.ALL_FIRED_UP.questName)))
+            val questStage = getQuestStage(player, Quests.ALL_FIRED_UP.questName)
+            if (questStage == 0 || questStage == 90) {
+                addOption(Quests.ALL_FIRED_UP.questName, KingRoaldDialogueFile(questStage))
             }
         } else {
             addOption(Quests.PRIEST_IN_PERIL.questName, KingRoaldPriestInPerilDialogue(getQuestStage(player, Quests.PRIEST_IN_PERIL.questName)))
@@ -43,7 +41,11 @@ class KingRoaldDialogue(player: Player? = null) : Dialogue(player) {
             addOption(Quests.SHIELD_OF_ARRAV.questName, KingRoaldDialogue())
         }
         if (!sendChoices()) {
-            player("Greetings, your Majesty.")
+            if (optionFiles.singleOrNull() is KingRoaldAFUDialogue) {
+                player("Your Majesty! I did it!")
+            } else {
+                player("Greetings, your Majesty.")
+            }
         }
         return true
     }
@@ -51,8 +53,13 @@ class KingRoaldDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             DIALOGUE_INITIAL_OPTIONS_HANDLE -> {
-                player("Greetings, your Majesty.")
-                loadFile(optionFiles[buttonId - 1])
+                val selected = optionFiles.getOrNull(buttonId - 1) ?: return true
+                if (selected is KingRoaldAFUDialogue) {
+                    player("Your Majesty! I did it!")
+                } else {
+                    player("Greetings, your Majesty.")
+                }
+                loadFile(selected)
             }
             START_DIALOGUE -> npc(Chathead.HALF_ASKING, "Do you have anything of importance to say?").also { stage++ }
             1 -> player(Chathead.HALF_GUILTY, "...Not really.").also { stage++ }
@@ -62,9 +69,5 @@ class KingRoaldDialogue(player: Player? = null) : Dialogue(player) {
         return true
     }
 
-    override fun getIds(): IntArray = intArrayOf(
-        NPCs.KING_ROALD_648,
-        NPCs.KING_ROALD_CUTSCENE_2590,
-        NPCs.SUROK_KING_5838,
-    )
+    override fun getIds(): IntArray = intArrayOf(NPCs.KING_ROALD_648)
 }

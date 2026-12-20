@@ -1,6 +1,6 @@
 package content.region.karamja.brimhaven.dialogue
 
-import core.api.addItem
+import core.api.addItemOrDrop
 import core.api.removeItem
 import core.api.sendMessage
 import core.game.dialogue.Dialogue
@@ -35,22 +35,20 @@ class BrimhavenBartenderDialogue(player: Player? = null) : Dialogue(player) {
             2 -> npc(Chathead.FRIENDLY, "One grog coming right up, that'll be three coins.").also { stage++ }
             3 -> {
                 if (!removeItem(player, Item(Items.COINS_995, 3))) {
-                    end()
-                    player("Sorry, I don't seem to have enough coins.")
+                    player("Sorry, I don't seem to have enough coins.").also { stage = END_DIALOGUE }
                 } else {
                     end()
-                    addItem(player, Items.GROG_1915)
+                    addItemOrDrop(player, Items.GROG_1915)
                     sendMessage(player, "You buy a pint of Grog.")
                 }
             }
             4 -> npc(Chathead.FRIENDLY, "That'll be 27 coins.").also { stage++ }
             5 -> {
                 if (!removeItem(player, Item(Items.COINS_995, 27))) {
-                    end()
-                    player("Sorry, I don't seem to have enough coins.")
+                    player("Sorry, I don't seem to have enough coins.").also { stage = END_DIALOGUE }
                 } else {
                     end()
-                    addItem(player, Items.RUM_8940)
+                    addItemOrDrop(player, Items.RUM_8940)
                     sendMessage(player, "You buy a bottle of rum.")
                 }
             }

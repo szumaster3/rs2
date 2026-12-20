@@ -1,8 +1,6 @@
 package content.region.karamja.dialogue
 
-import content.data.Quests
-
-import core.api.hasRequirement
+import content.region.karamja.plugin.KaramjaPlugin
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
@@ -22,7 +20,7 @@ class TiadecheDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        if (!hasRequirement(player, Quests.TAI_BWO_WANNAI_TRIO.questName, false)) {
+        if (!KaramjaPlugin.canTradeWithTiadeche(player)) {
             npcl(Chathead.NEUTRAL, randomConversation.random()).also { stage = END_DIALOGUE }
         } else {
             player("Hello, Tiadeche.")
@@ -35,7 +33,10 @@ class TiadecheDialogue(player: Player? = null) : Dialogue(player) {
             0 -> npc(Chathead.HALF_ASKING, "Hello, Bwana! Would you like to buy some Karambwan?").also { stage++ }
             1 -> options("Yes", "No.").also { stage++ }
             2 -> when (buttonId) {
-                1 -> end().also { openNpcShop(player, npc.id) }
+                1 -> {
+                    end()
+                    if (KaramjaPlugin.canTradeWithTiadeche(player)) openNpcShop(player, NPCs.TBWT_TIADECHE_FINAL_1164)
+                }
                 2 -> npc(Chathead.FRIENDLY, "Very well. Let me know if you change your mind.").also { stage = END_DIALOGUE }
             }
         }

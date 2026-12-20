@@ -64,6 +64,7 @@ class VelorinaAhoyDialogue : DialogueFile() {
                 31 -> player("That's a very sad story.").also { stage = 8 }
                 32 -> {
                     end()
+                    if (!hasRequirement(player!!, Quests.GHOSTS_AHOY.questName)) return
                     GhostsAhoyUtils.advanceQuest(player!!, 1)
                     setVarbit(player!!, Vars.VARBIT_GHOSTS_AHOY_PROGRESS_217, 1, true)
                 }
@@ -109,7 +110,7 @@ class VelorinaAhoyDialogue : DialogueFile() {
                 1 -> player("Only happy to help out.").also { stage++ }
                 2 -> npc("Here, take this as a thank you for the service", "that you have given us.").also { stage++ }
                 3 -> sendItemDialogue(player!!, Items.ECTOPHIAL_4251, "Velorina gives you a vial of bright green ectoplasm.").also {
-                    if (hasAnItem(player!!, Items.ECTOPHIAL_4251).container == null) {
+                    if (!hasAnItem(player!!, Items.ECTOPHIAL_4251, Items.ECTOPHIAL_4252).exists()) {
                         addItemOrDrop(player!!, Items.ECTOPHIAL_4251)
                     }
                     stage++
@@ -118,19 +119,19 @@ class VelorinaAhoyDialogue : DialogueFile() {
                 5 -> npc("Remember that once the Ectophial has been used you need", "to refill it from the Ectofuntus.").also { stage++ }
                 6 -> {
                     end()
-                    finishQuest(player!!, Quests.GHOSTS_AHOY.questName)
+                    if (getQuestStage(player!!, Quests.GHOSTS_AHOY.questName) == 99) finishQuest(player!!, Quests.GHOSTS_AHOY.questName)
                 }
             }
 
             100 -> when (stage) {
-                0 -> if (hasAnItem(player!!, Items.ECTOPHIAL_4251).container != null) {
+                0 -> if (hasAnItem(player!!, Items.ECTOPHIAL_4251, Items.ECTOPHIAL_4252).exists()) {
                     npc("Hello again. I hope the Ectophial is serving you well.").also { stage = END_DIALOGUE }
                 } else {
                     player("I seem to have lost my Ectophial.").also { stage++ }
                 }
                 1 -> npc("Then take another. It is the least I can do.").also { stage++ }
                 2 -> sendItemDialogue(player!!, Items.ECTOPHIAL_4251, "Velorina gives you a vial of bright green ectoplasm.").also {
-                    addItemOrDrop(player!!, Items.ECTOPHIAL_4251)
+                    if (!hasAnItem(player!!, Items.ECTOPHIAL_4251, Items.ECTOPHIAL_4252).exists()) addItemOrDrop(player!!, Items.ECTOPHIAL_4251)
                     stage = END_DIALOGUE
                 }
             }

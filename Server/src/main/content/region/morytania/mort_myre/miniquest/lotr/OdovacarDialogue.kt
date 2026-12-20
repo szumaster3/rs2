@@ -103,7 +103,14 @@ class OdovacarDialogue(player: Player? = null) : Dialogue(player) {
             10 -> npcl(Chathead.HALF_GUILTY, "there is a small bank charge of 100gp every time you want to access your account.").also { stage++ }
             11 -> options("Sounds fair; here's the money. Can I access my account now?", "Let me open my account and then I'll pay you.", "That's preposterous! I'm not paying to withdraw my own money!").also { stage++ }
             12 -> when (buttonId) {
-                1, 2 -> npcl(Chathead.HALF_GUILTY, "It's not that I don't trust you, old ${if (player.isMale) "chap" else "girl"}, but as the old adage goes, 'money comes before friends'.").also { stage = END_DIALOGUE }
+                1 -> if (!removeItem(player, Item(Items.COINS_995, 100))) {
+                    npcl(Chathead.HALF_GUILTY, "I'm afraid you don't have the necessary funds with you at this time so I can't allow you to access your account.").also { stage = 13 }
+                } else {
+                    end()
+                    sendMessage(player, "You pay 100 coins to use the travelling bank.")
+                    openBankAccount(player)
+                }
+                2 -> npcl(Chathead.HALF_GUILTY, "It's not that I don't trust you, old ${if (player.isMale) "chap" else "girl"}, but as the old adage goes, 'money comes before friends'.").also { stage = END_DIALOGUE }
                 3 -> npcl(Chathead.HALF_GUILTY, "I'm sorry to hear that, ${if (player.isMale) "sir" else "madam"}. If you should reconsider, because I believe this service offers excellent value for money, do not hesitate to contact me.").also { stage = END_DIALOGUE }
             }
             13 -> npcl(Chathead.HALF_GUILTY, "Please come again, when you have 100 gold to cover the fee.").also { stage = END_DIALOGUE }

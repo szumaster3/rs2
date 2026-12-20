@@ -121,8 +121,9 @@ class MetarialusDialogue(player: Player? = null) : Dialogue(player) {
                 val tokens = amountInInventory(player, Items.ECTO_TOKEN_4278)
                 val max = minOf(pots, tokens / 5)
 
-                if (removeItem(player, Item(Items.EMPTY_POT_1931, max)) && removeItem(player, Item(Items.ECTO_TOKEN_4278, max * 5))) {
-                    addItem(player, Items.ALE_YEAST_5767, max)
+                val ingredients = arrayOf(Item(Items.EMPTY_POT_1931, max), Item(Items.ECTO_TOKEN_4278, max * 5))
+                if (player.inventory.containsItems(*ingredients) && player.inventory.remove(*ingredients)) {
+                    addItemOrDrop(player, Items.ALE_YEAST_5767, max)
                 }
 
                 stage = 44

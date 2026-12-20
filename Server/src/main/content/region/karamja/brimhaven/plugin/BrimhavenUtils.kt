@@ -50,6 +50,7 @@ object BrimhavenUtils {
             return
         }
         player.lock(12)
+        val loc = Location.create(player.location)
         val dir = AgilityHandler.forceWalk(
             player,
             -1,
@@ -60,8 +61,6 @@ object BrimhavenUtils {
             0.0,
             null
         ).direction
-        val loc = player.location
-
         registerLogoutListener(player, "steppingstone") { p ->
             teleport(p, loc)
         }
@@ -72,11 +71,13 @@ object BrimhavenUtils {
                 var direction = dir
 
                 override fun pulse(): Boolean {
+                    if (!player.isActive || player.session?.isActive != true) return true
                     val l = player.location
                     when (stage++) {
                         1 -> direction = Direction.get(direction.toInteger() + 1 and 3)
                         3 -> direction = Direction.get(direction.toInteger() - 1 and 3)
                         5 -> if (direction == Direction.NORTH) {
+                            player.achievementDiaryManager.finishTask(player, DiaryType.KARAMJA, 1, 15)
                             return true
                         }
                     }

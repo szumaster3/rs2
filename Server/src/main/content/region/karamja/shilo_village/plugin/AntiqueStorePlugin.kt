@@ -92,9 +92,10 @@ private class BlackPrismDialogue : DialogueFile() {
             4 -> npc("Very well my friend, come back if you change", "your mind.").also { stage = END_DIALOGUE }
             5 -> npc("Very well my friend, let me count out your reward.").also { stage++ }
             6 -> {
-                end()
+                stage = END_DIALOGUE
                 if (!removeItem(player!!, Items.BLACK_PRISM_4808)) {
                     sendMessage(player!!, "You don't have the black prism.")
+                    end()
                     return
                 }
 
@@ -141,12 +142,14 @@ private class YanniDialogue(antique: Int) : DialogueFile() {
 
             3 -> when (buttonID) {
                 1 -> {
+                    stage = END_DIALOGUE
                     if (removeItem(player!!, item.antique)) {
                         npc("Here's ${item.price} for it.")
                         sendMessage(player!!, "You sell the $itemName for ${item.price} gold.")
                         addItemOrDrop(player!!, Items.COINS_995, item.price)
                     } else {
                         sendMessage(player!!, "You don't have the $itemName.")
+                        end()
                     }
                 }
                 2 -> end()
@@ -186,7 +189,7 @@ private class YanniSalikaDialogue : DialogueFile() {
             9 -> npc(Chathead.FRIENDLY, "Sure thing. Have a nice day Bwana.").also { stage = END_DIALOGUE }
             10 -> npc("Great Bwana!").also { stage++ }
             11 -> {
-                end()
+                stage = END_DIALOGUE
                 if (!anyInInventory(player!!, *ANTIQUE_ITEMS)) {
                     npcl(Chathead.FRIENDLY, "Sorry Bwana, you have nothing I am interested in.")
                 } else {

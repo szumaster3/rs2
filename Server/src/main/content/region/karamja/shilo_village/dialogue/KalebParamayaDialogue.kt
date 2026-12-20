@@ -54,11 +54,10 @@ class KalebParamayaDialogue(player: Player? = null) : Dialogue(player) {
             ).also { stage++ }
             9 -> when (buttonId) {
                 1 -> {
+                    stage = END_DIALOGUE
                     if (!removeItem(player, Item(Items.COINS_995, 1))) {
-                        end()
                         npc("Sorry Bwana, you don't have enough money.")
                     } else {
-                        end()
                         npc("Very good ${if (player.isMale) "sir" else "madam"}!")
                         sendMessage(player, "You purchase a jug of wine.")
                         addItemOrDrop(player!!, Items.JUG_OF_WINE_1993, 1)
@@ -66,11 +65,10 @@ class KalebParamayaDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 2 -> {
+                    stage = END_DIALOGUE
                     if (!removeItem(player, Item(Items.COINS_995, 2))) {
-                        end()
                         npc("Sorry Bwana, you don't have enough money.")
                     } else {
-                        end()
                         npc("Very good ${if (player.isMale) "sir" else "madam"}!")
                         sendMessage(player, "You purchase a beer.")
                         addItemOrDrop(player!!, Items.BEER_1917, 1)
@@ -78,11 +76,10 @@ class KalebParamayaDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 3 -> {
+                    stage = END_DIALOGUE
                     if (!removeItem(player, Item(Items.COINS_995, 35))) {
-                        end()
                         npc("Sorry Bwana, you don't have enough money.")
                     } else {
-                        end()
                         npc("Very good ${if (player.isMale) "sir" else "madam"}!")
                         sendMessage(player, "You purchase a ticket to access the dormitory.")
                         addItemOrDrop(player!!, Items.PARAMAYA_TICKET_619, 1)
@@ -90,11 +87,10 @@ class KalebParamayaDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 4 -> {
+                    stage = END_DIALOGUE
                     if (!removeItem(player, Item(Items.COINS_995, 175))) {
-                        end()
                         npc("Sorry Bwana, you don't have enough money.")
                     } else {
-                        end()
                         npc("Very good ${if (player.isMale) "sir" else "madam"}!")
                         sendMessage(player, "You purchase 5 tickets to access the dormitory.")
                         addItemOrDrop(player!!, Items.PARAMAYA_TICKET_619, 5)

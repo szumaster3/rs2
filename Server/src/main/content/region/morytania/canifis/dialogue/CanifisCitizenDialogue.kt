@@ -17,8 +17,15 @@ import shared.consts.NPCs
 class CanifisCitizenDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
-        val randomWithRing = RandomFunction.random(0, 9)
-        val randomWithoutRing = RandomFunction.random(10, 17)
+        when (stage) {
+            1 -> player(Chathead.HALF_ASKING, "Strange how?").also { stage++ }
+            2 -> npc(Chathead.HALF_GUILTY, "Like a human!").also { stage++ }
+            3 -> player(Chathead.STRUGGLE, "Oh! Er... I just ate one is why!").also { stage = END_DIALOGUE }
+        }
+        if (stage != 0) return true
+
+        val randomWithRing = RandomFunction.random(0, 10)
+        val randomWithoutRing = RandomFunction.random(10, 18)
         if (inEquipment(player, Items.RING_OF_CHAROS_4202) || inEquipment(player, Items.RING_OF_CHAROS_A_6465)) {
             when (randomWithRing) {
                 0 -> npc(Chathead.HALF_GUILTY, "I haven't smelt you around here before...").also { stage = END_DIALOGUE }
@@ -42,9 +49,6 @@ class CanifisCitizenDialogue(player: Player? = null) : Dialogue(player) {
                 15 -> npc(Chathead.HALF_GUILTY, "I don't have time for this right now.").also { stage = END_DIALOGUE }
                 16 -> npc(Chathead.HALF_GUILTY, "Don't talk to me again if you value your life!").also { stage = END_DIALOGUE }
                 17 -> npc(Chathead.HALF_GUILTY, "Hmm... you smell strange...").also { stage++ }
-                18 -> player(Chathead.HALF_ASKING, "Strange how?").also { stage++ }
-                19 -> npc(Chathead.HALF_GUILTY, "Like a human!").also { stage++ }
-                20 -> player(Chathead.STRUGGLE, "Oh! Er... I just ate one is why!").also { stage = END_DIALOGUE }
             }
         }
         return true

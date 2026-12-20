@@ -62,6 +62,7 @@ class GruborDialogueFile : DialogueFile() {
 
                     else -> 30
                 }
+                handle(componentID, buttonID)
             }
 
             // Already allowed inside.
@@ -72,7 +73,7 @@ class GruborDialogueFile : DialogueFile() {
 
             2 -> {
                 npcl("Hi, I'm a little busy right now.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Black Arm member who has not been let inside.
@@ -112,7 +113,7 @@ class GruborDialogueFile : DialogueFile() {
 
             14 -> {
                 npcl("Eh? What are you on about? Go away!")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             16 -> {
@@ -122,12 +123,12 @@ class GruborDialogueFile : DialogueFile() {
 
             18 -> {
                 npcl("Eh? What are you on about? Go away!")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             20 -> {
                 npcl("Eh? What are you on about? Go away!")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             21 -> {
@@ -137,7 +138,7 @@ class GruborDialogueFile : DialogueFile() {
 
             22 -> {
                 setAttribute(player!!, HeroesQuest.attributeGruborLetsYouIn, true)
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Everyone else.
@@ -172,17 +173,17 @@ class GruborDialogueFile : DialogueFile() {
 
             34 -> {
                 npcl("Eh? Don't be daft! We don't even HAVE any hedges!")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             36 -> {
                 npcl("No, go away.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             38 -> {
                 npcl("No, I'm busy.")
-                endFile()
+                stage = END_DIALOGUE
             }
         }
     }

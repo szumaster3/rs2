@@ -29,7 +29,8 @@ import shared.consts.Scenery as SceneryIds
 class MorttonPyrePlugin : InteractionListener {
     private data class Pyre(val owner: Player, val base: Scenery, val log: LogType, val stand: Location,
                             val logsId: Int, val remainsId: Int, var shade: Int = -1,
-                            var deadline: Int = 0, var burning: Boolean = false, var spirit: GameNPC? = null)
+                            var deadline: Int = 0, var burning: Boolean = false, var rewarded: Boolean = false,
+                            var spirit: GameNPC? = null)
 
     private val pyres = HashMap<Location, Pyre>()
     private val logs = LogType.values().associateBy { it.pyreLogId }
@@ -58,6 +59,9 @@ class MorttonPyrePlugin : InteractionListener {
                 return@onUseWith true
             }
             pyres[node.location] = state
+            registerLogoutListener(player, PYRE_LOGOUT) {
+                clearPyre(state, logout = true)
+            }
             submitWorldPulse(object : Pulse(1) {
                 override fun pulse(): Boolean {
                     if (pyres[node.location] !== state) return true
@@ -222,6 +226,7 @@ class MorttonPyrePlugin : InteractionListener {
                     }
                     10 -> {
                         shadeKeyReward(player, shadeRemains[state.shade], state.stand)
+                        state.rewarded = true
                         rewardXP(player, Skills.FIREMAKING, state.log.experience)
                         rewardXP(player, Skills.PRAYER, state.log.prayerExperience[state.shade])
                     }
@@ -235,14 +240,22 @@ class MorttonPyrePlugin : InteractionListener {
         })
     }
 
-    private fun clearPyre(state: Pyre) {
+    private fun clearPyre(state: Pyre, logout: Boolean = false) {
         val loc = state.base.location
         if (pyres[loc] !== state) return
+        pyres.remove(loc)
+        if (!logout) clearLogoutListener(state.owner, PYRE_LOGOUT)
         state.spirit?.clear()
         state.spirit = null
-        pyres.remove(loc)
         val current = objectAt(loc, state.remainsId) ?: objectAt(loc, state.logsId)
         if (current != null) replacePyre(current, state.base.id)
+        if (!state.rewarded) {
+            addItemOrBank(state.owner, state.log.pyreLogId)
+            if (state.shade >= 0) addItemOrBank(state.owner, shadeRemains[state.shade])
+            if (!logout && state.owner.session?.isActive == true) {
+                sendMessage(state.owner, "The unused pyre materials have been returned to you.")
+            }
+        }
     }
 
     private fun replacePyre(node: Scenery, id: Int): Boolean =
@@ -280,6 +293,7 @@ class MorttonPyrePlugin : InteractionListener {
 
     companion object {
         private const val TIMEOUT = 50
+        private const val PYRE_LOGOUT = "mortton:pyre"
         private val emptyPyres = intArrayOf(SceneryIds.FUNERAL_PYRE_4093, SceneryIds.FUNERAL_PYRE_30467)
         private val loadedPyres = intArrayOf(SceneryIds.FUNERAL_PYRE_4094, SceneryIds.FUNERAL_PYRE_30468)
         private val readyPyres = intArrayOf(SceneryIds.FUNERAL_PYRE_4100, SceneryIds.FUNERAL_PYRE_30478)

@@ -12,6 +12,7 @@ import core.game.interaction.QueueStrength
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.Rights
+import core.game.node.item.Item
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.map.Location
@@ -30,9 +31,11 @@ class MorytaniaPlugin : InteractionListener, MapArea {
         private val JUMP_ANIMATION = Animation(Animations.QIP_WATCHTOWER_DOUBLE_SQUARE_JUMP_5355)
         private val FAIL_LOCATION = Location(3439, 3330)
         private val SPLASH_GFX = Graphics(shared.consts.Graphics.WATERSPLASH_1_68)
+        private const val WATCHDOG_KEY = "morytania:watchdog-active"
+        private val MORYTANIA_BORDERS = ZoneBorders(3426, 3191, 3715, 3588)
     }
 
-    override fun defineAreaBorders(): Array<ZoneBorders> = arrayOf(ZoneBorders(3426, 3191, 3715, 3588))
+    override fun defineAreaBorders(): Array<ZoneBorders> = arrayOf(MORYTANIA_BORDERS)
 
     override fun areaEnter(entity: Entity) {
         if (entity is Player && !isQuestComplete(entity, Quests.PRIEST_IN_PERIL.questName) && entity.details.rights != Rights.ADMINISTRATOR) {
@@ -41,6 +44,8 @@ class MorytaniaPlugin : InteractionListener, MapArea {
     }
 
     private fun kickThemOut(entity: Player) {
+        if (getAttribute(entity, WATCHDOG_KEY, false)) return
+        setAttribute(entity, WATCHDOG_KEY, true)
         val watchdog =
             core.game.node.entity.npc.NPC(NPCs.ABIDOR_CRANK_3635).apply {
                 isNeverWalks = true
@@ -51,20 +56,32 @@ class MorytaniaPlugin : InteractionListener, MapArea {
         entity.lock()
 
         runTask(watchdog, 1) {
+            if (!entity.isActive || !watchdog.isActive || !inBorders(entity, MORYTANIA_BORDERS)) {
+                if (watchdog.isActive) poofClear(watchdog)
+                unlock(entity)
+                removeAttribute(entity, WATCHDOG_KEY)
+                return@runTask
+            }
             watchdog.moveStep()
             watchdog.face(entity)
             openDialogue(entity, AbidorCrankDialogue(), watchdog)
             GameWorld.Pulser.submit(
                 object : Pulse() {
                     override fun pulse(): Boolean {
-                        if (getAttribute(entity, "teleporting-away", false)) return true
-                        if (!entity.isActive) poofClear(watchdog)
+                        if (!entity.isActive || !watchdog.isActive || !inBorders(entity, MORYTANIA_BORDERS)) {
+                            if (watchdog.isActive) poofClear(watchdog)
+                            unlock(entity)
+                            removeAttribute(entity, WATCHDOG_KEY)
+                            removeAttribute(entity, "teleporting-away")
+                            return true
+                        }
+                        if (getAttribute(entity, "teleporting-away", false)) return false
                         if (entity.dialogueInterpreter.dialogue == null ||
                             entity.dialogueInterpreter.dialogue.file == null
                         ) {
                             openDialogue(entity, AbidorCrankDialogue(), watchdog)
                         }
-                        return !watchdog.isActive || !entity.isActive
+                        return false
                     }
                 },
             )
@@ -74,6 +91,11 @@ class MorytaniaPlugin : InteractionListener, MapArea {
     override fun defineListeners() {
         on(SWAMP_BOAT, IntType.SCENERY, "board", "Board ( Pay 10 )") { player, node ->
             if (!isQuestComplete(player, Quests.NATURE_SPIRIT.questName)) return@on false
+
+            if (getUsedOption(player).equals("Board ( Pay 10 )", ignoreCase = true) && !removeItem(player, Item(Items.COINS_995, 10))) {
+                sendMessage(player, "You need 10 coins to take the boat.")
+                return@on true
+            }
 
             val isForward = node.id == 6970
             val overlay = if (isForward) Components.SWAMP_BOATJOURNEY_321 else Components.SWAMP_BOATJOURNEY_BACK_322
@@ -123,38 +145,25 @@ class MorytaniaPlugin : InteractionListener, MapArea {
             lock(player, 10)
 
             if (AgilityHandler.hasFailed(player, 1, 0.1)) {
-                val end = if (fromGrotto) FAIL_LOCATION else start
-
-                AgilityHandler.forceWalk(player, -1, start, end, failAnim, 15, 0.0, null, 0).endAnimation = SWIMMING_ANIMATION
-                AgilityHandler.forceWalk(player, -1, FAIL_LOCATION, failLand, SWIMMING_ANIMATION, 15, 2.0, null, 3)
-                submitIndividualPulse(player, object : Pulse(2) {
-                    override fun pulse(): Boolean {
-                        sendMessage(player, "You nearly drown in the disgusting swamp.")
-                        visualize(player, failAnim, SPLASH_GFX)
-                        teleport(player, FAIL_LOCATION)
-                        AgilityHandler.fail(player, 0, failLand, SWIMMING_ANIMATION, Random.nextInt(1, 7), "You nearly drown in the disgusting swamp.")
-                        return true
-                    }
-                })
+                sendGraphics(SPLASH_GFX, FAIL_LOCATION)
+                AgilityHandler.failWalk(player, 0, player.location, FAIL_LOCATION, failLand, failAnim, 15,
+                    Random.nextInt(1, 7), "You nearly drown in the disgusting swamp.").endAnimation = SWIMMING_ANIMATION
             } else {
                 val end = start.transform(0, if (fromGrotto) -2 else 2,0)
-                AgilityHandler.forceWalk(player, -1, start, end, JUMP_ANIMATION, 15, 15.0, null, 0)
+                AgilityHandler.forceWalk(player, -1, player.location, end, JUMP_ANIMATION, 15, 15.0, null, 0)
             }
             return@on true
         }
 
         on(Scenery.TREE_5005, IntType.SCENERY, "climb", "climb down") { player, node ->
             val isAtFirstLocation = node.location == Location(3502, 3431)
-
-            val (climbType, targetLocation) = when (getUsedOption(player)) {
-                "climb" -> ClimbActionHandler.CLIMB_UP to
-                        if (isAtFirstLocation) Location(3502, 3430, 0) else Location(3502, 3427, 0)
-                "climb down" -> ClimbActionHandler.CLIMB_DOWN to
-                        if (isAtFirstLocation) Location(3503, 3431, 0) else Location(3502, 3425, 0)
-                else -> return@on false
+            val upper = if (isAtFirstLocation) Location(3502, 3430, 0) else Location(3502, 3427, 0)
+            val lower = if (isAtFirstLocation) Location(3503, 3431, 0) else Location(3502, 3425, 0)
+            if (player.location == upper || getUsedOption(player).equals("climb down", ignoreCase = true)) {
+                ClimbActionHandler.climb(player, ClimbActionHandler.CLIMB_DOWN, lower)
+            } else {
+                ClimbActionHandler.climb(player, ClimbActionHandler.CLIMB_UP, upper)
             }
-
-            ClimbActionHandler.climb(player, climbType, targetLocation)
             return@on true
         }
 

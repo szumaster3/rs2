@@ -326,7 +326,7 @@ class CyregPaddlehornDialogue(player: Player? = null) : Dialogue(player) {
                     9 -> playerl(Chathead.FRIENDLY, "Not just yet, sorry.").also { stage = END_DIALOGUE }
                 }
 
-            3 ->
+            in 3..Int.MAX_VALUE ->
                 when (stage) {
                     1 -> npcl(Chathead.FRIENDLY, "Sure you can.").also { stage++ }
                     2 ->

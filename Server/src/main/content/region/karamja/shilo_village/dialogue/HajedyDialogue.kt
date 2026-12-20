@@ -1,12 +1,10 @@
 package content.region.karamja.shilo_village.dialogue
 
-import content.data.Quests
-
 import content.region.karamja.shilo_village.plugin.ShiloVillagePlugin
-import core.api.hasRequirement
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -16,9 +14,11 @@ import shared.consts.NPCs
 class HajedyDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        if (!hasRequirement(player, Quests.SHILO_VILLAGE.questName)) {
+        npc = args.firstOrNull() as? NPC ?: return false
+        if (!ShiloVillagePlugin.canVisit(player)) {
             npcl(Chathead.HALF_GUILTY, "We used to run cart trips down to Shilo Village in south Karamja. Since the zombie invasion we've had to stop. Too many people got killed.")
-            return false
+            stage = END_DIALOGUE
+            return true
         }
 
         npcl(Chathead.FRIENDLY, "I am offering a cart ride to Shilo Village if you're interested. It will cost 10 gold coins.")

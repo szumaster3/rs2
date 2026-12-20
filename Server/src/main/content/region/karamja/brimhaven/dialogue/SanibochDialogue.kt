@@ -55,6 +55,7 @@ class SanibochDialogue(player: Player? = null) : Dialogue(player) {
             11 -> {
                 if (!inInventory(player, Items.COINS_995, 875)) {
                     player(Chathead.HALF_GUILTY, "I don't have the money on me at the moment.")
+                    stage = END_DIALOGUE
                     return true
                 } else {
                     options("Ok, here's 875 coins.", "Never mind.", "Why is it worth the entry cost?").also { stage = 12 }
@@ -73,9 +74,12 @@ class SanibochDialogue(player: Player? = null) : Dialogue(player) {
                 if (Diary.hasClaimedLevelRewards(player, DiaryType.KARAMJA, 2)) {
                     npc("You may enter for free, bwana.")
                     stage = END_DIALOGUE
+                } else if (getAttribute(player, "saniboch:paid", false)) {
+                    npc("You have already given me lots of nice coins, you may go in.")
+                    stage = END_DIALOGUE
                 } else if (removeItem(player, Item(Items.COINS_995, 875))) {
                     sendMessage(player, "You pay Saniboch 875 coins.")
-                    setAttribute(player, "saniboch:paid", true)
+                    setAttribute(player, "/save:saniboch:paid", true)
                     sendItemDialogue(player, Items.COINS_6964, "You give Saniboch 875 coins.")
                     stage = 33
                 } else {
@@ -86,13 +90,19 @@ class SanibochDialogue(player: Player? = null) : Dialogue(player) {
 
             33 -> npc(Chathead.FRIENDLY, "Many thanks. You may now pass the door. May your", "death be a glorious one!").also { stage = END_DIALOGUE }
             35 -> {
-                if (getAttribute(player, "saniboch:paid", false)) {
-                    end()
+                if (Diary.hasClaimedLevelRewards(player, DiaryType.KARAMJA, 2)) {
+                    npc("You may enter for free, bwana.")
+                    stage = END_DIALOGUE
+                    return true
+                } else if (getAttribute(player, "saniboch:paid", false)) {
                     npc("You have already given me lots of nice coins, you may", "go in.")
+                    stage = END_DIALOGUE
+                    return true
                 }
                 if (!inInventory(player, Items.COINS_995, 875)) {
                     player("I don't have the money on me at the moment.")
                     stage = 36
+                    return true
                 }
                 stage = 12
                 handle(interfaceId, 1)

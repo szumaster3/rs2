@@ -1,6 +1,7 @@
 package content.region.karamja.brimhaven.dialogue
 
 import content.data.Quests
+import content.region.asgarnia.burthorpe.quest.hero.HeroesQuest
 
 import core.api.*
 import core.game.dialogue.Dialogue
@@ -8,6 +9,7 @@ import core.game.dialogue.DialogueFile
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
+import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
@@ -49,7 +51,7 @@ private class TrobertDialogueFile : DialogueFile() {
 
                     2 -> {
                         npcl("Likewise.")
-                        endFile()
+                        stage = END_DIALOGUE
                     }
                 }
             }
@@ -134,21 +136,21 @@ private class TrobertDialogueFile : DialogueFile() {
                     }
 
                     19 -> {
-                        addItemOrDrop(p, Items.ID_PAPERS_1584)
+                        if (!hasAnItem(p, Items.ID_PAPERS_1584).exists()) addItemOrDrop(p, Items.ID_PAPERS_1584)
                         if (getQuestStage(p, Quests.HEROES_QUEST.questName) == 2) {
                             setQuestStage(p, Quests.HEROES_QUEST.questName, 3)
                         }
-                        endFile()
+                        stage = END_DIALOGUE
                     }
 
                     18 -> {
                         npcl("Someone will show up eventually.")
-                        endFile()
+                        stage = END_DIALOGUE
                     }
 
                     20 -> {
                         npcl("Likewise.")
-                        endFile()
+                        stage = END_DIALOGUE
                     }
                 }
             }
@@ -156,7 +158,7 @@ private class TrobertDialogueFile : DialogueFile() {
             3, 4, 5 -> {
                 when (stage) {
                     START_DIALOGUE -> {
-                        if (inInventory(p, Items.ID_PAPERS_1584)) {
+                        if (hasAnItem(p, Items.ID_PAPERS_1584).exists() || getAttribute(p, HeroesQuest.attributeGripTookPapers, false)) {
                             stage = 30
                         } else {
                             stage = 40
@@ -171,7 +173,7 @@ private class TrobertDialogueFile : DialogueFile() {
 
                     31 -> {
                         playerl("Fine, thanks.")
-                        endFile()
+                        stage = END_DIALOGUE
                     }
 
                     40 -> {
@@ -187,8 +189,10 @@ private class TrobertDialogueFile : DialogueFile() {
                     }
 
                     42 -> {
-                        addItemOrDrop(p, Items.ID_PAPERS_1584)
-                        endFile()
+                        if (!hasAnItem(p, Items.ID_PAPERS_1584).exists() && !getAttribute(p, HeroesQuest.attributeGripTookPapers, false)) {
+                            addItemOrDrop(p, Items.ID_PAPERS_1584)
+                        }
+                        stage = END_DIALOGUE
                     }
                 }
             }
@@ -202,7 +206,7 @@ private class TrobertDialogueFile : DialogueFile() {
 
                     50 -> {
                         playerl("Fine, thanks.")
-                        endFile()
+                        stage = END_DIALOGUE
                     }
                 }
             }

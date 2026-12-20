@@ -4,12 +4,14 @@ import content.data.Quests
 
 import content.region.morytania.port_phasmatys.plugin.EnergyBarrier.passGate
 import content.region.morytania.port_phasmatys.plugin.EnergyBarrier.passGateAfterQuest
+import content.region.morytania.port_phasmatys.quest.ahoy.plugin.GhostsAhoyUtils.hasGhostspeak
 import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
+import core.game.node.item.Item
 import core.game.system.task.Pulse
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
@@ -48,8 +50,9 @@ class PhasmatysListener : InteractionListener {
          * Handles re-colour the bedsheet.
          */
 
-        onUseWith(IntType.ITEM, SLIME_BUCKET, Items.BEDSHEET_4284) { player, used, with ->
-            if (removeItem(player, used.asItem()) && removeItem(player, with.asItem())) {
+        onUseWith(IntType.ITEM, SLIME_BUCKET, Items.BEDSHEET_4284) { player, _, _ ->
+            val ingredients = arrayOf(Item(SLIME_BUCKET), Item(Items.BEDSHEET_4284))
+            if (player.inventory.containsItems(*ingredients) && player.inventory.remove(*ingredients)) {
                 addItemOrDrop(player, BEDSHEET_GREEN)
                 addItemOrDrop(player, EMPTY_BUCKET)
             }
@@ -96,7 +99,7 @@ class PhasmatysListener : InteractionListener {
          */
 
         on(ENERGY_BARRIER, IntType.SCENERY, "pay-toll(2-ecto)", "pass") { player, node ->
-            if (inEquipment(player, BEDSHEET_GREEN)) {
+            if (inEquipment(player, BEDSHEET_GREEN) || inEquipment(player, BEDSHEET_BROWN)) {
                 sendDialogue(player, "You can't pass the barriers of Port Phasmatys while wearing the bedsheet.")
                 return@on true
             }
@@ -114,13 +117,13 @@ class PhasmatysListener : InteractionListener {
                     npc = NPC(GHOST_GUARD)
                     when (stage) {
                         0 -> {
-                            if (!inEquipment(player, Items.GHOSTSPEAK_AMULET_552)) {
+                            if (!hasGhostspeak(player)) {
                                 sendDialogue(player, "The ghostly guards wail at you incomprehensibly, and though you cannot understand their exact words you understand their meaning - you may not pass the barriers of Port Phasmatys.")
                                 stage = END_DIALOGUE
                                 return
                             }
 
-                            if (isQuestComplete(player, Quests.GHOSTS_AHOY.questName) && inEquipment(player, Items.GHOSTSPEAK_AMULET_552)) {
+                            if (isQuestComplete(player, Quests.GHOSTS_AHOY.questName)) {
                                 npcl(Chathead.FRIENDLY, "All visitors to Port Phasmatys must pay a toll charge of 2 Ectotokens. However, you have done the ghosts of our town a service that surpasses all value, so you may pass without charge.")
                                 stage = 7
                             } else {
@@ -195,7 +198,7 @@ class PhasmatysListener : InteractionListener {
          * Handles fill the bucket with ecto.
          */
 
-        onUseWith(IntType.SCENERY, EMPTY_BUCKET, *ECTO) { player, used, _ ->
+        onUseWith(IntType.SCENERY, EMPTY_BUCKET, *ECTO) { player, _, _ ->
             val fillAnimation = Animation.create(Animations.QUEST_AHOY_HUMAN_FILLING_BUCKET_4471)
             val fillSound = Sounds.FILL_ECTOPLASM_1132
 
@@ -205,15 +208,15 @@ class PhasmatysListener : InteractionListener {
 
             submitIndividualPulse(player, object : Pulse(3, player) {
                 override fun pulse(): Boolean {
-                    if (removeItem(player, used.asItem())) {
-                        addItem(player, Items.BUCKET_OF_SLIME_4286)
+                    if (removeItem(player, Item(EMPTY_BUCKET))) {
+                        addItemOrDrop(player, Items.BUCKET_OF_SLIME_4286)
                         if (inInventory(player, Items.BUCKET_1925, 1)) {
                             player.animate(fillAnimation, 1)
                             playAudio(player, fillSound)
                             return false
                         }
                     }
-                    return !player.inventory.contains(Items.BUCKET_1925, 1)
+                    return true
                 }
             })
 

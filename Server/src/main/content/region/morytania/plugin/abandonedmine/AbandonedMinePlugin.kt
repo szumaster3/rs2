@@ -24,7 +24,7 @@ class AbandonedMinePlugin : InteractionListener, MapArea {
         val LIFT = intArrayOf(Scenery.LIFT_4937, Scenery.LIFT_4938, Scenery.LIFT_4940, Scenery.LIFT_4942)
         val MINE = intArrayOf(Scenery.CART_TUNNEL_4913, Scenery.CART_TUNNEL_4914, Scenery.CART_TUNNEL_4915)
         val EXIT = intArrayOf(Scenery.CART_TUNNEL_4920, Scenery.CART_TUNNEL_4921, Scenery.CART_TUNNEL_20524)
-        val FUNGUS = intArrayOf(Scenery.GLOWING_FUNGUS_4932, Scenery.GLOWING_FUNGUS_4933)
+        const val FUNGUS = Items.GLOWING_FUNGUS_4075
         val CRYSTALS = intArrayOf(Scenery.CRYSTAL_OUTCROP_4926, Scenery.CRYSTAL_OUTCROP_4927, Scenery.CRYSTAL_OUTCROP_4928)
         const val CLIMB_OVER_ANIMATION = Animations.HUMAN_WALK_STYLE_839
         val CLIMB_OVER_DURATION = animationCycles(Animations.HUMAN_WALK_STYLE_839)
@@ -36,19 +36,12 @@ class AbandonedMinePlugin : InteractionListener, MapArea {
         ZoneBorders.forRegion(11078),
         ZoneBorders.forRegion(11079),
         ZoneBorders.forRegion(10821),
-        ZoneBorders.forRegion(10822),
     )
 
     override fun areaEnter(entity: Entity) {
         super.areaEnter(entity)
         if (entity is Player) {
             val player = entity.asPlayer()
-
-            if (anyInInventory(player, *FUNGUS)) {
-                removeAll(player, FUNGUS)
-                addItem(player, Items.ASHES_592, 1)
-                sendMessage(player, "The fungus you are carrying crumbles to dust.")
-            }
 
             val musicPlayer = player.musicPlayer
 
@@ -93,12 +86,14 @@ class AbandonedMinePlugin : InteractionListener, MapArea {
         }
 
         on(FUNGUS, IntType.ITEM, "drop") { player, node ->
-            replaceSlot(player, node.asItem().slot, Item(Items.ASHES_592))
-            sendMessage(player, "When you drop the fungus it crumbles mysteriously into dust.")
+            if (removeItemFromSlot(player, node.asItem())) {
+                addItemOrDrop(player, Items.ASHES_592)
+                sendMessage(player, "When you drop the fungus it crumbles mysteriously into dust.")
+            }
             return@on true
         }
 
-        on(Scenery.MINE_CART_4974, IntType.SCENERY) { player, _ ->
+        on(Scenery.MINE_CART_4974, IntType.SCENERY, "search") { player, _ ->
             sendDialogue(player, "The minecart is empty, apart from a few spiders. Yuk!")
             return@on true
         }
@@ -121,19 +116,24 @@ class AbandonedMinePlugin : InteractionListener, MapArea {
         on(STAIRS, IntType.SCENERY, "walk-up", "walk-down") { player, _ ->
             val option = getUsedOption(player)
             when (option) {
-                "walk-up" -> teleport(player, Location.create(3453, 3242, 0))
+                "walk-up" -> {
+                    crumbleFungus(player)
+                    teleport(player, Location.create(3453, 3242, 0))
+                }
                 else -> teleport(player, Location.create(2791, 4592, 0))
             }
         }
 
         on(LIFT, IntType.SCENERY, "go-up", "go-down") { player, _ ->
             val option = getUsedOption(player)
+            val origin = player.location
             if (option == "go-down") {
                 submitWorldPulse(
                     object : Pulse(1, player) {
                         var count = 0
 
                         override fun pulse(): Boolean {
+                            if (!player.isActive || player.session?.isActive != true || (count <= 1 && player.location != origin)) return true
                             when (count++) {
                                 0 -> {
                                     sendMessage(player, "The lift descends further into the mines...")
@@ -164,6 +164,7 @@ class AbandonedMinePlugin : InteractionListener, MapArea {
                         var count = 0
 
                         override fun pulse(): Boolean {
+                            if (!player.isActive || player.session?.isActive != true || !player.location.withinDistance(origin, 5)) return true
                             when (count++) {
                                 0 -> forceWalk(player, player.location.transform(0, 4, 0), "direct")
                                 4 -> {
@@ -182,15 +183,12 @@ class AbandonedMinePlugin : InteractionListener, MapArea {
         }
 
         on(MINE, IntType.SCENERY, "crawl-down") { player, node ->
-            lock(player, 3)
             val entrance = when (node.id) {
                 Scenery.CART_TUNNEL_4913 -> Location.create(3436, 9637, 0)
                 Scenery.CART_TUNNEL_4914 -> Location.create(3405, 9631, 0)
                 Scenery.CART_TUNNEL_4915 -> Location.create(3409, 9623, 0)
                 else -> null
             }
-
-            animate(player, Animations.HUMAN_LONGCRAWL_2796)
 
             if (node.id == 4915 && player.location != Location.create(
                     3428, 3225, 0
@@ -201,6 +199,8 @@ class AbandonedMinePlugin : InteractionListener, MapArea {
                 return@on false
             }
 
+            lock(player, 3)
+            animate(player, Animations.HUMAN_LONGCRAWL_2796)
             stopWalk(player)
             queueScript(player, 3, QueueStrength.SOFT) {
                 entrance?.let {
@@ -219,14 +219,29 @@ class AbandonedMinePlugin : InteractionListener, MapArea {
                 else -> null
             }
             stopWalk(player)
+            lock(player, 3)
             animate(player, Animations.HUMAN_LONGCRAWL_2796)
             queueScript(player, 3, QueueStrength.SOFT) {
                 exit?.let {
+                    crumbleFungus(player)
                     teleport(player, it)
                 }
                 return@queueScript stopExecuting(player)
             }
             return@on true
         }
+    }
+
+    private fun crumbleFungus(player: Player) {
+        if (inInventory(player, FUNGUS) && removeAll(player, FUNGUS)) {
+            addItemOrDrop(player, Items.ASHES_592)
+            sendMessage(player, "The fungus you are carrying crumbles to dust.")
+        }
+    }
+
+    override fun defineDestinationOverrides() {
+        setDest(IntType.SCENERY, intArrayOf(Scenery.CART_TUNNEL_4913), "crawl-down") { _, _ -> Location(3441, 3232, 0) }
+        setDest(IntType.SCENERY, intArrayOf(Scenery.CART_TUNNEL_4914), "crawl-down") { _, _ -> Location(3429, 3233, 0) }
+        setDest(IntType.SCENERY, intArrayOf(Scenery.CART_TUNNEL_4915), "crawl-down") { _, _ -> Location(3428, 3225, 0) }
     }
 }

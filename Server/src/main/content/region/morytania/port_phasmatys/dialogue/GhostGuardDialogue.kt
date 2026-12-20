@@ -24,11 +24,12 @@ class GhostGuardDialogue(player: Player? = null) : Dialogue(player) {
         npc = args[0] as NPC
         val isGhostsAhoyComplete = isQuestComplete(player, Quests.GHOSTS_AHOY.questName)
         val hasGhostspeakAmulet = hasGhostspeak(player)
-        val hasBedsheet = inEquipment(player, Items.BEDSHEET_4285)
+        val hasBedsheet = inEquipment(player, Items.BEDSHEET_4285) || inEquipment(player, Items.BEDSHEET_4284)
 
         when {
-            isGhostsAhoyComplete && hasGhostspeakAmulet && hasBedsheet -> {
+            hasBedsheet -> {
                 sendDialogue(player, "You can't pass the barriers of Port Phasmatys while wearing the bedsheet.")
+                stage = END_DIALOGUE
                 return true
             }
             isGhostsAhoyComplete && hasGhostspeakAmulet -> {

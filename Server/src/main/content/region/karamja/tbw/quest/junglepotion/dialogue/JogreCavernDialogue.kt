@@ -6,6 +6,7 @@ import core.game.dialogue.DialogueInterpreter
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.TeleportManager
 import core.game.world.map.Location
+import core.tools.END_DIALOGUE
 
 /**
  * Represents the Jogre Cavern dialogue.
@@ -40,13 +41,12 @@ class JogreCavernDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 if (destination != null) {
+                    teleport(player, destination, TeleportManager.TeleportType.INSTANT)
                     sendDialogue(player, "You decide to enter the caves. You climb down several steep rock faces into the cavern below.")
                 } else if (buttonId == 2) {
                     sendDialogue(player, "You decide to stay where you are!")
                 }
-
-                destination?.location?.let { teleport(player, it, TeleportManager.TeleportType.INSTANT) }
-                end()
+                stage = END_DIALOGUE
             }
 
             13 -> {

@@ -29,9 +29,10 @@ class FillimanTarlockDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        if (getQuestStage(player!!, Quests.NATURE_SPIRIT.questName) > 10 && !inEquipment(player, Items.GHOSTSPEAK_AMULET_552)) {
+        val questStage = getQuestStage(player!!, Quests.NATURE_SPIRIT.questName)
+        if (questStage in 10..50 && !inEquipment(player, Items.GHOSTSPEAK_AMULET_552)) {
             sendDialogue(player, "This spirit seems too ethereal to communicate with.")
-            setQuestStage(player, Quests.NATURE_SPIRIT.questName, 15)
+            if (questStage == 10) setQuestStage(player, Quests.NATURE_SPIRIT.questName, 15)
             return false
         }
 
@@ -70,14 +71,13 @@ class FillimanTarlockDialogue(player: Player? = null) : Dialogue(player) {
             5 -> npcl(Chathead.HALF_GUILTY, "I think you might be right my friend, though I still feel very much alive. It is strange how I still come to be here and yet I've not turned into a Ghast.").also { stage++ }
             6 -> npcl(Chathead.HALF_GUILTY, " It must be a sign... Yes a sign... I must try to find out what it means. Now, where did I put my journal?").also { stage++ }
             7 -> {
-                if (!inInventory(player, Items.JOURNAL_2967)) {
+                if (!removeItem(player, Items.JOURNAL_2967, Container.INVENTORY)) {
                     playerl(Chathead.NEUTRAL, "Where did you put it?").also {
                         stage++
                         setQuestStage(player, Quests.NATURE_SPIRIT.questName, 25)
                     }
                 } else {
                     sendDialogue("You give the journal to Filliman Tarlock").also {
-                        removeItem(player, Items.JOURNAL_2967, Container.INVENTORY)
                         stage = 10
                         setQuestStage(player, Quests.NATURE_SPIRIT.questName, 30)
                     }
@@ -165,7 +165,7 @@ class FillimanTarlockDialogue(player: Player? = null) : Dialogue(player) {
             121 -> sendDialogue("~ The druid attempts to cast a spell. ~").also { stage++ }
             122 -> {
                 animate(npc, 812)
-                if (NSUtils.hasPlacedCard(player) && NSUtils.hasPlacedFungus(player) && NSUtils.onStone(player)) {
+                if (getQuestStage(player, Quests.NATURE_SPIRIT.questName) == 50 && NSUtils.hasPlacedCard(player) && NSUtils.hasPlacedFungus(player) && NSUtils.onStone(player)) {
                     end()
                     player.lock()
                     val locations = arrayOf(

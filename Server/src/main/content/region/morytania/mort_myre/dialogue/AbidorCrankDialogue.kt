@@ -3,7 +3,7 @@ package content.region.morytania.mort_myre.dialogue
 import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.Chathead
-import core.game.interaction.QueueStrength
+import core.game.system.task.Pulse
 import core.game.world.map.Location
 import shared.consts.Animations
 import shared.consts.Graphics
@@ -24,13 +24,19 @@ class AbidorCrankDialogue : DialogueFile() {
                 visualize(npc!!, Animations.HUMAN_TELEPORT_OTHER_CASTING_1818, Graphics.TELEPORT_OTHER_CASTING_343)
                 sendGraphics(Graphics.TELEPORT_OTHER_IMPACT_342, player!!.location)
                 setAttribute(player!!, "teleporting-away", true)
-                queueScript(player!!, 3, QueueStrength.SOFT) {
-                    poofClear(npc!!)
-                    teleport(player!!, Location.create(3402, 3485, 0))
-                    unlock(player!!)
-                    removeAttribute(player!!, "teleporting-away")
-                    return@queueScript stopExecuting(player!!)
-                }
+                val traveller = player!!
+                val guide = npc!!
+                submitWorldPulse(object : Pulse(3) {
+                    override fun pulse(): Boolean {
+                        if (guide.isActive) poofClear(guide)
+                        if (traveller.isActive && traveller.session?.isActive == true && getAttribute(traveller, "teleporting-away", false)) {
+                            teleport(traveller, Location.create(3402, 3485, 0))
+                        }
+                        unlock(traveller)
+                        removeAttribute(traveller, "teleporting-away")
+                        return true
+                    }
+                })
             }
         }
     }

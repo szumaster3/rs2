@@ -64,7 +64,7 @@ class LuthasDialogue(player: Player? = null) : Dialogue(player) {
                 }
             }
 
-            19 -> npc(Chathead.NEUTRAL, "Well come back when it is.").also { stage = 15 }
+            19 -> npc(Chathead.NEUTRAL, "Well come back when it is.").also { stage = END_DIALOGUE }
             20 -> npc(Chathead.HAPPY, "Well done, here's your payment.").also { stage++ }
             21 -> {
                 end()

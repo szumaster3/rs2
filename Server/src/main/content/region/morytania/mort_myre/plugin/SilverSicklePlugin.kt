@@ -26,7 +26,7 @@ class SilverSicklePlugin : InteractionListener {
                 return@on true
             }
 
-            if (!inBorders(player, getRegionBorders(13620)) || inBorders(player, getRegionBorders(13621))) {
+            if (!inBorders(player, getRegionBorders(13620)) && !inBorders(player, getRegionBorders(13621))) {
                 sendMessage(player, "You can only cast the spell in the Mort Myre Swamp.")
                 return@on true
             }
@@ -58,7 +58,8 @@ class SilverSicklePlugin : InteractionListener {
                 return@onUseWith true
             }
 
-            if (!removeItem(player, used.asItem())) {
+            val sickle = with.asItem()
+            if (!isInInventorySlot(player, sickle, itemSlot) || !removeItemFromSlot(player, used.asItem())) {
                 return@onUseWith true
             }
 
@@ -79,21 +80,10 @@ class SilverSicklePlugin : InteractionListener {
          * Handles make a Ivandis flail.
          */
 
-        onUseWith(IntType.ITEM, Items.ENCHANTED_SICKLE_EMERALD_B_13156, Items.CHAIN_LINK_MOULD_13153) { player, used, with ->
-            val itemSlot = with.asItem().slot
+        onUseWith(IntType.ITEM, Items.ENCHANTED_SICKLE_EMERALD_B_13156, Items.SILVTHRIL_CHAIN_13154) { player, used, with ->
 
             if (!inInventory(player, Items.CHISEL_1755)) {
                 sendMessage(player, "You'll need a chisel to work these items into something useful.")
-                return@onUseWith true
-            }
-
-            if (!inInventory(player, Items.MITHRIL_BAR_2359)) {
-                sendMessage(player, "You'll need a mithril bar to work these items into something useful.")
-                return@onUseWith true
-            }
-
-            if (!inInventory(player, Items.CHAIN_LINK_MOULD_13153)) {
-                sendMessage(player, "You'll need a chain link mould to work these items into something useful.")
                 return@onUseWith true
             }
 
@@ -114,20 +104,19 @@ class SilverSicklePlugin : InteractionListener {
                 Items.ROD_OF_IVANDIS_1_7648
             )
 
-            if (!anyInInventory(player, *rods)) {
+            val rod = rods.firstOrNull { inInventory(player, it) }
+            if (rod == null) {
                 sendMessage(player, "You'll need a rod to work these items into something useful.")
                 return@onUseWith true
             }
 
-            if (!removeItem(player, used.asItem())) return@onUseWith true
-
-            removeItem(player, Items.MITHRIL_BAR_2359)
-            removeItem(player, Items.CHAIN_LINK_MOULD_13153)
+            val parts = arrayOf(Item(used.id), Item(with.id), Item(rod))
+            if (!player.inventory.containsItems(*parts) || !player.inventory.remove(*parts)) return@onUseWith true
 
             // TODO: correct animation.
 
             animate(player, Animations.HUMAN_PICKUPFLOOR_827)
-            replaceSlot(player, itemSlot, Item(Items.IVANDIS_FLAIL_30_13117))
+            addItemOrDrop(player, Items.IVANDIS_FLAIL_30_13117)
 
             player.dialogueInterpreter.sendItemMessage(
                 Items.IVANDIS_FLAIL_30_13117,

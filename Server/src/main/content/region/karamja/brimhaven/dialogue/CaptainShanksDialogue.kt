@@ -23,13 +23,14 @@ import shared.consts.NPCs
 class CaptainShanksDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
-        if (!hasRequirement(player, Quests.SHILO_VILLAGE.questName, false))
+        if (!isQuestComplete(player, Quests.SHILO_VILLAGE.questName))
         {
             npcl(Chathead.HALF_GUILTY, "Oh dear, this ship is in a terrible state. And I just can't get the items I need to repair it because Shilo village is overrun with zombies.")
-            return false
+            stage = END_DIALOGUE
+            return true
         }
 
-        openDialogue(player, CaptainShanksDialogueFile(), npc.id)
+        openDialogue(player, CaptainShanksDialogueFile(), npc)
         return true
     }
 
@@ -66,7 +67,7 @@ class CaptainShanksDialogueFile : DialogueFile() {
                     Topic("Khazard Port please.", SAIL_KHAZARD),
                     Topic("Port Sarim please.", SAIL_SARIM),
                     Topic("Nowhere just at the moment thanks.", CANCEL),
-                    title = "Buy a ticket for ${coins!!.amount} gold pieces?"
+                    title = "Where would you like to sail?"
                 )
                 stage = SELECT_DESTINATION
             }
@@ -105,14 +106,13 @@ class CaptainShanksDialogueFile : DialogueFile() {
                         npcl(Chathead.HALF_GUILTY, "Sorry me old ship mate, you don't have enough space for a ticket. Come back later.")
                         stage = END_DIALOGUE
                     }
-                    !inInventory(player!!, coins!!.amount) -> {
+                    !removeItem(player!!, coins!!) -> {
                         npcl(Chathead.HALF_GUILTY, "Sorry me old ship mate, you seem to be financially challenged. Come back when your coffers are full!")
                         stage = END_DIALOGUE
                     }
                     else -> {
                         npcl(Chathead.HALF_GUILTY, "It's a good deal and no mistake. Here you go, here's your ticket.")
-                        removeItem(player!!, coins)
-                        addItem(player!!, Items.SHIP_TICKET_621)
+                        addItemOrDrop(player!!, Items.SHIP_TICKET_621)
                         stage = POST_PURCHASE
                     }
                 }

@@ -19,9 +19,10 @@ class FlyTrapNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, loca
     override fun construct(id: Int, location: Location, vararg objects: Any): AbstractNPC = FlyTrapNPC(id, location)
 
     override fun tick() {
-        val players = RegionManager.getLocalPlayers(this, 1)
-        if (players.isNotEmpty() && delay < GameWorld.ticks) {
-            val p = players.first()
+        val p = RegionManager.getLocalPlayers(this, 1).firstOrNull {
+            it.isPlaying && it.location.z == location.z
+        }
+        if (p != null && delay < GameWorld.ticks) {
             faceTemporary(p, 2)
             animator.forceAnimation(ANIMATION)
             val hit = RandomFunction.random(2)

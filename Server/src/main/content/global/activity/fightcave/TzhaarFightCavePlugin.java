@@ -99,7 +99,7 @@ public final class TzhaarFightCavePlugin extends ActivityPlugin {
         boolean practice = player.getAttribute("fc_practice_jad", false);
         if (!login && !practice) {
             final int wave = 0;
-            setAttribute(player, "fc_wave", wave);
+            setAttribute(player, "/save:fc_wave", wave);
             player.getWalkingQueue().reset();
             pulse = new Pulse(1, player) {
                 int count = 0;
@@ -120,7 +120,7 @@ public final class TzhaarFightCavePlugin extends ActivityPlugin {
             };
         } else {
             if (practice) {
-                setAttribute(player, "fc_wave", 62);
+                setAttribute(player, "/save:fc_wave", 62);
             }
             if (player.getAttribute("fc_wave", 0) == 62) {
                 player.getDialogueInterpreter().sendDialogues(NPCs.TZHAAR_FIGHTCAVE_MASTER_2617, Chathead.CHILD_GUILTY, "Look out, here comes TzTok-Jad!");

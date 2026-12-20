@@ -30,7 +30,7 @@ class GravingasAhoyDialogue : DialogueFile() {
                 getAttribute(player!!, GhostsAhoyUtils.petitionPresented, false) ->
                     npc("Necrovarus has seen the petition, even if he did not", "like it. Keep fighting, friend.").also { stage = END_DIALOGUE }
 
-                !inInventory(player!!, Items.PETITION_FORM_4283) ->
+                !hasAnItem(player!!, Items.PETITION_FORM_4283).exists() ->
                     npc("Blown away in the sea breeze, hey?", "Oh well, can't be helped. Here's another one, but", "you'll have to start from scratch again.").also { stage = 10 }
 
                 getAttribute(player!!, GhostsAhoyUtils.petitioncomplete, false) ->
@@ -58,7 +58,7 @@ class GravingasAhoyDialogue : DialogueFile() {
             }
 
             10 -> {
-                if (inInventory(player!!, Items.PETITION_FORM_4283)) {
+                if (hasAnItem(player!!, Items.PETITION_FORM_4283).exists()) {
                     end()
                 } else {
                     addItemOrDrop(player!!, Items.PETITION_FORM_4283, 1)

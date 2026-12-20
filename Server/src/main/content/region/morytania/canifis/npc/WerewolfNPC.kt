@@ -34,16 +34,19 @@ class WerewolfNPC : NPCBehavior(*HUMAN_NPCS) {
                 queueScript(self, 0, QueueStrength.SOFT) { stage: Int ->
                     when (stage) {
                         0 -> {
+                            if (self.id !in HUMAN_NPCS || DeathTask.isDead(self)) return@queueScript stopExecuting(self)
                             visualize(self, HUMAN_OUT_ANIMATION, WEREWOLF_IN_GFXS[self.id - 6026])
                             return@queueScript delayScript(self, WEREWOLF_IN_ANIMATION.duration)
                         }
 
                         1 -> {
+                            if (self.id !in HUMAN_NPCS || DeathTask.isDead(self)) return@queueScript stopExecuting(self)
                             transformNpc(self, WEREWOLF_NPCS[self.id - 6026], 200)
                             return@queueScript delayScript(self, 1)
                         }
 
                         2 -> {
+                            if (DeathTask.isDead(self)) return@queueScript stopExecuting(self)
                             self.properties.combatPulse.attack(attacker)
                             return@queueScript stopExecuting(self)
                         }

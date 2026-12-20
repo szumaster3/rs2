@@ -1,6 +1,6 @@
 package content.region.karamja.shilo_village.dialogue
 
-import core.api.addItem
+import core.api.addItemOrDrop
 import core.api.freeSlots
 import core.api.removeItem
 import core.game.dialogue.Dialogue
@@ -35,7 +35,7 @@ class SeravelDialogue(player: Player? = null) : Dialogue(player) {
                 3 -> player("Tell me more about the ship.").also { stage = 30 }
             }
             10 -> {
-                end()
+                stage = END_DIALOGUE
                 if (freeSlots(player) == 0) {
                     npc("Sorry Bwana, you don't have enough space. Come back", "when you do!")
                     return true
@@ -44,7 +44,7 @@ class SeravelDialogue(player: Player? = null) : Dialogue(player) {
                     npc("Sorry Bwana, you don't have enough money. Come back", "when you have 25 gold pieces.")
                 } else {
                     npc("Great, nice doing business with you.")
-                    addItem(player, Items.SHIP_TICKET_621)
+                    addItemOrDrop(player, Items.SHIP_TICKET_621, 1)
                 }
             }
             20 -> npc("Fair enough Bwana, let me know if you change your", "mind.").also { stage = END_DIALOGUE }

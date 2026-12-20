@@ -7,7 +7,6 @@ import core.api.getQuestStage
 import core.api.openDialogue
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
-import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import shared.consts.NPCs
@@ -21,7 +20,7 @@ class ShipyardWorkerDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(componentID: Int, buttonID: Int): Boolean {
         when (stage) {
             0 -> if (getQuestStage(player, Quests.THE_GRAND_TREE.questName) == 55 && npc.id == NPCs.GRANDTREE_SHIPYARDGUARD_675) {
-                end().also { openDialogue(player, ShipyardWorkerDialogueFile(), NPC(NPCs.GRANDTREE_SHIPYARDGUARD_675)) }
+                end().also { openDialogue(player, ShipyardWorkerDialogueFile(), npc) }
             } else {
                 playerl(Chathead.FRIENDLY, "Hello.").also { stage++ }
             }

@@ -1,6 +1,5 @@
 package content.region.morytania.canifis.plugin
 
-import core.api.inInventory
 import core.api.openDialogue
 import core.api.removeItem
 import core.api.replaceSlot
@@ -60,17 +59,16 @@ class TaxidermistPlugin : InteractionListener {
 
                 4 -> when (buttonID) {
                     1 -> {
-                        if (stuffed.dropId != used.id) {
+                        if (stuffed.dropId != used.id || player.inventory.get(used.slot)?.id != stuffed.dropId) {
                             npcl(Chathead.HALF_THINKING, "Don't be silly, I can't preserve that!")
                             stage = END_DIALOGUE
                             return
                         }
-                        if (!inInventory(player, Items.COINS_995, stuffed.price)) {
+                        if (!removeItem(player, Item(Items.COINS_995, stuffed.price))) {
                             npcl(Chathead.HALF_THINKING, "You don't have enough coins in order to do that.")
                             stage = END_DIALOGUE
                             return
                         }
-                        removeItem(player, Item(Items.COINS_995, stuffed.price))
                         replaceSlot(player, used.slot, Item(stuffed.stuffedId, 1))
                         npc(Chathead.FRIENDLY, "There you go!")
                         stage = END_DIALOGUE

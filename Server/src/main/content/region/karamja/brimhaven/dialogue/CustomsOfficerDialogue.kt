@@ -76,6 +76,18 @@ class CustomsOfficerDialogue(player: Player? = null) : Dialogue(player) {
             }
             130 -> npc(Chathead.HALF_GUILTY, "You're not getting on this ship then.").also { stage = END_DIALOGUE }
             210 -> {
+                if (inInventory(player, Items.KARAMJAN_RUM_431)) {
+                    npc("Aha, trying to smuggle rum are we?").also { stage = 900 }
+                    return true
+                }
+                val charter = when {
+                    player.location.getDistance(LOCATIONS[0]) < 40 -> CharterShip.BRIMHAVEN_TO_ARDOUGNE
+                    player.location.getDistance(LOCATIONS[1]) < 40 -> CharterShip.MUSA_POINT_TO_PORT_SARIM
+                    else -> {
+                        end()
+                        return true
+                    }
+                }
                 if (!inInventory(player, Items.COINS_995, amount)) {
                     sendMessage(player!!, "You can not afford that.").also { stage = END_DIALOGUE }
                     return true
@@ -85,25 +97,13 @@ class CustomsOfficerDialogue(player: Player? = null) : Dialogue(player) {
                     return true
                 } else {
                     end()
-                    var charter: CharterShip? = null
-                    if (player.location.getDistance(LOCATIONS[0]) < 40) {
-                        charter = CharterShip.BRIMHAVEN_TO_ARDOUGNE
-                    }
-                    if (player.location.getDistance(LOCATIONS[1]) < 40) {
-                        charter = CharterShip.MUSA_POINT_TO_PORT_SARIM
-                    }
-
                     sendMessage(player, "You pay $amount coins and board the ship.")
-                    charter!!.sail(player)
+                    charter.sail(player)
                 }
             }
             900 -> player(Chathead.HALF_ASKING, "Umm... it's for personal use?").also { stage = 901 }
             901 -> {
-                var i = 0
-                while (i < amountInInventory(player, Items.KARAMJAN_RUM_431)) {
-                    removeItem(player, Items.KARAMJAN_RUM_431)
-                    i++
-                }
+                if (inInventory(player, Items.KARAMJAN_RUM_431)) removeAll(player, Items.KARAMJAN_RUM_431)
                 sendMessage(player, "The customs officer confiscates your rum.")
                 sendMessage(player, "You will need to find some way to smuggle it off the island...")
                 end()

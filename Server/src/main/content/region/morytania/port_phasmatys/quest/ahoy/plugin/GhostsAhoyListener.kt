@@ -11,6 +11,7 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.InterfaceListener
 import core.game.node.entity.player.Player
+import core.game.node.item.Item
 import core.game.world.map.Location
 import core.tools.END_DIALOGUE
 import shared.consts.Animations
@@ -117,24 +118,25 @@ class GhostsAhoyListener : InteractionListener, InterfaceListener {
                 return@on true
             }
 
+            val origin = player.location
             jumpRockPath(player)
             runTask(player, 2) {
-                teleport(player, target)
+                if (player.location == origin) teleport(player, target)
             }
 
             return@on true
         }
 
         onUseWith(IntType.ITEM, mapPieces, *mapPieces) { player, _, _ ->
-            val requiredPieces = listOf(
-                Items.MAP_SCRAP_4274,
-                Items.MAP_SCRAP_4275,
-                Items.MAP_SCRAP_4276
+            val requiredPieces = arrayOf(
+                Item(Items.MAP_SCRAP_4274),
+                Item(Items.MAP_SCRAP_4275),
+                Item(Items.MAP_SCRAP_4276)
             )
 
-            if (requiredPieces.any { !inInventory(player, it) }) {
+            if (!player.inventory.containsItems(*requiredPieces)) {
                 sendMessage(player, "You don't have all the pieces of the map yet.")
-            } else if (requiredPieces.all { removeItem(player, it) }) {
+            } else if (player.inventory.remove(*requiredPieces)) {
                 sendItemDialogue(player, Items.TREASURE_MAP_4277, "You piece the three map scraps together to form a complete map.")
                 addItemOrDrop(player, Items.TREASURE_MAP_4277)
             }
@@ -179,8 +181,13 @@ class GhostsAhoyListener : InteractionListener, InterfaceListener {
             return@on true
         }
 
-        onUseWith(IntType.ITEM, Items.SILK_950, Items.MODEL_SHIP_4253) { player, used, with ->
-            if (removeItem(player, used.asItem()) && removeItem(player, with.asItem())) {
+        onUseWith(IntType.ITEM, Items.SILK_950, Items.MODEL_SHIP_4253) { player, _, _ ->
+            if (!inInventory(player, Items.NEEDLE_1733) || !inInventory(player, Items.SHEARS_1735)) {
+                sendMessage(player, "You need a needle and shears to repair the flag.")
+                return@onUseWith true
+            }
+            val ingredients = arrayOf(Item(Items.SILK_950), Item(Items.MODEL_SHIP_4253))
+            if (player.inventory.containsItems(*ingredients) && player.inventory.remove(*ingredients)) {
                 sendItemDialogue(player, Items.MODEL_SHIP_4254, "You replace the toy boat's missing flag.")
                 addItemOrDrop(player, Items.MODEL_SHIP_4254)
             } else {
@@ -223,6 +230,10 @@ class GhostsAhoyListener : InteractionListener, InterfaceListener {
         }
 
         on(Objects.OPEN_CHEST_5273, IntType.SCENERY, "search") { player, _ ->
+            if (getQuestStage(player, Quests.GHOSTS_AHOY.questName) !in 4..79 || hasAnItem(player, Items.TREASURE_MAP_4277).exists()) {
+                sendMessage(player, "You find nothing else of interest in the chest.")
+                return@on true
+            }
             fun giveScrap(player: Player, hasScrap: Boolean, scrapId: Int) {
                 if (hasScrap) {
                     sendDialogue(player, "You already have the map from this chest.")

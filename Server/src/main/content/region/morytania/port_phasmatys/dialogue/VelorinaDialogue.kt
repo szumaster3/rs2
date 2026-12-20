@@ -69,6 +69,7 @@ class VelorinaDialogue(player: Player? = null) : Dialogue(player) {
             }
             3 -> {
                 end()
+                if (hasEctophial) return true
                 sendItemDialogue(player, Items.ECTOPHIAL_4251, "Velorina gives you a vial of bright green ectoplasm.")
                 addItemOrDrop(player, Items.ECTOPHIAL_4251)
             }

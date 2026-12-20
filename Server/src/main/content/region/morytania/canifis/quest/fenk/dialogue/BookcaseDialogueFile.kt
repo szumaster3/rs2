@@ -1,6 +1,7 @@
 package content.region.morytania.canifis.quest.fenk.dialogue
 
 import content.data.Quests
+import content.region.morytania.canifis.quest.fenk.CreatureOfFenkenstrain
 
 import content.global.plugins.iface.BookInterface
 import core.api.*
@@ -26,9 +27,18 @@ class BookcaseWest : DialogueFile() {
             }
 
             2 -> {
-                sendItemDialogue(player!!, Items.MARBLE_AMULET_4187, "You find a marble amulet in the secret compartment.")
+                val reader = player!!
                 end()
-                addItemOrDrop(player!!, Items.MARBLE_AMULET_4187, 1)
+                if (getQuestStage(reader, Quests.CREATURE_OF_FENKENSTRAIN.questName) == 2 &&
+                    !hasAnItem(reader, Items.MARBLE_AMULET_4187).exists() &&
+                    !hasAnItem(reader, Items.STAR_AMULET_4183).exists() &&
+                    !getAttribute(reader, CreatureOfFenkenstrain.attributeUnlockedMemorial, false)
+                ) {
+                    sendItemDialogue(reader, Items.MARBLE_AMULET_4187, "You find a marble amulet in the secret compartment.")
+                    addItemOrDrop(reader, Items.MARBLE_AMULET_4187, 1)
+                } else {
+                    sendDialogue(reader, "The secret compartment is empty.")
+                }
             }
         }
     }
@@ -52,7 +62,11 @@ class BookcaseEastDialogueFile : DialogueFile() {
 
             2 -> {
                 end()
-                if (getQuestStage(player!!, Quests.CREATURE_OF_FENKENSTRAIN.questName) == 2) {
+                if (getQuestStage(player!!, Quests.CREATURE_OF_FENKENSTRAIN.questName) == 2 &&
+                    !hasAnItem(player!!, Items.OBSIDIAN_AMULET_4188).exists() &&
+                    !hasAnItem(player!!, Items.STAR_AMULET_4183).exists() &&
+                    !getAttribute(player!!, CreatureOfFenkenstrain.attributeUnlockedMemorial, false)
+                ) {
                     sendItemDialogue(player!!, Items.OBSIDIAN_AMULET_4188, "You find an obsidian amulet in the secret compartment.")
                     addItemOrDrop(player!!, Items.OBSIDIAN_AMULET_4188, 1)
                 } else {

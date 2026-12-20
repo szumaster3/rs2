@@ -20,6 +20,10 @@ import shared.consts.Vars
 @Initializable
 class JunglePotion : Quest(Quests.JUNGLE_POTION, Vars.VARP_QUEST_JUNGLE_POTION_PROGRESS_175, 0, 1, 12) {
 
+    override fun hasRequirements(player: Player): Boolean =
+        isQuestComplete(player, Quests.DRUIDIC_RITUAL.questName) &&
+            getStatLevel(player, Skills.HERBLORE) >= 3
+
     override fun drawJournal(player: Player, stage: Int) {
         super.drawJournal(player, stage)
         var line = 12
@@ -27,13 +31,16 @@ class JunglePotion : Quest(Quests.JUNGLE_POTION, Vars.VARP_QUEST_JUNGLE_POTION_P
         if(stage == 0) {
             line(player, "I can start this quest by speaking to !!Trufitus Shakaya??", line++)
             line(player, "who lives in the main hut in !!Tai Bwo Wannai??", line++)
-            line(player, "village on the island of !!Karamja??.", line)
+            line(player, "village on the island of !!Karamja??.", line++)
+            line++
+            line(player, "I must have completed Druidic Ritual.", line++, isQuestComplete(player, Quests.DRUIDIC_RITUAL.questName))
+            line(player, "I need level 3 Herblore.", line, getStatLevel(player, Skills.HERBLORE) >= 3)
         }
 
         when (stage) {
             10, 20, 30, 40, 50 -> {
-                val loc = JunglePotionListener.Herb.forStage(stage)
-                val herbName = getItemName(loc!!.productId)
+                val loc = JunglePotionListener.Herb.forStage(stage) ?: return
+                val herbName = getItemName(loc.productId)
                 if (inInventory(player, loc.productId)) {
                     line(player, "I spoke to Trufitus, he needs to commune with the", line++, true)
                     line(player, "gods, he's asked me to help him by collecting herbs.", line++, true)
@@ -45,7 +52,11 @@ class JunglePotion : Quest(Quests.JUNGLE_POTION, Vars.VARP_QUEST_JUNGLE_POTION_P
                 line(player, "I spoke to Trufitus, he needs to commune with the", line++, true)
                 line(player, "gods, he's asked me to help him by collecting herbs.", line++, true)
                 line++
-                line(player, "I need to pick some fresh !!$herbName?? for !!Trufitus??.", line)
+                if (inInventory(player, loc.herbId)) {
+                    line(player, "I need to clean the !!$herbName?? before giving it to !!Trufitus??.", line)
+                } else {
+                    line(player, "I need to pick some fresh !!$herbName?? for !!Trufitus??.", line)
+                }
             }
             60 -> {
                 line(player, "I spoke to Trufitus, he needs to commune with the", line++, true)
@@ -90,10 +101,6 @@ class JunglePotion : Quest(Quests.JUNGLE_POTION, Vars.VARP_QUEST_JUNGLE_POTION_P
         return this
     }
 
-    override fun getConfig(player: Player, stage: Int): IntArray {
-        if (stage == 0) return intArrayOf(175, 0)
-        if (stage == 100) return intArrayOf(175, 15)
-        if (stage > 0) return intArrayOf(175, 1)
-        return intArrayOf(175, 15)
-    }
+    // Rewrite the legacy completion value 15 to the native completion value 12.
+    override fun getConfig(player: Player, stage: Int): IntArray = super.getConfig(player, stage)
 }

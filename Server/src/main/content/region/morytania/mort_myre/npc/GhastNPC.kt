@@ -29,8 +29,7 @@ class GhastNPC : AbstractNPC {
     private val supportRange = 10
 
     override fun construct(id: Int, location: Location, vararg objects: Any?): AbstractNPC {
-        isAggressive = id != ids[0]
-        return GhastNPC(id, location)
+        return GhastNPC(id, location).also { it.isAggressive = id != ids[0] }
     }
 
     override fun handleTickActions() {
@@ -42,6 +41,7 @@ class GhastNPC : AbstractNPC {
             val player = playersInRange.random()
             submitIndividualPulse(this, object : MovementPulse(this, player) {
                 override fun pulse(): Boolean {
+                    if (id != ids[0] || !player.isActive) return true
                     playAudio(player, Sounds.GHAST_APPEAR_432)
                     animate(Animation(Animations.INV_GHAST_ATTACK_1093))
                     attemptLifeSiphon(player)
@@ -89,8 +89,8 @@ class GhastNPC : AbstractNPC {
 
         if (foodInInventory != null) {
             playAudio(player, Sounds.FOOD_ROT_1494)
-            removeItem(player, foodInInventory, Container.INVENTORY)
-            addItem(player, Items.ROTTEN_FOOD_2959)
+            if (!removeItemFromSlot(player, foodInInventory)) return
+            addItemOrDrop(player, Items.ROTTEN_FOOD_2959)
             sendMessage(player, "You feel something attacking your backpack, and smell a terrible stench.")
             return
         }
@@ -109,7 +109,7 @@ class GhastNPC : AbstractNPC {
                 val foodToRot = contents.random()
                 contents.remove(foodToRot)
                 SatchelPlugin.encodeList(foodInSatchel, contents)
-                addItem(player, Items.ROTTEN_FOOD_2959)
+                addItemOrDrop(player, Items.ROTTEN_FOOD_2959)
                 sendMessage(player, "You feel something attacking your satchel, and smell a terrible stench.")
                 playAudio(player, Sounds.FOOD_ROT_1494)
                 return

@@ -1,7 +1,11 @@
 package content.region.morytania.port_phasmatys.quest.ahoy.dialogue
 
 import content.region.morytania.port_phasmatys.quest.ahoy.plugin.GhostsAhoyUtils.collectSignature
+import content.region.morytania.port_phasmatys.quest.ahoy.plugin.GhostsAhoyUtils
 import core.api.amountInInventory
+import core.api.getAttribute
+import core.api.inInventory
+import core.api.inEquipment
 import core.api.removeItem
 import core.game.dialogue.DialogueFile
 import core.game.node.entity.npc.NPC
@@ -34,7 +38,11 @@ class PaidVillagerDialogue : DialogueFile() {
 
             5 -> npc("Suit yourself.").also { stage = END_DIALOGUE }
             6 -> player("Okay, if you insist.").also { stage++ }
-            7 -> if (removeItem(player!!, Item(Items.ECTO_TOKEN_4278, 1))) {
+            7 -> if (!inInventory(player!!, Items.PETITION_FORM_4283) || !inEquipment(player!!, Items.BEDSHEET_4285) ||
+                getAttribute(player!!, GhostsAhoyUtils.petitioncomplete, false)
+            ) {
+                end()
+            } else if (removeItem(player!!, Item(Items.ECTO_TOKEN_4278, 1))) {
                 end()
                 collectSignature(player!!)
             } else {

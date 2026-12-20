@@ -12,7 +12,7 @@ import shared.consts.Vars
 
 @Initializable
 class CreatureOfFenkenstrain :
-    Quest(Quests.CREATURE_OF_FENKENSTRAIN, Vars.VARP_QUEST_CREATURE_OF_FENKENSTRAIN_PROGRESS_399, 0, 1, 9) {
+    Quest(Quests.CREATURE_OF_FENKENSTRAIN, Vars.VARP_QUEST_CREATURE_OF_FENKENSTRAIN_PROGRESS_399, 0, 1, 8) {
     companion object {
         const val attributeArms = "/save:quest:cof-arms"
         const val attributeLegs = "/save:quest:cof-legs"
@@ -138,6 +138,7 @@ class CreatureOfFenkenstrain :
     }
 
     override fun finish(player: Player) {
+        if (isCompleted(player)) return
         var ln = 10
         super.finish(player)
         player.packetDispatch.sendString("You have completed Creature of Fenkenstrain!", 277, 4)

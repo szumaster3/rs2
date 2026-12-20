@@ -1,7 +1,6 @@
 package content.region.karamja.tzhaar_city.dialogue
 
 import core.api.getAttribute
-import core.api.inInventory
 import core.api.removeItem
 import core.api.setAttribute
 import core.game.dialogue.*
@@ -27,20 +26,16 @@ class TzHaarMejJehDialogue(player: Player? = null) : Dialogue(player) {
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
-        val jadPracticeSettings = settings!!.jad_practice_enabled
+        val jadPracticeSettings = settings?.jad_practice_enabled == true
         val jadPractice = getAttribute(player, "fc_practice_jad", false)
-        val hasAnFireCape = inInventory(player, Items.FIRE_CAPE_6570)
         when (stage) {
             0 -> showTopics(
-                IfTopic(Chathead.HALF_GUILTY, "I have a fire cape here.", 1, jadPracticeSettings && jadPractice && hasAnFireCape, skipPlayer = false),
-                IfTopic(Chathead.HALF_ASKING, "What is this place?", 2, !hasAnFireCape, skipPlayer = false),
+                Topic(Chathead.HALF_ASKING, "What is this place?", 2, skipPlayer = false),
                 Topic(Chathead.HALF_ASKING, "What did you call me?", 11, skipPlayer = false),
-                Topic(Chathead.HALF_GUILTY, if(jadPracticeSettings && jadPractice) "About my challenge..." else "The challenge is too long. I want to challenge Jad directly.", if(jadPracticeSettings && jadPractice) 27 else 15, skipPlayer = false),
+                IfTopic(Chathead.HALF_GUILTY, if (jadPractice) "About my challenge..." else "The challenge is too long. I want to challenge Jad directly.", if (jadPractice) 27 else 15, jadPracticeSettings || jadPractice, skipPlayer = false),
                 Topic(Chathead.HALF_GUILTY, "No I'm fine thanks.", END_DIALOGUE)
             )
-            1 -> end().also {interpreter.open(DialogueInterpreter.getDialogueKey("firecape-exchange"), npc) }
-            2 -> player(Chathead.HALF_ASKING, "What is this place?").also { stage++ }
-            3 -> npc(Chathead.CHILD_FRIENDLY, "This is the fight caves, TzHaar-Xil made it for practice,", "but many JalYt come here to fight too.", "Just enter the cave and make sure you're prepared.").also { stage++ }
+            2 -> npc(Chathead.CHILD_FRIENDLY, "This is the fight caves, TzHaar-Xil made it for practice,", "but many JalYt come here to fight too.", "Just enter the cave and make sure you're prepared.").also { stage = 4 }
             4 -> showTopics(
                 Topic(Chathead.HALF_ASKING, "Are there any rules?", 5,false),
                 Topic(Chathead.HALF_GUILTY, "Ok thanks.", END_DIALOGUE, false)
@@ -82,17 +77,21 @@ class TzHaarMejJehDialogue(player: Player? = null) : Dialogue(player) {
                 Topic(Chathead.HALF_GUILTY, "I don't have that much on me, but I'll go get it.", END_DIALOGUE, false),
                 Topic(Chathead.HALF_GUILTY, "TzTok-Jad must be old and tired to not just accept my challenge.", 26, false)
             )
-            25 -> if(!removeItem(player, Item(Items.TOKKUL_6529, 8000))) {
-                end().also { npc(Chathead.CHILD_FRIENDLY, "JalYt, you not have the TokKul.", "You come back when you are serious.").also { stage = END_DIALOGUE } }
+            25 -> if (jadPractice) {
+                npc(Chathead.CHILD_FRIENDLY, "TzTok-Jad is waiting for you.", "Do not make TzTok-Jad wait long.").also { stage = END_DIALOGUE }
+            } else if (!jadPracticeSettings) {
+                npc(Chathead.CHILD_GUILTY, "You must do the training properly.").also { stage = END_DIALOGUE }
+            } else if (!removeItem(player, Item(Items.TOKKUL_6529, 8000))) {
+                npc(Chathead.CHILD_FRIENDLY, "JalYt, you not have the TokKul.", "You come back when you are serious.").also { stage = END_DIALOGUE }
             } else {
+                setAttribute(player, "/save:fc_practice_jad", true)
                 player(Chathead.HALF_GUILTY, "That's fair, here's 8000 TokKul.").also { stage = 28 }
             }
             26 -> npc(Chathead.CHILD_FRIENDLY, "JalYt-Mor, you the old and tired one.", "You the one not want to do proper training.").also { stage = END_DIALOGUE }
             27 -> npc(Chathead.CHILD_FRIENDLY, "TzTok-Jad is waiting for you.", "Do not make TzTok-Jad wait long.").also { stage = END_DIALOGUE }
             28 -> {
-                end()
                 npc(Chathead.CHILD_FRIENDLY, "Okay JalYt. Enter cave when you are prepared.", "You find TzTok-Jad waiting for JalYt challenger.")
-                setAttribute(player, "fc_practice_jad", true)
+                stage = END_DIALOGUE
             }
         }
         return true

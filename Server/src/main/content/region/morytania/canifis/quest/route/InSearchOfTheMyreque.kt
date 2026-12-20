@@ -9,7 +9,7 @@ import shared.consts.Items
 import shared.consts.Vars
 
 class InSearchOfTheMyreque :
-    Quest(Quests.IN_SEARCH_OF_THE_MYREQUE, Vars.VARP_QUEST_IN_SEARCH_OF_MYREQUE_PROGRESS_387, 0, 1, 101) {
+    Quest(Quests.IN_SEARCH_OF_THE_MYREQUE, Vars.VARP_QUEST_IN_SEARCH_OF_MYREQUE_PROGRESS_387, 0, 5, 105) {
     override fun drawJournal(
         player: Player,
         stage: Int,

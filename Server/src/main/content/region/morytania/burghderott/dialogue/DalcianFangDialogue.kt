@@ -1,13 +1,12 @@
 package content.region.morytania.burghderott.dialogue
 
-import core.api.openInterface
+import core.api.sendMessage
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
-import shared.consts.Components
 import shared.consts.NPCs
 
 /**
@@ -37,15 +36,11 @@ class DalcianFangDialogue(player: Player? = null) : Dialogue(player) {
             4 -> npcl(Chathead.HALF_GUILTY, "I'm hoping to get back to civilisation and see what the lands of Misthalin look like.").also { stage = END_DIALOGUE }
             5 -> npcl(Chathead.HALF_GUILTY, "Let's just say that I'm somewhat experienced and I'm happy to take on my fair share of bad guys. You don't need to worry about that.").also { stage = END_DIALOGUE }
             6 -> if (!player.familiarManager.hasFamiliar()) {
-                npcl(Chathead.HALF_GUILTY, "Oh really? That would be great! I'll give you a small reward once we reach our destination.").also { stage++ }
+                end()
+                sendMessage(player, "Burgh de Rott Ramble is currently unavailable.")
             } else {
-                end()
                 npcl(Chathead.HALF_GUILTY, "Hmmm, it seems that you have a follower. I think it may get lost on this journey if it's left to wander on its own. Let's leave when your follower is safe.")
-            }
-            7 -> npcl(Chathead.HALF_ASKING, "Ok, which route should we take?").also { stage++ }
-            8 -> {
-                end()
-                openInterface(player, Components.TEMPLETREK_MAP_329)
+                stage = END_DIALOGUE
             }
         }
         return true

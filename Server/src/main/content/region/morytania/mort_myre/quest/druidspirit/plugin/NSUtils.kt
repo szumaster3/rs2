@@ -1,5 +1,6 @@
 package content.region.morytania.mort_myre.quest.druidspirit.plugin
 
+import content.data.Quests
 import content.region.morytania.mort_myre.npc.GhastNPC
 import core.api.*
 import core.game.interaction.QueueStrength
@@ -9,6 +10,7 @@ import core.game.world.map.RegionManager
 import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
 import shared.consts.Items
+import shared.consts.NPCs
 import shared.consts.Sounds
 
 object NSUtils {
@@ -29,6 +31,7 @@ object NSUtils {
     fun getGhastKC(player: Player): Int = getAttribute(player, "ns:ghasts_killed", 0)
 
     fun incrementGhastKC(player: Player) {
+        if (getQuestStage(player, Quests.NATURE_SPIRIT.questName) != 75 || getGhastKC(player) >= 3) return
         setAttribute(player, "/save:ns:ghasts_killed", getGhastKC(player) + 1)
         if (getGhastKC(player) == 3) {
             sendMessage(player, "That's all three Ghasts!")
@@ -39,13 +42,16 @@ object NSUtils {
         player: Player,
         attacker: GhastNPC,
     ): Boolean {
+        if (attacker.id != NPCs.GHAST_INVIS_1052 || !attacker.isActive) return false
+        if (getAttribute(attacker, "ns:pouchPendingUntil", 0) > getWorldTicks()) return true
         var shouldAddEmptyPouch = false
         val pouchAmt = amountInInventory(player, Items.DRUID_POUCH_2958)
         if (pouchAmt == 1) shouldAddEmptyPouch = true
         if (pouchAmt > 0 && removeItem(player, Items.DRUID_POUCH_2958, Container.INVENTORY)) {
             if (shouldAddEmptyPouch) {
-                addItem(player, Items.DRUID_POUCH_2957)
+                addItemOrDrop(player, Items.DRUID_POUCH_2957)
             }
+            setAttribute(attacker, "ns:pouchPendingUntil", getWorldTicks() + 6)
             spawnProjectile(player, attacker, 268)
             queueScript(player, 3, QueueStrength.NORMAL) { stage ->
                 when (stage) {
@@ -55,7 +61,8 @@ object NSUtils {
                         return@queueScript delayScript(player, 1)
                     }
                     1 -> {
-                        attacker.transform(attacker.id + 1)
+                        if (!attacker.isActive || attacker.id != NPCs.GHAST_INVIS_1052) return@queueScript stopExecuting(player)
+                        attacker.transform(NPCs.GHAST_VIS_1053)
                         playAudio(player, 1490)
                         attacker.attack(player)
                         attacker.setAttribute("woke", getWorldTicks())
@@ -72,6 +79,7 @@ object NSUtils {
     fun cleanupAttributes(player: Player) {
         removeAttribute(player, "ns:fungus_placed")
         removeAttribute(player, "ns:card_placed")
+        removeAttribute(player, "ns:ghasts_killed")
     }
 
     @JvmStatic

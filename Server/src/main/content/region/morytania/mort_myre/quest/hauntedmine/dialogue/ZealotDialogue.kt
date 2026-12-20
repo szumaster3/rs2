@@ -4,6 +4,7 @@ import core.game.dialogue.Dialogue
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
+import core.tools.END_DIALOGUE
 import shared.consts.NPCs
 
 @Initializable
@@ -17,7 +18,7 @@ class ZealotDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(componentID: Int, buttonID: Int): Boolean {
         npc("State thy allegiance stranger.")
-        end()
+        stage = END_DIALOGUE
         return true
     }
 

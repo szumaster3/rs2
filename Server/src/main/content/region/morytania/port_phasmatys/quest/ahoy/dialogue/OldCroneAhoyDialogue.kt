@@ -34,15 +34,18 @@ class OldCroneAhoyDialogue : DialogueFile() {
         val wearing = inEquipment(p, Items.GHOSTSPEAK_AMULET_552)
         if (!wearing && !inInventory(p, Items.GHOSTSPEAK_AMULET_552)) return false
 
-        if (consumeItems) {
-            removeItem(p, Items.MYSTICAL_ROBES_4247)
-            removeItem(p, Items.BOOK_OF_HARICANTO_4248)
-            removeItem(p, Items.TRANSLATION_MANUAL_4249)
-        }
-        if (wearing) {
+        val removedAmulet = if (wearing) {
             removeItem(p, Item(Items.GHOSTSPEAK_AMULET_552, 1), Container.EQUIPMENT)
         } else {
             removeItem(p, Items.GHOSTSPEAK_AMULET_552)
+        }
+        if (!removedAmulet) return false
+        if (consumeItems) {
+            val ingredients = arrayOf(Item(Items.MYSTICAL_ROBES_4247), Item(Items.BOOK_OF_HARICANTO_4248), Item(Items.TRANSLATION_MANUAL_4249))
+            if (!p.inventory.containsItems(*ingredients) || !p.inventory.remove(*ingredients)) {
+                addItemOrDrop(p, Items.GHOSTSPEAK_AMULET_552)
+                return false
+            }
         }
         addItemOrDrop(p, Items.GHOSTSPEAK_AMULET_4250, 1)
         GhostsAhoyUtils.advanceQuest(p, 80)
@@ -112,8 +115,12 @@ class OldCroneAhoyDialogue : DialogueFile() {
             }
 
             // ---- enlightenment ----
-            1 -> sendDialogue(p, "As the old woman drinks the cup of milky tea, enlightenment glows from within her eyes.").also {
-                removeItem(p, Items.CUP_OF_TEA_4246)
+            1 -> {
+                if (!removeItem(p, Items.CUP_OF_TEA_4246)) {
+                    end()
+                    return
+                }
+                sendDialogue(p, "As the old woman drinks the cup of milky tea, enlightenment glows from within her eyes.")
                 if (hasAnItem(p, Items.PORCELAIN_CUP_4244).container == null) {
                     addItemOrDrop(p, Items.PORCELAIN_CUP_4244)
                 }

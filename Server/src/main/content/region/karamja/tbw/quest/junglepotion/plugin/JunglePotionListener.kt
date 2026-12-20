@@ -122,22 +122,24 @@ class JunglePotionListener : InteractionListener {
         val animation = Animation.create(herb.animationId)
 
         queueScript(player, 0, QueueStrength.WEAK) {
+            if (!scenery.isActive || getQuestStage(player, Quests.JUNGLE_POTION.questName) < herb.stage) {
+                return@queueScript stopExecuting(player)
+            }
             if (!clockReady(player, Clocks.SKILLING)) return@queueScript false
 
             if (freeSlots(player) < 1) {
                 sendMessage(player, "You don't have enough inventory space.")
-                return@queueScript false
+                return@queueScript stopExecuting(player)
             }
 
             player.animate(animation)
             sendMessage(player, "You search the area...")
 
             if (RandomFunction.random(herb.successChance) == 1) {
-                if (scenery.isActive) {
-                    replaceScenery(scenery.asScenery(), scenery.id + 1, 80)
+                if (addItem(player, herb.herbId)) {
+                    replaceScenery(scenery, scenery.id + 1, 80)
+                    sendItemDialogue(player, herb.herbId, "You find a grimy herb.")
                 }
-                addItem(player, herb.herbId)
-                sendItemDialogue(player, herb.herbId, "You find a grimy herb.")
                 return@queueScript stopExecuting(player)
             }
 

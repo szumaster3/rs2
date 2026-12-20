@@ -197,6 +197,7 @@ class GhostsAhoy : Quest(Quests.GHOSTS_AHOY) {
     }
 
     override fun finish(player: Player) {
+        if (isCompleted(player)) return
         super.finish(player)
         var ln = 10
         sendItemZoomOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.ECTOPHIAL_4251, 230)

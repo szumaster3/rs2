@@ -22,7 +22,7 @@ class TarnsLairPlugin : MapArea, InteractionListener {
 
     //override fun entityStep(entity: Entity, location: Location, lastLocation: Location) {
     //    val player = entity as? Player ?: return
-    //    val trap = FloorTrap.getFromCoords(location.x, location.y) ?: return
+    //    val trap = FloorTrap.getFromLocation(location) ?: return
     //    if (location != trap.location) return
     //    stopWalk(player)
     //    animateScenery(Scenery(trap.trap.id, trap.trap.location), 5631)

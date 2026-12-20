@@ -32,7 +32,7 @@ class AfflictedDialogue(player: Player? = null) : Dialogue(player) {
     )
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         forceChat.shuffle()
         npc(
             Chathead.ASKING,
@@ -48,5 +48,5 @@ class AfflictedDialogue(player: Player? = null) : Dialogue(player) {
     ): Boolean = true
 
     override fun getIds(): IntArray =
-        intArrayOf(NPCs.MORT_AFFLICTED_MAN_1257, NPCs.MORT_AFFLICTED_WOMAN_1258, NPCs.MORT_AFFLICTED_MAN2_1261, NPCs.MORT_AFFLICTED_WOMAN2_1262)
+        intArrayOf(1251, 1253, NPCs.MORT_AFFLICTED_MAN_1257, NPCs.MORT_AFFLICTED_WOMAN_1258, NPCs.MORT_AFFLICTED_MAN2_1261, NPCs.MORT_AFFLICTED_WOMAN2_1262)
 }

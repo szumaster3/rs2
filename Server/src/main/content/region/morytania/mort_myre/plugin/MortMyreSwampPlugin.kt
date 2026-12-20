@@ -10,8 +10,6 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.link.warning.WarningManager
 import core.game.node.entity.player.link.warning.WarningType
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
 import shared.consts.NPCs
 import shared.consts.Scenery
 
@@ -32,10 +30,7 @@ class MortMyreSwampPlugin : InteractionListener {
             if (player.location.y == 3457) {
                 DoorActionHandler.handleAutowalkDoor(player, scenery)
 
-                GlobalScope.launch {
-                    findLocalNPC(player, NPCs.ULIZIUS_1054)
-                        ?.sendChat("Oh my! You're still alive!", 2)
-                }
+                findLocalNPC(player, NPCs.ULIZIUS_1054)?.sendChat("Oh my! You're still alive!", 2)
 
                 return@on true
             }

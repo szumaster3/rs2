@@ -2,6 +2,7 @@ package content.region.morytania.port_phasmatys.plugin
 
 import content.global.skill.prayer.Bones
 import content.global.skill.prayer.Bones.Companion.forBoneMeal
+import content.region.morytania.port_phasmatys.quest.ahoy.plugin.GhostsAhoyUtils.hasGhostspeak
 import core.api.*
 import core.game.global.action.ClimbActionHandler
 import core.game.global.action.EquipHandler
@@ -49,7 +50,7 @@ class PhasmatysPlugin : MapZone("Port phasmatys", true), Plugin<Any?> {
 
                 val nameLower = target.name.lowercase()
                 if ((nameLower.contains("ghost") || target.name.equals("velorina", ignoreCase = true) || target.name.contains("husband")) &&
-                    !inEquipment(player, Items.GHOSTSPEAK_AMULET_552)
+                    !hasGhostspeak(player)
                 ) {
                     player.dialogueInterpreter.open(target.id, target)
                     return true
@@ -149,12 +150,13 @@ class PhasmatysPlugin : MapZone("Port phasmatys", true), Plugin<Any?> {
             return
         }
 
-        if (removeItem(player, Item(bone.bonemealId!!)) && removeItem(player, Item(Items.BUCKET_OF_SLIME_4286, 1))) {
+        val ingredients = arrayOf(Item(bone.bonemealId!!), Item(Items.BUCKET_OF_SLIME_4286, 1))
+        if (player.inventory.containsItems(*ingredients) && player.inventory.remove(*ingredients)) {
             lock(player, 1)
             animate(player, Animations.AHOY_PRAYER_1651)
             playAudio(player, Sounds.PRAYER_BOOST_2671)
-            addItem(player, Items.BUCKET_1925)
-            addItem(player, Items.EMPTY_POT_1931)
+            addItemOrDrop(player, Items.BUCKET_1925)
+            addItemOrDrop(player, Items.EMPTY_POT_1931)
             rewardXP(player, Skills.PRAYER, bone.experience * 4)
             sendMessage(player, "You put some ectoplasm and bonemeal into the Ectofuntus, and worship it.")
             player.getSavedData().globalData.setEctoCharges(player.getSavedData().globalData.getEctoCharges() + 1)

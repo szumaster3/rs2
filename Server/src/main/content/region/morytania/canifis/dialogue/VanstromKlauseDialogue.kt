@@ -10,6 +10,7 @@ import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
+import shared.consts.NPCs
 
 /**
  * Represents the Vanstrom Klause dialogue.
@@ -30,7 +31,7 @@ class VanstromKlauseDialogue(player: Player? = null) : Dialogue(player) {
             1 -> npcl(Chathead.HALF_GUILTY, "Quite well my self.").also { stage++ }
             2 -> {
                 when {
-                    getQuestStage(player, Quests.IN_SEARCH_OF_THE_MYREQUE.questName) > 1 -> {
+                    getQuestStage(player, Quests.IN_SEARCH_OF_THE_MYREQUE.questName) in 1..2 -> {
                         openDialogue(player, VanstromKlauseQuestDialogue(), npc)
                     }
                     else -> end()
@@ -42,5 +43,5 @@ class VanstromKlauseDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun newInstance(player: Player?): Dialogue = VanstromKlauseDialogue(player)
 
-    override fun getIds(): IntArray = intArrayOf(2020)
+    override fun getIds(): IntArray = intArrayOf(2020, NPCs.ROUTE_VANSTROM_KLAUSE_SITTING_1577)
 }

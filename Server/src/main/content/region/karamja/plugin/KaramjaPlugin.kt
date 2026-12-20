@@ -25,8 +25,12 @@ class KaramjaPlugin : InteractionListener {
 
     companion object {
         private val PINEAPPLE_PLANT = intArrayOf(Scenery.PINEAPPLE_PLANT_1408, Scenery.PINEAPPLE_PLANT_1409, Scenery.PINEAPPLE_PLANT_1410, Scenery.PINEAPPLE_PLANT_1411, Scenery.PINEAPPLE_PLANT_1412, Scenery.PINEAPPLE_PLANT_1413)
-        private val CUSTOM_OFFICERS = intArrayOf(NPCs.CUSTOMS_OFFICER_380, NPCs.CAPTAIN_BARNABY_381)
         private val JUNGLE_BUSH = intArrayOf(Scenery.JUNGLE_BUSH_2892, Scenery.JUNGLE_BUSH_2893)
+
+        fun canTradeWithTiadeche(player: Player): Boolean =
+            isQuestComplete(player, Quests.TAI_BWO_WANNAI_TRIO.questName) ||
+                (getQuestStage(player, Quests.TAI_BWO_WANNAI_TRIO.questName) == 0 &&
+                    hasRequirement(player, Quests.TAI_BWO_WANNAI_TRIO.questName, false))
     }
 
     override fun defineListeners() {
@@ -56,7 +60,7 @@ class KaramjaPlugin : InteractionListener {
          *  after completing Pirate's Treasure quest.
          */
 
-        on(CUSTOM_OFFICERS, IntType.NPC, "pay-fare") { player, node ->
+        on(NPCs.CUSTOMS_OFFICER_380, IntType.NPC, "pay-fare") { player, node ->
             if (!isQuestComplete(player, Quests.PIRATES_TREASURE.questName)) {
                 openDialogue(player, node.asNpc().id, node)
                 sendMessage(player, "You may only use the Pay-fare option after completing Pirate's Treasure.")
@@ -92,6 +96,7 @@ class KaramjaPlugin : InteractionListener {
          */
 
         on(PINEAPPLE_PLANT, IntType.SCENERY, "pick") { player, node ->
+            if (!node.isActive) return@on true
             if (!hasSpaceFor(player, Item(Items.PINEAPPLE_2114))) {
                 sendMessage(player, "You don't have enough space in your inventory.")
                 return@on true
@@ -123,19 +128,24 @@ class KaramjaPlugin : InteractionListener {
          * Handles shaking leafy palm trees to drop palm leaves onto the ground.
          */
 
-        on(Scenery.LEAFY_PALM_TREE_2975, IntType.SCENERY, "Shake") { player, node ->
+        on(Scenery.LEAFY_PALM_TREE_2975, IntType.SCENERY, "shake") { player, node ->
+            if (getDynLevel(player, Skills.WOODCUTTING) < 15) {
+                sendMessage(player, "You need a Woodcutting level of at least 15 to shake this tree.")
+                return@on true
+            }
             queueScript(player, 0, QueueStrength.WEAK) { stage: Int ->
+                if (!node.isActive) return@queueScript stopExecuting(player)
                 when (stage) {
                     0 -> {
                         lock(player, 2)
                         face(player, node)
                         animate(player, Animations.GARDEN_STATUE_PUSH_2572)
                         sendMessage(player, "You give the tree a good shake.")
-                        replaceScenery(node.asScenery(), Scenery.LEAFY_PALM_TREE_2976, 60)
                         return@queueScript delayScript(player, 2)
                     }
 
                     1 -> {
+                        replaceScenery(node.asScenery(), Scenery.LEAFY_PALM_TREE_2976, 60)
                         produceGroundItem(player, Items.PALM_LEAF_2339, 1, getPathableRandomLocalCoordinate(player, 1, node.location))
                         sendMessage(player, "A palm leaf falls to the ground.")
                         return@queueScript stopExecuting(player)
@@ -153,32 +163,38 @@ class KaramjaPlugin : InteractionListener {
          */
 
         onUseWith(IntType.NPC, Items.PURE_ESSENCE_7937, NPCs.JIMINUA_560) { player, used, _ ->
-            assert(used.id == Items.PURE_ESSENCE_7937)
-            val ess: Int = amountInInventory(player, Items.PURE_ESSENCE_7937)
-            val coins: Int = amountInInventory(player, Items.COINS_995)
+            val notes = used.asItem()
+            if (!isInInventorySlot(player, notes)) return@onUseWith true
+            val ess = notes.amount
+            val coins = amountInInventory(player, Items.COINS_995)
             val freeSpace = freeSlots(player)
 
             when {
                 ess == 0 -> {
                     sendNPCDialogue(player, NPCs.JIMINUA_560, "You don't have any essence for me to un-note.", Chathead.HALF_GUILTY)
-                    return@onUseWith false
-                }
-
-                freeSpace == 0 -> {
-                    sendNPCDialogue(player, NPCs.JIMINUA_560, "You don't have any free space.", Chathead.HALF_GUILTY)
-                    return@onUseWith false
+                    return@onUseWith true
                 }
 
                 coins <= 1 -> {
                     sendNPCDialogue(player, NPCs.JIMINUA_560, "I charge 2 gold coins to un-note each pure essence.", Chathead.HALF_GUILTY)
-                    return@onUseWith false
+                    return@onUseWith true
                 }
 
                 else -> {
-                    val unnote = minOf(freeSpace.toDouble(), ess.toDouble(), (coins / 2).toDouble()).toInt()
-                    removeItem(player, Item(Items.PURE_ESSENCE_7937, unnote))
-                    removeItem(player, (Item(Items.COINS_995, 2 * unnote)))
-                    addItem(player, Items.PURE_ESSENCE_7936, unnote)
+                    val unnote = (minOf(ess, coins / 2, freeSpace + 2) downTo 1).firstOrNull { amount ->
+                        val releasedSlots = (if (amount == ess) 1 else 0) + (if (amount * 2 == coins) 1 else 0)
+                        amount <= freeSpace + releasedSlots
+                    }
+                    if (unnote == null) {
+                        sendNPCDialogue(player, NPCs.JIMINUA_560, "You don't have any free space.", Chathead.HALF_GUILTY)
+                        return@onUseWith true
+                    }
+                    if (!removeItemFromSlot(player, notes, unnote)) return@onUseWith true
+                    if (!removeItem(player, Item(Items.COINS_995, 2 * unnote))) {
+                        addItemOrDrop(player, Items.PURE_ESSENCE_7937, unnote)
+                        return@onUseWith true
+                    }
+                    addItemOrDrop(player, Items.PURE_ESSENCE_7936, unnote)
                     sendMessage(player, "You hand Jiminua some notes and coins, and she hands you back pure essence.")
                 }
             }
@@ -191,13 +207,17 @@ class KaramjaPlugin : InteractionListener {
          */
 
         on(NPCs.TBWT_TIADECHE_FINAL_1164, IntType.NPC, "trade") { player, _ ->
-            if (!hasRequirement(player, Quests.TAI_BWO_WANNAI_TRIO.questName)) return@on false
+            if (!canTradeWithTiadeche(player)) {
+                sendMessage(player, "Tiadeche is not ready to trade with you yet.")
+                return@on true
+            }
             openNpcShop(player, NPCs.TBWT_TIADECHE_FINAL_1164)
             return@on true
         }
     }
 
     private fun handleChopBush(player: Player, bush: Node, state: Int): Boolean {
+        if (!bush.isActive) return clearScripts(player)
         val machete = SkillingTool.getMachete(player)
             ?: return fail(player, "You need a machete to cut your way through this dense jungle bush.")
 
@@ -226,13 +246,17 @@ class KaramjaPlugin : InteractionListener {
             return delayScript(player, 2)
         }
 
-        replaceScenery(bush.asScenery(), Scenery.SLASHED_BUSH_2895, 20)
+        replaceScenery(bush.asScenery(), jungleBushNode.emptyId, 20)
         produceGroundItem(player, Items.LOGS_1511, 1, bush.location)
         rewardXP(player, Skills.WOODCUTTING, 100.0)
         resetAnimator(player)
 
-        val offset = if (player.location.y > bush.location.y) -1 else 1
-        val target = bush.location.transform(0, offset, 0)
+        val target = if (player.location.y == bush.location.y) {
+            bush.location.transform(if (player.location.x > bush.location.x) -1 else 1, 0, 0)
+        } else {
+            bush.location.transform(0, if (player.location.y > bush.location.y) -1 else 1, 0)
+        }
+        if (!canReach(player, target)) return clearScripts(player)
 
         forceMove(
             player,

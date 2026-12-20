@@ -1,13 +1,8 @@
 package content.region.morytania.mort_myre.quest.hauntedmine.plugin
 
-import content.data.Quests
-
-import core.api.openInterface
-import core.api.removeItem
 import core.api.sendMessage
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
-import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery
@@ -44,15 +39,13 @@ class HauntedMinePlugin : InteractionListener {
             return@on true
         }
 
-        onUseWith(IntType.SCENERY, Items.GLOWING_FUNGUS_4075, Scenery.MINE_CART_4974) { player, used, _ ->
-            if (removeItem(player, used.asItem())) {
-                sendMessage(player, "You place the glowing fungus in the mine cart.")
-            }
+        onUseWith(IntType.SCENERY, Items.GLOWING_FUNGUS_4075, Scenery.MINE_CART_4974) { player, _, _ ->
+            sendMessage(player, "The mine cart mechanism is currently unavailable.")
             return@onUseWith true
         }
 
         on(Scenery.POINTS_SETTINGS_4949, IntType.SCENERY, "check") { player, _ ->
-            openInterface(player, Components.HAUNTEDMINE_CONTROLS_144)
+            sendMessage(player, "The mine cart controls are currently unavailable.")
             return@on true
         }
     }

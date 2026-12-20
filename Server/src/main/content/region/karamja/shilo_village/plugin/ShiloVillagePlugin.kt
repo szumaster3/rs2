@@ -4,6 +4,7 @@ import content.data.Quests
 
 import content.region.karamja.diary.KaramjaAchievementDiary
 import core.api.*
+import core.game.component.Component
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -12,6 +13,7 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.item.Item
 import core.game.world.map.Location
+import core.game.world.update.flag.context.Animation
 import shared.consts.*
 
 class ShiloVillagePlugin : InteractionListener {
@@ -23,8 +25,9 @@ class ShiloVillagePlugin : InteractionListener {
          */
 
         on(NOTES, IntType.ITEM, "drop") { player, node ->
-            removeItem(player, node.asItem())
-            sendMessage(player, "As you drop the delicate scrolls onto the floor, they disintegrate immediately.")
+            if (removeItemFromSlot(player, node.asItem())) {
+                sendMessage(player, "As you drop the delicate scrolls onto the floor, they disintegrate immediately.")
+            }
             return@on true
         }
 
@@ -50,9 +53,11 @@ class ShiloVillagePlugin : InteractionListener {
          */
 
         on(Scenery.BROKEN_CART_2216, IntType.SCENERY, "look-at") { player, _ ->
-            if (!hasRequirement(player, Quests.SHILO_VILLAGE.questName)) return@on false
-
             val playerX = player.location.x
+            if (playerX > 2878 && !canVisit(player)) {
+                sendMessage(player, "You cannot enter Shilo Village yet.")
+                return@on true
+            }
             val location = if (playerX > 2878) Location(2876, 2952) else Location(2880, 2952)
 
             lock(player, 1)
@@ -75,39 +80,35 @@ class ShiloVillagePlugin : InteractionListener {
          */
 
         on(Scenery.TRAVEL_CART_2230, IntType.SCENERY, "pay-fare") { player, _ ->
-            if (!hasRequirement(player, Quests.SHILO_VILLAGE.questName)) return@on false
             quickTravel(player, NPCs.HAJEDY_510)
             return@on true
         }
 
         on(Scenery.TRAVEL_CART_2230, IntType.SCENERY, "board") { player, _ ->
-            val npc = findNPC(NPCs.HAJEDY_510)
-            openDialogue(player, NPCs.HAJEDY_510)
-            face(player, npc!!, 3)
+            val npc = findLocalNPC(player, NPCs.HAJEDY_510) ?: return@on true
+            openDialogue(player, NPCs.HAJEDY_510, npc)
+            face(player, npc, 3)
             return@on true
         }
 
         on(NPCs.HAJEDY_510, IntType.NPC, "pay-fare") { player, _ ->
-            if (!hasRequirement(player, Quests.SHILO_VILLAGE.questName)) return@on false
             quickTravel(player, NPCs.HAJEDY_510)
             return@on true
         }
 
         on(Scenery.TRAVEL_CART_2265, IntType.SCENERY, "pay-fare") { player, _ ->
-            if (!hasRequirement(player, Quests.SHILO_VILLAGE.questName)) return@on false
             quickTravel(player, NPCs.VIGROY_511)
             return@on true
         }
 
         on(Scenery.TRAVEL_CART_2265, IntType.SCENERY, "board") { player, _ ->
-            val npc = findNPC(NPCs.VIGROY_511)
-            openDialogue(player, NPCs.VIGROY_511)
-            face(player, npc!!, 3)
+            val npc = findLocalNPC(player, NPCs.VIGROY_511) ?: return@on true
+            openDialogue(player, NPCs.VIGROY_511, npc)
+            face(player, npc, 3)
             return@on true
         }
 
         on(NPCs.VIGROY_511, IntType.NPC, "pay-fare") { player, npc ->
-            if (!hasRequirement(player, Quests.SHILO_VILLAGE.questName)) return@on false
             quickTravel(player, npc.id)
             return@on true
         }
@@ -117,9 +118,10 @@ class ShiloVillagePlugin : InteractionListener {
          */
 
         on(WOODEN_GATE, IntType.SCENERY, "open") { player, node ->
-            val nextDoorId = if (player.location.y == 2952) node.id - 1 else node.id + 1
-            DoorActionHandler.autowalkFence(player, node.asScenery(), node.id, nextDoorId)
-            if (player.location.x == 2867) sendMessage(player, "You make your way out of Shilo Village.")
+            val otherDoorId = if (node.id == WOODEN_GATE[0]) WOODEN_GATE[1] else WOODEN_GATE[0]
+            if (DoorActionHandler.autowalkFence(player, node.asScenery(), node.id, otherDoorId) && player.location.x == 2867) {
+                sendMessage(player, "You make your way out of Shilo Village.")
+            }
             return@on true
         }
 
@@ -142,6 +144,12 @@ class ShiloVillagePlugin : InteractionListener {
         private val WOODEN_GATE = intArrayOf(Scenery.WOODEN_GATE_2261, Scenery.WOODEN_GATE_2262)
         private val METAL_GATE = intArrayOf(Scenery.METAL_GATE_2259, Scenery.METAL_GATE_2260)
 
+        // The Shilo Village quest is not implemented yet; retain the existing prerequisite access.
+        fun canVisit(player: Player): Boolean =
+            isQuestComplete(player, Quests.SHILO_VILLAGE.questName) ||
+                (getQuestStage(player, Quests.SHILO_VILLAGE.questName) == 0 &&
+                    hasRequirement(player, Quests.SHILO_VILLAGE.questName, false))
+
         /**
          * Handles quick travel between shilo village and brimhaven.
          *
@@ -150,7 +158,10 @@ class ShiloVillagePlugin : InteractionListener {
          */
         @JvmStatic
         fun quickTravel(player: Player, npc: Int) {
-            if (!hasRequirement(player, Quests.SHILO_VILLAGE.questName)) return
+            if (!canVisit(player)) {
+                sendMessage(player, "The cart service to Shilo Village is unavailable.")
+                return
+            }
             val isShilo = npc == NPCs.HAJEDY_510
             val npcName = getNPCName(npc)
 
@@ -159,25 +170,46 @@ class ShiloVillagePlugin : InteractionListener {
                 return
             }
 
-            if(!removeItem(player, Item(Items.COINS_995, 10))) return
-
+            val origin = player.location
             closeDialogue(player)
-            lock(player, 6)
-            sendDialogueLines(player, "You pay the fare and hand 10 gold coins to $npcName.")
+            sendDialogueLines(player, "The fare for the journey with $npcName is 10 gold coins.")
             addDialogueAction(player) { _, _ ->
-                openOverlay(player, Components.FADE_TO_BLACK_120)
-                queueScript(player, 5, QueueStrength.SOFT) {
+                if (!player.isPlaying || player.location != origin || player.isTeleporting || !canVisit(player)) return@addDialogueAction
+                lock(player, 8)
+                val fade = Component(Components.FADE_TO_BLACK_120)
+                player.interfaceManager.openOverlay(fade)
+                val cleanup = {
+                    if (player.interfaceManager.overlay === fade) closeOverlay(player)
+                    Unit
+                }
+                val script = queueScript(player, 5, QueueStrength.SOFT, false, cleanup) {
+                    if (!player.isPlaying || player.location != origin || player.isTeleporting || !canVisit(player)) {
+                        return@queueScript stopExecuting(player)
+                    }
+                    if (!removeItem(player, Item(Items.COINS_995, 10))) {
+                        sendMessage(player, "You don't have enough coins.")
+                        return@queueScript stopExecuting(player)
+                    }
                     val destination = if (isShilo) Location.create(2834, 2951, 0) else Location.create(2780, 3212, 0)
                     teleport(player, destination)
-                    closeOverlay(player)
-                    openOverlay(player, Components.FADE_FROM_BLACK_170)
+                    cleanup()
+                    val arrivalFade = Component(Components.FADE_FROM_BLACK_170)
+                    player.interfaceManager.openOverlay(arrivalFade)
+                    val fadeAnimation = when (getVarbit(player, 278)) {
+                        0 -> 1378
+                        1 -> 2115
+                        else -> 2117
+                    }
+                    runTask(player, animationDuration(Animation(fadeAnimation)) + 1) {
+                        if (player.interfaceManager.overlay === arrivalFade) closeOverlay(player)
+                    }
                     sendDialogueLines(player, "You feel tired from the journey, but at least you didn't have to walk", "all that distance.")
                     if(isShilo){
                         finishDiaryTask(player, DiaryType.KARAMJA, 1, KaramjaAchievementDiary.Companion.MediumTasks.USE_VIGROY_HAJEDY_CARTS)
                     }
                     return@queueScript stopExecuting(player)
                 }
-                return@addDialogueAction
+                if (script == null) cleanup()
             }
         }
     }

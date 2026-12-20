@@ -56,14 +56,13 @@ class BoneGrinderPlugin : InteractionListener {
             return@on true
         }
         on(Scenery.BIN_11164, IntType.SCENERY, "empty") { player, _ -> handleEmpty(player) }
-        onUseWith(IntType.SCENERY, Scenery.HOPPER_11162, *boneIDs) { player, _, _ -> handleFill(player)
+        onUseWith(IntType.SCENERY, boneIDs, Scenery.HOPPER_11162) { player, used, _ ->
+            handleFill(player, bones.firstOrNull { it.itemId == used.id })
             return@onUseWith true
         }
     }
 
-    fun handleFill(player: Player): Boolean {
-        val bone = getBone(player)
-
+    fun handleFill(player: Player, bone: Bones? = getBone(player)): Boolean {
         if (bone?.bonemealId == null) {
             handleInvalidBone(player)
             return true
@@ -116,9 +115,7 @@ class BoneGrinderPlugin : InteractionListener {
             return true
         }
 
-        val bone = Bones.values()[boneType]
-
-        removeAttributes(player, BONE_HOPPER_KEY, BONE_BIN_KEY, LOADED_BONE_KEY)
+        val bone = bones.getOrNull(boneType) ?: return true
         lock(player, SCOOP_ANIM.duration + 1)
 
         player.pulseManager.run(createEmptyPulse(player, bone), PulseType.CUSTOM_1)
@@ -150,8 +147,11 @@ class BoneGrinderPlugin : InteractionListener {
                 }
 
                 FILL_ANIM.duration -> {
+                    if (!player.isActive || player.session?.isActive != true ||
+                        getAttribute(player, BONE_HOPPER_KEY, false) || getAttribute(player, BONE_BIN_KEY, false) ||
+                        !removeItem(player, Item(bone.itemId), Container.INVENTORY)
+                    ) return true
                     sendMessage(player, "You fill the hopper with bones.")
-                    removeItem(player, Item(bone.itemId), Container.INVENTORY)
                     setAttribute(player, LOADED_BONE_KEY, bone.ordinal)
                     setAttribute(player, BONE_HOPPER_KEY, true)
                     true
@@ -177,6 +177,7 @@ class BoneGrinderPlugin : InteractionListener {
                 }
 
                 WIND_ANIM.duration -> {
+                    if (!getAttribute(player, BONE_HOPPER_KEY, false) || getAttribute(player, BONE_BIN_KEY, false)) return true
                     sendMessage(player, "Some crushed bones pour into the bin.")
                     setAttribute(player, BONE_HOPPER_KEY, false)
                     setAttribute(player, BONE_BIN_KEY, true)
@@ -201,8 +202,11 @@ class BoneGrinderPlugin : InteractionListener {
                 }
 
                 SCOOP_ANIM.duration -> {
-                    if (removeItem(player, Item(Items.EMPTY_POT_1931), Container.INVENTORY)) {
-                        addItem(player, bone.bonemealId!!)
+                    if (getAttribute(player, BONE_BIN_KEY, false) && getAttribute(player, LOADED_BONE_KEY, -1) == bone.ordinal &&
+                        removeItem(player, Item(Items.EMPTY_POT_1931), Container.INVENTORY)
+                    ) {
+                        removeAttributes(player, BONE_HOPPER_KEY, BONE_BIN_KEY, LOADED_BONE_KEY)
+                        addItemOrDrop(player, bone.bonemealId!!)
                     }
                     true
                 }
@@ -224,6 +228,7 @@ class BoneGrinderPlugin : InteractionListener {
                     }
 
                     1 -> {
+                        if (!getAttribute(player, BONE_HOPPER_KEY, false)) return true
                         move(player, 3659, 3524)
                         delay = 2
                     }
@@ -234,6 +239,7 @@ class BoneGrinderPlugin : InteractionListener {
                     }
 
                     3 -> {
+                        if (!getAttribute(player, BONE_BIN_KEY, false)) return true
                         move(player, 3658, 3524)
                         delay = 2
                     }
@@ -244,6 +250,7 @@ class BoneGrinderPlugin : InteractionListener {
                     }
 
                     5 -> {
+                        if (getAttribute(player, BONE_BIN_KEY, false)) return true
                         move(player, 3660, 3524)
                         delay = 4
                     }

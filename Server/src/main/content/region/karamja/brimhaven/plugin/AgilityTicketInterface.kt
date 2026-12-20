@@ -30,8 +30,8 @@ class AgilityTicketInterface : InterfaceListener {
         28 to RewardData(tickets = 1000, experience = 320000.0),
         8 to RewardData(tickets = 3, reward = Item(CLEAN_TOADFLAX)),
         9 to RewardData(tickets = 10, reward = Item(SNAPDRAGON)),
-        10 to RewardData(tickets = 800, reward = Item(PIRATE_HOOK)),
-        13 to RewardData(tickets = 5, reward = Item(CLEAN_WERGALI)),
+        10 to RewardData(tickets = 5, reward = Item(CLEAN_WERGALI)),
+        13 to RewardData(tickets = 800, reward = Item(PIRATE_HOOK)),
     )
 
     override fun defineInterfaceListeners() {
@@ -64,7 +64,7 @@ class AgilityTicketInterface : InterfaceListener {
                 rewardXP(player, Skills.AGILITY, exp)
                 sendMessage(player, "You have been granted some Agility experience!")
             } else if (data.reward != null) {
-                addItem(player, data.reward.id)
+                addItemOrDrop(player, data.reward.id)
                 sendMessage(player, "You have been granted a ${data.displayName}.")
             }
 

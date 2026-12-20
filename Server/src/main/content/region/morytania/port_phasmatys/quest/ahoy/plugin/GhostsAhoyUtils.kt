@@ -152,6 +152,7 @@ object GhostsAhoyUtils {
     }
 
     fun handleDyeSelection(player: Player, buttonID: Int, dyeId: Int) {
+        if (!inInventory(player, silkShipModel)) return
         val attribute = when (buttonID) {
             1 -> shipFlag
             2 -> shipBottom
@@ -168,7 +169,7 @@ object GhostsAhoyUtils {
             sendMessage(player, "You don't have that dye any more.")
             return
         }
-        sendItemDialogue(player, shipModel, "You dye the flag $color.")
+        sendItemDialogue(player, silkShipModel, "You dye the flag $color.")
         setAttribute(player, attribute, color)
         updateRightShip(player)
     }

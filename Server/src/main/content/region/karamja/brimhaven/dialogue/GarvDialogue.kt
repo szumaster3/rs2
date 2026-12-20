@@ -1,6 +1,7 @@
 package content.region.karamja.brimhaven.dialogue
 
 import content.data.Quests
+import content.region.asgarnia.burthorpe.quest.hero.HeroesQuest
 
 import core.api.*
 import core.game.dialogue.*
@@ -47,11 +48,9 @@ class GarvDialogueFile : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         when (stage) {
             START_DIALOGUE -> {
-                stage = when (getQuestStage(player!!, Quests.HEROES_QUEST.questName)) {
-                    in 0..2 -> 1
-                    in 3..6, 100 -> 10
-                    else -> 100
-                }
+                val questStage = getQuestStage(player!!, Quests.HEROES_QUEST.questName)
+                stage = if ((questStage in 3..6 || questStage == 100) && HeroesQuest.isBlackArm(player!!)) 10 else 1
+                handle(componentID, buttonID)
             }
 
             // Before joining the Black Knights.
@@ -66,8 +65,14 @@ class GarvDialogueFile : DialogueFile() {
             }
 
             3 -> when (buttonID) {
-                1 -> stage = 4
-                2 -> stage = 5
+                1 -> {
+                    stage = 4
+                    handle(componentID, buttonID)
+                }
+                2 -> {
+                    stage = 5
+                    handle(componentID, buttonID)
+                }
             }
 
             4 -> {
@@ -77,7 +82,7 @@ class GarvDialogueFile : DialogueFile() {
 
             6 -> {
                 npcl("No. In there is private.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             5 -> {
@@ -87,7 +92,7 @@ class GarvDialogueFile : DialogueFile() {
 
             7 -> {
                 npcl("You're one of a very lucky few then.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Heroes' Quest stages 3, 4, 5, 6 and 100.
@@ -111,6 +116,7 @@ class GarvDialogueFile : DialogueFile() {
                 } else {
                     30
                 }
+                handle(componentID, buttonID)
             }
 
             20 -> {
@@ -124,24 +130,23 @@ class GarvDialogueFile : DialogueFile() {
                     if (getQuestStage(player!!, Quests.HEROES_QUEST.questName) == 3) {
                         setQuestStage(player!!, Quests.HEROES_QUEST.questName, 4)
                     }
-                    endFile()
+                    stage = END_DIALOGUE
                 } else {
                     playerl("Uh... Yeah. About that...I must have left them in my other suit of armour.")
-                    endFile()
+                    stage = END_DIALOGUE
                 }
             }
 
             23 -> {
                 playerl("Uh... Yeah. About that...I must have left them in my other suit of armour.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             30 -> {
                 npcl("Hartigen the Black Knight? I don't think so. He doesn't dress like that.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
-            100 -> endFile()
         }
     }
 }

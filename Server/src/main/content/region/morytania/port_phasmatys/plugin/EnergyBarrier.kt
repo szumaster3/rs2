@@ -82,7 +82,7 @@ object EnergyBarrier {
      * Passes the barrier after talking to a ghost NPC, using tokens.
      */
     fun passGateByTalk(player: Player, node: Node) {
-        val canPass = removeItem(player, TOKEN_COST)
+        val canPass = isQuestComplete(player, Quests.GHOSTS_AHOY.questName) || removeItem(player, TOKEN_COST)
         walkThrough(player, node, canPass, byTalk = true)
     }
 

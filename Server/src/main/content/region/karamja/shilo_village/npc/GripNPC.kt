@@ -41,10 +41,10 @@ class GripNPC : NPCBehavior(NPCs.GRIP_792) {
     override fun onDeathFinished(self: NPC, killer: Entity) {
         if (killer is Player) {
             if (getQuestStage(killer, Quests.HEROES_QUEST.questName) == 4) {
-                setQuestStage(killer, Quests.HEROES_QUEST.questName, 5)
-                val gi = GroundItemManager.create(GroundItem(Item(Items.GRIPS_KEY_1588), self.location, killer),)
-                gi!!.forceVisible = true
+                val gi = GroundItemManager.create(GroundItem(Item(Items.GRIPS_KEY_1588), self.location, killer)) ?: return
+                gi.forceVisible = true
                 gi.isRemainPrivate = false
+                setQuestStage(killer, Quests.HEROES_QUEST.questName, 5)
             }
         }
     }

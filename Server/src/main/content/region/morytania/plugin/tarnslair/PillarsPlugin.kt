@@ -1,14 +1,23 @@
 package content.region.morytania.plugin.tarnslair
 
+import content.global.skill.agility.AgilityHandler
 import core.api.getStatLevel
 import core.api.impact
+import core.api.lock
+import core.api.queueScript
 import core.api.sendMessage
+import core.api.stopExecuting
+import core.api.teleport
 import core.api.visualize
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.interaction.QueueStrength
 import core.game.node.entity.skill.Skills
 import core.game.world.map.Location
+import core.game.world.map.RegionManager
 import core.game.world.map.zone.ZoneBorders
+import core.game.world.update.flag.context.Animation
+import core.tools.RandomFunction
 import shared.consts.Animations
 import shared.consts.Graphics
 import shared.consts.Scenery
@@ -52,8 +61,8 @@ class PillarsPlugin : InteractionListener {
             Scenery.LEDGE_20901,
         )
 
-    private val PILLARS_ZONE_0 = ZoneBorders(3192, 4564, 3178, 4558)
-    private val PILLARS_ZONE_1 = ZoneBorders(3152, 4602, 3139, 4592)
+    private val PILLARS_ZONE_0 = ZoneBorders(3192, 4564, 3178, 4558, 1)
+    private val PILLARS_ZONE_1 = ZoneBorders(3152, 4602, 3139, 4592, 1)
 
     private val PILLARS_ZONE_1_FAIL =
         arrayOf(
@@ -167,13 +176,44 @@ class PillarsPlugin : InteractionListener {
 
     override fun defineListeners() {
         on(intArrayOf(*PILLAR_IDS, *LEDGE_IDS), IntType.SCENERY, "jump-to") { player, node ->
+            val origin = player.location
+            val destination = node.location
+            val fallLocations = when {
+                PILLARS_ZONE_0.insideBorder(origin) && PILLARS_ZONE_0.insideBorder(destination) -> PILLARS_ZONE_0_FAIL_NORTH + PILLARS_ZONE_0_FAIL_SOUTH
+                PILLARS_ZONE_1.insideBorder(origin) && PILLARS_ZONE_1.insideBorder(destination) -> PILLARS_ZONE_1_FAIL
+                else -> return@on false
+            }
+            if (origin == destination || !origin.withinDistance(destination, 2)) {
+                sendMessage(player, "That is too far to jump.")
+                return@on true
+            }
             val agilityLevel = getStatLevel(player, Skills.AGILITY)
             val chance = 50 + ((agilityLevel - 1) / 98.0) * 50
-            val damage = (player.skills.lifepoints * 0.4).toInt()
-            impact(player, damage)
-            visualize(player, Animations.AGILITY_PYRAMID_GAP_JUMP_FALL_3068, Graphics.SWINGINGLOGTRAP_RELEASE_61)
-            sendMessage(player, "The huge log knocks you off!")
+            if (RandomFunction.random(0.0, 100.0) < chance) {
+                AgilityHandler.forceWalk(player, -1, origin, destination, Animation(Animations.HUMAN_SPOT_JUMP_741), 10, 0.0, null)
+            } else {
+                val landing = fallLocations.filter { RegionManager.isLandscape(it) && !RegionManager.isClipped(it) }
+                    .minByOrNull { it.getDistance(destination) }
+                if (landing == null) {
+                    sendMessage(player, "This obstacle is currently unavailable.")
+                    return@on true
+                }
+                lock(player, 2)
+                visualize(player, Animations.AGILITY_PYRAMID_GAP_JUMP_FALL_3068, Graphics.SWINGINGLOGTRAP_RELEASE_61)
+                queueScript(player, 1, QueueStrength.SOFT) {
+                    if (player.location == origin) {
+                        teleport(player, landing)
+                        impact(player, (player.skills.lifepoints * 0.4).toInt())
+                        sendMessage(player, "The huge log knocks you off!")
+                    }
+                    return@queueScript stopExecuting(player)
+                }
+            }
             return@on true
         }
+    }
+
+    override fun defineDestinationOverrides() {
+        setDest(IntType.SCENERY, intArrayOf(*PILLAR_IDS, *LEDGE_IDS), "jump-to") { player, _ -> player.location }
     }
 }

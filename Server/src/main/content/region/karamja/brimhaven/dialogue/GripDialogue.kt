@@ -7,6 +7,7 @@ import core.game.dialogue.DialogueFile
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
+import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
@@ -41,6 +42,7 @@ class GripDialogueFile : DialogueFile() {
                 } else {
                     1
                 }
+                handle(componentID, buttonID)
             }
 
             // Initial conversation and ID papers.
@@ -79,13 +81,16 @@ class GripDialogueFile : DialogueFile() {
             12 -> {
                 if (removeItem(player!!, Items.ID_PAPERS_1584)) {
                     setAttribute(player!!, HeroesQuest.attributeGripTookPapers, true)
+                    stage = 100
+                } else {
+                    stage = 21
                 }
-                stage = 100
+                handle(componentID, buttonID)
             }
 
             21 -> {
                 npcl("Well, that's no good! Go get them immediately, then report back for duty.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Grip's options.
@@ -120,6 +125,7 @@ class GripDialogueFile : DialogueFile() {
                     saidDuties && buttonID == 2 -> stage = 130
                     saidDuties && buttonID == 3 -> stage = 140
                 }
+                if (stage != 101) handle(componentID, buttonID)
             }
 
             // Guard the treasure room.
@@ -139,13 +145,14 @@ class GripDialogueFile : DialogueFile() {
                 npcl(
                     "There's some pretty valuable artefacts in there! Those keys stay ONLY with the head guard and Scarface Pete."
                 )
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Ask about duties.
             120 -> {
                 setAttribute(player!!, HeroesQuest.attributeGripSaidDuties, true)
                 stage = 121
+                handle(componentID, buttonID)
             }
 
             121 -> {
@@ -174,7 +181,7 @@ class GripDialogueFile : DialogueFile() {
 
             125 -> {
                 dialogue("Grip laughs to himself at the thought.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Sort out the new room.
@@ -187,7 +194,7 @@ class GripDialogueFile : DialogueFile() {
                 npcl(
                     "Yeah, I'll give you time to settle in. Better get a good night's sleep, I expect you to report for duty at oh five hundred hours tomorrow on the dot!"
                 )
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Anything I can do now?
@@ -197,9 +204,9 @@ class GripDialogueFile : DialogueFile() {
             }
 
             141 -> {
-                if (inInventory(player!!, Items.MISCELLANEOUS_KEY_1586)) {
+                if (hasAnItem(player!!, Items.MISCELLANEOUS_KEY_1586).exists()) {
                     npcl("Can't think of anything right now.")
-                    endFile()
+                    stage = END_DIALOGUE
                 } else {
                     npcl(
                         "Hmm. Well, you could find out what this key opens for me. Apparently it's for something in this building, but for the life of me I can't find what."
@@ -214,8 +221,8 @@ class GripDialogueFile : DialogueFile() {
             }
 
             145 -> {
-                addItemOrDrop(player!!, Items.MISCELLANEOUS_KEY_1586)
-                endFile()
+                if (!hasAnItem(player!!, Items.MISCELLANEOUS_KEY_1586).exists()) addItemOrDrop(player!!, Items.MISCELLANEOUS_KEY_1586)
+                stage = END_DIALOGUE
             }
         }
     }

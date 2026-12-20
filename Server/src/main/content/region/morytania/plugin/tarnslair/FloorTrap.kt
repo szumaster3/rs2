@@ -35,12 +35,11 @@ enum class FloorTrap(
         }
 
         /**
-         * Gets the [FloorTrap] at given coordinates.
+         * Gets the [FloorTrap] at the given location, including its plane.
          *
-         * @param x X coordinate.
-         * @param y Y coordinate.
+         * @param location Location of the trap scenery.
          * @return [FloorTrap] or `null` if none found.
          */
-        fun getFromCoords(x: Int, y: Int): FloorTrap? = trapMap[Location(x, y)]
+        fun getFromLocation(location: Location): FloorTrap? = trapMap[location]
     }
 }

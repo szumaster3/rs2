@@ -7,6 +7,7 @@ import core.api.getQuestStage
 import core.api.setQuestStage
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -16,6 +17,7 @@ import shared.consts.NPCs
 class LordRologarthDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
+        npc = args.firstOrNull() as? NPC ?: return false
         when (getQuestStage(player, Quests.CREATURE_OF_FENKENSTRAIN.questName)) {
             6 -> {
                 playerl(Chathead.ANGRY,"I am commanded to destroy you, creature!")
@@ -198,5 +200,6 @@ class LordRologarthDialogue(player: Player? = null) : Dialogue(player) {
         NPCs.FENKENSTRAINS_MONSTER_1671,
         NPCs.LORD_ROLOGARTH_1672,
         NPCs.FENKENSTRAINS_MONSTER_1673,
+        1674,
     )
 }

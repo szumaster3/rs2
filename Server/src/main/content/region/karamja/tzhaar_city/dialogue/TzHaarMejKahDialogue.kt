@@ -46,7 +46,7 @@ class TzHaarMejKahDialogue(player: Player? = null) : Dialogue(player) {
             }
             17 -> npc(Chathead.CHILD_GUILTY, "You ask a lot of questions.", "Champion gets TokKul as reward, but more fights the more", "TokKul they get.").also { stage++ }
             18 -> player(Chathead.HALF_GUILTY, "...").also { stage++ }
-            19 -> npc(Chathead.CHILD_GUILTY, "Before you ask, TokKul is like your coins.").also { stage = 400 }
+            19 -> npc(Chathead.CHILD_GUILTY, "Before you ask, TokKul is like your coins.").also { stage++ }
             20 -> npc(Chathead.CHILD_GUILTY, "Gold is like you JalYt, soft and easily broken, we use", "hard rock forged in fire like TzHaar!").also { stage = END_DIALOGUE }
             21 -> npc(Chathead.CHILD_GUILTY, "Ah that would be " + npc.getAttribute("fp_champion", "JalYt-Ket-Emperor")).also { stage = END_DIALOGUE }
         }

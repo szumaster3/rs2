@@ -68,10 +68,11 @@ class CharlieTheCookDialogueFile : DialogueFile() {
             2 -> {
                 if (getQuestStage(player!!, Quests.HEROES_QUEST.questName) >= 3 && HeroesQuest.isPhoenix(player!!)) {
                     options("I'm looking for a gherkin...", "I'm a fellow member of the Phoenix Gang.", "Just exploring.")
+                    stage = 3
                 } else {
                     player("Just exploring.")
+                    stage = 31
                 }
-                stage = 3
             }
 
             3 -> {
@@ -82,8 +83,9 @@ class CharlieTheCookDialogueFile : DialogueFile() {
                     isPhoenix && buttonID == 1 -> stage = 10
                     isPhoenix && buttonID == 2 -> stage = 20
                     isPhoenix && buttonID == 3 -> stage = 30
-                    !isPhoenix && buttonID == 1 -> stage = 30
+                    !isPhoenix -> stage = 31
                 }
+                if (stage != 3) handle(componentID, buttonID)
             }
 
             // Looking for a gherkin.
@@ -108,7 +110,7 @@ class CharlieTheCookDialogueFile : DialogueFile() {
                     Chathead.ANGRY,
                     "Well, get out! This kitchen isn't for exploring. It's a private establishment! It's out of bounds to customers!"
                 )
-                endFile()
+                stage = END_DIALOGUE
             }
 
             40 -> {
@@ -127,7 +129,7 @@ class CharlieTheCookDialogueFile : DialogueFile() {
             42 -> when (buttonID) {
                 1 -> {
                     playerl("Sun, sand, and the fresh sea air!")
-                    stage = 51
+                    stage = 52
                 }
                 2 -> {
                     playerl("I want to steal Scarface Pete's candlesticks.")
@@ -194,7 +196,7 @@ class CharlieTheCookDialogueFile : DialogueFile() {
                 if (getQuestStage(player!!, Quests.HEROES_QUEST.questName) == 3) {
                     setQuestStage(player!!, Quests.HEROES_QUEST.questName, 4)
                 }
-                endFile()
+                stage = END_DIALOGUE
             }
         }
     }

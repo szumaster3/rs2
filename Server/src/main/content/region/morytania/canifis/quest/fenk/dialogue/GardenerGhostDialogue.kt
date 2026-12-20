@@ -2,6 +2,7 @@
 package content.region.morytania.canifis.quest.fenk.dialogue
 
 import content.data.Quests
+import content.region.morytania.canifis.quest.fenk.CreatureOfFenkenstrain
 
 import content.region.morytania.canifis.quest.fenk.npc.GardenerGhostNPC
 import core.api.*
@@ -17,7 +18,8 @@ import shared.consts.NPCs
 class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        val gardenerGhost = npc as GardenerGhostNPC
+        val gardenerGhost = args.firstOrNull() as? GardenerGhostNPC ?: return false
+        npc = gardenerGhost
 
         if (gardenerGhost.target == player) {
             if (gardenerGhost.location.withinDistance(gardenerGhost.graveLocation, 5)) {
@@ -29,6 +31,7 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
                 )
                 gardenerGhost.continueFollowing(player)
             }
+            end()
             return true
         }
 
@@ -201,7 +204,11 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
 
             22 -> {
                 end()
-                addItemOrDrop(player, Items.SHED_KEY_4186)
+                if (!getAttribute(player, CreatureOfFenkenstrain.attributeUnlockedShed, false) &&
+                    !hasAnItem(player, Items.SHED_KEY_4186).exists()
+                ) {
+                    addItemOrDrop(player, Items.SHED_KEY_4186)
+                }
                 stage = END_DIALOGUE
             }
 

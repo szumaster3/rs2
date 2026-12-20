@@ -24,6 +24,6 @@ class TaiBwoWannaiPlugin : InteractionListener {
     }
 
     companion object {
-        private val GABOOTY_NPC_WRAPPERS = intArrayOf(2519, 2520, 2521, 2522)
+        private val GABOOTY_NPC_WRAPPERS = intArrayOf(2519, 2520, 2521)
     }
 }

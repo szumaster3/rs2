@@ -18,7 +18,7 @@ class CaranockDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        if (player.location.regionId == 11823) {
+        if (npc.location.regionId == 11823) {
             openDialogue(player, GLOCaranockDialogue(), npc)
             return true
         }

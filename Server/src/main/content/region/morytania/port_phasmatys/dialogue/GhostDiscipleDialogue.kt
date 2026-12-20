@@ -1,8 +1,7 @@
 package content.region.morytania.port_phasmatys.dialogue
 
 import content.region.morytania.port_phasmatys.quest.ahoy.plugin.GhostsAhoyUtils.hasGhostspeak
-import core.api.addItemOrDrop
-import core.api.freeSlots
+import core.api.addItem
 import core.api.sendDialogue
 import core.game.dialogue.Dialogue
 import core.game.node.entity.npc.NPC
@@ -29,14 +28,14 @@ class GhostDiscipleDialogue(player: Player? = null) : Dialogue(player) {
         if (args.size > 1) {
             val amount = player.getSavedData().globalData.getEctoCharges() * 5
             if (amount > 0) {
-                if (freeSlots(player) == 0) {
+                if (!addItem(player, Items.ECTO_TOKEN_4278, amount)) {
                     npc(
                         "I have $amount ectotokens waiting for you mortal, but",
                         "you do not have room in your inventory for them.",
                     )
-                    return false
+                    stage = END_DIALOGUE
+                    return true
                 }
-                addItemOrDrop(player, Items.ECTO_TOKEN_4278, amount)
                 player.getSavedData().globalData.setEctoCharges(0)
                 npc("Certainly, mortal. Here's $amount ectotokens.")
             } else {
@@ -88,12 +87,17 @@ class GhostDiscipleDialogue(player: Player? = null) : Dialogue(player) {
             71 -> npc("Inside that room is a coffin, inside which lie the mortal", "remains of our most glorious master. Necrovarus.", "None may enter.").also { stage = END_DIALOGUE }
             80 -> {
                 val amount = player.getSavedData().globalData.getEctoCharges() * 5
-                if (freeSlots(player) == 0) {
+                if (amount <= 0) {
+                    npc("I'm sorry, but you haven't earned any.")
+                    stage = END_DIALOGUE
+                    return true
+                }
+                if (!addItem(player, Items.ECTO_TOKEN_4278, amount)) {
                     npc("I have $amount ectotokens waiting for you mortal, but", "you do not have room in your inventory for them.")
-                    return false
+                    stage = END_DIALOGUE
+                    return true
                 }
                 stage++
-                addItemOrDrop(player, Items.ECTO_TOKEN_4278, amount)
                 player.getSavedData().globalData.setEctoCharges(0)
                 npc("Certainly, mortal. Here's $amount ectotokens.")
             }

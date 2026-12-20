@@ -1,13 +1,13 @@
 package content.region.karamja.shilo_village.dialogue
 
-import content.data.Quests
-
-import core.api.hasRequirement
+import content.region.karamja.shilo_village.plugin.ShiloVillagePlugin
 import core.api.sendMessage
+import core.api.teleport
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.world.map.Location
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
@@ -20,7 +20,7 @@ class MosolReiDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        if (hasRequirement(player, Quests.SHILO_VILLAGE.questName)) {
+        if (ShiloVillagePlugin.canVisit(player)) {
             player("Greetings")
         } else {
             npc(Chathead.FRIENDLY, "Sorry bwana, I cannot help you at this time. Go and talk", "to Trufitus at Tai Bwo Wannai, I believe he needs some", "help.").also { stage = END_DIALOGUE }
@@ -36,6 +36,8 @@ class MosolReiDialogue(player: Player? = null) : Dialogue(player) {
             3 -> when (buttonId) {
                 1 -> {
                     end()
+                    if (!ShiloVillagePlugin.canVisit(player)) return true
+                    teleport(player, Location(2876, 2952, 0))
                     sendMessage(player, "Mosol leads you into the village.")
                     sendMessage(player, "Mosol leaves you by the gate and walks back out into the jungle.", 1)
                 }

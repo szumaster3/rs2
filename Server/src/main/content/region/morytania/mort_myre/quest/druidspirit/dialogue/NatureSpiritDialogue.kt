@@ -38,7 +38,13 @@ class NatureSpiritDialogue(player: Player? = null) : Dialogue(player) {
                 return true
             }
             70 -> npcl(Chathead.NEUTRAL, "Now you can go forth and make the swamp bloom. Collect nature's bounty to fill a druids pouch. So armed will the Ghasts be bound to you until, you flee or they are defeated.").also { stage = 200 }
-            75 -> npcl(Chathead.NEUTRAL, "Hello again, my friend. Have you defeated three ghasts as I asked you?").also { stage = 300 }
+            75 -> {
+                if (!hasAnItem(player, Items.DRUID_POUCH_2957).exists() && !hasAnItem(player, Items.DRUID_POUCH_2958).exists()) {
+                    addItemOrDrop(player, Items.DRUID_POUCH_2957)
+                    sendMessage(player, "The nature spirit gives you another druid pouch.")
+                }
+                npcl(Chathead.NEUTRAL, "Hello again, my friend. Have you defeated three ghasts as I asked you?").also { stage = 300 }
+            }
             else -> npcl(Chathead.FRIENDLY, "Welcome to my grotto, friend. Enjoy your visit.").also { stage = END_DIALOGUE }
         }
         return true
@@ -90,6 +96,10 @@ class NatureSpiritDialogue(player: Player? = null) : Dialogue(player) {
                 stage++
             }
             201 -> sendItemDialogue(player, Items.DRUID_POUCH_2957, "The nature spirit gives you an empty pouch.").also {
+                if (!hasAnItem(player, Items.DRUID_POUCH_2957).exists() && !hasAnItem(player, Items.DRUID_POUCH_2958).exists()) {
+                    addItemOrDrop(player, Items.DRUID_POUCH_2957)
+                }
+                removeAttribute(player, "ns:ghasts_killed")
                 stage++
                 setQuestStage(player, Quests.NATURE_SPIRIT.questName, 75)
             }
@@ -120,7 +130,9 @@ class NatureSpiritDialogue(player: Player? = null) : Dialogue(player) {
             350 -> npcl(Chathead.NEUTRAL, "Many thanks my friend, you have completed your quest!").also { stage++ }
             351 -> {
                 end()
-                finishQuest(player, Quests.NATURE_SPIRIT.questName)
+                if (getQuestStage(player, Quests.NATURE_SPIRIT.questName) == 75 && NSUtils.getGhastKC(player) >= 3) {
+                    finishQuest(player, Quests.NATURE_SPIRIT.questName)
+                }
             }
         }
         return true
@@ -147,15 +159,17 @@ class NatureSpiritDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 4 -> {
-                    if (removeItem(player, Items.SILVER_SICKLE_2961, Container.INVENTORY)) {
-                        addItem(player, Items.SILVER_SICKLE_B_2963)
-                        unlock(player)
+                    if (getQuestStage(player, Quests.NATURE_SPIRIT.questName) == 65 && removeItem(player, Items.SILVER_SICKLE_2961, Container.INVENTORY)) {
+                        addItemOrDrop(player, Items.SILVER_SICKLE_B_2963)
                         setQuestStage(player, Quests.NATURE_SPIRIT.questName, 70)
-                        openDialogue(player, NPCs.NATURE_SPIRIT_1051, findLocalNPC(player, NPCs.NATURE_SPIRIT_1051) as NPC)
+                    } else {
+                        unlock(player)
+                        return true
                     }
                 }
 
                 6 -> {
+                    unlock(player)
                     player.dialogueInterpreter.sendItemMessage(
                         Items.SILVER_SICKLE_B_2963,
                         "Your sickle has been blessed!",
@@ -164,6 +178,9 @@ class NatureSpiritDialogue(player: Player? = null) : Dialogue(player) {
                     )
                     sendMessage(player, "Your sickle has been blessed!")
                     sendMessage(player, "You can bless a new sickle by dipping it into the grotto waters.")
+                    findLocalNPC(player, NPCs.NATURE_SPIRIT_1051)?.let {
+                        addDialogueAction(player) { _, _ -> openDialogue(player, NPCs.NATURE_SPIRIT_1051, it) }
+                    }
                     return true
                 }
             }

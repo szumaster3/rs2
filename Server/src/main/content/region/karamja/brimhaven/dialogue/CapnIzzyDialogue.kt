@@ -63,8 +63,7 @@ class CapnIzzyDialogue(private val it: Int) : DialogueFile() {
                 35 -> {
                     if (!getAttribute(player!!, "capn_izzy", false)) {
                         if (inInventory(player!!, Items.COINS_995, 200) && removeItem(player!!, Item(Items.COINS_995, 200))) {
-                            sendItemDialogue(player!!, Items.COINS_6964, "You give Cap'n Izzy 200 coins.").also { stage++ }
-                            npcl(Chathead.HAPPY, "May the wind be in ye sails!").also { stage = END_DIALOGUE }
+                            sendItemDialogue(player!!, Items.COINS_6964, "You give Cap'n Izzy 200 coins.").also { stage = 36 }
                             sendMessage(player!!, "You give Cap'n Izzy 200 coins.")
                             setAttribute(player!!, "/save:capn_izzy", true)
                         } else {
@@ -75,6 +74,7 @@ class CapnIzzyDialogue(private val it: Int) : DialogueFile() {
                         npcl(Chathead.NEUTRAL, "Avast there, ye've already paid!").also { stage = END_DIALOGUE }
                     }
                 }
+                36 -> npcl(Chathead.HAPPY, "May the wind be in ye sails!").also { stage = END_DIALOGUE }
                 40 -> npcl(Chathead.NEUTRAL, "Most certainly, I think it'll really suit you. All that remains to be done is pay me 99000 gold!").also { stage++ }
                 41 -> options("I'm afraid I can't afford that.", "Certainly, here you go.").also { stage++ }
                 42 -> when (buttonID) {
@@ -91,8 +91,10 @@ class CapnIzzyDialogue(private val it: Int) : DialogueFile() {
                             npcl(Chathead.NEUTRAL, "Unfortunately all Skillcapes are only available with a free hood, it's part of a skill promotion deal; " + "buy one get one free, you know. So you'll need to free up some inventory space before I can sell you one.").also { stage = END_DIALOGUE }
                         }
                         else -> {
-                            Skillcape.purchase(player!!, Skills.AGILITY)
-                            npcl(Chathead.HAPPY, "Excellent! That cape really does suit you.").also { stage = END_DIALOGUE }
+                            if (Skillcape.purchase(player!!, Skills.AGILITY)) {
+                                npcl(Chathead.HAPPY, "Excellent! That cape really does suit you.")
+                            }
+                            stage = END_DIALOGUE
                         }
                     }
                 }
@@ -111,6 +113,7 @@ class CapnIzzyDialogue(private val it: Int) : DialogueFile() {
                         sendMessage(player!!, "You give Cap'n Izzy the 200 coin entrance fee.")
                         setAttribute(player!!, "/save:capn_izzy", true)
                     } else {
+                        end()
                         sendMessage(player!!, "You don't have the 200 coin entrance fee.")
                     }
                 } else {

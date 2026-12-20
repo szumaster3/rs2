@@ -17,8 +17,8 @@ class PassagePlugin : OptionHandler() {
 
     override fun newInstance(arg: Any?): Plugin<Any> {
         Passage.values().forEach { passage ->
-            SceneryDefinition.forId(passage.passage.id).handlers["option:climb"] = this
-            SceneryDefinition.forId(passage.passage.id).handlers["option:enter"] = this
+            val option = if (passage.passage.id == 20619 || passage.passage.id == 20684) "climb" else "enter"
+            SceneryDefinition.forId(passage.passage.id).handlers["option:$option"] = this
         }
         return this
     }
@@ -29,9 +29,11 @@ class PassagePlugin : OptionHandler() {
             sendMessage(player, "You can't use this passage.")
             return false
         }
+        if (passage.passage.id != scenery.id) return false
+        val origin = player.location
         player.lock(2)
         queueScript(player, 1, QueueStrength.NORMAL) {
-            player.teleport(passage.destination)
+            if (player.location == origin) player.teleport(passage.destination)
             return@queueScript stopExecuting(player)
         }
         return true
