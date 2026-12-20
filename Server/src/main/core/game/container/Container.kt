@@ -55,10 +55,10 @@ open class Container @JvmOverloads constructor(
     fun parse(itemArray: JsonArray) {
         for (element in itemArray) {
             val json = element as JsonObject
-            val slot = json["slot"].toString().toInt()
-            val id = json["id"].toString().toInt()
-            val amount = json["amount"].toString().toInt()
-            val charge = json["charge"].toString().toInt()
+            val slot = json["slot"].asInt
+            val id = json["id"].asInt
+            val amount = json["amount"].asInt
+            val charge = json["charge"].asInt
 
             if (id >= ItemDefinition.getDefinitions().size || id < 0 || slot >= items.size || id == Items.MAGIC_CARPET_5614) continue
 
