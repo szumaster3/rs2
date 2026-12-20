@@ -40,8 +40,16 @@ class TeleportCrystalPlugin : InteractionListener {
                     when(button) {
                         2 -> {
                             closeDialogue(player)
+                            if (!WildernessZone.checkTeleport(player, 20)) {
+                                sendMessage(player, "The crystal is unresponsive.")
+                                return@addDialogueAction
+                            }
+                            if (hasTimerActive(player, GameAttributes.TELEBLOCK_TIMER)) {
+                                sendMessage(player, "A magical force has stopped you from teleporting.")
+                                return@addDialogueAction
+                            }
+                            if (!degrade(player, Item(node.id))) return@addDialogueAction
                             player.teleporter.send(Location(2329, 3172), TeleportType.NORMAL)
-                            degrade(player, Item(node.id))
                         }
                         else -> closeDialogue(player)
                     }
@@ -70,19 +78,18 @@ class TeleportCrystalPlugin : InteractionListener {
         private fun degrade(
             player: Player,
             item: Item,
-        ) {
+        ): Boolean {
             val id = item.id
             val newItem = item.id + 1
+            if (!removeItem(player, Item(id, 1))) return false
+            addItem(player, newItem, 1)
             if (id < Items.TELEPORT_CRYSTAL_1_6102) {
-                removeItem(player, Item(id, 1))
-                addItem(player, newItem, 1)
                 sendMessage(player, "Your teleportation crystal has degraded from use.")
             } else {
-                removeItem(player, Item(id, 1))
-                addItem(player, newItem, 1)
                 sendMessage(player, "Your teleportation crystal has degraded to a tiny elf crystal,")
                 sendMessage(player, "Eluned can re-enchant it.")
             }
+            return true
         }
     }
 }

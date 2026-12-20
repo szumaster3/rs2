@@ -23,7 +23,7 @@ class RumDeal : Quest(Quests.RUM_DEAL, Vars.VARP_QUEST_RUM_DEAL_PROGRESS_600, 0,
             line(player, "!!47 Prayer??" ,line++, hasLevelStat(player, Skills.PRAYER, 47))
             line(player, "!!42 Crafting??" ,line++, hasLevelStat(player, Skills.CRAFTING, 42))
             line(player, "!!42 Slayer??" ,line++, hasLevelStat(player, Skills.SLAYER, 42))
-            line(player, "!!I must have completed Zogre Flesh Eaters??", line++, isQuestComplete(player, Quests.ZOGRE_FLESH_EATERS.questName))
+            line(player, "!!I must have completed Zogre Flesh Eaters??", line++, hasRequirement(player, Quests.ZOGRE_FLESH_EATERS.questName, false))
             line(player, "!!To be able to defeat a level 150 Monster??", line++)
         }
 
@@ -62,7 +62,8 @@ class RumDeal : Quest(Quests.RUM_DEAL, Vars.VARP_QUEST_RUM_DEAL_PROGRESS_600, 0,
                 getStatLevel(player, Skills.FISHING) >= 50 &&
                 getStatLevel(player, Skills.PRAYER) >= 47 &&
                 getStatLevel(player, Skills.CRAFTING) >= 42 &&
-                getStatLevel(player, Skills.SLAYER) >= 42
+                getStatLevel(player, Skills.SLAYER) >= 42 &&
+                hasRequirement(player, Quests.ZOGRE_FLESH_EATERS.questName, false)
     }
 
     override fun finish(player: Player) {

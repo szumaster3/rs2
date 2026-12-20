@@ -15,6 +15,7 @@ import shared.consts.NPCs
 import core.tools.END_DIALOGUE
 
 /**
+ * Represents the Islwyn dialogue.
  * @author Splinter
  */
 class IslwynDialogue(player: Player? = null) : Dialogue(player) {
@@ -29,7 +30,7 @@ class IslwynDialogue(player: Player? = null) : Dialogue(player) {
                 player(Chathead.HALF_GUILTY, "Hello Islwyn.")
                 stage = 0
             }
-            getQuestStage(player, Quests.ROVING_ELVES.questName) == 0 && isQuestComplete(player, Quests.WATERFALL_QUEST.questName) -> {
+            getQuestStage(player, Quests.ROVING_ELVES.questName) == 0 && hasRequirement(player, Quests.WATERFALL_QUEST.questName, false) -> {
                 player(Chathead.HALF_GUILTY, "Hello there.")
                 stage = 0
             }
@@ -351,19 +352,7 @@ class IslwynDialogue(player: Player? = null) : Dialogue(player) {
 
 
     /**
-     * Recharges a crystal seed into the specified fully charged crystal item.
-     *
-     * Requirements:
-     * - Player must have a crystal seed in inventory.
-     * - Player must have enough coins based on recharge history.
-     *
-     * On success:
-     * - Removes the seed and the required coins.
-     * - Adds the fully charged crystal item.
-     * - Increments the recharge counter attribute.
-     * - Ends the dialogue.
-     *
-     * @param rewardItem item ID of the fully charged crystal weapon to grant
+     * Recharges a crystal seed into the fully charged crystal item.
      */
     private fun rechargeCrystal(rewardItem: Int) {
         if (!inInventory(player, RovingElves.CRYSTAL_SEED)) {

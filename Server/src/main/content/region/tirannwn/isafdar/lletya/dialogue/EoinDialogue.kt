@@ -1,39 +1,19 @@
 package content.region.tirannwn.isafdar.lletya.dialogue
 
-import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
-import core.game.node.entity.npc.NPC
-import core.game.node.entity.player.Player
-import core.plugin.Initializable
+import core.game.dialogue.DialogueFile
 import core.tools.END_DIALOGUE
-import shared.consts.NPCs
 
 /**
  * Represents the Eoin dialogue.
  * @author qmqz
  */
-@Initializable
-class EoinDialogue(player: Player? = null) : Dialogue(player) {
+class EoinDialogue: DialogueFile() {
 
-    /*
-     * Info: Elven child in the lodge of Lletya.
-     * He is a member of the Ithell Clan.
-     */
-
-    override fun open(vararg args: Any): Boolean {
-        npc = args[0] as NPC
-        player(Chathead.FRIENDLY, "Hello.")
-        return true
-    }
-
-    override fun handle(interfaceId: Int, buttonId: Int): Boolean {
+    override fun handle(componentID: Int, buttonID: Int) {
         when (stage) {
-            0 -> npcl(Chathead.FRIENDLY, "Sorry, I cannot stop or Iona will catch me, we are playing tag!").also { stage = END_DIALOGUE }
+            0 -> player(Chathead.FRIENDLY, "Hello.").also { stage++ }
+            1 -> npcl(Chathead.FRIENDLY, "Sorry, I cannot stop or Iona will catch me, we are playing tag!").also { stage = END_DIALOGUE }
         }
-        return true
-    }
-
-    override fun getIds(): IntArray {
-        return intArrayOf(NPCs.EOIN_2368)
     }
 }

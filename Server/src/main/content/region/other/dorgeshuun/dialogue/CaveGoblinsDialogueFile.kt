@@ -5,7 +5,7 @@ import content.data.Quests
 import content.data.LightSources
 import core.api.addItemOrDrop
 import core.api.anyInInventory
-import core.api.isQuestComplete
+import core.api.hasRequirement
 import core.api.sendMessage
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.Chathead
@@ -22,7 +22,7 @@ class CaveGoblinsDialogueFile : DialogueFile() {
         val p = player ?: return
         npc = NPC(NPCs.CAVE_GOBLIN_MINER_2069)
 
-        if (!isQuestComplete(p, Quests.THE_LOST_TRIBE.questName)) {
+        if (!hasRequirement(p, Quests.THE_LOST_TRIBE.questName, false)) {
             if (LightSources.hasActiveLightSource(p)) {
                 npcl(Chathead.OLD_NORMAL, "Watch out! You don't want to let a naked flame near swamp gas! Look out for the warning marks.").also { stage = END_DIALOGUE }
                 return

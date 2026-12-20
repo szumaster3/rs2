@@ -24,13 +24,13 @@ class RoguesCastlePlugin : InteractionListener {
             return@on true
         }
 
-        on(FLOOR_1_CHESTS, IntType.SCENERY, "open") { player, node ->
+        on(FLOOR_1_CHESTS[0], IntType.SCENERY, "open") { player, node ->
             val scenery = node.asScenery()
             openChest(player, scenery)
             return@on true
         }
 
-        on(FLOOR_1_CHESTS, IntType.SCENERY, "search") { player, node ->
+        on(FLOOR_1_CHESTS[1], IntType.SCENERY, "search") { player, node ->
             val scenery = node.asScenery()
             if (getCharge(scenery) == 0) {
                 sendMessage(player, "This chest has already been looted.")
@@ -48,12 +48,12 @@ class RoguesCastlePlugin : InteractionListener {
             return@on true
         }
 
-        on(FLOOR_2_CHESTS, IntType.SCENERY, "open") { player, _ ->
+        on(FLOOR_2_CHESTS[0], IntType.SCENERY, "open") { player, _ ->
             sendMessage(player, "This chest appears to be locked.")
             return@on true
         }
 
-        on(FLOOR_2_CHESTS, IntType.SCENERY, "pick-lock") { player, node ->
+        on(FLOOR_2_CHESTS[0], IntType.SCENERY, "pick-lock") { player, node ->
             val scenery = node.asScenery()
             if (!inInventory(player, Items.LOCKPICK_1523)) {
                 sendMessage(player, "You need a lockpick in order to attempt this.")
@@ -67,6 +67,7 @@ class RoguesCastlePlugin : InteractionListener {
             playAudio(player, Sounds.PICK_LOCK_2407, 2)
             sendMessage(player, "You attempt to pick the lock on the chest...")
             queueScript(player,2,QueueStrength.NORMAL) { _ ->
+                if (!scenery.isActive) return@queueScript stopExecuting(player)
                 val success = RandomFunction.roll(10)
                 if (success) {
                     replaceScenery(scenery, scenery.id + 1, 20)
@@ -83,7 +84,7 @@ class RoguesCastlePlugin : InteractionListener {
             return@on true
         }
 
-        on(FLOOR_2_CHESTS, IntType.SCENERY, "search") { player, node ->
+        on(FLOOR_2_CHESTS[1], IntType.SCENERY, "search") { player, node ->
             val scenery = node.asScenery()
 
             if (getCharge(scenery) == 0) {
@@ -118,26 +119,20 @@ class RoguesCastlePlugin : InteractionListener {
         submitIndividualPulse(
             player,
             object : Pulse(animationDuration(CHEST_ANIM)) {
-                override fun pulse(): Boolean = true.also { replaceScenery(scenery, scenery.id + 1, 20) }
+                override fun pulse(): Boolean = true.also {
+                    if (scenery.isActive) replaceScenery(scenery, scenery.id + 1, 20)
+                }
             },
         )
     }
 
     private fun addLoot(player: Player, item: Item) {
         sendMessage(player, "You search the chest...")
-        submitIndividualPulse(
+        sendMessage(
             player,
-            object : Pulse() {
-                override fun pulse(): Boolean {
-                    sendMessage(
-                        player,
-                        "... and find some ${item.name.lowercase() + if (!item.name.endsWith("s")) "s" else ""}!"
-                    )
-                    addItemOrDrop(player, item.id, item.amount)
-                    return true
-                }
-            },
+            "... and find some ${item.name.lowercase() + if (!item.name.endsWith("s")) "s" else ""}!"
         )
+        addItemOrDrop(player, item.id, item.amount)
     }
 
     private val firstFloorLoot = WeightBasedTable.create(

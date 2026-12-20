@@ -125,11 +125,6 @@ public final class WildernessDitchPlugin extends OptionHandler {
                 return kotlin.Unit.INSTANCE;
             });
             playAudio(player, Sounds.JUMP2_2462);
-        } else {
-            forceMove(player, start, end, 0, 60, null, Animations.WILD_DITCH_JUMP_6132, () -> {
-                return kotlin.Unit.INSTANCE;
-            });
-            playAudio(player, Sounds.JUMP2_2462);
         }
     }
 

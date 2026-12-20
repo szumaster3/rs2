@@ -1,34 +1,19 @@
 package content.region.tirannwn.isafdar.lletya.dialogue
 
-import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
-import core.game.node.entity.npc.NPC
-import core.game.node.entity.player.Player
-import core.plugin.Initializable
+import core.game.dialogue.DialogueFile
 import core.tools.END_DIALOGUE
-import shared.consts.NPCs
 
 /**
- * Represents the Iona dialouge.
+ * Represents the Iona dialogue.
  * @author qmqz
  */
-@Initializable
-class IonaDialouge(player: Player? = null) : Dialogue(player) {
+class IonaDialouge: DialogueFile() {
 
-    override fun open(vararg args: Any): Boolean {
-        npc = args[0] as NPC
-        player(Chathead.FRIENDLY, "Hello.")
-        return true
-    }
-
-    override fun handle(interfaceId: Int, buttonId: Int): Boolean {
+    override fun handle(componentID: Int, buttonID: Int) {
         when (stage) {
-            0 -> npcl(Chathead.FRIENDLY, "I can never catch Eoin, he is just too fast, I am always 'It'.").also { stage = END_DIALOGUE }
+            0 -> player(Chathead.FRIENDLY, "Hello.").also { stage++ }
+            1 -> npcl(Chathead.FRIENDLY, "I can never catch Eoin, he is just too fast, I am always 'It'.").also { stage = END_DIALOGUE }
         }
-        return true
-    }
-
-    override fun getIds(): IntArray {
-        return intArrayOf(NPCs.IONA_2369)
     }
 }

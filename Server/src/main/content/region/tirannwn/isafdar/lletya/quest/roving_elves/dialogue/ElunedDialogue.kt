@@ -13,6 +13,7 @@ import shared.consts.NPCs
 import core.tools.END_DIALOGUE
 
 /**
+ * Represents the Eluned dialogue.
  * @author Splinter
  */
 class ElunedDialogue(player: Player? = null) : Dialogue(player) {
@@ -20,7 +21,7 @@ class ElunedDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         if (getQuestStage(player, Quests.ROVING_ELVES.questName) == 10) {
             player(Chathead.HALF_GUILTY, "Hey there... Islwyn said you may be able to help me.", "He told me you know how to consecrate ground for an", "elven burial. I need to reconsecrate Glarial's resting", "place.")
-            stage = 1
+            stage = 0
         } else {
             player(Chathead.HALF_GUILTY, "Good day.")
             stage = 1000
@@ -43,6 +44,9 @@ class ElunedDialogue(player: Player? = null) : Dialogue(player) {
             7 -> {
                 if (removeItem(player, RovingElves.CONSECRATION_SEED)) {
                     addItem(player, RovingElves.CONSECRATION_SEED_CHARGED)
+                } else {
+                    end()
+                    return true
                 }
                 sendItemDialogue(player, RovingElves.CONSECRATION_SEED_CHARGED, "Eluned hands you an enchanted crystal seed.").also { stage++ }
             }

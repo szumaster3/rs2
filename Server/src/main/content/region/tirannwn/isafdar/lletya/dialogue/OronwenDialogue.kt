@@ -3,6 +3,7 @@ package content.region.tirannwn.isafdar.lletya.dialogue
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
+import core.game.dialogue.DialogueFile
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -14,30 +15,20 @@ import shared.consts.NPCs
  * @author qmqz
  */
 @Initializable
-class OronwenDialogue(player: Player? = null) : Dialogue(player) {
+class OronwenDialogue: DialogueFile() {
 
-    override fun open(vararg args: Any): Boolean {
-        npc = args[0] as NPC
-        npc(Chathead.HALF_ASKING, "Hello, can I help?")
-        return true
-    }
-
-    override fun handle(interfaceId: Int, buttonId: Int): Boolean {
+    override fun handle(componentID: Int, buttonID: Int) {
         when (stage) {
-            0 -> options("Yes please. What are you selling?", "No thanks.").also { stage++ }
-            1 -> when (buttonId) {
+            0 -> npc(Chathead.HALF_ASKING, "Hello, can I help?").also { stage++ }
+            1 -> options("Yes please. What are you selling?", "No thanks.").also { stage++ }
+            2 -> when (buttonID) {
                 1 -> player(Chathead.HALF_ASKING, "Yes please. What are you selling?").also { stage++ }
                 2 -> player(Chathead.FRIENDLY, "No thanks.").also { stage = END_DIALOGUE }
             }
-            2 -> {
+            3 -> {
                 end()
-                openNpcShop(player, NPCs.ORONWEN_2353)
+                openNpcShop(player!!, NPCs.ORONWEN_2353)
             }
         }
-        return true
-    }
-
-    override fun getIds(): IntArray {
-        return intArrayOf(NPCs.ORONWEN_2353)
     }
 }

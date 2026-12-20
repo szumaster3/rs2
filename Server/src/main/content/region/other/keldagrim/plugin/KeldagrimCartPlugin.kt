@@ -152,7 +152,7 @@ class KeldagrimCartPlugin : InteractionListener {
 
             when (node.id) {
                 Scenery.TRAIN_CART_7028 -> {
-                    val questDone = isQuestComplete(player, Quests.FISHING_CONTEST.questName)
+                    val questDone = hasRequirement(player, Quests.FISHING_CONTEST.questName, false)
 
                     val options = if (questDone)
                         arrayOf("To the Grand Exchange", "To Ice Mountain", "To White Wolf Mountain", "Stay here.")

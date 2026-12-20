@@ -70,12 +70,7 @@ class DorgeshuunPlugin : InteractionListener {
         onUseWith(IntType.NPC, Items.BROOCH_5008, NPCs.LOST_TRIBE_MISTAG_2084) { player, used, npc ->
             val randomReward = arrayOf(Items.MINING_HELMET_5013, Items.MINING_HELMET_5014).random()
 
-            if (!isQuestComplete(player, Quests.THE_LOST_TRIBE.questName) || !removeItem(
-                    player,
-                    used.asItem(),
-                    Container.INVENTORY
-                )
-            ) {
+            if (!hasRequirement(player, Quests.THE_LOST_TRIBE.questName, false) || !inInventory(player, used.id)) {
                 sendMessage(player, "Nothing interesting happens.")
                 return@onUseWith true
             }
@@ -90,7 +85,7 @@ class DorgeshuunPlugin : InteractionListener {
         on(BONE_DOORS, IntType.SCENERY, "open") { player, node ->
             when (node.id) {
                 Scenery.DOOR_32952, Scenery.DOOR_32953 -> {
-                    if (!isQuestComplete(player, Quests.THE_LOST_TRIBE.questName)) {
+                    if (!hasRequirement(player, Quests.THE_LOST_TRIBE.questName, false)) {
                         sendNPCDialogue(
                             player,
                             NPCs.CAVE_GOBLIN_GUARD1_2073,
@@ -143,6 +138,7 @@ class DorgeshuunPlugin : InteractionListener {
 
                 2 -> {
                     end()
+                    if (!removeItem(player!!, Items.BROOCH_5008)) return
                     addItemOrDrop(player!!, randomReward, 1)
                     sendItemDialogue(player!!, randomReward, "Mistag hands you a Mining helmet.")
                 }

@@ -30,12 +30,12 @@ class EnchantedValleyPlugin : InteractionListener {
             val option = getUsedOption(player)
 
             if (option == "bait" && !inInventory(player, Items.FISHING_ROD_307)) {
-                sendDialogue(player, "You need a net to bait these fish.")
+                sendDialogue(player, "You need a fishing rod to bait these fish.")
                 return@on true
             }
 
-            if (option == "lure" && !inInventory(player, Items.SMALL_FISHING_NET_303)) {
-                sendDialogue(player, "You need a small net to catch these fish.")
+            if (option == "lure" && !inInventory(player, Items.FLY_FISHING_ROD_309)) {
+                sendDialogue(player, "You need a fly fishing rod to lure these fish.")
                 return@on true
             }
 
@@ -44,7 +44,7 @@ class EnchantedValleyPlugin : InteractionListener {
                 return@on true
             }
 
-            sendMessage(player, "You cast out your net...")
+            sendMessage(player, "You cast out your line...")
 
             if (player.viewport.region?.id == 12102) {
                 val npc = EnchantedValleyNPC(NPCs.MACRO_RIVERTROLLGUARDIAN_8646, node.location, player)
@@ -191,9 +191,7 @@ class EnchantedValleyPlugin : InteractionListener {
 
         override fun finalizeDeath(killer: Entity) {
             super.finalizeDeath(killer)
-            if (killer is Player) {
-                p.removeAttribute("enchanted_valley_npc")
-            }
+            p.removeAttribute("enchanted_valley_npc")
         }
 
         override fun construct(id: Int, location: Location, vararg objects: Any?): AbstractNPC =

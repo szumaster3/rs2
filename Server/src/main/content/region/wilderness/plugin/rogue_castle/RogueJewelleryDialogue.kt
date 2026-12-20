@@ -14,19 +14,25 @@ class RogueJewelleryDialogue(
     private val price: Int
 ) : DialogueFile() {
 
+    private var offeredAmount = 0
+
     override fun handle(componentID: Int, buttonID: Int) {
         val player = player ?: return
         when (stage) {
             0 -> {
-                val amount = amountInInventory(player, itemId)
-                val total = amount * price
+                if (price <= 0) {
+                    end()
+                    return
+                }
+                offeredAmount = min(amountInInventory(player, itemId), min(LIMIT_OF_SELLING_ITEMS, Int.MAX_VALUE / price))
+                val total = offeredAmount * price
                 sendNPCDialogueLines(
                     player,
                     NPCs.SUM2_ROGUE_PRISONER_8122,
                     Chathead.HAPPY,
                     false,
                     "That's a nice ${itemName.lowercase()} you've got there. I'll give you",
-                    "$total for the bunch. Do we have a deal?"
+                    "$total for $offeredAmount. Do we have a deal?"
                 )
                 stage = 1
             }
@@ -39,12 +45,13 @@ class RogueJewelleryDialogue(
             2 -> when (buttonID) {
                 1 -> {
                     val invAmount = amountInInventory(player, itemId)
-                    if (invAmount <= 0) {
-                        sendMessage(player, "You don't have any ${itemName.lowercase()} to sell.")
+                    if (offeredAmount <= 0 || invAmount < offeredAmount) {
+                        end()
+                        sendMessage(player, "You don't have enough ${itemName.lowercase()} to sell.")
                         return
                     }
 
-                    val limitAmount = min(invAmount, LIMIT_OF_SELLING_ITEMS)
+                    val limitAmount = offeredAmount
                     val profit = limitAmount * price
                     val removed = removeItem(player, Item(itemId, limitAmount))
                     if (!removed) {
@@ -55,7 +62,7 @@ class RogueJewelleryDialogue(
                         )
                         return
                     }
-                    addItem(player, Items.COINS_995, profit)
+                    addItemOrDrop(player, Items.COINS_995, profit)
                     sendNPCDialogueLines(
                         player,
                         NPCs.SUM2_ROGUE_PRISONER_8122,

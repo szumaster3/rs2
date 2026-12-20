@@ -21,7 +21,6 @@ class RegicidePlugin : InteractionListener {
             Scenery.FURNACE_12809,
             Scenery.FURNACE_18497,
             Scenery.FURNACE_26814,
-            Scenery.FURNACE_30021,
             Scenery.FURNACE_30510,
             Scenery.FURNACE_36956,
             Scenery.FURNACE_37651,
@@ -60,9 +59,8 @@ class RegicidePlugin : InteractionListener {
         onUseWith(IntType.ITEM, Items.QUICKLIME_3213, Items.PESTLE_AND_MORTAR_233) { player, used, _ ->
             if (!inInventory(player, Items.EMPTY_POT_1931)) {
                 sendMessage(player, "Nothing interesting happens.")
-            } else {
+            } else if (removeItem(player, Items.EMPTY_POT_1931)) {
                 replaceSlot(player, used.asItem().index, Item(Items.POT_OF_QUICKLIME_3214))
-                removeItem(player, Items.EMPTY_POT_1931)
             }
             return@onUseWith true
         }

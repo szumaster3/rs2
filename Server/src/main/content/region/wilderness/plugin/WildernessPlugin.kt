@@ -77,7 +77,9 @@ class WildernessPlugin : InteractionListener {
         }
 
         on(Scenery.PASSAGE_38811, IntType.SCENERY, "go-through") { player, _ ->
+            val origin = player.location
             WarningManager.trigger(player, WarningType.CORPOREAL_BEAST_DANGEROUS) {
+                if (player.location != origin) return@trigger
                 val offset = if (player.location.x > 2970) -4 else 4
                 player.properties.teleportLocation =
                     player.location.transform(offset, 0, 0)

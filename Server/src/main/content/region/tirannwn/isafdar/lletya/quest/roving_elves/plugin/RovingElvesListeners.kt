@@ -177,7 +177,10 @@ class RovingElvesListeners : InteractionListener {
                         }
 
                         6 -> {
-                            removeItem(player, RovingElves.CONSECRATION_SEED_CHARGED)
+                            if (getQuestStage(player, Quests.ROVING_ELVES.questName) != 15 ||
+                                Location(2603, 9911).getDistance(player.location) > 3 ||
+                                !removeItem(player, RovingElves.CONSECRATION_SEED_CHARGED)
+                            ) return true
                             setQuestStage(player, Quests.ROVING_ELVES.questName, 20)
                             sendGraphics(Graphics.SPOTANIM_100_PIRATE_UNDERWATER_BUBBLES_719, Location(2604, 9907, 0))
                             sendMessage(player, "The seed vanishes in a puff of smoke.")
