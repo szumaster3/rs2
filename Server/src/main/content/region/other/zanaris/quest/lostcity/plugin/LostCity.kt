@@ -107,6 +107,9 @@ class LostCity: Quest(Quests.LOST_CITY) {
         line(player, "and be able to defeat a !!Level 101 Spirit without weapons??.", line)
     }
 
+    override fun hasRequirements(player: Player): Boolean =
+        hasLevelStat(player, Skills.CRAFTING, 31) && hasLevelStat(player, Skills.WOODCUTTING, 36)
+
     override fun finish(player: Player) {
         super.finish(player)
         var line = 10

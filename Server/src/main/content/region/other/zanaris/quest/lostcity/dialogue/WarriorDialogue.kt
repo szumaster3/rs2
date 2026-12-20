@@ -3,6 +3,7 @@ package content.region.other.zanaris.quest.lostcity.dialogue
 import content.data.Quests
 
 import core.api.getQuestStage
+import core.api.sendMessage
 import core.api.startQuest
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
@@ -53,7 +54,9 @@ class WarriorDialogue(player: Player? = null) : Dialogue(player) {
             6 -> playerl(Chathead.HAPPY, "So a leprechaun knows where Zanaris is eh?").also { stage = 600 }
             7 -> playerl(Chathead.HAPPY, "Thanks for the help!").also { stage = 700 }
             8 -> end().also {
-                startQuest(player, Quests.LOST_CITY.questName)
+                if (getQuestStage(player, Quests.LOST_CITY.questName) == 0 && !startQuest(player, Quests.LOST_CITY.questName)) {
+                    sendMessage(player, "You need 31 Crafting and 36 Woodcutting to start this quest.")
+                }
             }
             100 -> npcl(Chathead.HAPPY, "We're looking for Zanaris...GAH! I mean we're not here for any particular reason at all.").also { stage = 3 }
             101 -> npcl(Chathead.NEUTRAL, "Well we're on an adventure right now. Mind you, this is OUR adventure and we don't want to share it - find your own!").also { stage = 2 }

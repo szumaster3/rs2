@@ -1,12 +1,14 @@
 package content.region.other.zanaris.dialogue
 
 import content.global.skill.crafting.gem.Gem
+import core.api.addItemOrDrop
 import core.api.removeItem
 import core.api.sendMessage
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueInterpreter
 import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.plugin.Initializable
@@ -22,7 +24,11 @@ class MagicDoorDialogue(player: Player? = null) : Dialogue(player) {
     private var door: Scenery? = null
 
     override fun open(vararg args: Any?): Boolean {
-        door = args[0] as Scenery
+        when (val target = args.firstOrNull()) {
+            is Scenery -> door = target
+            is NPC -> npc = target
+            else -> return false
+        }
         npc(Chathead.OLD_CALM_TALK1, "You may not pass through this door without paying the", "trading tax.")
         return true
     }
@@ -38,13 +44,22 @@ class MagicDoorDialogue(player: Player? = null) : Dialogue(player) {
                 3 -> player(Chathead.HALF_GUILTY,"I haven't brought my diamonds with me.").also { stage = 30 }
                 4 -> player(Chathead.HALF_ASKING,"What do you do with all the diamonds you get?").also { stage = 40 }
             }
-            10 -> if (!removeItem(player, Gem.DIAMOND.cut)) {
-                player(Chathead.HALF_GUILTY, "...but...")
-                stage++
-            } else {
-                end()
-                DoorActionHandler.handleAutowalkDoor(player, door!!)
-                sendMessage(player, "You give the doorman a diamond.")
+            10 -> {
+                val target = door
+                if (target == null || !target.isActive || player.location.getDistance(target.location) > 2) {
+                    end()
+                    sendMessage(player, "Open the magic door to pay the trading tax.")
+                } else if (!removeItem(player, Gem.DIAMOND.cut)) {
+                    player(Chathead.HALF_GUILTY, "...but...")
+                    stage++
+                } else {
+                    end()
+                    if (DoorActionHandler.handleAutowalkDoor(player, target)) {
+                        sendMessage(player, "You give the doorman a diamond.")
+                    } else {
+                        addItemOrDrop(player, Gem.DIAMOND.cut)
+                    }
+                }
             }
             11 -> player(Chathead.HALF_GUILTY, "I haven't brought my diamonds with me.").also { stage = 30 }
             20 -> npc(Chathead.OLD_CALM_TALK1, "Not at all. Those are the rules.").also { stage = END_DIALOGUE }

@@ -1,11 +1,13 @@
 package content.region.other.zanaris.quest.lostcity.npc
 
 import content.data.Quests
+import content.global.skill.summoning.familiar.Familiar
 
 import core.api.getQuestStage
 import core.api.sendDialogue
 import core.api.setQuestStage
 import core.game.node.entity.Entity
+import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.npc.AbstractNPC
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
@@ -26,27 +28,35 @@ class TreeSpiritNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, l
     }
 
     override fun handleTickActions() {
-        if (target == null) {
+        val owner = target
+        if (owner == null || !owner.isActive || owner.location.getDistance(getLocation()) > 15) {
             clear()
             return
         }
         super.handleTickActions()
         if (!inCombat()) {
-            attack(target)
+            attack(owner)
         }
-        if (!target!!.isActive || target!!.location.getDistance(getLocation()) > 15) {
-            clear()
-            target!!.removeAttribute("treeSpawned")
-        }
+    }
+
+    override fun isAttackable(entity: Entity, style: CombatStyle, message: Boolean): Boolean {
+        val attacker = if (entity is Familiar) entity.owner else entity
+        return attacker != null && attacker == target && super.isAttackable(entity, style, message)
+    }
+
+    override fun clear() {
+        target?.removeAttribute("treeSpawned")
+        super.clear()
     }
 
     override fun finalizeDeath(killer: Entity) {
         super.finalizeDeath(killer)
-        if (killer is Player) {
-            if (getQuestStage(killer, Quests.LOST_CITY.questName) == 20) {
-                setQuestStage(killer, Quests.LOST_CITY.questName, 21)
-                sendDialogue(killer, "With the Tree Spirit defeated you can now chop the tree.")
-            }
+        val owner = target ?: return
+        val attacker = if (killer is Familiar) killer.owner else killer
+        owner.removeAttribute("treeSpawned")
+        if (attacker == owner && getQuestStage(owner, Quests.LOST_CITY.questName) == 20) {
+            setQuestStage(owner, Quests.LOST_CITY.questName, 21)
+            sendDialogue(owner, "With the Tree Spirit defeated you can now chop the tree.")
         }
     }
 }

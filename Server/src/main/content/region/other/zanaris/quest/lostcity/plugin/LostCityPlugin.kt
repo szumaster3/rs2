@@ -88,9 +88,9 @@ class LostCityPlugin : InteractionListener {
         }
 
         on(shared.consts.Scenery.DOOR_2406, IntType.SCENERY, "open") { player, node ->
-            DoorActionHandler.handleAutowalkDoor(player, node as Scenery)
             val quest = Quests.LOST_CITY.questName
             val isOutsideShed = player.location.x < node.location.x
+            if (!DoorActionHandler.handleAutowalkDoor(player, node as Scenery)) return@on true
             val hasRequirements =
                 (
                     inEquipment(player, Items.DRAMEN_STAFF_772) ||
@@ -102,20 +102,25 @@ class LostCityPlugin : InteractionListener {
                     (getQuestStage(player, quest) > 20) &&
                     isOutsideShed
             if (hasRequirements) {
-                queueScript(player,2,QueueStrength.NORMAL) { stage ->
+                queueScript(player,2,QueueStrength.SOFT) { stage ->
                     when (stage) {
                         0 -> {
+                            if (!anyInEquipment(player, Items.DRAMEN_STAFF_772, Items.LUNAR_STAFF_9084) ||
+                                player.location.getDistance(node.location) > 2 || getQuestStage(player, quest) <= 20
+                            ) return@queueScript stopExecuting(player)
                             sendMessage(player, "The world starts to shimmer...", 1)
-                            teleport(player, Location(2452, 4473, 0), TeleportType.FAIRY_RING)
+                            if (!teleport(player, Location(2452, 4473, 0), TeleportType.FAIRY_RING)) return@queueScript stopExecuting(player)
                             return@queueScript delayScript(player, 2)
                         }
                         1 -> {
                             if (isQuestComplete(player, quest)) return@queueScript stopExecuting(player)
-                            return@queueScript delayScript(player, 2)
+                            return@queueScript delayScript(player, 4)
                         }
 
                         2 -> {
-                            finishQuest(player, quest)
+                            if (!isQuestComplete(player, quest) && player.location.withinDistance(Location(2452, 4473, 0))) {
+                                finishQuest(player, quest)
+                            }
                             return@queueScript stopExecuting(player)
                         }
                         else -> return@queueScript stopExecuting(player)
@@ -162,7 +167,7 @@ class LostCityPlugin : InteractionListener {
 
             if (removeItem(player, Item(Items.DRAMEN_BRANCH_771, 1), Container.INVENTORY)) {
                 sendMessage(player, "You carve the branch into a staff.")
-                addItem(player, Items.DRAMEN_STAFF_772, 1, Container.INVENTORY)
+                addItemOrDrop(player, Items.DRAMEN_STAFF_772)
             }
             return@onUseWith true
         }

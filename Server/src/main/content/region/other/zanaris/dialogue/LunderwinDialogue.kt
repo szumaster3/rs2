@@ -43,8 +43,8 @@ class LunderwinDialogue(player: Player? = null) : Dialogue(player) {
             }
             3 -> {
                 val invAmount = amountInInventory(player!!, Items.CABBAGE_1965)
-                if (removeItem(player, Item(Items.CABBAGE_1965, invAmount), Container.INVENTORY)) {
-                    addItem(player, Items.COINS_995, invAmount * 100)
+                if (invAmount > 0 && removeItem(player, Item(Items.CABBAGE_1965, invAmount), Container.INVENTORY)) {
+                    addItemOrDrop(player, Items.COINS_995, invAmount * 100)
                     npcl(Chathead.OLD_CALM_TALK1, "Business good doing with you! Please, again come, buying always.")
                 } else {
                     end()

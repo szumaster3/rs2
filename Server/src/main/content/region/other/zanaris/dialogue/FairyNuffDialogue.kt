@@ -29,7 +29,7 @@ class FairyNuffDialogue(player: Player? = null) : Dialogue(player) {
             }
             2 -> npcl(Chathead.OLD_DEFAULT, "Oh, I'm the resident healer. My name is Nuff, Fairy Nuff. Who are you?").also { stage++ }
             3 -> playerl(Chathead.HALF_GUILTY, "My name is " + player.username + ".").also { stage++ }
-            4 -> npcl(Chathead.OLD_DEFAULT, "Pleased to meet you, Player. As I was saying, I'm the healer in Zanaris. I graduated over 200 human years ago. Look, there's my Advanced Healing Certificate on the wall. I never go anywhere without it. It's my job to look after the sick, wounded or dying fairies around here.").also { stage++ }
+            4 -> npcl(Chathead.OLD_DEFAULT, "Pleased to meet you, ${player.username}. As I was saying, I'm the healer in Zanaris. I graduated over 200 human years ago. Look, there's my Advanced Healing Certificate on the wall. I never go anywhere without it. It's my job to look after the sick, wounded or dying fairies around here.").also { stage++ }
             5 -> npcl(Chathead.OLD_DEFAULT, "Of course, fairies being magical by nature, not many of them get hurt, so I don't normally have much to do.").also { stage++ }
             6 -> playerl(Chathead.HALF_ASKING, "What about healing humans? Lots of adventurers must get hurt fighting the Otherworldly beings.").also { stage++ }
             7 -> npcl(Chathead.OLD_DEFAULT, "Yes, they do. Silly isn't it? I do use my healing magic on humans sometimes, but I don't like them attacking our other guests, so I charge them for the service.").also { stage++ }
@@ -45,5 +45,5 @@ class FairyNuffDialogue(player: Player? = null) : Dialogue(player) {
     override fun newInstance(player: Player?): Dialogue = FairyNuffDialogue(player)
 
     override fun getIds(): IntArray =
-        intArrayOf(NPCs.FAIRY_NUFF_3303, NPCs.FAIRY_NUFF2_4434, NPCs.FAIRY_VERY_WISE_4435, NPCs.FAIRY_QUEEN_4436)
+        intArrayOf(NPCs.FAIRY_NUFF_3303, 4431, 4432, NPCs.FAIRY_NUFF2_4434)
 }

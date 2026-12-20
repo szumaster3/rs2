@@ -69,7 +69,12 @@ class ZanarisPlugin : InteractionListener {
         }
 
         on(ENTRY_RING, IntType.SCENERY, "use") { player, _ ->
-            if (!fairyMagic(player)) return@on true
+            if (getQuestStage(player, Quests.LOST_CITY.questName) <= 20 ||
+                !anyInEquipment(player, Items.DRAMEN_STAFF_772, Items.LUNAR_STAFF_9084)
+            ) {
+                sendMessage(player, "The fairy ring only works for those who wield fairy magic.")
+                return@on true
+            }
             teleport(player, Location.create(3203, 3168, 0), TeleportManager.TeleportType.FAIRY_RING)
             return@on true
         }
@@ -113,16 +118,12 @@ class ZanarisPlugin : InteractionListener {
                 return@onUseWith false
             }
 
-            if (!removeItem(player, used.asItem())) {
-                sendMessage(player, "Nothing interesting happens.")
-                return@onUseWith false
-            }
-
             val animDuration = animationDuration(Animation(Animations.CONTACT_FADE_OUT_2755))
 
             lock(player, 3)
             player.animate(Animation(Animations.CONTACT_FADE_OUT_2755))
             queueScript(player, animDuration, QueueStrength.SOFT) {
+                if (!removeItem(player, Items.RAW_CHICKEN_2138)) return@queueScript stopExecuting(player)
                 teleport(player, Location(2461, 4356, 0))
                 player.animate(Animation(Animations.CONTACT_SPAWN_FADE_2757))
                 return@queueScript stopExecuting(player)
