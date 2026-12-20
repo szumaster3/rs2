@@ -31,7 +31,7 @@ class ExperimentCutscene(player: Player) : Cutscene(player) {
             }
             1 -> {
                 teleport(player, 56, 27,0)
-                faceLocation(player, Location(440, 25, 0))
+                faceLocation(player, player.location.transform(Direction.SOUTH, 1))
                 moveCamera(58,30, 350)
                 rotateCamera(54, 18, 400)
                 addNPC(NPCs.AUGUSTE_5049, 57, 27, Direction.SOUTH_WEST)

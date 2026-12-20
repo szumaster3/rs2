@@ -30,8 +30,7 @@ class AirBalloonCutscene(player: Player) : Cutscene(player) {
                 teleport(player, 56, 26, 0)
                 moveCamera(41, 25, 2000)
                 rotateCamera(56, 27)
-                val obj = getObject(55, 26)!!
-                faceLocation(player, obj.location)
+                getObject(55, 26)?.let { faceLocation(player, it.location) }
                 fadeFromBlack()
                 setVarbit(player, Vars.VARBIT_QUEST_ENLIGHTENED_JOURNEY_ENTRANA_BALLOON_2867, 2, true)
                 timedUpdate(5)

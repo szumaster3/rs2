@@ -2,13 +2,14 @@ package content.region.other.entrana.dialogue
 
 import content.data.Quests
 
-import core.api.getStatLevel
+import core.api.sendMessage
+import core.cache.def.impl.ItemDefinition
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.info.Rights
 import core.game.node.entity.player.link.quest.Quest
-import core.game.node.entity.skill.Skills
 import core.game.world.map.Location
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -49,8 +50,13 @@ class CaveMonkDialogue(player: Player? = null) : Dialogue(player) {
                 2 -> player(Chathead.HALF_GUILTY, "Well that is a risk I will have to take.").also { stage = 20 }
             }
             20 -> {
-                if (getStatLevel(player, Skills.PRAYER) > 2 && player.getSkills().prayerPoints > 2) {
-                    player.getSkills().decrementPrayerPoints((player.getSkills().getLevel(Skills.PRAYER) - 2).toDouble())
+                if (player.details.rights != Rights.ADMINISTRATOR && !ItemDefinition.canEnterEntrana(player)) {
+                    end()
+                    sendMessage(player, "You cannot take weapons or armour into the dungeon.")
+                    return true
+                }
+                if (player.skills.prayerPoints > 2) {
+                    player.skills.decrementPrayerPoints(player.skills.prayerPoints - 2.0)
                 }
                 player.properties.teleportLocation = DUNGEON
                 end()

@@ -62,7 +62,8 @@ class EntranaPlugin : InteractionListener, MapArea {
          */
 
         on(Scenery.LADDER_2408, IntType.SCENERY, "climb-down") { player, _ ->
-            openDialogue(player, NPCs.CAVE_MONK_656, findNPC(NPCs.CAVE_MONK_656)!!.asNpc())
+            val monk = findNPC(NPCs.CAVE_MONK_656) ?: return@on true
+            openDialogue(player, NPCs.CAVE_MONK_656, monk.asNpc())
             return@on true
         }
 
@@ -109,6 +110,10 @@ class EntranaPlugin : InteractionListener, MapArea {
         sendMessage(entity.asPlayer(), "A passing monk objects to the items you are carrying!")
 
         runTask(monk, 1) {
+            if (!entity.isActive) {
+                poofClear(monk)
+                return@runTask
+            }
             monk.moveStep()
             monk.face(entity)
             monk.animate(Animation.create(Animations.XBOWS_HUMAN_FIRE_AND_CLIMB_GRAPPLE_WALL_IN_GRID_SQUARE_442))
@@ -117,7 +122,10 @@ class EntranaPlugin : InteractionListener, MapArea {
             GameWorld.Pulser.submit(
                 object : Pulse(3) {
                     override fun pulse(): Boolean {
-                        if (getAttribute(entity, "teleporting-away", false)) return true
+                        if (!entity.isActive || getAttribute(entity, "teleporting-away", false) || defineAreaBorders().none { it.insideBorder(entity) }) {
+                            poofClear(monk)
+                            return true
+                        }
                         teleport(entity.asPlayer(), Location.create(3047, 3231, 1))
                         openInterface(entity.asPlayer(), Components.FADE_FROM_BLACK_170)
                         entity.asPlayer().animator.animate(Animation(Animations.DTTD_HAM_CUT_SCENE_DEATH_4200))
@@ -125,8 +133,8 @@ class EntranaPlugin : InteractionListener, MapArea {
                             Graphics(shared.consts.Graphics.STUNNED_1_80, 96), entity.asPlayer().location
                         )
                         sendChat(entity.asPlayer(), "Urrrrrgh!", 6)
-                        if (!entity.isActive) poofClear(monk)
-                        return !monk.isActive || !entity.isActive
+                        poofClear(monk)
+                        return true
                     }
                 },
             )

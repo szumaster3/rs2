@@ -1,6 +1,6 @@
 package content.region.other.entrana.dialogue
 
-import core.api.addItem
+import core.api.addItemOrDrop
 import core.api.inInventory
 import core.api.removeItem
 import core.game.dialogue.Dialogue
@@ -81,7 +81,7 @@ class FritzTheGlassblowerDialogue(player: Player? = null) : Dialogue(player) {
                 }
                 if (removeItem(player, remove)) {
                     end()
-                    addItem(player, Items.COINS_995, amt * 20)
+                    addItemOrDrop(player, Items.COINS_995, amt * 20)
                     npc(Chathead.HALF_GUILTY, "Pleasure doing business with you " + player.username + ".")
                 }
             }

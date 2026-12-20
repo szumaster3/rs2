@@ -29,9 +29,9 @@ class AugusteDialogue : DialogueFile() {
 
         val hasSandbags = inInventory(player, Items.SANDBAG_9943, 8)
         val hasSilk = inInventory(player, Items.SILK_950, 10)
-        val hasBowl = inInventory(player, Items.UNFIRED_BOWL_1791, 1)
+        val hasBowl = inInventory(player, Items.BOWL_1923, 1)
         val hasSapling = inInventory(player, Items.AUGUSTES_SAPLING_9932) || inBank(player, Items.AUGUSTES_SAPLING_9932)
-        val hasGogglesAndCap = inInventory(player, Items.BOMBER_CAP_9945, Items.GNOME_GOGGLES_9472)
+        val hasGogglesAndCap = inInventory(player, Items.BOMBER_CAP_9945) && inInventory(player, Items.GNOME_GOGGLES_9472)
 
         when (getQuestStage(player, Quests.ENLIGHTENED_JOURNEY.questName)) {
             0 -> when (stage) {
@@ -49,7 +49,7 @@ class AugusteDialogue : DialogueFile() {
                 11 -> npc(Chathead.HALF_ASKING, "Are you an experienced adventurer willing to help me?").also { stage++ }
                 12 -> options("Yes! Sign me up.", "Not right now.").also { stage++ }
                 13 -> when (buttonID) {
-                    1 -> if (hasLevelStat(player, Skills.CRAFTING, 36) && hasLevelStat(player, Skills.FARMING, 30) && hasLevelStat(player, Skills.FIREMAKING, 20) && getQuestPoints(player) >= 21) {
+                    1 -> if (getQuest(player, Quests.ENLIGHTENED_JOURNEY.questName).hasRequirements(player)) {
                         player(Chathead.FRIENDLY, "Yes! Sign me up.").also { stage++ }
                     } else {
                         end()
@@ -67,7 +67,7 @@ class AugusteDialogue : DialogueFile() {
                 18 -> npc(Chathead.HAPPY, "Let me show you!").also { stage++ }
                 19 -> {
                     end()
-                    setVarbit(player, Vars.VARBIT_QUEST_ENLIGHTENED_JOURNEY_PROGRESS_2866, 1, true)
+                    if (!getQuest(player, Quests.ENLIGHTENED_JOURNEY.questName).hasRequirements(player)) return
                     setQuestStage(player, Quests.ENLIGHTENED_JOURNEY.questName, 1).also { stage++ }
                     openInterface(player, Components.ZEP_IF_BALLOON_BLUEPRINT_472)
                 }
@@ -156,8 +156,8 @@ class AugusteDialogue : DialogueFile() {
                 5 -> {
                     end()
                     if(removeItem(player, Items.ORIGAMI_BALLOON_9934)) {
-                        ExperimentCutscene(player).start(true)
                         setQuestStage(player, Quests.ENLIGHTENED_JOURNEY.questName, 4)
+                        ExperimentCutscene(player).start(true)
                     }
                 }
             }
@@ -184,9 +184,13 @@ class AugusteDialogue : DialogueFile() {
                 3 -> npc(Chathead.HAPPY, "Commendable. If I may have those, I will construct this", "experiment.").also { stage++ }
                 4 -> {
                     end()
-                    if(removeItem(player, Item(Items.PAPYRUS_970, 2)) && removeItem(player, Item(Items.POTATOES_10_5438, 1))) {
-                        ExperimentCutscene(player).start(true)
-                        setQuestStage(player, Quests.ENLIGHTENED_JOURNEY.questName, 5)
+                    if(inInventory(player, Items.PAPYRUS_970, 2) && hasPotatoes && removeItem(player, Item(Items.PAPYRUS_970, 2))) {
+                        if (removeItem(player, Items.POTATOES_10_5438)) {
+                            setQuestStage(player, Quests.ENLIGHTENED_JOURNEY.questName, 5)
+                            ExperimentCutscene(player).start(true)
+                        } else {
+                            addItemOrDrop(player, Items.PAPYRUS_970, 2)
+                        }
                     }
                 }
 
@@ -231,8 +235,8 @@ class AugusteDialogue : DialogueFile() {
                 1 -> options("Yes, I want to give you some items.", "I'm having trouble finding some of the items.", "I have lost my willow sapling. Can I buy a replacement?").also { stage = 2 }
                 2 -> when (buttonID) {
                     1 -> playerl(Chathead.FRIENDLY, "Yes, I want to give you some items.").also { stage = 3 }
-                    2 -> playerl(Chathead.FRIENDLY, "I'm having trouble finding some of the items.").also { stage = 12 }
-                    3 -> playerl(Chathead.FRIENDLY, "I have lost my willow sapling. Can I buy a replacement?").also { stage = 20 }
+                    2 -> playerl(Chathead.FRIENDLY, "I'm having trouble finding some of the items.").also { stage = 17 }
+                    3 -> playerl(Chathead.FRIENDLY, "I have lost my willow sapling. Can I buy a replacement?").also { stage = 24 }
                     else -> end()
                 }
                 3 ->
@@ -245,12 +249,12 @@ class AugusteDialogue : DialogueFile() {
                         npcl(Chathead.FRIENDLY, "That's the last of it!")
                         setQuestStage(player, Quests.ENLIGHTENED_JOURNEY.questName, 7)
                         removeAttributes(player, "ej-dye","ej-dye-red","ej-dye-yellow","ej-silk","ej-bowl","ej-sandbags")
-                        stage = 28
+                        stage = END_DIALOGUE
                     }
                     else
                     {
                         showTopics(
-                            IfTopic("Dye", 5, !hasGiven(player, "ej-dye"), true),
+                            IfTopic("Dye", 5, !hasGiven(player, "ej-dye-yellow") || !hasGiven(player, "ej-dye-red"), true),
                             IfTopic("Sandbags", 12, !hasGiven(player, "ej-sandbags"), true),
                             IfTopic("Silk", 15, !hasGiven(player, "ej-silk"), true),
                             IfTopic("Bowl", 16, !hasGiven(player, "ej-bowl"), true),
@@ -266,28 +270,31 @@ class AugusteDialogue : DialogueFile() {
                         npc(Chathead.SAD, "What am I supposed to do with a note?? I can't make", "a balloon from notes!")
                         stage = END_DIALOGUE
                     } else if (hasYellow && hasRed && !gaveYellow && !gaveRed) {
-                        removeItem(player, Item(Items.YELLOW_DYE_1765, 1))
-                        removeItem(player, Item(Items.RED_DYE_1763, 1))
-                        setGiven(player, "ej-dye-yellow")
-                        setGiven(player, "ej-dye-red")
-                        setGiven(player, "ej-dye")
-                        npcl(Chathead.FRIENDLY, "Ah, wonderful - the red and yellow dye. Thank you.")
+                        if (removeItem(player, Items.YELLOW_DYE_1765)) setGiven(player, "ej-dye-yellow")
+                        if (removeItem(player, Items.RED_DYE_1763)) setGiven(player, "ej-dye-red")
+                        if (hasGiven(player, "ej-dye-yellow") && hasGiven(player, "ej-dye-red")) {
+                            setGiven(player, "ej-dye")
+                            npcl(Chathead.FRIENDLY, "Ah, wonderful - the red and yellow dye. Thank you.")
+                        } else {
+                            npcl(Chathead.FRIENDLY, "I still need the remaining dye.")
+                        }
                         stage = 3
-                    } else if (hasYellow && !gaveYellow) {
-                        removeItem(player, Item(Items.YELLOW_DYE_1765, 1))
+                    } else if (hasYellow && !gaveYellow && removeItem(player, Items.YELLOW_DYE_1765)) {
                         setGiven(player, "ej-dye-yellow")
+                        if (gaveRed) setGiven(player, "ej-dye")
                         npcl(Chathead.FRIENDLY, "Ah, wonderful, yellow dye. Thank you.")
                         stage = if (hasGiven(player, "ej-dye-red")) 3 else 7
-                    } else if (hasRed && !gaveRed) {
-                        removeItem(player, Item(Items.RED_DYE_1763, 1))
+                    } else if (hasRed && !gaveRed && removeItem(player, Items.RED_DYE_1763)) {
                         setGiven(player, "ej-dye-red")
+                        if (gaveYellow) setGiven(player, "ej-dye")
                         npcl(Chathead.FRIENDLY, "Red dye! Thank you.")
                         stage = if (hasGiven(player, "ej-dye-yellow")) 3 else 8
-                    } else if (!hasYellow && !hasRed) {
+                    } else {
                         when {
                             !gaveYellow && !gaveRed -> npcl(Chathead.FRIENDLY, "You don't have any dye with you.").also { stage = 9 }
                              gaveYellow && !gaveRed -> npcl(Chathead.FRIENDLY, "You don't have any dye with you.").also { stage = 10 }
                              !gaveYellow && gaveRed -> npcl(Chathead.FRIENDLY, "You don't have any dye with you.").also { stage = 11 }
+                             else -> npcl(Chathead.FRIENDLY, "You have already given me both dyes.").also { stage = 3 }
                         }
                     }
                 }
@@ -305,8 +312,7 @@ class AugusteDialogue : DialogueFile() {
                     val neededSandbags = 8
                     if (hasGiven(player, "ej-sandbags")) {
                         npcl(Chathead.FRIENDLY, "You have already given me sandbags.").also { stage = 3 }
-                    } else if (hasSandbags) {
-                        removeItem(player, Item(Items.SANDBAG_9943, neededSandbags))
+                    } else if (hasSandbags && removeItem(player, Item(Items.SANDBAG_9943, neededSandbags))) {
                         setGiven(player, "ej-sandbags")
                         npc(Chathead.FRIENDLY, "Sandbags, thank you. This will allow us to change", "height.").also { stage = 3 }
                     } else {
@@ -322,8 +328,7 @@ class AugusteDialogue : DialogueFile() {
                     } else if (inInventory(player, Items.SILK_951, neededSilk)) {
                         npc(Chathead.SAD, "What am I supposed to do with a note?? I can't make", "a balloon from notes!")
                         stage = END_DIALOGUE
-                    } else if (hasSilk) {
-                        removeItem(player, Item(Items.SILK_950, neededSilk))
+                    } else if (hasSilk && removeItem(player, Item(Items.SILK_950, neededSilk))) {
                         setGiven(player, "ej-silk")
                         npcl(Chathead.FRIENDLY, "Silk for the balloon, thank you.").also { stage = 3 }
                     } else {
@@ -333,13 +338,12 @@ class AugusteDialogue : DialogueFile() {
                 16 -> {
                     if (hasGiven(player, "ej-bowl")) {
                         npcl(Chathead.FRIENDLY, "You have already given the bowl.").also { stage = 3 }
-                    } else if (inInventory(player, Items.UNFIRED_BOWL_1792, 1)) {
+                    } else if (inInventory(player, Items.BOWL_1924, 1)) {
                         npc(Chathead.SAD, "What am I supposed to do with a note?? I can't make", "a baloon from notes!")
                         stage = END_DIALOGUE
                     } else if (!hasBowl) {
                         npcl(Chathead.FRIENDLY, "I need a plain clay-fired bowl; they're quite easy to come by.").also { stage = END_DIALOGUE }
-                    } else {
-                        removeItem(player, Item(Items.UNFIRED_BOWL_1791, 1))
+                    } else if (removeItem(player, Items.BOWL_1923)) {
                         setGiven(player, "ej-bowl")
                         npcl(Chathead.FRIENDLY, "Ah the bowl. This will be used to hold the fuel while it heats the air in the balloon.").also { stage = 3 }
                     }
@@ -363,18 +367,20 @@ class AugusteDialogue : DialogueFile() {
                     Topic("No way!", END_DIALOGUE)
                 )
                 26 -> {
-                    if (freeSlots(player) < 2) {
-                        npcl(Chathead.FRIENDLY, "Looks like you don't have enough room in your inventory for the basket and the sapling. Come back when you do.")
+                    if (hasSapling) {
+                        npcl(Chathead.FRIENDLY, "You already have one! Don't be greedy.").also { stage = END_DIALOGUE }
                         return
                     }
-                    if (!inInventory(player, Items.COINS_995, 30000)) {
-                        npcl(Chathead.FRIENDLY, "Looks like you don't have enough money. Come back when you do.")
+                    if (freeSlots(player) < 1) {
+                        npcl(Chathead.FRIENDLY, "Looks like you don't have enough room in your inventory for the sapling. Come back when you do.").also { stage = END_DIALOGUE }
                         return
                     }
                     if (removeItem(player, Item(Items.COINS_995, 30000))) {
                         npcl(Chathead.FRIENDLY, "Here you go. Now be very careful not to lose it again!")
                         addItemOrDrop(player, Items.AUGUSTES_SAPLING_9932, 1)
                         stage = 27
+                    } else {
+                        npcl(Chathead.FRIENDLY, "Looks like you don't have enough money. Come back when you do.").also { stage = END_DIALOGUE }
                     }
                 }
                 27 -> npcl(Chathead.FRIENDLY, "Good luck with the balloon.").also { stage = END_DIALOGUE }
@@ -402,17 +408,18 @@ class AugusteDialogue : DialogueFile() {
                     1 -> playerl(Chathead.FRIENDLY, "Yes.").also { stage++ }
                     2 -> playerl(Chathead.FRIENDLY, "No way!").also { stage = END_DIALOGUE }
                 }
-                6 -> if (!hasSapling && !removeItem(player, Item(Items.COINS_995, 30000))) {
-                    npcl(Chathead.FRIENDLY, "Looks like you don't have enough money. Come back when you do.").also { stage = END_DIALOGUE }
+                6 -> if (hasSapling) {
+                    npcl(Chathead.FRIENDLY, "You already have one! Don't be greedy.").also { stage = END_DIALOGUE }
                 } else if (freeSlots(player) < 2) {
                     npcl(Chathead.FRIENDLY, "Looks like you don't have enough room in your inventory for the basket and the sapling. Come back when you do.").also { stage = END_DIALOGUE }
-                } else if (!hasSapling && removeItem(player, Item(Items.COINS_995, 30000))) {
+                } else if (removeItem(player, Item(Items.COINS_995, 30000))) {
                     end()
                     npcl(Chathead.FRIENDLY, "Here you go. Now be very careful not to lose it again!")
                     addItemOrDrop(player, Items.AUGUSTES_SAPLING_9932, 1)
                     addItemOrDrop(player, Items.APPLES_5_5386, 1)
+                    stage = END_DIALOGUE
                 } else {
-                    npcl(Chathead.FRIENDLY, "You already have one! Don't be greedy.").also { stage = END_DIALOGUE }
+                    npcl(Chathead.FRIENDLY, "Looks like you don't have enough money. Come back when you do.").also { stage = END_DIALOGUE }
                 }
                 7 -> npcl(Chathead.FRIENDLY, "Use the willow sapling I gave you to grow a willow tree. Cut twelve branches from it using secateurs. Use the branches on the platform here.").also { stage = END_DIALOGUE }
             }
@@ -478,10 +485,18 @@ class AugusteDialogue : DialogueFile() {
 
             100 -> when (stage) {
                 0 -> npcl(Chathead.FRIENDLY, "Do you want to use the balloon? Just so you know, some locations require special logs and high Firemaking skills.").also { stage++ }
-                1 -> options("Yes.", "No.", "Could you replace some items for me.").also { stage++ }
+                1 -> {
+                    if (hasGogglesAndCap) {
+                        options("Yes.", "No.", "Could you replace some items for me.", "Could you combine my cap and goggles?")
+                    } else {
+                        options("Yes.", "No.", "Could you replace some items for me.")
+                    }
+                    stage++
+                }
                 2 -> {
                     val maxOption = if (hasGogglesAndCap) 4 else 3
-                    when (buttonID.coerceIn(1..maxOption)) {
+                    if (buttonID !in 1..maxOption) return
+                    when (buttonID) {
                         1 -> playerl(Chathead.FRIENDLY, "Yes.").also { stage = 3 }
                         2 -> playerl(Chathead.FRIENDLY, "No.").also { stage = END_DIALOGUE }
                         3 -> playerl(Chathead.HALF_ASKING, "Could you replace some items for me?").also { stage = 4 }
@@ -522,15 +537,19 @@ class AugusteDialogue : DialogueFile() {
                 7 -> {
                     end()
                     when {
-                        removeItem(player, Items.BOMBER_CAP_9945) && removeItem(player, Items.GNOME_GOGGLES_9472) -> {
-                            npcl(Chathead.FRIENDLY, "There you go! You look like a true airship pilot now.")
-                            addItemOrDrop(player, Items.CAP_AND_GOGGLES_9946)
+                        hasGogglesAndCap && removeItem(player, Items.BOMBER_CAP_9945) -> {
+                            if (removeItem(player, Items.GNOME_GOGGLES_9472)) {
+                                npcl(Chathead.FRIENDLY, "There you go! You look like a true airship pilot now.")
+                                addItemOrDrop(player, Items.CAP_AND_GOGGLES_9946)
+                            } else {
+                                addItemOrDrop(player, Items.BOMBER_CAP_9945)
+                            }
                         }
                         inEquipment(player, Items.BOMBER_CAP_9945) || inEquipment(player, Items.GNOME_GOGGLES_9472) -> {
                             npcl(Chathead.FRIENDLY, "I can't combine them if you are wearing them.")
                         }
-                        freeSlots(player) < 2 -> {
-                            npcl(Chathead.FRIENDLY, "You don't have enough free space for the cap and goggles.")
+                        else -> {
+                            npcl(Chathead.FRIENDLY, "You need both the cap and goggles with you.")
                         }
                     }
                 }
@@ -553,7 +572,10 @@ class AugusteFirstTalkAfterQuestDialogue : DialogueFile() {
             4 -> npcl(Chathead.HAPPY, "I will base my operations in Entrana. If you'd like to travel to new places, come see me there.").also { stage++ }
             5 -> {
                 end()
-                finishQuest(player!!, Quests.ENLIGHTENED_JOURNEY.questName)
+                if (getQuestStage(player!!, Quests.ENLIGHTENED_JOURNEY.questName) == 8 &&
+                    getVarbit(player!!, Vars.VARBIT_QUEST_ENLIGHTENED_JOURNEY_TAVERLEY_BALLOON_2868) == 1) {
+                    finishQuest(player!!, Quests.ENLIGHTENED_JOURNEY.questName)
+                }
             }
         }
     }

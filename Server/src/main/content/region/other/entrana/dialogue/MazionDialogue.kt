@@ -8,6 +8,7 @@ import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
@@ -15,6 +16,7 @@ import shared.consts.NPCs
 /**
  * @author Edith
  */
+@Initializable
 class MazionDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
@@ -26,13 +28,13 @@ class MazionDialogue(player: Player? = null) : Dialogue(player) {
             return true
         }
 
-        if (inInventory(player, Items.WIZARDS_HEAD_6957)) {
+        if (hasAnItem(player, Items.WIZARDS_HEAD_6957).container != null) {
             npcl(Chathead.ANNOYED, "I see you still have that head! Take it back to the Wizards in Yanille!")
             stage = END_DIALOGUE
             return true
         }
 
-        if (handProgress == 13 && !inInventory(player, Items.WIZARDS_HEAD_6957)) {
+        if (handProgress == 13) {
             npcl(Chathead.ANNOYED, "Hello again ${player.name}!")
             stage = 8
             return true
@@ -60,14 +62,15 @@ class MazionDialogue(player: Player? = null) : Dialogue(player) {
             7 -> if(freeSlots(player) == 0) {
                 npcl(Chathead.NEUTRAL, "Or I would if you had any room in your bag!").also { stage = END_DIALOGUE }
             } else {
-                sendItemDialogue(player, Items.WIZARDS_HEAD_6957, "Mazion gives you the head.")
-                addItem(player, Items.WIZARDS_HEAD_6957, 1)
-                setQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName, 13)
+                if (hasAnItem(player, Items.WIZARDS_HEAD_6957).container != null || addItem(player, Items.WIZARDS_HEAD_6957, 1)) {
+                    sendItemDialogue(player, Items.WIZARDS_HEAD_6957, "Mazion gives you the head.")
+                    setQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName, 13)
+                }
                 stage = END_DIALOGUE
             }
 
             8 -> showTopics(
-                Topic("What should I do with the head?", 8),
+                Topic("What should I do with the head?", 9),
                 Topic("I've lost my head!", 10)
             )
             9 -> npcl(Chathead.ANNOYED, "It was you that came demanding the head to give to the wizard in the first place! Go back to Yanille with it!").also { stage = 8 }
@@ -77,8 +80,11 @@ class MazionDialogue(player: Player? = null) : Dialogue(player) {
                 npcl(Chathead.FRIENDLY, "Keep your hair on! You dropped it! Make sure you take it straight back to the wizards else you won't have a leg to stand on.").also { stage++ }
             }
             11 -> {
-                sendItemDialogue(player, Items.WIZARDS_HEAD_6957, "Mazion gives you the head.")
-                addItem(player, Items.WIZARDS_HEAD_6957, 1)
+                if (getQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName) == 13 &&
+                    hasAnItem(player, Items.WIZARDS_HEAD_6957).container == null && addItem(player, Items.WIZARDS_HEAD_6957, 1)
+                ) {
+                    sendItemDialogue(player, Items.WIZARDS_HEAD_6957, "Mazion gives you the head.")
+                }
                 stage = END_DIALOGUE
             }
         }
