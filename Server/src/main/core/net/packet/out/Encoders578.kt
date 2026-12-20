@@ -285,7 +285,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         if (!validComponent578(context.id, context.componentId)) return@encode
         val component = (context.id shl 16) or context.componentId
         // CS2 65 (set_spinner) takes x, y, z and the widget. The packet writes these in reverse order.
-        RUNCLIENTSCRIPT.write(RunScriptContext(context.player, 65, "iiii",
+        writeClientScript(RunScriptContext(context.player, 65, "iiii",
             component, 0, context.yaw.toShort().toInt(), context.pitch.toShort().toInt()))
     }),
     IF_DELAYED_STATE_13(encode<PacketContext.ComponentValueContext> { context ->
@@ -1054,6 +1054,9 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
             ZoneProt.OBJ_COUNT.start(buffer).put(tileHash(l)).putShort(item.id).putShort(oldCount).putShort(newCount)
             return buffer
         }
+
+        private fun writeClientScript(context: RunScriptContext) =
+            RUNCLIENTSCRIPT.write(context)
     }
 }
 
