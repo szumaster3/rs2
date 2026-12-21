@@ -30,24 +30,32 @@ internal object EvilTree {
     const val INTERVAL = 7_200_000L
     private val store get() = ServerStore.getArchive("evil-tree")
     private var current: EvilTreeEvent? = null
+    private var nextSpawnAt = 0L
+    private var nextSite: EvilTreeSite? = null
+    private var nextHint: String? = null
+
+    fun scheduleNextSpawn(now: Long) {
+        nextSpawnAt = now + INTERVAL
+    }
 
     fun tick() {
         if (GameWorld.settings?.isMembers == false) return
         val now = System.currentTimeMillis()
         if (current == null) {
-            if (!store.has("active") && now < store.getLong("next")) return
-            val data = store.getAsJsonObject("active") ?: spawn(now) ?: return
+            if (!store.has("eventId") && now < nextSpawnAt) return
+            val data = if (store.has("eventId")) store else spawn(now) ?: return
             current = EvilTreeEvent(data)
+            if (current?.stage == 6) scheduleNextSpawn(data.getLong("diedAt"))
         }
         if (current?.update(now) == true) {
-            store.remove("active")
+            store.keySet().toList().forEach { store.remove(it) }
             current = null
         }
     }
 
     private fun spawn(now: Long): JsonObject? {
         val planned = plannedSite()
-        val forecast = planned?.hints?.firstOrNull { it.text == store.getString("next-hint") }
+        val forecast = planned?.hints?.firstOrNull { it.text == nextHint }
         val sites = if (planned == null || forecast == null) {
             EvilTreeSite.values().toList().shuffled()
         } else {
@@ -56,33 +64,35 @@ internal object EvilTree {
         }
         for (site in sites) {
             val tile = site.clearing() ?: continue
-            val data = store.section("active")
-            data.addProperty("site", site.name)
+            val data = store
+            data.addProperty("location", site.displayName)
             data.addProperty("hint", (forecast ?: site.hints.random()).text)
             data.addProperty("type", EvilTreeType.values().random().typeId)
+            data.addProperty("stage", 0)
+            data.addProperty("health", 10000)
             EvilTreeGrowth(data).start(now)
             data.addProperty("x", tile.x)
             data.addProperty("y", tile.y)
-            store.remove("next-site")
-            store.remove("next-hint")
+            nextSite = null
+            nextHint = null
             for (p in RegionManager.getLocalPlayers(tile, 24)) {
                 sendGraphics(Graphics.EVILTREE_ROOTS_UP_FROM_GROUND_GRAB_314, p.location)
                 sendMessage(p, "Strange roots burst from the ground nearby!")
             }
             return data
         }
-        store.addProperty("next", now + 60_000)
+        nextSpawnAt = now + 60_000
         return null
     }
 
-    private fun plannedSite() = EvilTreeSite.values().firstOrNull { it.name == store.getString("next-site") }
+    private fun plannedSite() = nextSite
 
     // Reserve the site once a forecast is requested so the hint matches the next event.
     fun upcomingHint(): String? {
         val site = plannedSite() ?: EvilTreeSite.values().toList().shuffled().firstOrNull { it.clearing() != null } ?: return null
-        val hint = site.hints.firstOrNull { it.text == store.getString("next-hint") } ?: site.hints.random()
-        store.addProperty("next-site", site.name)
-        store.addProperty("next-hint", hint.text)
+        val hint = site.hints.firstOrNull { it.text == nextHint } ?: site.hints.random()
+        nextSite = site
+        nextHint = hint.text
         return hint.text
     }
 
@@ -106,7 +116,7 @@ internal object EvilTree {
 
     fun recentlyKilled() = current?.stage == 6
 
-    fun timeUntilSpawn() = (store.getLong("next") - System.currentTimeMillis()).coerceAtLeast(0L)
+    fun timeUntilSpawn() = (nextSpawnAt - System.currentTimeMillis()).coerceAtLeast(0L)
 
     fun arrival(player: Player, id: Long): Location? =
         current?.takeIf { it.id == id && it.stage == 5 && it.site.accessible(player) }?.landing()
@@ -115,17 +125,17 @@ internal object EvilTree {
 }
 
 internal class EvilTreeEvent(private val data: JsonObject) {
-    val id = data.getLong("id")
+    val id = data.getLong("eventId")
     val type = EvilTreeType.read(data)
-    val site = EvilTreeSite.valueOf(data.getString("site"))
+    val site = EvilTreeSite.values().first { it.displayName == data.getString("location") }
     val hint = data.getString("hint")
     val growth = EvilTreeGrowth(data)
     val stage get() = growth.stage
     private val centre = Location(data.getInt("x"), data.getInt("y"), 0)
-    private val participants = data.section("players")
+    private val participants = data.section("participants")
     private val fires = data.section("fires")
     private val roots = data.section("roots")
-    val hp get() = data.getInt("hp", 10000)
+    val hp get() = data.getInt("health", 10000)
     private val offsets = listOf(0 to 2, 2 to 0, 0 to -2, -2 to 0)
     private val shatterEffects = intArrayOf(
         Graphics.EVILTREE_ROOTS_SHATTERED_315,
@@ -159,7 +169,7 @@ internal class EvilTreeEvent(private val data: JsonObject) {
             }
         }
         if (stage == 5) advanceDamage(now)
-        if (stage == 6 && now >= data.getLong("died") + EvilTree.REMAINS_MS) {
+        if (stage == 6 && now >= data.getLong("diedAt") + EvilTree.REMAINS_MS) {
             tree?.let { SceneryBuilder.remove(it) }
             tree = null
             guide?.clear()
@@ -188,8 +198,8 @@ internal class EvilTreeEvent(private val data: JsonObject) {
     // Replay at most 300 six-second intervals, including missed lightning during downtime.
     // Once the tree falls no later fire pulses can grant credit or extend the claim window.
     private fun advanceDamage(now: Long) {
-        val mature = data.getLong("mature")
-        var at = data.getLong("burn", mature)
+        val mature = data.getLong("maturedAt")
+        var at = data.getLong("lastDamageAt", mature)
         if (at + 6000 > now) return
         val owners = fires.entrySet().map { it.value.asString }
         while (at + 6000 <= now && at < mature + 1_800_000L) {
@@ -209,13 +219,13 @@ internal class EvilTreeEvent(private val data: JsonObject) {
                 }
                 remaining = minOf(remaining, cap)
             }
-            data.addProperty("hp", remaining.coerceAtLeast(0))
+            data.addProperty("health", remaining.coerceAtLeast(0))
             if (remaining <= 0) {
                 die(at)
                 return
             }
         }
-        data.addProperty("burn", at)
+        data.addProperty("lastDamageAt", at)
     }
 
     private fun display() {
@@ -282,10 +292,10 @@ internal class EvilTreeEvent(private val data: JsonObject) {
     }
 
     fun startCutting(player: Player) {
-        if (!player.isArtificial && stage == 5) data.addProperty("assisted", true)
+        if (!player.isArtificial && stage == 5) data.addProperty("hasHelpers", true)
     }
 
-    val helperCount get() = if (stage == 5 && data.get("assisted")?.asBoolean == true) 3 else 0
+    val helperCount get() = if (stage == 5 && data.get("hasHelpers")?.asBoolean == true) 3 else 0
 
     // Once summoned the crew belongs to this tree, including across interruptions and reloads.
     private fun updateHelpers(now: Long) {
@@ -329,8 +339,8 @@ internal class EvilTreeEvent(private val data: JsonObject) {
             walkingQueue.reset()
         }
         dismissHelpers()
-        data.addProperty("died", now)
-        ServerStore.getArchive("evil-tree").addProperty("next", now + EvilTree.INTERVAL)
+        data.addProperty("diedAt", now)
+        EvilTree.scheduleNextSpawn(now)
         EvilTreeRewards.finish(id, type, participants, now)
         for (obj in rootObjects.values + fireObjects.values) SceneryBuilder.remove(obj)
         rootObjects.clear()
@@ -368,7 +378,7 @@ internal class EvilTreeEvent(private val data: JsonObject) {
 
     fun nurture(p: Player) {
         val key = p.username.lowercase()
-        val nurturers = data.section("helpers")
+        val nurturers = data.section("nurturers")
         if (nurturers.has(key)) {
             sendMessage(p, "You've already tended this stage of the sapling.")
             return
@@ -417,7 +427,7 @@ internal class EvilTreeEvent(private val data: JsonObject) {
                 credit(p.username.lowercase(), 2)
                 rewardXP(p, Skills.WOODCUTTING, type.chopXp * multiplier)
             }
-            data.addProperty("hp", hp - (if (p.isArtificial) 18 else 35))
+            data.addProperty("health", hp - (if (p.isArtificial) 18 else 35))
             if (hp <= 0) die(System.currentTimeMillis())
             return stage == 6
         }

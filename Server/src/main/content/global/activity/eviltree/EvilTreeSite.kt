@@ -55,6 +55,9 @@ internal enum class EvilTreeSite(val x: Int, val y: Int, vararg val hints: TreeH
     CASTLE_WARS(2371, 3055, TreeHint.OGRES),
     OOGLOG(2460, 2850, TreeHint.OGRES);
 
+    val displayName: String
+        get() = name.lowercase(java.util.Locale.ROOT).split('_').joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } }
+
     fun accessible(player: Player): Boolean {
         val quest = when (this) {
             KHARAZI -> Quests.LEGENDS_QUEST
