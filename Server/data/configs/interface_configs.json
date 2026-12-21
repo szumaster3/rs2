@@ -2269,8 +2269,8 @@
   },
   {
     "id": "740",
-    "interfaceType": "4",
-    "walkable": "false",
+    "interfaceType": "7",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {

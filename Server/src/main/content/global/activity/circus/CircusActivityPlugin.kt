@@ -117,7 +117,7 @@ class CircusActivityPlugin : InteractionListener, InterfaceListener, MapArea, St
 
     override fun defineListeners() {
         on(intArrayOf(NPCs.CIRCUS_BARKER_8079, NPCs.CIRCUS_BARKER_8080, NPCs.CIRCUS_BARKER_8081), NPC, "talk-to") { player, node ->
-            sendNPCDialogue(player, node.id, "The circus is visiting " + LOCATION_NAMES[currentLocationIndex()] + " this week. Look for the ticket vendor.")
+            openDialogue(player, CircusBarkerDialogue(), node.asNpc())
             return@on true
         }
 
@@ -214,7 +214,8 @@ class CircusActivityPlugin : InteractionListener, InterfaceListener, MapArea, St
         val levitationProps = (Scenery.RAT_LEVEL_10_APPROX_38649..Scenery.ORK_LEVEL_50_APPROX_38653).toIntArray()
         val alchemyTeleportProps = (Scenery.ARMOUR_LEVEL_60_APPROX_38654..Scenery.ANVIL_LEVEL_99_APPROX_38658).toIntArray()
 
-        on(Scenery.MAGIC_EQUIPMENT_38632, SCENERY, "open") { _, node ->
+        on(Scenery.MAGIC_EQUIPMENT_38632, SCENERY, "open") { player, node ->
+            animate(player, Animations.PLAYER_OPENING_CHEST_3334)
             replaceScenery(node.asScenery(), node.id - 1, 80)
             return@on true
         }
@@ -267,26 +268,44 @@ class CircusActivityPlugin : InteractionListener, InterfaceListener, MapArea, St
 
         on(Scenery.LADDER_38549, SCENERY, "climb-down") { player, _ ->
             closeAcrobatTab(player)
-            teleport(player, ENTRANCE)
             finishAgility(player)
+            teleport(player, Location(3551, 5593, 0))
             return@on true
         }
 
-        on(intArrayOf(Scenery.JUGGLING_EQUIPMENT_38550, Scenery.JUGGLING_EQUIPMENT_38551), SCENERY, "search", "open") { player, _ ->
-            showEquipment(player, Act.AGILITY)
+        on(Scenery.JUGGLING_EQUIPMENT_38551, SCENERY, "open") { player, node ->
+            animate(player, Animations.PLAYER_OPENING_CHEST_3334)
+            replaceScenery(node.asScenery(), node.id - 1, 80)
             return@on true
         }
 
-        on(intArrayOf(Scenery.RANGED_EQUIPMENT_38503, Scenery.RANGED_EQUIPMENT_38504), SCENERY, "search", "open") { player, _ ->
-            if (available(player, Act.RANGED)) showEquipment(player, Act.RANGED)
+        on(Scenery.JUGGLING_EQUIPMENT_38550, SCENERY, "search", "close") { player, node ->
+            when(getUsedOption(player)) {
+                "close" -> replaceScenery(node.asScenery(), node.id + 1, -1)
+                else    -> if (available(player, Act.AGILITY)) showEquipment(player, Act.AGILITY)
+            }
+            return@on true
+        }
+
+        on(Scenery.RANGED_EQUIPMENT_38504, SCENERY, "open") { player, node ->
+            animate(player, Animations.PLAYER_OPENING_CHEST_3334)
+            replaceScenery(node.asScenery(), node.id - 1, 80)
+            return@on true
+        }
+
+        on(Scenery.RANGED_EQUIPMENT_38503, SCENERY, "search", "close") { player, node ->
+            when(getUsedOption(player)) {
+                "close" -> replaceScenery(node.asScenery(), node.id + 1, -1)
+                else    -> if (available(player, Act.RANGED)) showEquipment(player, Act.RANGED)
+            }
             return@on true
         }
 
         setDest(SCENERY, (Scenery.SHOOTING_SPOT_LEVEL_10_APPROX_38523..Scenery.SHOOTING_SPOT_LEVEL_99_APPROX_38532).toIntArray() + (Scenery.SHOOTING_SPOT_LEVEL_10_APPROX_38539..Scenery.SHOOTING_SPOT_LEVEL_99_APPROX_38548).toIntArray(), "choose") { _, node -> node.location }
-        val destination = Location.create(3557, 5605, 0)
 
         (alchemyTeleportProps + levitationProps + elementalProps).forEach {
-            setDest(IntType.SCENERY, it) { _,_->
+            setDest(IntType.SCENERY, it) { p,_->
+                val destination = if(p.location.x > 3551) Location.create(3557, 5605, 0) else Location.create(3546, 5605, 0)
                 return@setDest destination
             }
         }
@@ -309,17 +328,28 @@ class CircusActivityPlugin : InteractionListener, InterfaceListener, MapArea, St
                 InterfaceOperation.OP1  -> takeEquipment(player, act, itemId, 1)
                 InterfaceOperation.OP2  -> takeEquipment(player, act, itemId, 5)
                 InterfaceOperation.OP3  -> takeEquipment(player, act, itemId, 10)
-              //InterfaceOperation.OP10 -> itemDefinition(itemId).examine?.let { sendMessage(player, it) }
+                InterfaceOperation.OP10 -> itemDefinition(itemId).examine?.let { sendMessage(player, it) }
+
             }
             return@onNative true
         }
 
         onNative(Components.CRCS_REWARDS_785, 15) { player, _, operation, _, slot, itemId ->
-            if (operation != InterfaceOperation.OP1 || !inside(player) || player.interfaceManager.opened?.id != Components.CRCS_REWARDS_785) return@onNative true
+            if (operation == InterfaceOperation.OP10) {
+                itemDefinition(itemId).examine?.let { sendMessage(player, it) }
+                return@onNative true
+            }
+
+            if (operation != InterfaceOperation.OP1 || !inside(player) ||
+                player.interfaceManager.opened?.id != Components.CRCS_REWARDS_785
+            ) return@onNative true
+
             if (earnedRewards(player).sorted().getOrNull(slot) != itemId) return@onNative true
+
             if (inInventory(player, itemId) || inEquipment(player, itemId) || inBank(player, itemId)) {
                 sendMessage(player, "You already have this costume piece.")
             } else giveReward(player, itemId)
+
             return@onNative true
         }
     }
@@ -337,7 +367,7 @@ class CircusActivityPlugin : InteractionListener, InterfaceListener, MapArea, St
             Components.CRCS_EQUIPMENT_786,
             16,
             4,
-            2
+            3
         )
     }
 
@@ -416,7 +446,7 @@ class CircusActivityPlugin : InteractionListener, InterfaceListener, MapArea, St
             return
         }
         performance.rangedWeapon = weaponIndex
-        faceLocation(player, if (lane == 0) Location(3539, 5591, 0) else Location(3543, 5602, 0))
+        faceLocation(player, if (lane == 0) Location(3543, 5602, 0) else Location(3539, 5591, 0))
         player.appearance.sync()
         val animation = intArrayOf(
             Animations.CRCS_BULLSEYE_BOW_FIRING_10260,
@@ -612,7 +642,7 @@ class CircusActivityPlugin : InteractionListener, InterfaceListener, MapArea, St
             Location(2663, 3307, 0), Location(2533, 3307, 0), Location(2452, 3441, 0),
             Location(3290, 3180, 0), Location(3105, 3240, 0), Location(2980, 3209, 0),
         )
-        private val LOCATION_NAMES = arrayOf("Varrock", "the Cooking Guild", "Falador", "Taverley", "Catherby", "Seers' Village", "East Ardougne", "West Ardougne", "the Tree Gnome Stronghold", "Al Kharid", "the road north of the Wizards' Tower", "Rimmington")
+        val LOCATION_NAMES = arrayOf("Varrock", "the Cooking Guild", "Falador", "Taverley", "Catherby", "Seers' Village", "East Ardougne", "West Ardougne", "the Tree Gnome Stronghold", "Al Kharid", "the road north of the Wizards' Tower", "Rimmington")
         private val BARKER_LOCATIONS = arrayOf(Location(3216, 3425, 0), Location(2960, 3379, 0), Location(2661, 3301, 0))
         private val ACROBAT_ANIMATIONS = intArrayOf(Animations.CRCS_TIGHTROPE_SMALL_HOP_10292, Animations.CRCS_TIGHTROPE_ONE_LEG_BALANCE_10291, Animations.CRCS_TIGHTROPE_TWIRL_10296, Animations.CRCS_TIGHTROPE_HANDSTAND_01_10293, Animations.CRCS_TIGHTROPE_CARTWHEEL_10295, Animations.CRCS_TIGHTROPE_SMALL_LEAP_10297, Animations.CRCS_TIGHTROPE_NO_HANDED_CARTWHEEL_10299, Animations.CRCS_TIGHTROPE_FORWARD_ROLL_10300, Animations.CRCS_TIGHTROPE_LARGE_LEAP_10298, Animations.CRCS_TIGHTROPE_BACK_FLIP_10301)
         private val JUGGLE_GRAPHICS = intArrayOf(
@@ -638,7 +668,7 @@ class CircusActivityPlugin : InteractionListener, InterfaceListener, MapArea, St
         /**
          * Returns the index of this week's circus location.
          */
-        private fun currentLocationIndex(): Int = CircusWeeklyEvent.currentLocationIndex(LOCATIONS.size)
+        fun currentLocationIndex(): Int = CircusWeeklyEvent.currentLocationIndex(LOCATIONS.size)
 
         /**
          * Returns where the player is sent after leaving.

@@ -53,4 +53,28 @@
     <!-- Wooden Cart - Tree Gnome Stronghold bank. -->
     <ObjectAction mode="add" id="308" x="2458" y="3410" z="0" direction="e"/>
 
+    <!-- Audience - The Circus minigame. -->
+    <ObjectAction mode="add" id="38564" x="3535" y="5604" z="0" direction="w"/>
+    <ObjectAction mode="add" id="38565" x="3535" y="5606" z="0" direction="w"/>
+
+    <ObjectAction mode="add" id="38566" x="3542" y="5612" z="0" direction="s"/>
+    <ObjectAction mode="add" id="38567" x="3544" y="5612" z="0" direction="s"/>
+
+    <ObjectAction mode="add" id="38568" x="3558" y="5612" z="0" direction="nw"/>
+    <ObjectAction mode="add" id="38569" x="3560" y="5612" z="0" direction="nw"/>
+
+    <ObjectAction mode="add" id="38570" x="3566" y="5606" z="0" direction="e"/>
+    <ObjectAction mode="add" id="38571" x="3566" y="5604" z="0" direction="e"/>
+
+    <ObjectAction mode="add" id="38572" x="3566" y="5594" z="0" direction="w"/>
+    <ObjectAction mode="add" id="38573" x="3566" y="5592" z="0" direction="w"/>
+
+    <ObjectAction mode="add" id="38574" x="3560" y="5587" z="0" direction="e"/>
+    <ObjectAction mode="add" id="38575" x="3558" y="5587" z="0" direction="e"/>
+
+    <ObjectAction mode="add" id="38576" x="3544" y="5587" z="0" direction="ne"/>
+    <ObjectAction mode="add" id="38577" x="3542" y="5587" z="0" direction="ne"/>
+
+    <ObjectAction mode="add" id="38578" x="3535" y="5592" z="0" direction="w"/>
+    <ObjectAction mode="add" id="38579" x="3535" y="5594" z="0" direction="w"/>
 </parsing>
