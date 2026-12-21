@@ -4,7 +4,6 @@ import content.data.GameAttributes
 import content.data.consumables.Consumables
 import content.data.consumables.definitions.PotionConsumables
 import core.ServerConstants
-import core.api.Commands
 import core.game.bots.AIPlayer
 import core.game.bots.GeneralBotCreator
 import core.game.bots.Script
@@ -17,7 +16,6 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.CombatStyle
-import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.combat.equipment.Ammunition
 import core.game.node.entity.combat.equipment.RangeWeapon
@@ -41,6 +39,7 @@ import core.game.world.update.flag.context.Animation
 import shared.consts.Items
 import kotlin.math.sign
 import kotlin.random.Random
+
 
 data class PvpWeapon(val id: Int, val type: WeaponInterface.WeaponInterfaces, val styleIndex: Int, val cost: Int = 0, val twoHanded: Boolean = false, )
 private val WHIP     = PvpWeapon(Items.ABYSSAL_WHIP_4151, WeaponInterface.WeaponInterfaces.WHIP, 0)
@@ -85,6 +84,9 @@ class WildernessPvpBot(private val variant: PvpVariant, private val preferredSty
     private var dying = false
     private var inactiveTicks = 0
     private var nextTaunt = 0
+    private var moveAt = 0
+    private var lastShot = 0
+    private var kiteDistance = 5
 
     private var syncedWeapon = -1
     private var syncedStyle: AttackStyle? = null
@@ -210,6 +212,7 @@ class WildernessPvpBot(private val variant: PvpVariant, private val preferredSty
             releaseOpponent()
             return
         }
+        if (hesitate(target, now)) return
         if (!combat.isAttacking || combat.getVictim() !== target) bot.attack(target)
         chase(target)
     }
@@ -231,7 +234,14 @@ class WildernessPvpBot(private val variant: PvpVariant, private val preferredSty
 
     private fun retreat(target: Entity, now: Int): Boolean {
         if (weaponId != CROSSBOW.id || bot.locks.isMovementLocked()) return false
-        if (combat.getNextAttack() <= now + 1 || !bot.location.withinDistance(target.location, KITE_DISTANCE - 1)) {
+        if (combat.lastSentAttack != lastShot) {
+            lastShot = combat.lastSentAttack
+            moveAt = now + randomReaction()
+            kiteDistance = Random.nextInt(4, 7)
+        }
+        if (now < moveAt || combat.getNextAttack() <= now + 1 ||
+            !bot.location.withinDistance(target.location, kiteDistance - 1)
+        ) {
             return false
         }
         if (!combat.isAttacking && bot.walkingQueue.isMoving) return true
@@ -239,11 +249,12 @@ class WildernessPvpBot(private val variant: PvpVariant, private val preferredSty
         val dx = (bot.location.x - target.location.x).sign
         val dy = (bot.location.y - target.location.y).sign
         val directions = if (dx == 0 && dy == 0) listOf(-1 to 0, 1 to 0)
-        else listOf(dx to dy, dx to 0, 0 to dy, -dy to dx, dy to -dx)
+        else listOf(dx to dy, dx to 0, 0 to dy).shuffled() + listOf(-dy to dx, dy to -dx).shuffled()
+        val step = Random.nextInt(1, 4)
 
         for ((x, y) in directions) {
             if (x == 0 && y == 0) continue
-            val tile = bot.location.transform(x * RETREAT_STEP, y * RETREAT_STEP, 0)
+            val tile = bot.location.transform(x * step, y * step, 0)
             if (!WildernessZone.isInZone(tile) || RegionManager.isClipped(tile)) continue
             val path = Pathfinder.find(bot, tile)
             if (!path.isSuccessful || path.isMoveNear) continue
@@ -252,6 +263,14 @@ class WildernessPvpBot(private val variant: PvpVariant, private val preferredSty
             return true
         }
         return false
+    }
+
+    private fun randomReaction(): Int = Random.nextInt(0, 3)
+
+    private fun hesitate(target: Entity, now: Int): Boolean {
+        if (weaponId == CROSSBOW.id || now >= moveAt || bot.location.withinDistance(target.location, 1)) return false
+        if (combat.isAttacking) combat.stop()
+        return true
     }
 
     private fun chase(target: Entity) {
@@ -411,6 +430,7 @@ class WildernessPvpBot(private val variant: PvpVariant, private val preferredSty
             taunt(SPEC_LINES, now)
             specialUntil = maxOf(now, combat.getNextAttack()) + 4
             bot.walkingQueue.reset()
+            moveAt = now + randomReaction()
             nextSpecial = now + Random.nextInt(4, 7)
             return
         }
@@ -426,7 +446,10 @@ class WildernessPvpBot(private val variant: PvpVariant, private val preferredSty
             else -> CombatStyle.MELEE
         }
         if (equip(if (style == CombatStyle.RANGE) CROSSBOW.id else variant.main.id, EquipmentContainer.SLOT_WEAPON)) {
-            if (style == CombatStyle.MELEE && weapon == CROSSBOW.id) bot.walkingQueue.reset()
+            if (style == CombatStyle.MELEE && weapon == CROSSBOW.id) {
+                bot.walkingQueue.reset()
+                moveAt = now + randomReaction()
+            }
             equipArmour(style)
         }
         nextSwitch = now + Random.nextInt(6, 11)
@@ -509,125 +532,12 @@ class WildernessPvpBot(private val variant: PvpVariant, private val preferredSty
         private const val SCRIPT_KEY = "wilderness-pvp-script"
         private const val SEARCH_RADIUS = 12
         private const val CHASE_RADIUS = 18
-        private const val KITE_DISTANCE = 5
-        private const val RETREAT_STEP = 2
         private const val SPEC_RUSH_DISTANCE = 6
         private const val TAUNT_CHANCE = 40
-
-        private val KILL_LINES = listOf(
-            "sit the fuck down",
-            "sit u fucking rat",
-            "absolute fucking garbage",
-            "ty for ur entire bank",
-            "back to lumby bitch",
-            "get fucking deleted",
-            "rest in piss",
-            "imagine being this shit",
-            "ur bank was fucking pathetic",
-            "free loot you clown",
-            "sit down and stay down",
-            "uninstall this game",
-            "actual fucking bot",
-            "nice account waste",
-            "even goblins hit harder",
-            "all that gear for nothing",
-            "fucking walking lootbag",
-            "cry in lumby",
-            "get buried idiot",
-            "stick to woodcutting",
-            "ur bones arent even worth picking up",
-            "waste of a skull",
-            "fucking embarrassing",
-            "ez clap dogshit"
-        )
-
-        private val DEATH_LINES = listOf(
-            "fucking lag",
-            "rng carried ur ass",
-            "lucky little rat",
-            "nice fucking pid",
-            "dirty fucking safer",
-            "zero skill rng monkey",
-            "fucking broken combat",
-            "eat more you fat rat",
-            "enjoy my fucking junk",
-            "absolute bullshit",
-            "next round ur fucked",
-            "keep my loot warm bitch",
-            "lucky spec merchant",
-            "im coming for that bank",
-            "fucking clown game",
-            "sit down rng slave"
-        )
-
-        private val FIGHT_LINES = listOf(
-            "eat faster bitch",
-            "nice fucking zeros",
-            "ur hits are pathetic",
-            "stop fucking safing",
-            "panic harder rat",
-            "who taught u to pk",
-            "ur gear cant fix stupid",
-            "fucking food simulator",
-            "nice panic clicks",
-            "pray harder bitch",
-            "ur already fucking dead",
-            "what a useless build",
-            "stop wasting my specs",
-            "ur defence is a joke",
-            "even a goblin could pk u",
-            "fucking free kill",
-            "beg for ur pixels",
-            "ur bank is mine",
-            "keep eating coward",
-            "all that gear and no skill",
-            "nice prayer idiot",
-            "ur getting fucking farmed",
-            "hope u like lumby",
-            "ur just expensive bones"
-        )
-
-        private val SPEC_LINES = listOf(
-            "sit the fuck down",
-            "goodnight bitch",
-            "get fucking stacked",
-            "eat this asshole",
-            "lights out fucker",
-            "back to lumby rat",
-            "dds up ur ass",
-            "say goodbye to ur bank",
-            "spec and fucking collect",
-            "ur fucking done",
-            "rest in fucking piss",
-            "sweet dreams idiot",
-            "get fucking folded",
-            "delete this clown",
-            "night night dumbass",
-            "enjoy the respawn",
-            "one way to lumby",
-            "fucking obliterated"
-        )
-
-        private val CHASE_LINES = listOf(
-            "run you fucking rat",
-            "where the fuck u going",
-            "come back lootbag",
-            "tele faster bitch",
-            "keep running coward",
-            "nice fucking escape plan",
-            "stop running dumbass",
-            "ur bank isnt escaping",
-            "fucking marathon runner",
-            "run back to ur safezone",
-            "all that panic for nothing",
-            "ditch wont save ur ass",
-            "caught u little rat",
-            "ur fucking trapped",
-            "runescape not run away",
-            "come donate ur bank",
-            "stop delaying ur respawn",
-            "walking pile of gp"
-        )
+        private val KILL_LINES = listOf("gg", "rekt", "noob", "ez", "gf", "sit", "ty 4 loot", "2 easy lol")
+        private val DEATH_LINES = listOf("lag!!", "omg", "luck", "noob spec", "i was afk", "rigged")
+        private val FIGHT_LINES = listOf("noob", "lol", "u mad?", "eat up", "nice hits", "run noob", "0 skill")
+        private val SPEC_LINES = listOf("bye", "sit kid", "boom", "say gg", "spec time")
 
         private val crossbowData by lazy { RangeWeapon.get(CROSSBOW.id) }
 

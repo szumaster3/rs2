@@ -12,6 +12,8 @@ import kotlin.random.Random
 import core.game.system.task.Pulse
 import core.game.world.repository.Repository
 import core.ServerConstants
+import core.api.log
+import core.tools.Log
 
 class ImmerseWorld : StartupListener {
 
@@ -254,6 +256,7 @@ class ImmerseWorld : StartupListener {
             repeat(PVP_BOTS - pvpBots.size) {
                 val spawn = WildernessPvpBot.findSpawnLocation(Location.create(3180, 3913, 0)) ?: return
                 pvpBots += WildernessPvpBot.spawn(spawn, PvpVariant.values().random())
+                log(this::class.java, Log.INFO, "PVP bot spawned at Location=[${spawn.x},${spawn.y},${spawn.z}]")
             }
         }
 
