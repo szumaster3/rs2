@@ -14,8 +14,7 @@ import shared.consts.Items
 import shared.consts.NPCs
 import kotlin.random.Random
 
-class EvilTreePlugin : LoginListener, TickListener, InteractionListener, Commands {
-    override fun login(player: Player) = EvilTreeRewards.login(player)
+class EvilTreePlugin : TickListener, InteractionListener, Commands {
     override fun tick() = EvilTree.tick()
 
     override fun defineCommands() {

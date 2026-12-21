@@ -6,11 +6,11 @@ import content.global.activity.trails.ClueScroll
 import content.global.activity.trails.TreasureTrailManager
 import core.ServerStore
 import core.ServerStore.Companion.getInt
-import core.ServerStore.Companion.getLong
 import core.ServerStore.Companion.getString
 import core.api.*
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
+import core.game.world.GameWorld
 import shared.consts.Items
 import shared.consts.Music
 import shared.consts.NPCs
@@ -21,24 +21,20 @@ internal fun JsonObject.section(key: String): JsonObject =
     getAsJsonObject(key) ?: JsonObject().also { add(key, it) }
 
 internal object EvilTreeRewards {
+    private val pendingRewards = JsonObject()
     private val accounts get() = ServerStore.getArchive("daily-evil-tree")
     private fun profile(player: Player) = accounts.section(player.username.lowercase())
-
-    fun login(player: Player) {
-        if (player.isArtificial) return
-        val data = profile(player)
-        val today = LocalDate.now(ZoneOffset.UTC).toString()
-        if (data.getString("date") != today) {
-            data.addProperty("date", today)
-            data.addProperty("used", 0)
-        }
-    }
 
     fun join(player: Player, participants: JsonObject): Boolean {
         if (player.isArtificial) return false
         val key = player.username.lowercase()
         if (participants.has(key)) return true
         val data = profile(player)
+        val today = LocalDate.now(ZoneOffset.UTC).toString()
+        if (data.getString("date") != today) {
+            data.addProperty("date", today)
+            data.addProperty("used", 0)
+        }
         val used = data.getInt("used")
         if (used >= 2) {
             sendMessage(player, "You have already helped fight two evil trees today.")
@@ -51,10 +47,10 @@ internal object EvilTreeRewards {
         return true
     }
 
-    fun finish(id: Long, type: EvilTreeType, participants: JsonObject, died: Long) {
+    fun finish(id: Long, type: EvilTreeType, participants: JsonObject, died: Int) {
         for ((key, amount) in participants.entrySet()) {
             if (amount.asInt <= 0) continue
-            val pending = accounts.section(key).section("pending")
+            val pending = pendingRewards.section(key)
             val prize = pending.section(id.toString())
             prize.addProperty("type", type.typeId)
             prize.addProperty("percent", amount.asInt.coerceIn(1, 100))
@@ -62,12 +58,12 @@ internal object EvilTreeRewards {
         }
     }
 
-    fun hasPending(player: Player) = (profile(player).getAsJsonObject("pending")?.size() ?: 0) > 0
+    fun hasPending(player: Player) = (pendingRewards.getAsJsonObject(player.username.lowercase())?.size() ?: 0) > 0
 
     fun claim(player: Player, treeId: Long? = null, speaker: Int = NPCs.EVILTREE_LEPRECHAUN_418) {
         if (player.isArtificial) return
-        val pending = profile(player).section("pending")
-        val key = treeId?.toString() ?: pending.keySet().minOrNull()
+        val pending = pendingRewards.section(player.username.lowercase())
+        val key = treeId?.toString() ?: pending.keySet().minByOrNull { it.toLong() }
         val prize = key?.let { pending.getAsJsonObject(it) }
         if (key == null || prize == null) {
             sendNPCDialogue(player, speaker, "You've no evil tree reward waiting for ya.")
@@ -91,7 +87,7 @@ internal object EvilTreeRewards {
             sendNPCDialogue(player, speaker, "Make room for ${loot.size} items and ask again. Your reward is safe.")
             return
         }
-        val late = System.currentTimeMillis() >= prize.getLong("died") + EvilTree.REMAINS_MS
+        val late = GameWorld.ticks >= prize.getInt("died") + EvilTree.REMAINS_TICKS
         val seconds = maxOf(120, type.minutes * 60 * percent / 100) / if (late) 2 else 1
         pending.remove(key)
         for (item in loot) addItemOrDrop(player, item.id, item.amount)

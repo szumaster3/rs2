@@ -103,12 +103,12 @@ internal class SpiritTreeDialogue(
                         val prediction = if (EvilTree.recentlyKilled()) {
                             "There won't be an evil tree for a long time."
                         } else {
-                            val minutes = (EvilTree.timeUntilSpawn().coerceAtLeast(0L) + 59_999L) / 60_000L
+                            val minutes = EvilTree.minutesUntilSpawn()
                             val hours = minutes / 60
                             val remainder = minutes % 60
                             val time = listOfNotNull(
-                                if (hours > 0) "$hours ${if (hours == 1L) "hour" else "hours"}" else null,
-                                if (remainder > 0 || hours == 0L) "$remainder ${if (remainder == 1L) "minute" else "minutes"}" else null,
+                                if (hours > 0) "$hours ${if (hours == 1) "hour" else "hours"}" else null,
+                                if (remainder > 0 || hours == 0) "$remainder ${if (remainder == 1) "minute" else "minutes"}" else null,
                             ).joinToString(" ")
                             "There will be an evil tree in approximately $time."
                         }

@@ -2,21 +2,22 @@ package content.global.activity.eviltree
 
 import core.game.node.entity.npc.NPC
 import shared.consts.NPCs
+import core.tools.secondsToTicks
 
 internal class EvilTreeLeprechaunNPC(val event: EvilTreeEvent) : NPC(
     if (event.stage == 6) NPCs.EVILTREE_LEPRECHAUN_418 else NPCs.EVILTREE_LEPRECHAUN_RUN_419
 ) {
-    private var nextChat = 0L
+    private var nextChat = 0
 
-    fun encourage(now: Long) {
+    fun encourage(now: Int) {
         val line = nextOverhead(now) ?: return
         sendChat(line)
     }
 
-    fun nextOverhead(now: Long): String? {
+    fun nextOverhead(now: Int): String? {
         if (event.stage != 5 || now < nextChat) return null
-        val first = nextChat == 0L
-        nextChat = now + (20..40).random() * 1000L
+        val first = nextChat == 0
+        nextChat = now + secondsToTicks((20..40).random())
         if (first) return null
         return (if (event.hp <= 2500) finishing else fighting).random()
     }

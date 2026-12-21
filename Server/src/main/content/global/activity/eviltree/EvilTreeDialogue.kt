@@ -8,6 +8,7 @@ import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
 import core.game.node.entity.player.Player
 import core.tools.END_DIALOGUE
+import core.game.world.GameWorld
 import shared.consts.Items
 import shared.consts.NPCs
 
@@ -65,7 +66,7 @@ internal class EvilTreeDialogue : DialogueFile() {
             24 -> say("That's easy, just interact with it, like ya would any Farming crop. That'll 'elp it to grow big and strong. Ya might even get yaself some Farming experience.", 25)
             25 -> reply("How long does it take to nurture it?", 26)
             26 -> {
-                val minutes = tree?.growth?.minutesUntilMature(System.currentTimeMillis()) ?: 0
+                val minutes = tree?.growth?.minutesUntilMature(GameWorld.ticks) ?: 0
                 val intro = "Not long at all. My experienced eye reckons e'll be fully grown in about"
                 if (minutes == 0) say("$intro...", 27)
                 else {
