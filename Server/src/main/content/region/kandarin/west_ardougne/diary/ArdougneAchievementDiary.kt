@@ -187,13 +187,13 @@ class ArdougneAchievementDiary : DiaryEventHookBase(DiaryType.ARDOUGNE) {
             }
 
             is AleckDialogue -> {
-                if (event.currentStage == 10) {
+                if (event.currentStage == 4) {
                     finishTask(player, DiaryLevel.EASY, EasyTasks.VIEW_HUNTER_EQUIPMENT_IN_ALECKS_SHOP)
                 }
             }
 
             is RecruiterDialogue -> {
-                if(event.currentStage == 3) {
+                if(event.currentStage == 0) {
                     finishTask(player, DiaryLevel.EASY, EasyTasks.GET_CIVILIAN_TO_THROW_TOMATO)
                 }
             }

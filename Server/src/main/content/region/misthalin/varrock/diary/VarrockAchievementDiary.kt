@@ -224,7 +224,7 @@ class VarrockAchievementDiary : DiaryEventHookBase(DiaryType.VARROCK) {
                 }
             }
             is ElsieDialogue -> {
-                if (event.currentStage == 4) {
+                if (event.currentStage == 27) {
                     finishTask(player, DiaryLevel.EASY, EasyTasks.ELSIE_TELL_A_STORY)
                 }
             }
@@ -234,7 +234,7 @@ class VarrockAchievementDiary : DiaryEventHookBase(DiaryType.VARROCK) {
                 }
             }
             is OrlandoSmithDialogue -> {
-                if (event.currentStage >= 1 && getVarbit(player, Vars.VARBIT_KUDOS_VALUE_3637) >= 153) {
+                if (event.currentStage >= 1 /*&& getVarbit(player, Vars.VARBIT_KUDOS_VALUE_3637) >= 153*/) {
                     finishTask(player, DiaryLevel.HARD, HardTasks.SPEAK_TO_ORLANDO_SMITH_153_KUDOS)
                 }
             }
