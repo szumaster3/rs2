@@ -1,5 +1,6 @@
 package core.game.node.entity.player.link.appearance
 
+import content.global.activity.circus.CircusActivityPlugin
 import core.cache.def.impl.DataMap
 import core.cache.def.impl.NPCDefinition
 import core.cache.def.impl.Struct
@@ -177,8 +178,8 @@ class Appearance(val player: Player) {
     /**
      * Selects the covered hairstyle using native item and hairstyle parameters.
      */
-    fun flagHatClipping() {
-        val hat = player.equipment.get(EquipmentContainer.SLOT_HAT)?.definition ?: return
+    fun flagHatClipping(item: Item? = player.equipment.get(EquipmentContainer.SLOT_HAT)) {
+        val hat = item?.definition ?: return
         val variant = when {
             hat.getParam(624, 0) != 0 -> 1
             hat.getParam(625, 0) != 0 -> 2
@@ -199,15 +200,18 @@ class Appearance(val player: Player) {
         if (player.renderInfo.preparedAppearance()) return
         player.renderInfo.setPreparedAppearance(true)
         val equipment = player.equipment
-        val chest = equipment.get(EquipmentContainer.SLOT_CHEST)
-        val shield = equipment.get(EquipmentContainer.SLOT_SHIELD)
-        val equippedLegs = equipment.get(EquipmentContainer.SLOT_LEGS)
-        val hat = equipment.get(EquipmentContainer.SLOT_HAT)
-        val hands = equipment.get(EquipmentContainer.SLOT_HANDS)
-        val equippedFeet = equipment.get(EquipmentContainer.SLOT_FEET)
-        val cape = equipment.get(EquipmentContainer.SLOT_CAPE)
-        val amulet = equipment.get(EquipmentContainer.SLOT_AMULET)
-        val weapon = equipment.get(EquipmentContainer.SLOT_WEAPON)
+        val acrobat = CircusActivityPlugin.wearsAcrobatCostume(player)
+        val performanceWeapon = CircusActivityPlugin.performanceWeapon(player)
+        val costume = if (isMale) 13677 else 13681
+        val chest = if (acrobat) Item(costume) else equipment.get(EquipmentContainer.SLOT_CHEST)
+        val shield = if (acrobat || performanceWeapon != null) null else equipment.get(EquipmentContainer.SLOT_SHIELD)
+        val equippedLegs = if (acrobat) Item(costume + 1) else equipment.get(EquipmentContainer.SLOT_LEGS)
+        val hat = if (acrobat) Item(costume + 3) else equipment.get(EquipmentContainer.SLOT_HAT)
+        val hands = if (acrobat) null else equipment.get(EquipmentContainer.SLOT_HANDS)
+        val equippedFeet = if (acrobat) Item(costume + 2) else equipment.get(EquipmentContainer.SLOT_FEET)
+        val cape = if (acrobat) null else equipment.get(EquipmentContainer.SLOT_CAPE)
+        val amulet = if (acrobat) null else equipment.get(EquipmentContainer.SLOT_AMULET)
+        val weapon = if (acrobat) null else performanceWeapon ?: equipment.get(EquipmentContainer.SLOT_WEAPON)
         val castleWarsHood = cape?.id == Items.HOODED_CLOAK_4041 || cape?.id == Items.HOODED_CLOAK_4042
         fun draw(slot: Int, item: Item?, fallback: Int = -1) {
             if (item != null) drawItem(slot, item) else drawClothes(slot, fallback)
@@ -230,7 +234,7 @@ class Appearance(val player: Player) {
             clearBodyPart(8)
         } else {
             drawClothes(8, hair.look)
-            if (hat != null) flagHatClipping()
+            if (hat != null) flagHatClipping(hat)
         }
         draw(9, hands, wrists.look)
         draw(10, equippedFeet, feet.look)

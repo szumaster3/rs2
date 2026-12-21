@@ -2370,6 +2370,30 @@
     "tabIndex": "-1"
   },
   {
+    "id": "783",
+    "interfaceType": "3",
+    "walkable": "true",
+    "tabIndex": "-1"
+  },
+  {
+    "id": "785",
+    "interfaceType": "0",
+    "walkable": "false",
+    "tabIndex": "-1"
+  },
+  {
+    "id": "786",
+    "interfaceType": "0",
+    "walkable": "false",
+    "tabIndex": "-1"
+  },
+  {
+    "id": "788",
+    "interfaceType": "0",
+    "walkable": "false",
+    "tabIndex": "-1"
+  },
+  {
     "id": "794",
     "interfaceType": "0",
     "walkable": "false",

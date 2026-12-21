@@ -82,7 +82,8 @@ class ServerStore : PersistWorld {
         }
 
         fun clearWeeklyEntries() {
-            fileMap.keys.filter { it.lowercase().contains("weekly") }.forEach { fileMap[it]?.entrySet()?.clear() }
+            fileMap.keys.filter { it.lowercase().contains("weekly") && it != "weekly-circus-event" }
+                .forEach { fileMap[it]?.entrySet()?.clear() }
         }
 
         fun JsonObject.getInt(key: String, default: Int = 0): Int =

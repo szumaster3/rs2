@@ -2,6 +2,7 @@ package core.game.node.entity.player.link.emote
 
 import content.data.Quests
 
+import content.global.activity.circus.CircusActivityPlugin
 import core.api.*
 import core.cache.def.impl.GraphicDefinition
 import core.game.container.impl.EquipmentContainer
@@ -9,7 +10,6 @@ import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.Rights
 import core.game.node.entity.player.link.diary.DiaryType
-import core.game.system.task.Pulse
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager.getLocalNpcs
@@ -607,6 +607,7 @@ enum class Emotes(
                     unlockEmote(player, emote)
                     player.pulseManager.clear()
                     emote.play(player)
+                    CircusActivityPlugin.recordEmote(player)
                     return
                 }
                 sendDialogue(player, emote.lockedMessage ?: "You can't use this emote.")
@@ -621,6 +622,7 @@ enum class Emotes(
             }
             player.pulseManager.clear()
             emote.play(player)
+            CircusActivityPlugin.recordEmote(player)
         }
 
         /**

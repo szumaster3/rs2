@@ -1,5 +1,6 @@
 package core.net.packet
 
+import content.global.activity.circus.CircusActivityPlugin
 import content.global.plugins.iface.tab.NotesInterface
 import content.global.plugins.iface.tab.QuestOverviewInterface
 import content.global.plugins.iface.BookInterface
@@ -66,7 +67,6 @@ import proto.management.LeaveClanRequest
 import shared.consts.Components
 import java.io.PrintWriter
 import java.io.StringWriter
-import java.lang.Math.min
 import java.util.*
 
 object PacketProcessor {
@@ -672,6 +672,13 @@ object PacketProcessor {
             SpellListeners.run(child, type, book, player, target)
         }
         when (iface) {
+            Components.CRCS_TIGHTROPE_783 -> {
+                if (child == 11 && type == SpellListener.ITEM && selection != null &&
+                    allowsSpellTarget(selection, iface, child, type, player, target)) {
+                    CircusActivityPlugin.juggle(player, targetId)
+                }
+            }
+
             Components.MAGIC_LUNAR_430, Components.MAGIC_192, Components.MAGIC_ZAROS_193 -> SpellBookManager.SpellBook.forInterface(iface)
                 ?.let { MagicSpell.castSpell(player, it, child, target) }
 
