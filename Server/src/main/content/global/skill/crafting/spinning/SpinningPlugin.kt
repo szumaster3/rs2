@@ -99,11 +99,14 @@ class SpinningPlugin : InteractionListener, InterfaceListener {
         var remaining = amount
 
         queueScript(player, 0, QueueStrength.WEAK) {
-            if (remaining <= 0) {
+            if (remaining <= 0 || !clockReady(player, Clocks.SKILLING)) {
+                resetAnimator(player)
                 return@queueScript stopExecuting(player)
             }
 
-            if (!clockReady(player, Clocks.SKILLING)) {
+            if (!inInventory(player, spin.need, 1)) {
+                sendMessage(player, "You have run out of ${getItemName(spin.need).lowercase()}.")
+                resetAnimator(player)
                 return@queueScript stopExecuting(player)
             }
 
@@ -118,18 +121,14 @@ class SpinningPlugin : InteractionListener, InterfaceListener {
                 }
             }
 
-            if (!inInventory(player, spin.need, 1)) {
-                sendMessage(player, "You have run out of ${getItemName(spin.need).lowercase()}.")
+            if (!removeItem(player, Item(spin.need, 1))) {
+                animate(player, -1)
                 return@queueScript stopExecuting(player)
             }
 
             playAudio(player, Sounds.SPINNING_2590)
             animate(player, 894)
             animateScenery(wheel, 466)
-
-            if (!removeItem(player, Item(spin.need, 1))) {
-                return@queueScript stopExecuting(player)
-            }
 
             val produced = addItem(player, spin.product, 1)
             if (produced && spin.product == Items.CROSSBOW_STRING_9438) {

@@ -1,6 +1,8 @@
 package content.region.asgarnia.trollheim.plugin
 
+import content.region.asgarnia.trollheim.dialogue.WoundedSoldierDialogue
 import core.api.getRegionBorders
+import core.api.openDialogue
 import core.api.sendMessage
 import core.api.teleport
 import core.game.activity.ActivityManager
@@ -9,6 +11,7 @@ import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.world.map.Location
+import shared.consts.NPCs
 import shared.consts.Scenery
 
 class TrollheimListener : InteractionListener {
@@ -148,6 +151,11 @@ class TrollheimListener : InteractionListener {
                 Location.create(2893, 3671, 0)
             }
             teleport(player, location)
+            return@on true
+        }
+
+        on(NPCs.SOLDIER_1069, IntType.NPC, "talk-to") { player, node ->
+            openDialogue(player, WoundedSoldierDialogue(), node.asNpc())
             return@on true
         }
     }
