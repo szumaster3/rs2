@@ -48,7 +48,7 @@ class DiamondOfIceListeners : InteractionListener {
             return@onUseWith true
         }
 
-        on(intArrayOf(Scenery.ICE_GATE_5043, Scenery.ICE_GATE_5044), SCENERY, "go-through") { player, _ ->
+        on(intArrayOf(Scenery.ICE_GATE_5043, Scenery.ICE_GATE_5044), IntType.SCENERY, "go-through") { player, _ ->
 
             if ((getQuestStage(player, DesertTreasure.questName) == 9 &&
                         DesertTreasure.getSubStage(player, DesertTreasure.attributeIceStage) > 1) ||
@@ -72,7 +72,7 @@ class DiamondOfIceListeners : InteractionListener {
             return@on true
         }
 
-        on(Scenery.CAVE_ENTRANCE_6441, SCENERY, "enter") { player, _ ->
+        on(Scenery.CAVE_ENTRANCE_6441, IntType.SCENERY, "enter") { player, _ ->
             val origin = player.location
             lock(player, 3)
             animate(player, 2796) // Crawling
@@ -83,12 +83,12 @@ class DiamondOfIceListeners : InteractionListener {
             return@on true
         }
 
-        on(Scenery.CAVE_ENTRANCE_6446, SCENERY, "enter") { player, _ ->
+        on(Scenery.CAVE_ENTRANCE_6446, IntType.SCENERY, "enter") { player, _ ->
             sendMessage(player, "The entrance to the cave is covered in too much ice to get through.")
             return@on true
         }
 
-        on(Scenery.CAVE_EXIT_6447, SCENERY, "enter") { player, _ ->
+        on(Scenery.CAVE_EXIT_6447, IntType.SCENERY, "enter") { player, _ ->
             val origin = player.location
             lock(player, 3)
             animate(player, 2796) // Crawling
@@ -99,7 +99,7 @@ class DiamondOfIceListeners : InteractionListener {
             return@on true
         }
 
-        on(Scenery.ICE_LEDGE_6455, SCENERY, "use") { player, _ ->
+        on(Scenery.ICE_LEDGE_6455, IntType.SCENERY, "use") { player, _ ->
 
             if ((getQuestStage(player, DesertTreasure.questName) == 9 &&
                         DesertTreasure.getSubStage(player, DesertTreasure.attributeIceStage) >= 3) ||
@@ -126,7 +126,7 @@ class DiamondOfIceListeners : InteractionListener {
         }
 
         // This is 1943 as base
-        on(NPCs.FD_TROLLBLOCK1_1944, NPC, "talk-to") { player, _ ->
+        on(NPCs.FD_TROLLBLOCK1_1944, IntType.NPC, "talk-to") { player, _ ->
             sendDialogueLines(
                 player,
                 "There is a thick layer of ice covering this troll.",
@@ -134,13 +134,13 @@ class DiamondOfIceListeners : InteractionListener {
             )
             return@on true
         }
-        on(NPCs.FD_TROLLBLOCK1_1944, NPC, "smash-ice") { player, node ->
+        on(NPCs.FD_TROLLBLOCK1_1944, IntType.NPC, "smash-ice") { player, node ->
             player.attack(node)
             return@on true
         }
 
         // This is 1945 as base
-        on(NPCs.FD_TROLLBLOCK2_1946, NPC, "talk-to") { player, _ ->
+        on(NPCs.FD_TROLLBLOCK2_1946, IntType.NPC, "talk-to") { player, _ ->
             sendDialogueLines(
                 player,
                 "There is a thick layer of ice covering this troll.",
@@ -148,7 +148,7 @@ class DiamondOfIceListeners : InteractionListener {
             )
             return@on true
         }
-        on(NPCs.FD_TROLLBLOCK2_1946, NPC, "smash-ice") { player, node ->
+        on(NPCs.FD_TROLLBLOCK2_1946, IntType.NPC, "smash-ice") { player, node ->
             player.attack(node)
             return@on true
         }

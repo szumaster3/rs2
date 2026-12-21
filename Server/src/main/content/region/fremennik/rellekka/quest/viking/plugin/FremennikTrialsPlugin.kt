@@ -47,7 +47,7 @@ class FremennikTrialsPlugin : InteractionListener {
          */
 
         on(FISHERMAN, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, FremennikFishermanDialogue(), node)
+            openDialogue(player, FremennikFishermanDialogue(), node.asNpc())
             return@on true
         }
 

@@ -86,11 +86,11 @@ class FightArenaPlugin : InteractionListener {
          */
 
         on(A_LAZY_GUARD_1, SCENERY, "talk-to") { player, node ->
-            openDialogue(player, ALazyGuardDialogue(), node)
+            openDialogue(player, ALazyGuardDialogue(), node.asScenery())
             return@on true
         }
         on(A_LAZY_GUARD_3, SCENERY, "talk-to") { player, node ->
-            openDialogue(player, ALazyGuardDialogue(), node)
+            openDialogue(player, ALazyGuardDialogue(), node.asScenery())
             return@on true
         }
 

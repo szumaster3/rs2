@@ -15,15 +15,15 @@ import shared.consts.NPCs
 class TyrasCampPlugin : InteractionListener {
     override fun defineListeners() {
         on(NPCs.REGICIDE_TYRAS_CAMP_GUARD_1203, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, TyrasGuardDialogue(), node)
+            openDialogue(player, TyrasGuardDialogue(), node.asNpc())
             return@on true
         }
         on(NPCs.REGICIDE_TYRAS_CAMP_TENT_GUARD_1206, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, TyrasGuardTentDialogue(), node)
+            openDialogue(player, TyrasGuardTentDialogue(), node.asNpc())
             return@on true
         }
         on(NPCs.QUARTERMASTER_1208, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, QuarterMasterDialogue(), node)
+            openDialogue(player, QuarterMasterDialogue(), node.asNpc())
             return@on true
         }
         on(NPCs.SAILING_TRANSPORT_TYRAS_GUARD_4649, IntType.NPC, "talk-to") { player, node ->
@@ -31,7 +31,7 @@ class TyrasCampPlugin : InteractionListener {
             return@on true
         }
         on(NPCs.REGICIDE_GENERAL_HINING_7121, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, GeneralHiningDialogue(), node)
+            openDialogue(player, GeneralHiningDialogue(), node.asNpc())
             return@on true
         }
     }

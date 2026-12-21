@@ -103,12 +103,12 @@ class FremennikPlugin : InteractionListener {
          */
 
         on(intArrayOf(NPCs.JARVALD_2435, NPCs.JARVALD_2437), IntType.NPC, "travel-waterbirth") { player, node ->
-            openDialogue(player, JarvaldTravelDialogue(), node)
+            openDialogue(player, JarvaldTravelDialogue(), node.asNpc())
             return@on true
         }
 
         on(NPCs.JARVALD_2438, IntType.NPC, "travel-rellekka") { player, node ->
-            openDialogue(player, JarvaldTravelDialogue(), node)
+            openDialogue(player, JarvaldTravelDialogue(), node.asNpc())
             return@on true
         }
     }

@@ -73,7 +73,7 @@ class AbyssPlugin : InteractionListener {
          */
 
         on(Scenery.PASSAGE_7154, IntType.SCENERY, "go-through") { player, node ->
-            player.properties.teleportLocation = innerRing(node)
+            player.properties.teleportLocation = innerRing(node.asScenery())
             return@on true
         }
 

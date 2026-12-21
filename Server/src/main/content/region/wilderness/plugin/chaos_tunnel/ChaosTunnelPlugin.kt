@@ -179,22 +179,22 @@ class ChaosTunnelPlugin : MapArea, InteractionListener {
          */
 
         on(NPCs.MISHKALUN_DORN_5839, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, MishkalunDornDialogue(), node)
+            openDialogue(player, MishkalunDornDialogue(), node.asNpc())
             return@on true
         }
 
         on(NPCs.DAKHTHOULAN_AEGIS_5840, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, DakhthoulanAegisDialogue(), node)
+            openDialogue(player, DakhthoulanAegisDialogue(), node.asNpc())
             return@on true
         }
 
         on(NPCs.SILAS_DAHCSNU_5841, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, SilasDahcsnuDialogue(), node)
+            openDialogue(player, SilasDahcsnuDialogue(), node.asNpc())
             return@on true
         }
 
         on(NPCs.DSD_SUROK_BOSS_FIGHT_7136, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, SurokMagisDialogue(), node)
+            openDialogue(player, SurokMagisDialogue(), node.asNpc())
             return@on true
         }
 

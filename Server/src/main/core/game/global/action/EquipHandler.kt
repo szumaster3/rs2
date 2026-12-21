@@ -26,7 +26,7 @@ class EquipHandler : InteractionListener {
 
     override fun defineListeners() {
         on(IntType.ITEM, "equip", "wield", "wear", "hold") { player, node ->
-            handleEquip(player, node)
+            handleEquip(player, node.asItem())
             return@on true
         }
     }

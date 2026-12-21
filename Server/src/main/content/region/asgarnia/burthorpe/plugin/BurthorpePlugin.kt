@@ -202,57 +202,57 @@ class BurthorpePlugin : InteractionListener {
          */
 
         on(BURTHORPE_NPC_IDS, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, BurthorpeNPCDialogue(), node)
+            openDialogue(player, BurthorpeNPCDialogue(), node.asNpc())
             return@on true
         }
 
         on(NPCs.BERNALD_2580, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, BernaldDialogue(), node)
+            openDialogue(player, BernaldDialogue(), node.asNpc())
             return@on true
         }
 
         on(NPCs.SOLDIER_1065, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, BurthorpeSoldierDialogue(), node)
+            openDialogue(player, BurthorpeSoldierDialogue(), node.asNpc())
             return@on true
         }
 
         on(NPCs.EADBURG_1072, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, EadburgDialogue(), node)
+            openDialogue(player, EadburgDialogue(), node.asNpc())
             return@on true
         }
 
         on(NPCs.HELEMOS_797, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, HelemosDialogue(), node)
+            openDialogue(player, HelemosDialogue(), node.asNpc())
             return@on true
         }
 
         on(NPCs.PENDA_1087, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, PendaDialogue(), node)
+            openDialogue(player, PendaDialogue(), node.asNpc())
             return@on true
         }
 
         on(intArrayOf(NPCs.SAM_1357, NPCs.RACHAEL_1358), IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, RachaelDialogue(), node)
+            openDialogue(player, RachaelDialogue(), node.asNpc())
             return@on true
         }
 
         on(NPCs.DEATH_SERVANT1_1081, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, ServantDialogue(), node)
+            openDialogue(player, ServantDialogue(), node.asNpc())
             return@on true
         }
 
         on(NPCs.TOSTIG_1079, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, TostigDialogue(), node)
+            openDialogue(player, TostigDialogue(), node.asNpc())
             return@on true
         }
 
         on(NPCs.WISTAN_1083, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, WistanDialogue(), node)
+            openDialogue(player, WistanDialogue(), node.asNpc())
             return@on true
         }
 
         on(NPCs.TWOCATS_UNFERTH_BALD_2655, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, UnferthDialogue(), node)
+            openDialogue(player, UnferthDialogue(), node.asNpc())
             return@on true
         }
 

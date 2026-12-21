@@ -1,14 +1,9 @@
 package content.region.morytania.canifis.plugin
 
+import content.region.morytania.canifis.dialogue.TaxidermistDialogueFile
 import core.api.openDialogue
-import core.api.removeItem
-import core.api.replaceSlot
-import core.game.dialogue.DialogueFile
-import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
-import core.game.node.item.Item
-import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
 
@@ -23,66 +18,8 @@ class TaxidermistPlugin : InteractionListener {
         onUseWith(IntType.NPC, ITEM_IDS, NPCs.POH_TAXIDERMIST_4246) { player, used, with ->
             val stuffed = StuffedItem.product[used.id] ?: return@onUseWith true
             val npc = with.asNpc()
-            openDialogue(player, TaxidermistDialogue(stuffed, used.asItem()), npc)
+            openDialogue(player, TaxidermistDialogueFile(stuffed, used.asItem()), npc)
             return@onUseWith true
-        }
-    }
-
-    /**
-     * Represents taxidermist dialogue (stuffed trophy preservation).
-     */
-    inner class TaxidermistDialogue(private val stuffed: StuffedItem?, private val used: Item) : DialogueFile() {
-
-        override fun handle(componentID: Int, buttonID: Int) {
-            val player = player ?: return end()
-            val stuffed = stuffed ?: return end()
-            when (stage) {
-                0 -> {
-                    npcl(Chathead.FRIENDLY, stuffed.message)
-                    stage = 1
-                }
-
-                1 -> {
-                    player(Chathead.FRIENDLY, "I want to preserve this item.")
-                    stage = 2
-                }
-
-                2 -> {
-                    npcl(Chathead.HALF_THINKING, "I can preserve that for you for ${stuffed.price} coins.")
-                    stage = 3
-                }
-
-                3 -> {
-                    options("Yes please.", "No thanks.")
-                    stage = 4
-                }
-
-                4 -> when (buttonID) {
-                    1 -> {
-                        if (stuffed.dropId != used.id || player.inventory.get(used.slot)?.id != stuffed.dropId) {
-                            npcl(Chathead.HALF_THINKING, "Don't be silly, I can't preserve that!")
-                            stage = END_DIALOGUE
-                            return
-                        }
-                        if (!removeItem(player, Item(Items.COINS_995, stuffed.price))) {
-                            npcl(Chathead.HALF_THINKING, "You don't have enough coins in order to do that.")
-                            stage = END_DIALOGUE
-                            return
-                        }
-                        replaceSlot(player, used.slot, Item(stuffed.stuffedId, 1))
-                        npc(Chathead.FRIENDLY, "There you go!")
-                        stage = END_DIALOGUE
-                    }
-
-                    2 -> {
-                        npcl(Chathead.HAPPY, "All right, come back if you change your mind, eh?")
-                        stage = END_DIALOGUE
-                    }
-
-                    else -> end()
-                }
-
-            }
         }
     }
 
@@ -103,7 +40,7 @@ class TaxidermistPlugin : InteractionListener {
         BIG_SHARK_DROP(Items.BIG_SHARK_7993, Items.BIG_SHARK_7994, 5000, "That's quite a fearsome shark! You've done everyone a service by removing it from the sea!"), ;
 
         companion object {
-            val values = enumValues<StuffedItem>()
+            val values = values()
             val product = values.associateBy { it.dropId }
         }
     }

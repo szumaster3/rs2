@@ -145,7 +145,7 @@ class ShantayPassPlugin : InteractionListener {
         }
 
         on(NPCs.SHANTAY_GUARD_STILL_838, IntType.NPC, "bribe") { player, node ->
-            player.dialogueInterpreter.open(NPCs.SHANTAY_GUARD_STILL_838, node)
+            player.dialogueInterpreter.open(NPCs.SHANTAY_GUARD_STILL_838, node.asNpc())
             return@on true
         }
     }

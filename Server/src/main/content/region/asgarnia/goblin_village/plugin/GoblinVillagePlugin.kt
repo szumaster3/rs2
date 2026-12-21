@@ -46,7 +46,7 @@ class GoblinVillagePlugin: InteractionListener {
          */
 
         on(NPCs.FALADOR_DORIC_AREA_GUARD_3241, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, GoblinVillageGuardDialogue(), node)
+            openDialogue(player, GoblinVillageGuardDialogue(), node.asNpc())
             return@on true
         }
     }

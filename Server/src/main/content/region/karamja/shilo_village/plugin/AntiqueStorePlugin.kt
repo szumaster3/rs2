@@ -22,7 +22,7 @@ class AntiqueStorePlugin : InteractionListener {
          */
 
         on(NPCs.YANNI_SALIKA_515, IntType.NPC, "talk-to")  { player, node ->
-            openDialogue(player, YanniSalikaDialogue(), node)
+            openDialogue(player, YanniSalikaDialogue(), node.asNpc())
             return@on true
         }
 

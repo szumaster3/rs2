@@ -50,7 +50,7 @@ class BrimhavenPlugin : InteractionListener {
          */
 
         on(NPCs.CAPN_IZZY_NO_BEARD_437, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, CapnIzzyDialogue(0), node)
+            openDialogue(player, CapnIzzyDialogue(0), node.asNpc())
             return@on true
         }
 
@@ -59,7 +59,7 @@ class BrimhavenPlugin : InteractionListener {
          */
 
         on(NPCs.CAPN_IZZY_NO_BEARD_437, IntType.NPC, "pay") { player, node ->
-            openDialogue(player, CapnIzzyDialogue(2), node)
+            openDialogue(player, CapnIzzyDialogue(2), node.asNpc())
             return@on true
         }
 
@@ -68,7 +68,7 @@ class BrimhavenPlugin : InteractionListener {
          */
 
         on(NPCs.PIRATE_JACKIE_THE_FRUIT_1055, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, PirateJackieDialogue(), node)
+            openDialogue(player, PirateJackieDialogue(), node.asNpc())
             return@on true
         }
 

@@ -1,39 +1,28 @@
 package content.region.morytania.canifis.dialogue
 
 import content.data.Quests
-
 import content.region.morytania.canifis.quest.fenk.dialogue.RoavarDialogueFile
 import core.api.*
-import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
+import core.game.dialogue.DialogueFile
 import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
-import core.game.node.entity.npc.NPC
-import core.game.node.entity.player.Player
 import core.game.node.item.Item
-import core.plugin.Initializable
 import shared.consts.Items
-import shared.consts.NPCs
 
 /**
  * Represents the Roavar dialogue.
  */
-@Initializable
-class RoavarDialogue(player: Player? = null) : Dialogue(player) {
+class RoavarDialogue : DialogueFile() {
 
-    override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
-        player(Chathead.HALF_GUILTY, "Hello there!")
-        return true
-    }
-
-    override fun handle(interfaceId: Int, buttonId: Int): Boolean {
+    override fun handle(componentID: Int, buttonID: Int) {
         when (stage) {
-            0 -> npc(Chathead.HALF_GUILTY, "Greeting traveller. Welcome to 'The Hair Of The Dog'", "Tavern. What can I do you for?").also { stage++ }
-            1 -> showTopics(
+            0 -> player(Chathead.HALF_GUILTY, "Hello there!").also { stage++ }
+            1 -> npc(Chathead.HALF_GUILTY, "Greeting traveller. Welcome to 'The Hair Of The Dog'", "Tavern. What can I do you for?").also { stage++ }
+            2 -> showTopics(
                 Topic(Chathead.HALF_GUILTY, "Can I buy a beer?", 10, false),
                 Topic(Chathead.HALF_GUILTY, "Can I hear some gossip", 20, false),
-                IfTopic<RoavarDialogueFile?>(Chathead.HALF_GUILTY, "Can I buy something to eat?", RoavarDialogueFile(1), getQuestStage(player, Quests.CREATURE_OF_FENKENSTRAIN.questName) == 2, false),
+                IfTopic<RoavarDialogueFile?>(Chathead.HALF_GUILTY, "Can I buy something to eat?", RoavarDialogueFile(1), getQuestStage(player!!, Quests.CREATURE_OF_FENKENSTRAIN.questName) == 2, false),
                 Topic(Chathead.HALF_GUILTY, "Nothing thanks.", 40, false),
             )
 
@@ -47,7 +36,7 @@ class RoavarDialogue(player: Player? = null) : Dialogue(player) {
                 stage = 12
             }
 
-            12 -> when (buttonId) {
+            12 -> when (buttonID) {
                 1 -> {
                     player(Chathead.HALF_GUILTY, "Yes please.")
                     stage = 15
@@ -61,11 +50,11 @@ class RoavarDialogue(player: Player? = null) : Dialogue(player) {
 
             14 -> end()
             15 -> {
-                if (!removeItem(player, Item(Items.COINS_995, 5))) {
+                if (!removeItem(player!!, Item(Items.COINS_995, 5))) {
                     end()
-                    sendMessage(player, "You need 5 gold coins to buy a pint of beer.")
+                    sendMessage(player!!, "You need 5 gold coins to buy a pint of beer.")
                 } else {
-                    addItemOrDrop(player, Items.MOONLIGHT_MEAD_2955)
+                    addItemOrDrop(player!!, Items.MOONLIGHT_MEAD_2955)
                     npc(Chathead.HALF_GUILTY, "Here ya go pal. Enjoy!")
                     stage = 16
                 }
@@ -78,7 +67,7 @@ class RoavarDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             21 -> end()
-            30 -> stage = if (inInventory(player, 2963, 1)) {
+            30 -> stage = if (inInventory(player!!, 2963, 1)) {
                 npc(Chathead.HALF_GUILTY, "I don't have a spare lying around, sorry friend.", "Hopefully you'll find something else that can protect you", "against ghasts!")
                 31
             } else {
@@ -94,19 +83,14 @@ class RoavarDialogue(player: Player? = null) : Dialogue(player) {
 
             41 -> end()
             42 -> {
-                if (freeSlots(player) < 1) {
+                if (freeSlots(player!!) < 1) {
                     npc(Chathead.HALF_GUILTY, "Oh, nevermind. It seems your backpack is full.")
                 } else {
-                    sendDialogue(player, "The bartender hands you a silver sickle.")
-                    addItem(player, 2963)
+                    sendDialogue(player!!, "The bartender hands you a silver sickle.")
+                    addItem(player!!, Items.SILVER_SICKLE_B_2963)
                 }
                 stage = 31
             }
         }
-        return true
     }
-
-    override fun newInstance(player: Player?): Dialogue = RoavarDialogue(player)
-
-    override fun getIds(): IntArray = intArrayOf(NPCs.ROAVAR_1042)
 }

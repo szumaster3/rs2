@@ -60,7 +60,7 @@ class PotteryPlugin : InteractionListener {
          */
 
         on(POTTERY_OVENS, IntType.SCENERY, "fire") { player, node ->
-            handleOvenInteraction(player, node)
+            handleOvenInteraction(player, node.asScenery())
             return@on true
         }
 

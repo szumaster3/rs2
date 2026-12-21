@@ -51,7 +51,7 @@ class MuseumPlugin : InteractionListener{
          */
 
         on((24590..24603).toIntArray(), IntType.SCENERY, "push") { player, node ->
-            handleDisplayPush(player, node)
+            handleDisplayPush(player, node.asScenery())
             return@on true
         }
 
@@ -100,7 +100,7 @@ class MuseumPlugin : InteractionListener{
          */
 
         on(TOOL_RACK, IntType.SCENERY, "take") { player, node ->
-            handleToolRack(player, node)
+            handleToolRack(player, node.asScenery())
             return@on true
         }
 

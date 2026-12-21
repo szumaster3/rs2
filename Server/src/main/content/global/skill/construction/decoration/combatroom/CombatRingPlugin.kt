@@ -17,7 +17,7 @@ class CombatRingPlugin : InteractionListener {
 
     override fun defineListeners() {
         on(COMBAT_RING_FURNITURE_IDS, IntType.SCENERY, "climb-over") { player, node ->
-            climbOver(player, node)
+            climbOver(player, node.asScenery())
             return@on true
         }
 

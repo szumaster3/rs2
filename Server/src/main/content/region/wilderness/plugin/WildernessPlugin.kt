@@ -225,17 +225,17 @@ class WildernessPlugin : InteractionListener {
             NPCs.SIMON_1786,
             NPCs.SAM_1787,
         ), IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, CapeMerchantDialogue(), node)
+            openDialogue(player, CapeMerchantDialogue(), node.asNpc())
             return@on true
         }
 
         on(NPCs.FAT_TONY_596, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, FatTonyDialogue(), node)
+            openDialogue(player, FatTonyDialogue(), node.asNpc())
             return@on true
         }
 
         on(NPCs.NOTERAZZO_597, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, NoterazzoDialogue(), node)
+            openDialogue(player, NoterazzoDialogue(), node.asNpc())
             return@on true
         }
 

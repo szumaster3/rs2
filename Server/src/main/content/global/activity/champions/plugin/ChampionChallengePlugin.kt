@@ -125,7 +125,7 @@ class ChampionChallengePlugin : InteractionListener, MapArea {
          */
 
         on(Scenery.PORTCULLIS_10553, IntType.SCENERY, "open") { player, node ->
-            handlePortcullisInteraction(player, node)
+            handlePortcullisInteraction(player, node.asScenery())
             return@on true
         }
     }

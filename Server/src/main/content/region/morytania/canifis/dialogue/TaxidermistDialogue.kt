@@ -1,7 +1,7 @@
 package content.region.morytania.canifis.dialogue
 
-import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
+import core.game.dialogue.Dialogue
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player

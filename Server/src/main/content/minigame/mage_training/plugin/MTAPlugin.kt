@@ -18,7 +18,7 @@ class MTAPlugin : InteractionListener {
          */
 
         on(NPCs.MAGICTRAINING_GUARD_MAZE_3102, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, node.id, node)
+            openDialogue(player, node.id, node.asNpc())
             return@on true
         }
 

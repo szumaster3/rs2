@@ -133,7 +133,7 @@ class KharaziDungeonPlugin : InteractionListener {
             if(player.location.y <= 9313)
                 DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
             else
-                openDialogue(player, AncientGate(), node)
+                openDialogue(player, AncientGate(), node.asNpc())
             return@on true
         }
     }

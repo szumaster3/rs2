@@ -68,7 +68,7 @@ class SledPlugin : InteractionListener {
          */
 
         on(Items.SLED_4084, IntType.ITEM, "ride") { player, node ->
-            EquipHandler.handleEquip(player, node)
+            EquipHandler.handleEquip(player, node.asItem())
             return@on true
         }
 

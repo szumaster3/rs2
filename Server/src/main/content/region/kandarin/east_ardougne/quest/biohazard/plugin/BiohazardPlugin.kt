@@ -117,7 +117,7 @@ class BiohazardPlugin : InteractionListener {
                 sendMessage(player, "You search the cupboard but find nothing interesting.")
                 return@on true
             }
-            openDialogue(player, BirdFeedDialogue(), node)
+            openDialogue(player, BirdFeedDialogue(), node.asNpc())
             return@on true
         }
 
