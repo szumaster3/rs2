@@ -534,10 +534,120 @@ class WildernessPvpBot(private val variant: PvpVariant, private val preferredSty
         private const val CHASE_RADIUS = 18
         private const val SPEC_RUSH_DISTANCE = 6
         private const val TAUNT_CHANCE = 40
-        private val KILL_LINES = listOf("gg", "rekt", "noob", "ez", "gf", "sit", "ty 4 loot", "2 easy lol")
-        private val DEATH_LINES = listOf("lag!!", "omg", "luck", "noob spec", "i was afk", "rigged")
-        private val FIGHT_LINES = listOf("noob", "lol", "u mad?", "eat up", "nice hits", "run noob", "0 skill")
-        private val SPEC_LINES = listOf("bye", "sit kid", "boom", "say gg", "spec time")
+        private val KILL_LINES = listOf(
+            "sit the fuck down",
+            "sit u fucking rat",
+            "absolute fucking garbage",
+            "ty for ur entire bank",
+            "back to lumby bitch",
+            "get fucking deleted",
+            "rest in piss",
+            "imagine being this shit",
+            "ur bank was fucking pathetic",
+            "free loot you clown",
+            "sit down and stay down",
+            "uninstall this game",
+            "actual fucking bot",
+            "nice account waste",
+            "even goblins hit harder",
+            "all that gear for nothing",
+            "fucking walking lootbag",
+            "cry in lumby",
+            "get buried idiot",
+            "stick to woodcutting",
+            "ur bones arent even worth picking up",
+            "waste of a skull",
+            "fucking embarrassing",
+            "ez clap dogshit"
+        )
+
+        private val DEATH_LINES = listOf(
+            "fucking lag",
+            "rng carried ur ass",
+            "lucky little rat",
+            "nice fucking pid",
+            "dirty fucking safer",
+            "zero skill rng monkey",
+            "fucking broken combat",
+            "eat more you fat rat",
+            "enjoy my fucking junk",
+            "absolute bullshit",
+            "next round ur fucked",
+            "keep my loot warm bitch",
+            "lucky spec merchant",
+            "im coming for that bank",
+            "fucking clown game",
+            "sit down rng slave"
+        )
+
+        private val FIGHT_LINES = listOf(
+            "eat faster bitch",
+            "nice fucking zeros",
+            "ur hits are pathetic",
+            "stop fucking safing",
+            "panic harder rat",
+            "who taught u to pk",
+            "ur gear cant fix stupid",
+            "fucking food simulator",
+            "nice panic clicks",
+            "pray harder bitch",
+            "ur already fucking dead",
+            "what a useless build",
+            "stop wasting my specs",
+            "ur defence is a joke",
+            "even a goblin could pk u",
+            "fucking free kill",
+            "beg for ur pixels",
+            "ur bank is mine",
+            "keep eating coward",
+            "all that gear and no skill",
+            "nice prayer idiot",
+            "ur getting fucking farmed",
+            "hope u like lumby",
+            "ur just expensive bones"
+        )
+
+        private val SPEC_LINES = listOf(
+            "sit the fuck down",
+            "goodnight bitch",
+            "get fucking stacked",
+            "eat this asshole",
+            "lights out fucker",
+            "back to lumby rat",
+            "dds up ur ass",
+            "say goodbye to ur bank",
+            "spec and fucking collect",
+            "ur fucking done",
+            "rest in fucking piss",
+            "sweet dreams idiot",
+            "get fucking folded",
+            "delete this clown",
+            "night night dumbass",
+            "enjoy the respawn",
+            "one way to lumby",
+            "fucking obliterated"
+        )
+
+        private val CHASE_LINES = listOf(
+            "run you fucking rat",
+            "where the fuck u going",
+            "come back lootbag",
+            "tele faster bitch",
+            "keep running coward",
+            "nice fucking escape plan",
+            "stop running dumbass",
+            "ur bank isnt escaping",
+            "fucking marathon runner",
+            "run back to ur safezone",
+            "all that panic for nothing",
+            "ditch wont save ur ass",
+            "caught u little rat",
+            "ur fucking trapped",
+            "runescape not run away",
+            "come donate ur bank",
+            "stop delaying ur respawn",
+            "walking pile of gp"
+        )
 
         private val crossbowData by lazy { RangeWeapon.get(CROSSBOW.id) }
 
