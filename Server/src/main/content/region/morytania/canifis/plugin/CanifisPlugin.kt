@@ -19,7 +19,7 @@ class CanifisPlugin : InteractionListener {
             return@on true
         }
 
-        on(NPCs.BARKER_1039, IntType.NPC, "talk-to") { player, node ->
+        on(NPCs.FIDELIO_1040, IntType.NPC, "talk-to") { player, node ->
             openDialogue(player, FidelioDialogue(), node.asNpc())
             return@on true
         }
