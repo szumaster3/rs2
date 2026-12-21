@@ -4,7 +4,6 @@ import TestUtils
 import com.google.gson.JsonObject
 import content.global.activity.eviltree.*
 import content.global.activity.eviltree.EvilTreeDialogue
-import content.global.activity.eviltree.EvilTreeEvent
 import content.global.activity.eviltree.EvilTreeRewardDialogue
 import content.global.activity.eviltree.EvilTreeSite
 import content.global.activity.eviltree.EvilTreeType
@@ -12,6 +11,10 @@ import core.api.addItem
 import core.api.amountInInventory
 import core.game.node.entity.npc.NPC
 import core.tools.END_DIALOGUE
+import core.tools.minutesToTicks
+import core.tools.secondsToTicks
+import core.game.world.GameWorld
+import core.ServerStore
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -68,9 +71,8 @@ class EvilTreeDialogueTests {
                 addProperty("type", EvilTreeType.NORMAL.typeId)
                 addProperty("location", EvilTreeSite.DRAYNOR_WILLOWS.displayName)
             }
-            val tree = EvilTreeEvent(data)
-            val now = System.currentTimeMillis()
-            tree.growth.start(now)
+            val tree = testTree(data)
+            val now = GameWorld.ticks
             val guide = EvilTreeLeprechaunNPC(tree).apply { location = p.location }
             val file = EvilTreeDialogue()
             val chat = p.dialogueInterpreter
@@ -81,7 +83,7 @@ class EvilTreeDialogueTests {
             click(4)
             click()
             click()
-            tree.growth.update(now + 300_000) {}
+            tree.growth.update(now + minutesToTicks(5)) {}
             click()
             click()
             assertEquals(END_DIALOGUE, file.stage)
@@ -107,20 +109,20 @@ class EvilTreeDialogueTests {
             addProperty("type", EvilTreeType.NORMAL.typeId)
             addProperty("location", EvilTreeSite.DRAYNOR_WILLOWS.displayName)
         }
-        val guide = EvilTreeLeprechaunNPC(EvilTreeEvent(data))
+        val guide = EvilTreeLeprechaunNPC(testTree(data))
         assertNull(guide.nextOverhead(0))
         data.addProperty("stage", 5)
         data.addProperty("health", 2501)
-        assertNull(guide.nextOverhead(1000))
-        assertNull(guide.nextOverhead(20_999))
-        assertTrue(guide.nextOverhead(41_000) in listOf("Why does this always 'appen to me?!", "Ooh! 'E's a nasty one!"))
+        assertNull(guide.nextOverhead(secondsToTicks(1)))
+        assertNull(guide.nextOverhead(secondsToTicks(1) + secondsToTicks(20) - 1))
+        assertTrue(guide.nextOverhead(secondsToTicks(1) + secondsToTicks(40)) in listOf("Why does this always 'appen to me?!", "Ooh! 'E's a nasty one!"))
         data.addProperty("health", 2500)
-        assertNull(guide.nextOverhead(41_001))
-        assertTrue(guide.nextOverhead(81_000) in listOf(
+        assertNull(guide.nextOverhead(secondsToTicks(1) + secondsToTicks(40) + 1))
+        assertTrue(guide.nextOverhead(secondsToTicks(1) + 2 * secondsToTicks(40)) in listOf(
             "Don't stop choppin'!", "It's on its last legs! I mean... roots!", "The end is nigh!", "You can do it!",
         ))
         data.addProperty("stage", 6)
-        assertNull(guide.nextOverhead(121_000))
+        assertNull(guide.nextOverhead(secondsToTicks(121)))
     }
 
     @Test fun inspectShouldShowRequirementsThenProgressWithoutJoining() {
@@ -131,14 +133,15 @@ class EvilTreeDialogueTests {
                 addProperty("location", EvilTreeSite.LUMBRIDGE_WALL.displayName)
                 addProperty("health", 999)
             }
-            EvilTreeEvent(data).inspect(p)
+            testTree(data).inspect(p)
             assertEquals(212, p.interfaceManager.chatbox!!.id)
             val next = p.dialogueInterpreter.actions.single()
             p.interfaceManager.closeChatbox()
             next.handle(p, 1)
             assertEquals(211, p.interfaceManager.chatbox!!.id)
             assertTrue(p.dialogueInterpreter.actions.isEmpty())
-            assertEquals(0, data.getAsJsonObject("participants").size())
+            assertTrue(!data.has("participants"))
+            assertTrue(!ServerStore.getArchive("daily-evil-tree").has(p.username.lowercase()))
         }
     }
 

@@ -6,7 +6,6 @@ import content.global.activity.eviltree.EvilTreeRewards
 import content.global.activity.eviltree.EvilTreeSite
 import content.global.activity.eviltree.EvilTreeType
 import content.global.activity.eviltree.TreeHint
-import content.global.activity.eviltree.EvilTreeEvent
 import content.global.activity.eviltree.EvilTree
 import core.game.world.map.RegionManager
 import core.ServerStore
@@ -35,14 +34,13 @@ class EvilTreeTests {
             val key = p.username.lowercase()
             val previous = accounts.remove(key)
             try {
-                EvilTreeRewards.login(p)
+                assertFalse(accounts.has(key))
                 val first = JsonObject()
                 val music = p.musicPlayer.currentMusicId
                 assertTrue(EvilTreeRewards.join(p, first))
                 assertEquals(music, p.musicPlayer.currentMusicId)
                 assertTrue(EvilTreeRewards.join(p, first))
                 assertTrue(EvilTreeRewards.join(p, JsonObject()))
-                EvilTreeRewards.login(p)
                 assertFalse(EvilTreeRewards.join(p, JsonObject()))
                 assertTrue(EvilTreeRewards.join(p, first))
             } finally {
@@ -110,13 +108,13 @@ class EvilTreeTests {
             addProperty("location", EvilTreeSite.DRAYNOR_WILLOWS.displayName)
             addProperty("type", EvilTreeType.MAPLE.typeId)
         }
-        val event = EvilTreeEvent(data)
+        val event = testTree(data)
         assertEquals(0, event.helperCount)
         TestUtils.getMockPlayer("et-ai", isBot = true).use { event.startCutting(it) }
         assertEquals(0, event.helperCount)
         TestUtils.getMockPlayer("et-cutter").use { event.startCutting(it) }
         assertEquals(3, event.helperCount)
-        assertEquals(3, EvilTreeEvent(data).helperCount)
+        assertEquals(0, testTree(data).helperCount)
         data.addProperty("stage", 6)
         assertEquals(0, event.helperCount)
     }

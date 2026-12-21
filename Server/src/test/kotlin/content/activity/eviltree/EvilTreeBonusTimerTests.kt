@@ -5,7 +5,6 @@ import com.google.gson.JsonObject
 import content.global.activity.eviltree.EvilTree
 import content.global.activity.eviltree.EvilTreeDialogue
 import content.global.activity.eviltree.EvilTreeEvent
-import content.global.activity.eviltree.EvilTreeGrowth
 import content.global.activity.eviltree.EvilTreeRewards
 import content.global.activity.eviltree.EvilTreeSite
 import content.global.activity.eviltree.EvilTreeType
@@ -20,6 +19,7 @@ import core.game.node.entity.npc.NPC
 import core.game.system.timer.TimerRegistry
 import core.game.world.GameWorld
 import core.tools.secondsToTicks
+import core.tools.minutesToTicks
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import shared.consts.Components
@@ -46,31 +46,39 @@ class EvilTreeBonusTimerTests {
         }
     }
 
-    @Test fun restoredTreeShouldSettleOnceAndKeepLateRewardUntilThereIsRoom() {
+    @Test fun treeShouldSettleOnceAndKeepLateRewardUntilThereIsRoom() {
         TestUtils.getMockPlayer("et-reload").use { p ->
             val nextSpawnAt = EvilTree::class.java.getDeclaredField("nextSpawnAt").apply { isAccessible = true }
-            val next = nextSpawnAt.getLong(EvilTree)
+            val next = nextSpawnAt.getInt(EvilTree)
             val accounts = ServerStore.getArchive("daily-evil-tree")
             val key = p.username.lowercase()
             val previous = accounts.remove(key)
+            val pendingField = EvilTreeRewards::class.java.getDeclaredField("pendingRewards").apply { isAccessible = true }
+            val pending = pendingField.get(EvilTreeRewards) as JsonObject
+            val previousPending = pending.remove(key)
+            val originalTicks = GameWorld.ticks
             try {
                 val site = EvilTreeSite.DRAYNOR_WILLOWS
-                val start = System.currentTimeMillis() - 3_600_000L
+                val start = GameWorld.ticks
                 val data = JsonObject().apply {
                     addProperty("location", site.displayName)
                     addProperty("type", EvilTreeType.NORMAL.typeId)
                     addProperty("stage", 0)
                     addProperty("health", 10000)
-                    addProperty("x", site.x)
-                    addProperty("y", site.y)
-                    add("participants", JsonObject().apply { addProperty(key, 100) })
                 }
-                EvilTreeGrowth(data).start(start)
-                val now = start + 3_600_000L
-                Assertions.assertTrue(EvilTreeEvent(data).update(now))
-                val died = start + 300_000L + 1_800_000L
-                Assertions.assertEquals(died, data.get("diedAt").asLong)
-                Assertions.assertEquals(died + EvilTree.INTERVAL, nextSpawnAt.getLong(EvilTree))
+                val event = testTree(data, 42L)
+                Assertions.assertTrue(event.join(p))
+                // Seed contribution without simulating thousands of chopping actions.
+                val participants = EvilTreeEvent::class.java.getDeclaredField("participants").apply { isAccessible = true }
+                (participants.get(event) as JsonObject).addProperty(key, 100)
+                val died = start + minutesToTicks(35)
+                val now = start + minutesToTicks(60)
+                GameWorld.ticks = now
+                Assertions.assertTrue(event.update(now))
+                Assertions.assertEquals(6, data.get("stage").asInt)
+                Assertions.assertEquals(0, data.get("health").asInt)
+                Assertions.assertEquals(died + minutesToTicks(120), nextSpawnAt.getInt(EvilTree))
+                Assertions.assertEquals(setOf("location", "type", "stage", "health"), data.keySet())
 
                 p.inventory.clear()
                 repeat(28) { addItem(p, Items.LOGS_1511) }
@@ -85,14 +93,17 @@ class EvilTreeBonusTimerTests {
                 chat.close()
                 val timer = requireNotNull(p.timers.getTimer<EvilTreeBonusTimer>())
                 Assertions.assertEquals(secondsToTicks(180), timer.ticksLeft)
-                Assertions.assertTrue(EvilTreeEvent(data).update(now))
+                Assertions.assertTrue(event.update(now))
                 EvilTreeRewards.claim(p)
                 Assertions.assertEquals(EvilTreeType.NORMAL.coins, amountInInventory(p, Items.COINS_995))
                 Assertions.assertEquals(secondsToTicks(180), timer.ticksLeft)
             } finally {
                 accounts.remove(key)
                 if (previous != null) accounts.add(key, previous)
-                nextSpawnAt.setLong(EvilTree, next)
+                pending.remove(key)
+                if (previousPending != null) pending.add(key, previousPending)
+                GameWorld.ticks = originalTicks
+                nextSpawnAt.setInt(EvilTree, next)
             }
         }
     }
