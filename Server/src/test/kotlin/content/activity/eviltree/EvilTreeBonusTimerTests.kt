@@ -48,27 +48,29 @@ class EvilTreeBonusTimerTests {
 
     @Test fun restoredTreeShouldSettleOnceAndKeepLateRewardUntilThereIsRoom() {
         TestUtils.getMockPlayer("et-reload").use { p ->
-            val world = ServerStore.getArchive("evil-tree")
+            val nextSpawnAt = EvilTree::class.java.getDeclaredField("nextSpawnAt").apply { isAccessible = true }
+            val next = nextSpawnAt.getLong(EvilTree)
             val accounts = ServerStore.getArchive("daily-evil-tree")
             val key = p.username.lowercase()
             val previous = accounts.remove(key)
-            val next = world.remove("next")
             try {
                 val site = EvilTreeSite.DRAYNOR_WILLOWS
                 val start = System.currentTimeMillis() - 3_600_000L
                 val data = JsonObject().apply {
-                    addProperty("site", site.name)
+                    addProperty("location", site.displayName)
                     addProperty("type", EvilTreeType.NORMAL.typeId)
+                    addProperty("stage", 0)
+                    addProperty("health", 10000)
                     addProperty("x", site.x)
                     addProperty("y", site.y)
-                    add("players", JsonObject().apply { addProperty(key, 100) })
+                    add("participants", JsonObject().apply { addProperty(key, 100) })
                 }
                 EvilTreeGrowth(data).start(start)
                 val now = start + 3_600_000L
                 Assertions.assertTrue(EvilTreeEvent(data).update(now))
                 val died = start + 300_000L + 1_800_000L
-                Assertions.assertEquals(died, data.get("died").asLong)
-                Assertions.assertEquals(died + EvilTree.INTERVAL, world.get("next").asLong)
+                Assertions.assertEquals(died, data.get("diedAt").asLong)
+                Assertions.assertEquals(died + EvilTree.INTERVAL, nextSpawnAt.getLong(EvilTree))
 
                 p.inventory.clear()
                 repeat(28) { addItem(p, Items.LOGS_1511) }
@@ -90,8 +92,7 @@ class EvilTreeBonusTimerTests {
             } finally {
                 accounts.remove(key)
                 if (previous != null) accounts.add(key, previous)
-                world.remove("next")
-                if (next != null) world.add("next", next)
+                nextSpawnAt.setLong(EvilTree, next)
             }
         }
     }

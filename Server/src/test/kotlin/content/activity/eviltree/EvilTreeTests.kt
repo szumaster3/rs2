@@ -107,7 +107,7 @@ class EvilTreeTests {
     fun helpersStayAfterThePlayerLeavesUntilTheTreeFalls() {
         val data = JsonObject().apply {
             addProperty("stage", 5)
-            addProperty("site", EvilTreeSite.DRAYNOR_WILLOWS.name)
+            addProperty("location", EvilTreeSite.DRAYNOR_WILLOWS.displayName)
             addProperty("type", EvilTreeType.MAPLE.typeId)
         }
         val event = EvilTreeEvent(data)

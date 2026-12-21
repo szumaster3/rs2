@@ -24,7 +24,7 @@ class EvilTreeGrowthTests {
         growth.update(start + 300_000) {}
         Assertions.assertEquals(0, growth.minutesUntilMature(start + 300_000))
         Assertions.assertEquals(5, growth.stage)
-        Assertions.assertEquals(start + 300_000, data.get("mature").asLong)
+        Assertions.assertEquals(start + 300_000, data.get("maturedAt").asLong)
     }
 
     @Test fun simultaneousNurturingShouldNotSkipTheMinimumGrowthTime() {
@@ -38,11 +38,11 @@ class EvilTreeGrowthTests {
         Assertions.assertEquals(4, growth.stage)
         growth.update(start + 180_000) {}
         Assertions.assertEquals(5, growth.stage)
-        Assertions.assertEquals(start + 180_000, data.get("mature").asLong)
+        Assertions.assertEquals(start + 180_000, data.get("maturedAt").asLong)
     }
 
     @Test fun reloadingShouldPreserveNurturingAndCreditEachStageOnlyOnce() {
-        data.add("helpers", JsonObject().apply { addProperty("farmer", true) })
+        data.add("nurturers", JsonObject().apply { addProperty("farmer", true) })
         growth.nurture(start + 1000)
         val saved = JsonParser.parseString(data.toString()).asJsonObject
         val restored = EvilTreeGrowth(saved)
@@ -52,7 +52,7 @@ class EvilTreeGrowthTests {
         restored.update(start + 400_000) { awards++ }
         Assertions.assertEquals(1, awards)
         Assertions.assertEquals(5, restored.stage)
-        Assertions.assertEquals(start + 285_000, saved.get("mature").asLong)
-        Assertions.assertEquals(saved.get("mature"), saved.get("burn"))
+        Assertions.assertEquals(start + 285_000, saved.get("maturedAt").asLong)
+        Assertions.assertEquals(saved.get("maturedAt"), saved.get("lastDamageAt"))
     }
 }

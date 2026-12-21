@@ -66,7 +66,7 @@ class EvilTreeDialogueTests {
         TestUtils.getMockPlayer("et-sapling").use { p ->
             val data = JsonObject().apply {
                 addProperty("type", EvilTreeType.NORMAL.typeId)
-                addProperty("site", EvilTreeSite.DRAYNOR_WILLOWS.name)
+                addProperty("location", EvilTreeSite.DRAYNOR_WILLOWS.displayName)
             }
             val tree = EvilTreeEvent(data)
             val now = System.currentTimeMillis()
@@ -105,16 +105,16 @@ class EvilTreeDialogueTests {
     @Test fun overheadShouldFollowLiveHealthAndOnlyRunDuringTheFight() {
         val data = JsonObject().apply {
             addProperty("type", EvilTreeType.NORMAL.typeId)
-            addProperty("site", EvilTreeSite.DRAYNOR_WILLOWS.name)
+            addProperty("location", EvilTreeSite.DRAYNOR_WILLOWS.displayName)
         }
         val guide = EvilTreeLeprechaunNPC(EvilTreeEvent(data))
         assertNull(guide.nextOverhead(0))
         data.addProperty("stage", 5)
-        data.addProperty("hp", 2501)
+        data.addProperty("health", 2501)
         assertNull(guide.nextOverhead(1000))
         assertNull(guide.nextOverhead(20_999))
         assertTrue(guide.nextOverhead(41_000) in listOf("Why does this always 'appen to me?!", "Ooh! 'E's a nasty one!"))
-        data.addProperty("hp", 2500)
+        data.addProperty("health", 2500)
         assertNull(guide.nextOverhead(41_001))
         assertTrue(guide.nextOverhead(81_000) in listOf(
             "Don't stop choppin'!", "It's on its last legs! I mean... roots!", "The end is nigh!", "You can do it!",
@@ -128,8 +128,8 @@ class EvilTreeDialogueTests {
             val data = JsonObject().apply {
                 addProperty("stage", 5)
                 addProperty("type", EvilTreeType.ELDER.typeId)
-                addProperty("site", EvilTreeSite.LUMBRIDGE_WALL.name)
-                addProperty("hp", 999)
+                addProperty("location", EvilTreeSite.LUMBRIDGE_WALL.displayName)
+                addProperty("health", 999)
             }
             EvilTreeEvent(data).inspect(p)
             assertEquals(212, p.interfaceManager.chatbox!!.id)
@@ -138,7 +138,7 @@ class EvilTreeDialogueTests {
             next.handle(p, 1)
             assertEquals(211, p.interfaceManager.chatbox!!.id)
             assertTrue(p.dialogueInterpreter.actions.isEmpty())
-            assertEquals(0, data.getAsJsonObject("players").size())
+            assertEquals(0, data.getAsJsonObject("participants").size())
         }
     }
 
