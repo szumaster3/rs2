@@ -202,6 +202,7 @@ public class InteractPlugin {
 	 * @param pulseType The pulse type.
 	 */
 	private void handleDefaultOption(final Player player, final Option option, PulseType pulseType) {
+		final NPC.InteractionContext life = node instanceof NPC ? ((NPC) node).getInteractionContext() : null;
 		if (!option.getHandler().isDelayed(player)) {
 			if (player.getZoneMonitor().interact(node, option)) {
 				return;
@@ -215,6 +216,10 @@ public class InteractPlugin {
 		player.getPulseManager().run(new Pulse(1, player, node) {
 			@Override
 			public boolean pulse() {
+				if (life != null && !life.isValid()) {
+					player.sendMessage("You can't do that right now.");
+					return true;
+				}
 				if (player.getLocks().isInteractionLocked() || player.getZoneMonitor().interact(node, option)) {
 					return true;
 				}

@@ -43,6 +43,7 @@ public final class DeathTask extends NodeTask {
         Entity e = (Entity) node;
         e.getWalkingQueue().reset();
         e.setAttribute("state:death", true);
+        if (e instanceof NPC) e.asNpc().resetInteractionContext();
         e.setAttribute("tick:death", GameWorld.getTicks());
         e.lock(50);
         e.face(null);

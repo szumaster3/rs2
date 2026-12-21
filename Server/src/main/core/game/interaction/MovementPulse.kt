@@ -2,6 +2,7 @@ package core.game.interaction
 
 import core.api.clearHintIcon
 import core.api.registerHintIcon
+import core.api.sendMessage
 import core.api.truncatedLocationOrNull
 import core.game.node.Node
 import core.game.node.entity.Entity
@@ -42,6 +43,7 @@ abstract class MovementPulse(
     protected val mover: Entity = requireNotNull(mover)
     @JvmField
     protected var destination: Node? = destination
+    private var targetContext = (destination as? NPC)?.interactionContext
 
     private val pathfinder = pathfinder ?: when (val entity = this.mover) {
         is Player -> Pathfinder.SMART
@@ -151,6 +153,11 @@ abstract class MovementPulse(
 
     override fun update(): Boolean {
         if (!isRunning) return true
+        if (mover is Player && targetContext?.isValid == false) {
+            if (!mover.scripts.ownsInteractionMovement(this)) sendMessage(mover, "You can't do that right now.")
+            cancelInteractionRoute()
+            return true
+        }
         if (mover.viewport.region == null || (mover is Player && mover.viewport.region?.isActive != true)) return false
         val target = destination
         if (target == null || hasInactiveNode()) {
@@ -454,6 +461,7 @@ abstract class MovementPulse(
      */
     fun setDestination(destination: Node?) {
         this.destination = destination
+        targetContext = (destination as? NPC)?.interactionContext
         queuedValidation = null
         previousLoc = null
         interactLocation = null

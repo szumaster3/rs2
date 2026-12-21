@@ -23,6 +23,7 @@ class ScriptProcessor(val entity: Entity) {
     private var apScript: Script<*>? = null
     private var opScript: Script<*>? = null
     private var interactTarget: Node? = null
+    private var targetContext: NPC.InteractionContext? = null
     private var currentScript: Script<*>? = null
     private val queue = ArrayList<Script<*>>()
 
@@ -59,7 +60,8 @@ class ScriptProcessor(val entity: Entity) {
             reset()
             return
         }
-        if (interactTarget?.isActive == false) {
+        if (interactTarget?.isActive == false || targetContext?.isValid == false) {
+            if (entity is Player && targetContext?.isValid == false) sendMessage(entity, "You can't do that right now.")
             reset()
             return
         }
@@ -87,6 +89,11 @@ class ScriptProcessor(val entity: Entity) {
 
     private fun processInteraction(beforeMovement: Boolean, didMove: Boolean) {
         val target = interactTarget ?: return
+        if (targetContext?.isValid == false) {
+            if (entity is Player) sendMessage(entity, "You can't do that right now.")
+            reset()
+            return
+        }
         if (entity is NPC && (!entity.isActive || DeathTask.isDead(entity) || interactionMovement?.isRunning != true)) {
             reset()
             return
@@ -153,6 +160,11 @@ class ScriptProcessor(val entity: Entity) {
         for (script in queue.toList()) {
             if (script !in queue) continue
             val strength = queueStrength(script) ?: continue
+            if (script is QueuedUseWith && script.targetContext?.isValid == false) {
+                if (entity is Player) sendMessage(entity, "You can't do that right now.")
+                cancelQueuedScript(script)
+                continue
+            }
             if (entity.delayed() && strength != QueueStrength.SOFT) continue
             if (script is QueuedUseWith && entity !is Player) {
                 cancelQueuedScript(script)
@@ -189,7 +201,8 @@ class ScriptProcessor(val entity: Entity) {
      * Executes an interaction script.
      */
     fun processInteractScript(script: Script<*>) {
-        if (interactTarget?.isActive != true) {
+        if (interactTarget?.isActive != true || targetContext?.isValid == false) {
+            if (entity is Player && targetContext?.isValid == false) sendMessage(entity, "You can't do that right now.")
             reset()
             return
         }
@@ -386,6 +399,7 @@ class ScriptProcessor(val entity: Entity) {
         interacted = false
         apRange = 10
         interactTarget = null
+        targetContext = null
         persistent = false
         val player = entity as? Player ?: return
         if (!player.updateMasks.isForceMoveActive() &&
@@ -409,6 +423,7 @@ class ScriptProcessor(val entity: Entity) {
         reset()
         if (approach == null && operate == null) return
         interactTarget = target
+        targetContext = (target as? NPC)?.interactionContext
         apRange = approachDistance(approach)
         require(apRange in -1..10) { "Approach range must be between -1 and 10." }
         apScript = approach
@@ -430,6 +445,7 @@ class ScriptProcessor(val entity: Entity) {
     internal fun startInteraction(target: Node, approach: Script<*>?, operate: Script<*>?, flag: DestinationFlag? = null): Boolean {
         if ((approach == null && operate == null) || !entity.isActive || !target.isActive || entity.locks.isInteractionLocked()) return false
         if (entity is NPC && DeathTask.isDead(entity)) return false
+        if (target is NPC && !target.canInteract()) return false
         val source = entity.location ?: return false
         val destination = target.location ?: return false
         if (source.z != destination.z) return false

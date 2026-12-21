@@ -433,12 +433,17 @@ object PacketProcessor {
 
     // Native OPNPC/OPPLAYER and IF_ON_* carry an index, not the entity type.
     // Reject slots that were not in the observer's last transmitted list or have since been recycled.
-    private fun resolveNpc(player: Player, index: Int): NPC? {
+    private fun resolveNpc(player: Player, index: Int, notifyUnavailable: Boolean = true): NPC? {
         if (index !in 1..minOf(32766, ServerConstants.MAX_NPCS)) return null
         val npc = player.renderInfo.localNpcIndices[index] ?: return null
-        return npc.takeIf { it.index == index && Repository.npcs[index] === it && it.isActive &&
+        val target = npc.takeIf { it.index == index && Repository.npcs[index] === it &&
             it.location.z == player.location.z && !it.isHidden(player) &&
-            it.definition.getVisibleMorphId(player) != -1 }
+            it.definition.getVisibleMorphId(player) != -1 } ?: return null
+        if (!target.canInteract()) {
+            if (notifyUnavailable) sendMessage(player, "You can't do that right now.")
+            return null
+        }
+        return target
     }
 
     private fun resolvePlayer(player: Player, index: Int, allowSelf: Boolean = false): Player? {
@@ -1071,7 +1076,7 @@ object PacketProcessor {
     internal fun talkToVisibleNpc(player: Player, npcId: Int): Boolean {
         if (player.locks.isInteractionLocked() || player.locks.isMovementLocked()) return false
         for (index in player.renderInfo.localNpcIndices.keys) {
-            val npc = resolveNpc(player, index) ?: continue
+            val npc = resolveNpc(player, index, notifyUnavailable = false) ?: continue
             val shown = npc.getShownNPC(player)
             if (shown.id != npcId && npc.id != npcId) continue
             val option = (0..4).firstOrNull { shown.interaction[it]?.name.equals("Talk-to", true) } ?: continue

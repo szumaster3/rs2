@@ -64,6 +64,11 @@ class Skills(
 
     /** Current lifepoints. */
     var lifepoints = 10
+        set(value) {
+            val lethal = field > 0 && value <= 0
+            field = value
+            if (lethal && entity is NPC && maximumLifepoints > 0) entity.resetInteractionContext()
+        }
 
     /** Lifepoints increase tracker. */
     var lifepointsIncrease = 0

@@ -8,6 +8,7 @@ import core.api.utils.PlayerStatsCounter;
 import core.api.utils.Vector;
 import core.cache.def.impl.NPCDefinition;
 import core.game.dialogue.Dialogue;
+import core.game.dialogue.DialogueInterpreter;
 import core.game.event.NPCKillEvent;
 import core.game.interaction.InteractPlugin;
 import core.game.interaction.MovementPulse;
@@ -42,6 +43,8 @@ import core.game.world.update.flag.context.Graphics;
 import core.tools.RandomFunction;
 
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Represents a non-player character.
@@ -76,6 +79,53 @@ public class NPC extends Entity {
      * The Dialogue player.
      */
     protected Player dialoguePlayer;
+    private NPC morphOwner;
+    private InteractionContext interactionContext;
+
+    // A respawn reuses the NPC object. Pending actions must retain the original life.
+    public final class InteractionContext {
+        private Set<DialogueInterpreter> dialogue;
+
+        public boolean isValid() {
+            return this == interactionContext && canInteract();
+        }
+
+        public void attach(DialogueInterpreter interpreter) {
+            if (dialogue == null) dialogue = new HashSet<>();
+            dialogue.add(interpreter);
+        }
+
+        public void detach(DialogueInterpreter interpreter) {
+            if (dialogue != null) dialogue.remove(interpreter);
+        }
+
+        private void closeDialogue() {
+            if (dialogue == null) return;
+            // Close callbacks can unregister or replace other dialogues.
+            for (DialogueInterpreter interpreter : List.copyOf(dialogue)) {
+                interpreter.closeIfInvalid();
+            }
+        }
+    }
+
+    public InteractionContext getInteractionContext() {
+        if (morphOwner != null) return morphOwner.getInteractionContext();
+        if (interactionContext == null) interactionContext = new InteractionContext();
+        return interactionContext;
+    }
+
+    public boolean canInteract() {
+        if (morphOwner != null) return morphOwner.canInteract();
+        // Non-combat NPCs may have zero base HP from initConfig().
+        return isActive() && !isRespawning && !DeathTask.isDead(this)
+                && (getSkills().getLifepoints() > 0 || getSkills().getMaximumLifepoints() == 0);
+    }
+
+    public void resetInteractionContext() {
+        InteractionContext previous = interactionContext;
+        interactionContext = null;
+        if (previous != null) previous.closeDialogue();
+    }
     /**
      * The Aggressive handler.
      */
@@ -1174,6 +1224,7 @@ public class NPC extends Entity {
         for (int i = 0; i < ids.length; i++) {
             if (ids[i] == -1 || ids[i] == id) continue;
             NPC child = children[i] = new NPC(ids[i]);
+            child.morphOwner = this;
             child.interactPlugin.setDefault();
             child.index = index;
             child.size = size;

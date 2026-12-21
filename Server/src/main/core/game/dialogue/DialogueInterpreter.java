@@ -78,6 +78,8 @@ public final class DialogueInterpreter {
      */
     private Dialogue dialogue;
 
+    private NPC.InteractionContext targetContext;
+
     /**
      * Key of the most recently opened dialogue.
      */
@@ -98,7 +100,22 @@ public final class DialogueInterpreter {
      * @param dialogue the dialogue to set.
      */
     public void setDialogue(Dialogue dialogue) {
+        bindTarget(null);
         this.dialogue = dialogue;
+    }
+
+    // Only an explicit NPC argument owns a conversation. A chathead assigned
+    // by a quest script need not represent a living NPC in the world.
+    private void bindTarget(NPC npc) {
+        if (targetContext != null) targetContext.detach(this);
+        targetContext = npc == null ? null : npc.getInteractionContext();
+        if (targetContext != null) targetContext.attach(this);
+    }
+
+    public boolean closeIfInvalid() {
+        if (targetContext == null || targetContext.isValid()) return false;
+        close();
+        return true;
     }
 
     /**
@@ -121,6 +138,11 @@ public final class DialogueInterpreter {
      * @return {@code true} if a plugin was found and opened successfully.
      */
     public boolean open(int dialogueKey, Object... args) {
+        NPC target = args.length > 0 && args[0] instanceof NPC ? (NPC) args[0] : null;
+        if (target != null && !target.canInteract()) {
+            player.sendMessage("You can't do that right now.");
+            return false;
+        }
         key = dialogueKey;
 
         if (args.length > 0 && args[0] instanceof NPC) {
@@ -146,9 +168,10 @@ public final class DialogueInterpreter {
         actions.clear();
         activeTopics.clear();
         Dialogue opening = plugin.newInstance(player);
+        bindTarget(target);
         dialogue = opening;
         if (opening == null || !opening.open(args)) {
-            if (dialogue == opening) dialogue = null;
+            if (dialogue == opening) setDialogue(null);
             return false;
         }
 
@@ -164,6 +187,12 @@ public final class DialogueInterpreter {
      * @param args the arguments passed to the dialogue.
      */
     public void open(DialogueFile file, Object... args) {
+        NPC target = args.length > 0 && args[0] instanceof NPC ? (NPC) args[0] : null;
+        if (target != null && !target.canInteract()) {
+            player.sendMessage("You can't do that right now.");
+            return;
+        }
+        bindTarget(target);
         actions.clear();
         activeTopics.clear();
         dialogue = new EmptyDialogue(player, file);
@@ -179,6 +208,7 @@ public final class DialogueInterpreter {
      * @param buttonId    the clicked button (option buttons start at 2).
      */
     public void handle(int componentId, int buttonId) {
+        if (dialogue == null || closeIfInvalid()) return;
         player.setAttribute("chatbox-buttonid", buttonId);
         if ((player.getDialogueInterpreter().getDialogue().file != null && player.getDialogueInterpreter().getDialogue().file.getCurrentStage() == END_DIALOGUE) || player.getDialogueInterpreter().getDialogue().stage == END_DIALOGUE) {
             player.getInterfaceManager().closeChatbox();
@@ -226,7 +256,7 @@ public final class DialogueInterpreter {
     public void detachTutorialDialogue() {
         if (!player.getInterfaceManager().isProtectedTutorialInstruction()) return;
         Dialogue previous = dialogue;
-        dialogue = null;
+        setDialogue(null);
         actions.clear();
         activeTopics.clear();
         if (previous != null) {
@@ -258,7 +288,7 @@ public final class DialogueInterpreter {
                 if (dialogue != closing) return dialogue == null && !player.getInterfaceManager().hasChatbox();
                 if (player.getInterfaceManager().hasChatbox()) return false;
             }
-            dialogue = null;
+            setDialogue(null);
             actions.clear();
             activeTopics.clear();
             closing.close();

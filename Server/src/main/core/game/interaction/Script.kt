@@ -66,4 +66,6 @@ class QueuedScript(
 ) : Script<VoidExecutor>(executor, persist) {
     internal var onEnd: (() -> Unit)? = null
 }
-class QueuedUseWith(executor: UseWithExecutor, val strength: QueueStrength, persist: Boolean, val used: Node, val with: Node) : Script<UseWithExecutor>(executor, persist)
+class QueuedUseWith(executor: UseWithExecutor, val strength: QueueStrength, persist: Boolean, val used: Node, val with: Node) : Script<UseWithExecutor>(executor, persist) {
+    internal val targetContext = (with as? NPC)?.interactionContext
+}
