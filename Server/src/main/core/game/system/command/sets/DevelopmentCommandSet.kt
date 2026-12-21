@@ -10,6 +10,8 @@ import content.minigame.morttonquest.KeyLoop
 import content.minigame.morttonquest.LogType
 import content.minigame.morttonquest.ShadeChestRewards
 import content.global.activity.phoenix.PhoenixSpawnCutscene
+import content.global.bots.PvpVariant
+import content.global.bots.WildernessPvpBot
 import content.global.skill.summoning.SummoningPouch
 import content.region.kandarin.baxtorian.BarbarianTraining
 import content.region.kandarin.piscatoris.quest.phoenix.custcene.FuneralPyreCutscene
@@ -20,6 +22,7 @@ import core.api.*
 import core.cache.def.impl.NPCDefinition
 import core.cache.def.impl.ConfigFileDefinition
 import core.game.node.Node
+import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.Rights
@@ -45,216 +48,36 @@ import shared.consts.Items
 class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
 
     override fun defineCommands() {
+
+        /*
+         * Command for spawning a wilderness bot.
+         */
+
         define(
-            name = "testchatbox",
-            privilege = Privilege.ADMIN,
-            usage = "::testchatbox [message]",
-            description = "Tests a client-side chatbox message (CS2 102).",
+            name = "pvpbots",
+            usage = "::pvpbots [standard|pure|max|ags_max]",
+            description = "Spawns one Wilderness PvP bot"
         ) { player, args ->
-            sendChatboxMessage(player, text(args, 1, "This is a client-side chatbox message."))
-        }
-
-        define(
-            name = "testchatboxdelay",
-            privilege = Privilege.ADMIN,
-            usage = "::testchatboxdelay [ticks] [message]",
-            description = "Tests a delayed chatbox message (CS2 102).",
-        ) { player, args ->
-            test(player) {
-                val delay = intArg(args, 1, 5)
-                require(delay >= 0) { "Delay must not be negative." }
-                sendChatboxMessage(player, text(args, 2, "This message was delayed by $delay ticks."), delay)
+            if (GameWorld.settings?.enable_bots != true || GameWorld.settings?.wild_pvp_enabled != true ||
+                GameWorld.settings?.isMembers != true
+            ) {
+                player.debug("PvP bots require enable_bots, wild_pvp_enabled and members mode.")
+                return@define
             }
-        }
-
-        define(
-            name = "testprivateinput",
-            privilege = Privilege.ADMIN,
-            usage = "::testprivateinput <lt>receiver<gt>",
-            description = "Tests the private message input prompt (CS2 107).",
-        ) { player, args ->
-            val receiver = args.drop(1).joinToString(" ").trim()
-            if (receiver.isEmpty()) return@define reject(player, "Usage: ::testprivateinput receiver")
-            sendPrivateMessageInput(player, receiver)
-        }
-
-        define(
-            name = "testnumeric",
-            privilege = Privilege.ADMIN,
-            usage = "::testnumeric",
-            description = "Tests numeric input (CS2 108).",
-        ) { player, _ ->
-            sendInputDialogue(player, true, "Enter a number:") { value ->
-                sendMessage(player, "Numeric input received: $value")
+            val name = args.getOrNull(1)
+            val variant = if (name == null) PvpVariant.values().random()
+            else PvpVariant.values().firstOrNull { it.name.equals(name, ignoreCase = true) }
+            if (variant == null) {
+                player.debug("Unknown variant. Use: standard, pure, max, ags_max.")
+                return@define
             }
-        }
-
-        define(
-            name = "testamount",
-            privilege = Privilege.ADMIN,
-            usage = "::testamount",
-            description = "Tests amount input and its server-side callback.",
-        ) { player, _ ->
-            sendAmountInput(player, "Enter an amount (e.g. 10K):") { amount ->
-                sendMessage(player, "Amount received: $amount")
+            val spawn = WildernessPvpBot.findSpawnLocation(Location.create(3180, 3913, 0))
+            if (spawn == null) {
+                player.debug("No available Wilderness PvP bot spawn tile or player slot.")
+                return@define
             }
-        }
-
-        define(
-            name = "testnameinput",
-            privilege = Privilege.ADMIN,
-            usage = "::testnameinput",
-            description = "Tests name input (CS2 109).",
-        ) { player, _ ->
-            sendNameInput(player, "Enter a player name:") { name ->
-                sendMessage(player, "Name received: $name")
-            }
-        }
-
-        define(
-            name = "testtextinput",
-            privilege = Privilege.ADMIN,
-            usage = "::testtextinput",
-            description = "Tests text input (CS2 110).",
-        ) { player, _ ->
-            sendTextInput(player, "Enter some text:") { value ->
-                sendMessage(player, "Text received: $value")
-            }
-        }
-
-        define(
-            name = "testeditableinput",
-            privilege = Privilege.ADMIN,
-            usage = "::testeditableinput [initial text]",
-            description = "Tests editable text input (CS2 2463).",
-        ) { player, args ->
-            sendEditableTextInput(player, "Edit this text:", text(args, 1, "Example note")) { value ->
-                sendMessage(player, "Edited text received: $value")
-            }
-        }
-
-        define(
-            name = "testwarning",
-            privilege = Privilege.ADMIN,
-            usage = "::testwarning [message]",
-            description = "Tests the warning dialogue (interface 798).",
-        ) { player, args ->
-            test(player) {
-                sendWarningDialogue(player, text(args, 1, "You are about to enter a dangerous area."))
-            }
-        }
-
-        define(
-            name = "testplainoverlay",
-            privilege = Privilege.ADMIN,
-            usage = "::testplainoverlay [message]",
-            description = "Tests the text-only overlay dialogue (interface 896).",
-        ) { player, args ->
-            test(player) {
-                sendPlainOverlayDialogue(player, text(args, 1, "This is a plain overlay dialogue. ".repeat(12).trim()))
-            }
-        }
-
-        define(
-            name = "testitemoverlay",
-            privilege = Privilege.ADMIN,
-            usage = "::testitemoverlay [itemId] [width] [height] [message]",
-            description = "Tests the item overlay dialogue (interface 896).",
-        ) { player, args ->
-            test(player) {
-                val item = intArg(args, 1, 1277)
-                val width = intArg(args, 2, 70)
-                val height = intArg(args, 3, 70)
-                require(item >= 0) { "Invalid item ID: $item." }
-                sendItemOverlayDialogue(player, item, text(args, 4, "Item overlay test: $item."), width, height)
-            }
-        }
-
-        define(
-            name = "testspriteoverlay",
-            privilege = Privilege.ADMIN,
-            usage = "::testspriteoverlay [spriteId] [width] [height] [message]",
-            description = "Tests the sprite overlay dialogue (interface 896).",
-        ) { player, args ->
-            test(player) {
-                val sprite = intArg(args, 1, 1204)
-                val width = intArg(args, 2, 70)
-                val height = intArg(args, 3, 70)
-                require(sprite >= 0) { "Invalid sprite ID: $sprite." }
-                sendSpriteOverlayDialogue(player, sprite, text(args, 4, "Sprite overlay test: $sprite."), width, height)
-            }
-        }
-
-        define(
-            name = "testdoublemodel",
-            privilege = Privilege.ADMIN,
-            usage = "::testdoublemodel [firstModel] [secondModel]",
-            description = "Tests the double model overlay (interface 760).",
-        ) { player, args ->
-            test(player) {
-                val first = intArg(args, 1, 46958)
-                val second = intArg(args, 2, 46959)
-                sendDoubleModelOverlay(player, first, second)
-            }
-        }
-
-        define(
-            name = "testtutorialinstruction",
-            privilege = Privilege.ADMIN,
-            usage = "::testtutorialinstruction [message]",
-            description = "Tests the side instruction panel (interface 893).",
-        ) { player, args ->
-            test(player) {
-                sendTutorialInstruction(player, "Instructions", text(args, 1, "Follow the instructions to continue."), "Click here", "Test footer")
-            }
-        }
-
-        define(
-            name = "testhintinstruction",
-            privilege = Privilege.ADMIN,
-            usage = "::testhintinstruction [message]",
-            description = "Tests the hint-arrow instruction panel (interface 893).",
-        ) { player, args ->
-            test(player) {
-                sendHintArrowInstruction(player, text(args, 1, "Follow the hint-arrow on your minimap."))
-            }
-        }
-
-        define(
-            name = "testinstruction",
-            privilege = Privilege.ADMIN,
-            usage = "::testinstruction [message]",
-            description = "Tests the instruction dialogue (interface 894).",
-        ) { player, args ->
-            test(player) {
-                sendInstructionDialogue(player, "Instructions", text(args, 1, "Follow the instructions to continue."), "Click here", "Test footer")
-            }
-        }
-
-        define(
-            name = "testanimatedmodel",
-            privilege = Privilege.ADMIN,
-            usage = "::testanimatedmodel [modelId] [animationId] [message]",
-            description = "Tests the animated model overlay (interface 898).",
-        ) { player, args ->
-            test(player) {
-                val model = intArg(args, 1, 5201)
-                val animation = intArg(args, 2, 1317)
-                sendAnimatedModelOverlay(player, text(args, 3, "Please follow the instructions below."), model, animation)
-            }
-        }
-
-        define(
-            name = "testtutorialcutscene",
-            privilege = Privilege.ADMIN,
-            usage = "::testtutorialcutscene <lt>stage<gt>",
-            description = "Tests a predefined tutorial cutscene (interface 899).",
-        ) { player, args ->
-            if (args.size < 2) return@define reject(player, "Usage: ::testtutorialcutscene stage")
-            test(player) {
-                val stage = intArg(args, 1, 0)
-                sendTutorialCutscene(player, stage)
-            }
+            WildernessPvpBot.spawn(spawn, variant)
+            player.debug("Spawned one ${variant.name} PvP bot near 3180, 3913.")
         }
 
         /*

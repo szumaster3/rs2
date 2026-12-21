@@ -42,6 +42,7 @@ class ImmerseWorld : StartupListener {
                     immerseLumbridgeDraynor()
                     immerseVarrock()
                     immerseWilderness()
+                    immerseWildernessPvp()
                     immerseFishingGuild()
                     immerseAdventurer()
                     immerseFalador()
@@ -231,6 +232,29 @@ class ImmerseWorld : StartupListener {
 				CannonballSmelter(),
 				skillingBotAssembler.produce(SkillingBotAssembler.Wealth.AVERAGE, Location.create(3013, 3356, 0))
 			)
+        }
+
+        private const val PVP_BOTS = 4
+        private val pvpBots = mutableListOf<WildernessPvpBot>()
+
+        fun immerseWildernessPvp() {
+            if (GameWorld.settings?.wild_pvp_enabled != true || GameWorld.settings?.isMembers != true) return
+            refillWildernessPvp()
+            GameWorld.Pulser.submit(object : Pulse(50) {
+                override fun pulse(): Boolean {
+                    refillWildernessPvp()
+                    return false
+                }
+            })
+        }
+
+        private fun refillWildernessPvp() {
+            if (GameWorld.settings?.enable_bots != true || GameWorld.settings?.wild_pvp_enabled != true) return
+            pvpBots.removeAll { !it.running || !it.bot.isActive }
+            repeat(PVP_BOTS - pvpBots.size) {
+                val spawn = WildernessPvpBot.findSpawnLocation(Location.create(3180, 3913, 0)) ?: return
+                pvpBots += WildernessPvpBot.spawn(spawn, PvpVariant.values().random())
+            }
         }
 
         private fun immerseGE() {
