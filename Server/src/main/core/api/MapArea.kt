@@ -8,7 +8,7 @@ import core.game.world.map.zone.ZoneRestriction
 
 /**
  * Interface that allows a class to define a map area.
- * Optionally-overridable methods include [getRestrictions], [areaEnter], [areaLeave] and [entityStep]
+ * Optionally-overridable methods include [getRestrictions], [areaEnter], [areaLeave], [entityStep], [areaDeath] and [areaLocationUpdate]
  */
 interface MapArea : ContentInterface {
     var zone: MapZone
@@ -56,6 +56,17 @@ interface MapArea : ContentInterface {
      * @param lastLocation The previous location.
      */
     fun entityStep(entity: Entity, location: Location, lastLocation: Location) {}
+
+    /**
+     * Called when an entity dies within the area.
+     * @return True if the death was handled by this area.
+     */
+    fun areaDeath(entity: Entity, killer: Entity?): Boolean = false
+
+    /**
+     * Called after an entity changes location within the area.
+     */
+    fun areaLocationUpdate(entity: Entity, lastLocation: Location) {}
 
     companion object {
         /**

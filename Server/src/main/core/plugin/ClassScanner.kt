@@ -160,6 +160,12 @@ object ClassScanner {
                                 return super.leave(e, logout)
                             }
 
+                            override fun death(e: Entity, killer: Entity?): Boolean = clazz.areaDeath(e, killer)
+
+                            override fun locationUpdate(e: Entity, last: Location) {
+                                clazz.areaLocationUpdate(e, last)
+                            }
+
                             override fun move(e: Entity, from: Location, to: Location): Boolean {
                                 if (e != null && from != null && to != null) clazz.entityStep(e, to, from)
                                 return super.move(e, from, to)

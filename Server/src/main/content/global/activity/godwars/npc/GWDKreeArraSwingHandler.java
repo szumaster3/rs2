@@ -1,4 +1,4 @@
-package content.global.activity.godwars;
+package content.global.activity.godwars.npc;
 
 import core.game.node.entity.Entity;
 import core.game.node.entity.combat.BattleState;
@@ -22,7 +22,6 @@ import java.util.List;
 import shared.consts.Animations;
 
 /**
- * The type Gwd kree arra swing handler.
  * @author Emperor
  */
 public final class GWDKreeArraSwingHandler extends CombatSwingHandler {
@@ -32,9 +31,6 @@ public final class GWDKreeArraSwingHandler extends CombatSwingHandler {
     private static final Animation RANGE_ATTACK = new Animation(Animations.GODWARS_ARMADYL_AVATAR_WIND_ATTACK_6976, Priority.HIGH);
     private static final Graphics END_GRAPHICS = new Graphics(shared.consts.Graphics.STUNNED_1_80, 96);
 
-    /**
-     * Instantiates a new Gwd kree arra swing handler.
-     */
     public GWDKreeArraSwingHandler() {
         super(CombatStyle.RANGE);
     }

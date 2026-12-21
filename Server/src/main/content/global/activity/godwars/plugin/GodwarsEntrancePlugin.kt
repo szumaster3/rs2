@@ -1,4 +1,4 @@
-package content.global.activity.godwars
+package content.global.activity.godwars.plugin
 
 import core.api.*
 import core.game.dialogue.Chathead

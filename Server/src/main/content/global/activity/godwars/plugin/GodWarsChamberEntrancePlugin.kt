@@ -1,5 +1,6 @@
-package content.global.activity.godwars
+package content.global.activity.godwars.plugin
 
+import content.global.activity.godwars.GodWarsFaction
 import core.api.log
 import core.api.sendMessage
 import core.game.global.action.DoorActionHandler
@@ -14,11 +15,13 @@ import shared.consts.Scenery as Objects
 /**
  * Handles the entrances to God Wars Dungeon boss chambers.
  */
-class GodWarsChamberEntranceListener : InteractionListener {
+class GodWarsChamberEntrancePlugin : InteractionListener {
 
-    private val doors = intArrayOf(
-        Objects.BIG_DOOR_26425, Objects.BIG_DOOR_26426, Objects.BIG_DOOR_26427, Objects.BIG_DOOR_26428
-    )
+    companion object{
+        private val doors = intArrayOf(
+            Objects.BIG_DOOR_26425, Objects.BIG_DOOR_26426, Objects.BIG_DOOR_26427, Objects.BIG_DOOR_26428
+        )
+    }
 
     override fun defineListeners() {
         on(doors, IntType.SCENERY, "open") { player, node ->

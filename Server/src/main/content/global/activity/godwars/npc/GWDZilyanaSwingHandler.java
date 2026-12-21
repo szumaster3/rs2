@@ -1,4 +1,4 @@
-package content.global.activity.godwars;
+package content.global.activity.godwars.npc;
 
 import core.game.node.entity.Entity;
 import core.game.node.entity.combat.BattleState;
@@ -18,7 +18,6 @@ import java.util.List;
 import shared.consts.Animations;
 
 /**
- * The type Gwd zilyana swing handler.
  * @author Emperor
  */
 public class GWDZilyanaSwingHandler extends CombatSwingHandler {
@@ -27,9 +26,6 @@ public class GWDZilyanaSwingHandler extends CombatSwingHandler {
     private static final Animation MAGIC_ATTACK = new Animation(Animations.GODWARS_SARADOMIN_MAGIC_ATTACK_6967, Priority.HIGH);
     private static final Graphics MAGIC_END_GRAPHICS = new Graphics(shared.consts.Graphics.GODWARS_SARADOMIN_LIGHT_ATTK_SPOT_1207);
 
-    /**
-     * Instantiates a new Gwd zilyana swing handler.
-     */
     public GWDZilyanaSwingHandler() {
         super(CombatStyle.MAGIC);
     }

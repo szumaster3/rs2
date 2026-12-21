@@ -1,5 +1,6 @@
-package content.global.activity.godwars;
+package content.global.activity.godwars.npc;
 
+import content.global.activity.godwars.GodWarsFaction;
 import core.api.ContentAPIKt;
 import core.game.node.entity.Entity;
 import core.game.node.entity.combat.BattleState;
@@ -24,7 +25,6 @@ import static core.api.ContentAPIKt.getPathableRandomLocalCoordinate;
 import static core.api.ContentAPIKt.sendGraphics;
 
 /**
- * The type God wars npc.
  * @author Emperor
  */
 @Initializable
@@ -72,19 +72,10 @@ public final class GodWarsNPC extends AbstractNPC {
 
     private GodWarsFaction faction;
 
-    /**
-     * Instantiates a new God wars npc.
-     */
     public GodWarsNPC() {
         super(-1, null);
     }
 
-    /**
-     * Instantiates a new God wars npc.
-     *
-     * @param id       the id
-     * @param location the location
-     */
     public GodWarsNPC(int id, Location location) {
         super(id, location);
     }
@@ -120,7 +111,60 @@ public final class GodWarsNPC extends AbstractNPC {
 
     @Override
     public int[] getIds() {
-        return new int[]{6210, 6211, 6212, 6213, 6214, 6215, 6216, 6217, 6218, 6219, 6220, 6221, 6229, 6230, 6231, 6232, 6233, 6234, 6235, 6236, 6237, 6238, 6239, 6240, 6241, 6242, 6243, 6244, 6245, 6246, 6254, 6255, 6256, 6257, 6258, 6259, 6267, 6268, 6269, 6270, 6271, 6272, 6273, 6274, 6275, 6276, 6277, 6278, 6279, 6280, 6281, 6282, 6283};
+        return new int[]{
+                NPCs.GODWARS_ANCIENT_HELLHOUND_6210,
+                NPCs.GODWARS_ANCIENT_IMP_6211,
+                NPCs.GODWARS_ANCIENT_WEREWOLF1_6212,
+                NPCs.GODWARS_ANCIENT_WEREWOLF2_6213,
+                NPCs.GODWARS_ANCIENT_VAMPIRE_6214,
+                NPCs.GODWARS_BLOODVELD_6215,
+                NPCs.GODWARS_PYREFIEND_1_6216,
+                NPCs.ICEFIEND_6217,
+                NPCs.GODWARS_GORAK_6218,
+                NPCs.GODWARS_SPIRITUAL_ZAMORAK_WARRIOR_6219,
+                NPCs.GODWARS_SPIRITUAL_ZAMORAK_RANGER_6220,
+                NPCs.GODWARS_SPIRITUAL_ZAMORAK_MAGE_6221,
+                NPCs.GODWARS_SPIRITUAL_ARMADYL_WARRIOR_6229,
+                NPCs.GODWARS_SPIRITUAL_ARMADYL_RANGER_6230,
+                NPCs.GODWARS_SPIRITUAL_ARMADYL_MAGE_6231,
+                NPCs.AVIANSIE_6232,
+                NPCs.AVIANSIE_6233,
+                NPCs.AVIANSIE_6234,
+                NPCs.AVIANSIE_6235,
+                NPCs.AVIANSIE_6236,
+                NPCs.AVIANSIE_6237,
+                NPCs.AVIANSIE_6238,
+                NPCs.AVIANSIE_6239,
+                NPCs.AVIANSIE_6240,
+                NPCs.AVIANSIE_6241,
+                NPCs.AVIANSIE_6242,
+                NPCs.AVIANSIE_6243,
+                NPCs.AVIANSIE_6244,
+                NPCs.AVIANSIE_6245,
+                NPCs.AVIANSIE_6246,
+                NPCs.GODWARS_ANCIENT_SARADOMIN_WIZARD_6254,
+                NPCs.GODWARS_SPIRITUAL_SARADOMIN_WARRIOR_6255,
+                NPCs.GODWARS_SPIRITUAL_SARADOMIN_RANGER_6256,
+                NPCs.GODWARS_SPIRITUAL_SARADOMIN_MAGE_6257,
+                NPCs.GODWARS_SARADOMIN_KNIGHT_1_6258,
+                NPCs.GODWARS_SARADOMIN_KNIGHT_2_6259,
+                NPCs.GODWARS_ANCIENT_JOGRE_6268,
+                NPCs.GODWARS_ANCIENT_CYCLOPS_6269,
+                NPCs.GODWARS_ANCIENT_CYCLOPS2_6270,
+                NPCs.GODWARS_ANCIENT_ORK1_6271,
+                NPCs.GODWARS_ANCIENT_ORK2_6272,
+                NPCs.GODWARS_ANCIENT_ORK3_6273,
+                NPCs.GODWARS_ANCIENT_ORK4_6274,
+                NPCs.GODWARS_ANCIENT_HOBGOBLIN_6275,
+                NPCs.GODWARS_SPIRITUAL_BANDOS_RANGER_6276,
+                NPCs.GODWARS_SPIRITUAL_BANDOS_WARRIOR_6277,
+                NPCs.GODWARS_SPIRITUAL_BANDOS_MAGE_6278,
+                NPCs.GODWARS_GOBLIN1_6279,
+                NPCs.GODWARS_GOBLIN2_6280,
+                NPCs.GODWARS_GOBLIN3_6281,
+                NPCs.GODWARS_GOBLIN4_6282,
+                NPCs.GODWARS_GOBLIN5_6283
+        };
     }
 
     @Override

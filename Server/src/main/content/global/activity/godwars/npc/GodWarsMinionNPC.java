@@ -1,4 +1,4 @@
-package content.global.activity.godwars;
+package content.global.activity.godwars.npc;
 
 import core.game.node.entity.Entity;
 import core.game.node.entity.combat.CombatStyle;
@@ -9,9 +9,9 @@ import core.game.node.entity.player.Player;
 import core.game.world.GameWorld;
 import core.game.world.map.Location;
 import core.plugin.Initializable;
+import shared.consts.NPCs;
 
 /**
- * The type God wars minion npc.
  * @author Emperor
  */
 @Initializable
@@ -19,19 +19,10 @@ public final class GodWarsMinionNPC extends AbstractNPC {
 
     private NPC boss;
 
-    /**
-     * Instantiates a new God wars minion npc.
-     */
     public GodWarsMinionNPC() {
         super(6223, null);
     }
 
-    /**
-     * Instantiates a new God wars minion npc.
-     *
-     * @param id       the id
-     * @param location the location
-     */
     public GodWarsMinionNPC(int id, Location location) {
         super(id, location);
     }
@@ -95,7 +86,20 @@ public final class GodWarsMinionNPC extends AbstractNPC {
 
     @Override
     public int[] getIds() {
-        return new int[]{6204, 6206, 6208, 6223, 6225, 6227, 6248, 6250, 6252, 6261, 6263, 6265};
+        return new int[]{
+                NPCs.TSTANON_KARLAK_6204,
+                NPCs.ZAKLN_GRITCH_6206,
+                NPCs.BALFRUG_KREEYATH_6208,
+                NPCs.WINGMAN_SKREE_6223,
+                NPCs.FLOCKLEADER_GEERIN_6225,
+                NPCs.FLIGHT_KILISA_6227,
+                NPCs.STARLIGHT_6248,
+                NPCs.GROWLER_6250,
+                NPCs.BREE_6252,
+                NPCs.GODWARS_SERGEANT_GOBLIN1_6261,
+                NPCs.GODWARS_SERGEANT_GOBLIN2_6263,
+                NPCs.GODWARS_SERGEANT_GOBLIN3_6265
+        };
     }
 
 }

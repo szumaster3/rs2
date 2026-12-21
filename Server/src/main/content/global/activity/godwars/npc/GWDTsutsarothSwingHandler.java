@@ -1,4 +1,4 @@
-package content.global.activity.godwars;
+package content.global.activity.godwars.npc;
 
 import core.game.node.entity.Entity;
 import core.game.node.entity.combat.BattleState;
@@ -17,7 +17,6 @@ import shared.consts.Animations;
 import static core.api.ContentAPIKt.applyPoison;
 
 /**
- * The type Gwd tsutsaroth swing handler.
  * @author Emperor
  */
 public final class GWDTsutsarothSwingHandler extends CombatSwingHandler {
@@ -27,9 +26,6 @@ public final class GWDTsutsarothSwingHandler extends CombatSwingHandler {
     private static final Graphics MAGIC_START = new Graphics(shared.consts.Graphics.GODWARS_ZAMORAK_MAGIC_ATTACK_SPOT_1210);
     private boolean special;
 
-    /**
-     * Instantiates a new Gwd tsutsaroth swing handler.
-     */
     public GWDTsutsarothSwingHandler() {
         super(CombatStyle.MELEE);
     }

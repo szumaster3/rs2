@@ -1,4 +1,4 @@
-package content.global.activity.godwars;
+package content.global.activity.godwars.npc;
 
 import core.game.node.entity.Entity;
 import core.game.node.entity.combat.*;
@@ -19,7 +19,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The type Godwars boss npc.
  * @author Emperor
  */
 @Initializable

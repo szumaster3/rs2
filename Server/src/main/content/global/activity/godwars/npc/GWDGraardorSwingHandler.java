@@ -1,4 +1,4 @@
-package content.global.activity.godwars;
+package content.global.activity.godwars.npc;
 
 import core.game.node.entity.Entity;
 import core.game.node.entity.combat.BattleState;
@@ -19,7 +19,6 @@ import java.util.List;
 import shared.consts.Animations;
 
 /**
- * The type Gwd graardor swing handler.
  * @author Emperor
  */
 public final class GWDGraardorSwingHandler extends CombatSwingHandler {
@@ -28,9 +27,6 @@ public final class GWDGraardorSwingHandler extends CombatSwingHandler {
     private static final Animation MELEE_ATTACK = new Animation(Animations.GODWARS_BANDOS_ATTACK_7060, Priority.HIGH);
     private static final Animation RANGE_ATTACK = new Animation(Animations.GODWARS_BANDOS_RANGED_7063, Priority.HIGH);
 
-    /**
-     * Instantiates a new Gwd graardor swing handler.
-     */
     public GWDGraardorSwingHandler() {
         super(CombatStyle.MELEE);
     }
