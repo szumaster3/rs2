@@ -1,4 +1,4 @@
-package content.region.tirannwn.isafdar.plugin
+package content.region.tirannwn.isafdar.lletya.plugin
 
 import content.region.tirannwn.isafdar.lletya.dialogue.*
 import core.api.openDialogue
@@ -6,7 +6,7 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import shared.consts.NPCs
 
-class LLetyaPlugin : InteractionListener {
+class LletyaPlugin : InteractionListener {
 
     override fun defineListeners() {
 

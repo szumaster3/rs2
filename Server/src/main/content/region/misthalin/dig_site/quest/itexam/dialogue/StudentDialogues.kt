@@ -469,7 +469,6 @@ class StudentBrownDialogue(player: Player? = null) : Dialogue(player) {
     override fun getIds(): IntArray = intArrayOf(NPCs.STUDENT3_616)
 }
 
-@Initializable
 class StudentBrownDialogueFile : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {

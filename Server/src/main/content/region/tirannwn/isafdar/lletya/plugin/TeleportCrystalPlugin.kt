@@ -1,4 +1,4 @@
-package content.region.tirannwn.isafdar.lletya
+package content.region.tirannwn.isafdar.lletya.plugin
 
 import content.data.Quests
 

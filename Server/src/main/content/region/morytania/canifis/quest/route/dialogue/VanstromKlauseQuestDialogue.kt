@@ -10,7 +10,6 @@ import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
 import shared.consts.NPCs
 
-@Initializable
 class VanstromKlauseQuestDialogue : DialogueFile() {
     override fun handle(
         componentID: Int,

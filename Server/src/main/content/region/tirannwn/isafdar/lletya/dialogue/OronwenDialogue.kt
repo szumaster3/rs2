@@ -14,7 +14,6 @@ import shared.consts.NPCs
  * Represents the Oronwen dialogue.
  * @author qmqz
  */
-@Initializable
 class OronwenDialogue: DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {
