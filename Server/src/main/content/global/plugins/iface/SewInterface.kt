@@ -47,13 +47,10 @@ class SewInterface : InterfaceListener {
             sendMessage(player, "You don't have required items in your inventory.")
             return
         }
-
-        removeItem(player, stock.firstItem, Container.INVENTORY)
-        removeItem(player, stock.secondItem, Container.INVENTORY)
-        removeItem(player, Item(Items.COINS_995, cost), Container.INVENTORY)
-
-        addItem(player, stock.product, 1)
-        sendMessage(player, "Your items have been combined.")
+        if (player.inventory.remove(Item(stock.firstItem), Item(stock.secondItem), Item(Items.COINS_995, cost))) {
+            addItemOrDrop(player, stock.product, 1)
+            sendMessage(player, "Your items have been combined.")
+        }
     }
 }
 
