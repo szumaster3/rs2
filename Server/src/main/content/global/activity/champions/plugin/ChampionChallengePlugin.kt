@@ -134,9 +134,12 @@ class ChampionChallengePlugin : InteractionListener, MapArea {
      * Handles passing through the gate and initiating the challenge.
      */
     private fun handlePortcullisInteraction(player: Player, node: Node) {
-        if (player.location.x == 3181 && player.location.y == 9766) {
-            player.impactHandler.disabledTicks = 3
-            animateScenery(node.asScenery(), 2976)
+        val entering = player.location.x == 3181 && player.location.y == 9766
+
+        player.impactHandler.disabledTicks = 3
+        animateScenery(node.asScenery(), Animations.CHAMPIONS_GRILL_2976)
+
+        if (entering) {
             playAudio(player, Sounds.PORTCULLIS_OPEN_83)
             forceMove(player, player.location, Location.create(3182, 9766, 0), 0, 30, Direction.EAST, 819)
             return
@@ -147,8 +150,6 @@ class ChampionChallengePlugin : InteractionListener, MapArea {
         }
 
         player.lock(3)
-        player.impactHandler.disabledTicks = 3
-        animateScenery(node.asScenery(), 2976)
         playAudio(player, Sounds.PORTCULLIS_CLOSE_82, 6)
         forceMove(player, player.location, Location.create(3180, 9766, 0), 0, 60, Direction.WEST, 819)
         initChampionSpawn(player)

@@ -126,10 +126,6 @@ class CircusActivityPlugin : InteractionListener, InterfaceListener, MapArea, St
          */
 
         on(NPCs.CRCS_TICKET_TENT_8088, NPC, "go-to") { player, _ ->
-            if (GameWorld.settings?.isMembers == false) {
-                sendMessage(player, "The circus is a members-only activity.")
-                return@on true
-            }
             if (inInventory(player, TICKET) || addItem(player, TICKET)) {
                 sendItemDialogue(player, TICKET,"The vendor hands you a ticket.")
                 queueScript(player, 1, QueueStrength.SOFT){ stage ->
@@ -143,24 +139,27 @@ class CircusActivityPlugin : InteractionListener, InterfaceListener, MapArea, St
                             setAttribute(player, "/save:circus:return-y", player.location.y)
                             setAttribute(player, ADMITTED, true)
                             teleport(player, ENTRANCE)
-                            return@queueScript delayScript(player, 3)
+                            return@queueScript delayScript(player, 4)
                         }
                         2 -> {
                             openOverlay(player, Components.FADE_FROM_BLACK_170)
+                            return@queueScript delayScript(player, 6)
+                        }
+                        3 -> {
+                            val cam = PlayerCamera(player)
+                            cam.setPosition(34,30,300)
+                            cam.panTo(38, 30, 500, 100)
+                            cam.rotateTo(30,30, 300,100)
+                            return@queueScript delayScript(player, 3)
+                        }
+                        4 -> {
+                            val ringNPC = findLocalNPC(player, NPCs.CRCS_RINGMASTER_INSIDE_8085)
+                            ringNPC?.walkingQueue?.reset()
+                            ringNPC?.pulseManager?.clear()
+                            ringNPC?.faceLocation(player.location)
+                            ringNPC?.animate(Animation(Animations.CRCS_RINGMASTER_WELCOME_10314))
                             return@queueScript stopExecuting(player)
                         }
-                        // 3 -> {
-                        //     val cam = PlayerCamera(player)
-                        //     return@queueScript stopExecuting(player)
-                        // }
-                        // 4 -> {
-                        //     Animations.CRCS_RINGMASTER_WELCOME_10314
-                        //     return@queueScript delayScript(player, 2)
-                        // }
-                        // 5 -> {
-                        //     resetCamera(player)
-                        //     return@queueScript stopExecuting(player)
-                        // }
                         else -> return@queueScript stopExecuting(player)
                     }
                 }
@@ -238,9 +237,29 @@ class CircusActivityPlugin : InteractionListener, InterfaceListener, MapArea, St
             return@on true
         }
 
+        on(levitationProps, SCENERY, "levitate") { player, node ->
+            if (castSpell(player, node, LEVITATION_SPELL)) {
+                val animation = when (node.id) {
+                    Scenery.RAT_LEVEL_10_APPROX_38649     -> Animations.CRCS_LEVITATION_RAT_LEVITATE_10331
+                    Scenery.CAT_LEVEL_20_APPROX_38650     -> Animations.CRCS_LEVITATION_CAT_LEVITATE_10323
+                    Scenery.BOWL_LEVEL_30_APPROX_38651    -> Animations.CRCS_LEVITATION_OBJECT_LEVITATE_10325
+                    Scenery.PENGUIN_LEVEL_40_APPROX_38652 -> Animations.CRCS_LEVITATION_PENGUIN_LEVITATE_10329
+                    Scenery.ORK_LEVEL_50_APPROX_38653     -> Animations.CRCS_LEVITATION_ORK_LEVITATE_10327
+                    else -> return@on true
+                }
+                animateScenery(node.asScenery(), animation)
+            }
+
+            return@on true
+        }
         on(alchemyTeleportProps, SCENERY, "cast", "cast-alchemy", "cast-teleport") { player, node ->
-            val spell = listOf(ALCHEMY_SPELL, TELEPORT_SPELL).firstOrNull { inInventory(player, it) } ?: ALCHEMY_SPELL
-            castSpell(player, node, spell)
+            val spell = listOf(ALCHEMY_SPELL, TELEPORT_SPELL)
+                .firstOrNull { inInventory(player, it) } ?: ALCHEMY_SPELL
+
+            if (castSpell(player, node, spell)) {
+                animateScenery(node.asScenery(), Animations.CRCS_ALCHEMY_ACT_GOLD_INVISIBLE_10333)
+            }
+
             return@on true
         }
 
@@ -383,22 +402,35 @@ class CircusActivityPlugin : InteractionListener, InterfaceListener, MapArea, St
         }
     }
 
-    /**
+    /**CRCS_ALCHEMY_ACT_TURN_TO_GOLD_10332
      * Performs a spell on a prop and uses up one tablet.
      */
-    private fun castSpell(player: Player, node: Node, spell: Int) {
+    private fun castSpell(player: Player, node: Node, spell: Int): Boolean {
         if (!inInventory(player, spell)) {
             sendMessage(player, "You need a spell from the magic equipment chest to do that.")
-            return
+            return false
         }
-        val (type, index, animation) = when (spell) {
-            ELEMENTAL_SPELL  -> Triple("Elemental",  node.id - Scenery.BOOK_LEVEL_10_APPROX_38639, Animations.SUROK_SUROK_SPELL_CASTING_1084)
-            LEVITATION_SPELL -> Triple("Levitation", node.id - Scenery.RAT_LEVEL_10_APPROX_38649,  Animations.SUROK_SUROK_SPELL_CASTING_1084)
-            ALCHEMY_SPELL    -> Triple("Alchemy",    node.id - Scenery.RAT_LEVEL_10_APPROX_38649,  Animations.CRCS_ALCHEMY_ACT_TURN_TO_GOLD_10332)
-            else             -> Triple("Teleport",   node.id - Scenery.RAT_LEVEL_10_APPROX_38649,  Animations.SUROK_SUROK_SPELL_CASTING_1084)
+
+        val type = when (spell) {
+            ELEMENTAL_SPELL -> "Elemental"
+            LEVITATION_SPELL -> "Levitation"
+            ALCHEMY_SPELL -> "Alchemy"
+            else -> "Teleport"
         }
+
+        val index = node.id - if (spell == ELEMENTAL_SPELL)
+            Scenery.BOOK_LEVEL_10_APPROX_38639
+        else
+            Scenery.RAT_LEVEL_10_APPROX_38649
+
         faceLocation(player, node.location)
-        if (trick(player, Act.MAGIC, index, type, animation)) removeItem(player, Item(spell, 1))
+
+        if (!trick(player, Act.MAGIC, index, type, Animations.SUROK_SUROK_SPELL_CASTING_1084)) {
+            return false
+        }
+
+        removeItem(player, Item(spell, 1))
+        return true
     }
 
     /**
@@ -614,7 +646,6 @@ class CircusActivityPlugin : InteractionListener, InterfaceListener, MapArea, St
             p.lastTrick = key
             p.requested = Random.nextInt(10)
 
-            //("Performance ${p.attempts}/10 | Score: ${p.score} | XP: ${p.experience}. The audience requests a level ${difficulty(p.requested)} trick.")
             if (p.attempts == 10) finish(player, true)
             return true
         }

@@ -148,7 +148,7 @@ class CreatureCreationPlugin : InteractionListener {
                 }
                 player.lock(2)
                 setCharge(altar, 0)
-                animateScenery(altar, 5844)
+                animateScenery(altar, Animations.TOL_LIFESYMBOL_GLOW_5844)
                 spawnCreature(player, symbol)
             } else {
                 player.sendMessage("Nothing interesting happens.")
