@@ -110,6 +110,8 @@ docker compose stop rs2
 docker compose run --rm maven mvn test
 ```
 
+See the [Docker Command Reference](References/other/Docker-Commands.md) for available commands.
+
 ## License
 
 [AGPL-3.0](LICENSE), inherited from upstream.
