@@ -6,6 +6,10 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 class QuickChatTests {
+    init {
+        TestUtils.preTestSetup()
+    }
+
     @Test
     fun staticPhraseUsesUnsignedId() {
         assertArrayEquals(byteArrayOf(0x80.toByte(), 1), QuickChat.encodeDefinition(32769, byteArrayOf(1, 65, 0, 0), byteArrayOf()))
