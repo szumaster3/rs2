@@ -4,7 +4,7 @@ Single-player RuneScape server, revision 578 (2009-12-21), forked from [2009scap
 
 > Not affiliated with Jagex or the 2009scape team. Support is limited to this fork's issue tracker.
 
-## Requirements
+### Requirements
 
 | Component | Notes                             |
 |-----------|-----------------------------------|
@@ -24,20 +24,17 @@ cd rs2
 git lfs pull
 ```
 
-## Build
+### Build
 
 ```bash
 cd Server
 ../mvnw clean package -DskipTests
 ```
 
-On Windows, use `..\mvnw.cmd`.
-
-## Run
-
-From `Server/`:
+### Run
 
 ```bash
+cd Server
 java -jar target/Server-1.0.0-jar-with-dependencies.jar
 ```
 
@@ -47,7 +44,7 @@ java -jar target/Server-1.0.0-jar-with-dependencies.jar
 
 ## Docker
 
-Run all commands from `Server/`, using WSL2 on Windows.
+Run commands from the repository root.
 
 ### Initial setup
 
@@ -56,10 +53,27 @@ docker volume create rs2-maven-cache
 docker volume create rs2-maven-target
 docker compose build rs2
 docker compose run --rm maven mvn clean package -Dmaven.test.skip=true
+docker compose up -d rs2
 ```
 
-> [!NOTE]
-> The first build may take longer due to dependency downloads and compilation.
+### Database (optional)
+
+Create `.env` in the repository root:
+
+```dotenv
+DB_ROOT_PASSWORD=your_root_password
+DB_PASSWORD=your_database_password
+```
+
+Configure `Server/worldprops/default.conf` with host `db`, port `3306`, database `global`, username `rs2` and the
+corresponding password.
+
+```bash
+docker compose up -d --wait db
+docker compose --profile database up -d
+```
+
+MariaDB 11.4 imports `Server/db_exports/global.sql` on first initialization.
 
 ### Rebuild
 
@@ -72,29 +86,22 @@ docker compose run --rm maven && docker compose up -d rs2
 
 Select `RS2 Docker Debug` in IntelliJ IDEA and press `Shift+F9`.
 
-| Port  | Purpose              |
-|-------|----------------------|
-| 43595 | Game server          |
-| 5005  | Remote JVM debugging |
+| Port  | Purpose      |
+|-------|--------------|
+| 43595 | Game server  |
+| 5005  | JVM debugger |
 
 Both ports are bound to localhost.
 
 ### Persistent storage
 
-| Storage              | Purpose                             |
-|----------------------|-------------------------------------|
-| `rs2-maven-cache`    | Maven dependencies                  |
-| `rs2-maven-target`   | Build outputs and compilation cache |
-| `Server/data/`       | Game data and player saves          |
-| `Server/worldprops/` | Server configuration                |
-
-### Docker daemon
-
-If Docker is not running under WSL2:
-
-```bash
-sudo service docker start
-```
+| Storage              | Purpose                    |
+|----------------------|----------------------------|
+| `rs2-maven-cache`    | Maven dependencies         |
+| `rs2-maven-target`   | Build outputs              |
+| `rs2-mariadb-data`   | Database                   |
+| `Server/data/`       | Game data and player saves |
+| `Server/worldprops/` | Configuration              |
 
 ### Tests
 
