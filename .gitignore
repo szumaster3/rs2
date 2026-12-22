@@ -85,3 +85,4 @@ Tools/
 Tools/settings.properties
 npc_spawns.txt
 Dumps/**
+.env

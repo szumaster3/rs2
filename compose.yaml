@@ -1,0 +1,77 @@
+services:
+  rs2:
+    build: .
+    image: rs2:578
+    container_name: rs2-server
+    working_dir: /app
+
+    volumes:
+      - ./Server:/app
+      - maven-target:/app/target
+
+    ports:
+      - "127.0.0.1:43595:43595"
+      - "127.0.0.1:5005:5005"
+
+    environment:
+      JAVA_TOOL_OPTIONS: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
+
+    restart: unless-stopped
+    stop_grace_period: 60s
+    stdin_open: true
+    tty: true
+
+  maven:
+    image: maven:3-eclipse-temurin-11
+    working_dir: /app
+
+    profiles:
+      - build
+
+    volumes:
+      - ./Server:/app
+      - maven-target:/app/target
+      - maven-cache:/root/.m2
+
+    environment:
+      MAVEN_OPTS: "-Xmx4g"
+
+    command: mvn package -Dmaven.test.skip=true
+
+  db:
+    image: mariadb:11.4-noble
+    container_name: rs2-database
+
+    profiles:
+      - database
+
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-}
+      MARIADB_DATABASE: global
+      MARIADB_USER: rs2
+      MARIADB_PASSWORD: ${DB_PASSWORD:-}
+
+    volumes:
+      - mariadb-data:/var/lib/mysql
+      - ./Server/db_exports/global.sql:/docker-entrypoint-initdb.d/01-global.sql:ro
+
+    restart: unless-stopped
+
+    healthcheck:
+      test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
+      start_period: 30s
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  maven-target:
+    external: true
+    name: rs2-maven-target
+
+  maven-cache:
+    external: true
+    name: rs2-maven-cache
+
+  mariadb-data:
+    name: rs2-mariadb-data
