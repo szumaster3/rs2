@@ -12,7 +12,8 @@ import shared.consts.Components
 import shared.consts.Items
 
 /**
- * @author 'Vexia
+ * Represents the Vampire Slayer quest.
+ * @author Vexia
  */
 @Initializable
 class VampireSlayer : Quest(Quests.VAMPIRE_SLAYER) {
@@ -31,7 +32,7 @@ class VampireSlayer : Quest(Quests.VAMPIRE_SLAYER) {
             line(player, "I spoke to Morgan in Draynor Village. He told me that the", line++, true)
             line(player, "locals are being attacked by a terrifying Vampire!", line++, true)
             line++
-            line(player, "I need to speak to !!Dr Harlow?? who can normally be found in", line++,)
+            line(player, "I need to speak to !!Dr Harlow?? who can normally be found in", line++)
             line(player, "the !!Blue Moon Inn?? in !!Varrock??.", line++)
         }
         if (getStage(player) == 20) {
@@ -79,7 +80,7 @@ class VampireSlayer : Quest(Quests.VAMPIRE_SLAYER) {
     override fun finish(player: Player) {
         super.finish(player)
         var line = 10
-        sendItemZoomOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.STAKE_1549, 260)
+        core.api.drawReward(player, Items.STAKE_1549)
         drawReward(player, "3 Quest Point", line++)
         drawReward(player, "4825 Attack XP", line)
         rewardXP(player, Skills.ATTACK, 4825.0)

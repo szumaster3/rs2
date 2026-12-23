@@ -1,4 +1,4 @@
-package content.region.misthalin.draynor.quest.hetty
+package content.region.misthalin.draynor.quest.hetty.plugin
 
 import content.data.Quests
 

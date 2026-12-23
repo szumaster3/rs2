@@ -1,4 +1,4 @@
-package content.region.asgarnia.rimmington.dialogue
+package content.region.misthalin.draynor.quest.hetty.dialogue
 
 import content.data.Quests
 

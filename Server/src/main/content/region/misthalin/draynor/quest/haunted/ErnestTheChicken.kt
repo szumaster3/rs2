@@ -4,6 +4,8 @@ import content.data.Quests
 
 import content.region.misthalin.draynor.quest.haunted.npc.ErnestChickenNPC
 import content.region.misthalin.draynor.quest.haunted.npc.ErnestNPC
+import core.api.addItemOrDrop
+import core.api.inInventory
 import core.api.removeAttributes
 import core.api.sendItemZoomOnInterface
 import core.api.sendMessage
@@ -19,15 +21,11 @@ import shared.consts.Vars
 
 /**
  * Represents the Ernest the Chicken quest.
- * @author 'Vexia
- * @author 'Vexia (original ErnestTheChicken.ErnestChickenNPC)
- * @author 'Vexia (original ErnestTheChicken.ErnestNPC)
+ * @author Vexia
  */
 @Initializable
 class ErnestTheChicken : Quest(Quests.ERNEST_THE_CHICKEN) {
-    /**
-     * Native quest progress used by the quest list and objective map elements.
-     */
+
     override fun getConfig(player: Player, stage: Int): IntArray = intArrayOf(
         32, when {
             stage <= 0 -> 0
@@ -36,10 +34,7 @@ class ErnestTheChicken : Quest(Quests.ERNEST_THE_CHICKEN) {
         }
     )
 
-    override fun drawJournal(
-        player: Player,
-        stage: Int,
-    ) {
+    override fun drawJournal(player: Player, stage: Int) {
         super.drawJournal(player, stage)
         var line = 11
         if (getStage(player) == 0) {
@@ -55,9 +50,9 @@ class ErnestTheChicken : Quest(Quests.ERNEST_THE_CHICKEN) {
             line(player, "I've spoken to Dr Oddenstein, and discovered Ernest is a", line++)
             line(player, "chicken", line++)
             line(player, "I need to bring !!Dr Oddenstein?? parts for his machine", line++)
-            line(player, if (player.inventory.containsItem(OIL_CAN)) "<str>1 Oil Can" else RED + "1 Oil Can", line++)
-            line(player, if (player.inventory.containsItem(PRESSURE_GAUGE)) { "<str>1 Pressure Gauge" } else { RED + "1 Pressure Gauge" }, line++)
-            line(player, if (player.inventory.containsItem(RUBBER_TUBE)) "<str>1 Rubber Tube" else RED + "1 Rubber Tube", line++)
+            line(player, if (inInventory(player, Items.OIL_CAN_277)) "<str>1 Oil Can" else RED + "1 Oil Can", line++)
+            line(player, if (inInventory(player, Items.PRESSURE_GAUGE_271)) { "<str>1 Pressure Gauge" } else { RED + "1 Pressure Gauge" }, line++)
+            line(player, if (inInventory(player, Items.RUBBER_TUBE_276)) "<str>1 Rubber Tube" else RED + "1 Rubber Tube", line++)
         } else if (stage == 100) {
             line(player, "I have spoken to Veronica", line++, true)
             line(player, "I have collected all the parts for the machine", line++, true)
@@ -72,26 +67,17 @@ class ErnestTheChicken : Quest(Quests.ERNEST_THE_CHICKEN) {
         player.unlock()
         super.finish(player)
         var line = 10
+        core.api.drawReward(player, Items.FEATHER_314)
         drawReward(player, "4 Quest Points", line++)
         drawReward(player, "300 coins", line)
         sendMessage(player, "Ernest hands you 300 coins.")
 
         removeAttributes(player, "piranhas-killed", "pressure-gauge")
-        sendItemZoomOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.FEATHER_314, 230)
-        if (!player.inventory.add(COINS)) {
-            GroundItemManager.create(COINS, player.location, player)
-        }
+        addItemOrDrop(player, Items.COINS_995, 300)
     }
 
     override fun newInstance(`object`: Any?): Quest {
         definePlugins(ErnestNPC(), ErnestChickenNPC())
         return this
-    }
-
-    companion object {
-        private val OIL_CAN = Item(Items.OIL_CAN_277)
-        private val PRESSURE_GAUGE = Item(Items.PRESSURE_GAUGE_271)
-        private val RUBBER_TUBE = Item(Items.RUBBER_TUBE_276)
-        private val COINS = Item(Items.COINS_995, 300)
     }
 }

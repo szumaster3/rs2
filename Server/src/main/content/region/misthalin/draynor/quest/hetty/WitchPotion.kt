@@ -11,12 +11,13 @@ import shared.consts.Components
 import shared.consts.Items
 import shared.consts.Vars
 
+/**
+ * Represents the Witch Potion quest.
+ */
 @Initializable
 class WitchPotion : Quest(Quests.WITCHS_POTION) {
-    override fun drawJournal(
-        player: Player,
-        stage: Int,
-    ) {
+
+    override fun drawJournal(player: Player, stage: Int) {
         super.drawJournal(player, stage)
         var line = 11
 
@@ -31,11 +32,6 @@ class WitchPotion : Quest(Quests.WITCHS_POTION) {
                 line(player, "she could increase my magic power if I can bring her", line++)
                 line(player, "certain ingredients for a potion.", line++)
                 line(player, "Hetty needs me to bring her the following:", line++)
-                if (inInventory(player, Items.ONION_1957, 1)) {
-                    line(player, "I have an onion with me", line++, true)
-                } else {
-                    line(player, "!!An onion??", line++)
-                }
                 if (inInventory(player, Items.ONION_1957, 1)) {
                     line(player, "I have an onion with me", line++, true)
                 } else {
@@ -77,10 +73,9 @@ class WitchPotion : Quest(Quests.WITCHS_POTION) {
     override fun finish(player: Player) {
         super.finish(player)
         var line = 10
-        sendItemZoomOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.EYE_OF_NEWT_221, 240)
+        drawReward(player, Items.EYE_OF_NEWT_221)
         drawReward(player, "1 Quest Point", line++)
         drawReward(player, "325 Magic XP", line)
-
         rewardXP(player, Skills.MAGIC, 325.0)
         closeChatBox(player)
         updateQuestTab(player)
