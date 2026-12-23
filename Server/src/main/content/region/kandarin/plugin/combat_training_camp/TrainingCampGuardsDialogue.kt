@@ -1,4 +1,4 @@
-package content.region.asgarnia.port_sarim.dialogue
+package content.region.kandarin.plugin.combat_training_camp
 
 import core.api.sendDialogue
 import core.game.dialogue.Dialogue
@@ -10,10 +10,10 @@ import core.tools.END_DIALOGUE
 import shared.consts.NPCs
 
 /**
- * Represents the Guard (Port Sarim) dialogue.
+ * Represents the training guard camp guards dialogue.
  */
 @Initializable
-class PortSarimGuardDialogue(player: Player? = null) : Dialogue(player) {
+class TrainingCampGuardsDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
@@ -23,11 +23,7 @@ class PortSarimGuardDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> options(
-                "Don't worry, I'm not going to cause trouble.",
-                "I am Player the Mighty!",
-                "No-one, there's no-one here.",
-            ).also { stage++ }
+            0 -> options("Don't worry, I'm not going to cause trouble.", "I am Player the Mighty!", "No-one, there's no-one here.").also { stage++ }
             1 -> when (buttonId) {
                 1 -> player("Don't worry, I'm not going to cause trouble.").also { stage++ }
                 2 -> player(Chathead.JOLLY, "I am ${player.username} the Mighty!").also { stage = 4 }

@@ -2,6 +2,7 @@ package core.game.node.entity.combat
 
 import core.game.node.entity.player.link.prayer.CurseEffects
 
+import content.region.kandarin.plugin.combat_training_camp.CombatTrainingCamp
 import core.api.applyPoison
 import core.api.log
 import core.game.container.impl.EquipmentContainer
@@ -418,7 +419,7 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
             if (state.weapon.ammunitionSlot == -1 || ammo == null) {
                 return
             }
-            val dropRate = getDropRate(e)
+            val dropRate = if (CombatTrainingCamp.blocksAmmoRecovery(e, state.victim)) 1.0 else getDropRate(e)
             if (dropRate == -1.0) {
                 return
             }

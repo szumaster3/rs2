@@ -255,10 +255,10 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
 
     protected fun allowsTerrainMelee(entity: Entity, victim: Entity): Boolean =
         entity is Player && victim is NPC &&
-            victim.behavior.allowMeleeAcrossTerrain &&
+            victim.behavior.terrainMeleeReach(victim, entity) > 0 &&
             entity.location.z == victim.location.z &&
             entity.location != victim.location &&
-            MeleeSwingHandler.canMelee(entity, victim, 1) &&
+            MeleeSwingHandler.canMelee(entity, victim, victim.behavior.terrainMeleeReach(victim, entity)) &&
             LineValidator.hasLineOfSight(entity, victim, false)
 
     protected fun canStepTowards(entity: Entity, victim: Entity): InteractionType {
