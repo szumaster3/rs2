@@ -7,7 +7,7 @@ import core.game.node.entity.player.Player
 import shared.consts.Components
 import shared.consts.Vars
 
-class MusemInterfaceListener : InterfaceListener {
+class MuseumInterfaceListener : InterfaceListener {
 
     override fun defineInterfaceListeners() {
 

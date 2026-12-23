@@ -3,7 +3,7 @@ package content.region.misthalin.varrock.museum.plugin
 import content.data.Quests
 
 import content.region.misthalin.dig_site.dialogue.GateGuardDialogue
-import content.region.misthalin.varrock.museum.plugin.MusemInterfaceListener.Companion.NATURAL_HISTORY_EXAM_533
+import content.region.misthalin.varrock.museum.plugin.MuseumInterfaceListener.Companion.NATURAL_HISTORY_EXAM_533
 import core.api.*
 import core.api.utils.PlayerCamera
 import core.game.global.action.ClimbActionHandler
