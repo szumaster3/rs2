@@ -1,10 +1,7 @@
 package core.game.component
 
-import core.api.Container
-import core.game.container.Slot
 import core.game.interaction.InterfaceListeners.runClose
 import core.game.interaction.InterfaceListeners.runOpen
-import core.game.interaction.InterfaceListeners.runSlotSwitch
 import core.game.node.entity.player.Player
 import core.net.packet.PacketRepository
 import core.net.packet.out.Encoders578
@@ -24,8 +21,6 @@ open class Component {
      * The child identifier of this component.
      */
     @JvmField var childId: Int = -1
-
-    private val slots: MutableList<Slot> = ArrayList()
 
     /**
      * The definition of this component.
