@@ -40,7 +40,7 @@ open class MeleeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
             distance += if (entity.walkingQueue.isRunningBoth) 2 else 1
             goodRange = canMelee(entity, victim, distance)
         }
-        if (!LineValidator.hasLineOfSight(entity, victim, !usingHalberd(entity))) {
+        if (!allowsTerrainMelee(entity, victim) && !LineValidator.hasLineOfSight(entity, victim, !usingHalberd(entity))) {
             return InteractionType.NO_INTERACT
         }
         val isRunning = entity.walkingQueue.runDir != -1

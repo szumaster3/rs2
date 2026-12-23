@@ -33,7 +33,7 @@ class DragonFireShieldOptionPlugin : InteractionListener {
         /*
          * Handles dfs options.
          */
-        on(dragonFireShields, IntType.ITEM, "operate") { player, node ->
+        on(dragonFireShields, IntType.ITEM, "activate") { player, node ->
             val usingAttack = !getAttribute(player, "dfs_spec", false)
             if (!usingAttack) {
                 if (!player.settings.isSpecialToggled) {

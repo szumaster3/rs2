@@ -68,6 +68,11 @@ open class NPCBehavior(vararg val ids: Int = intArrayOf()) : ContentInterface {
     open val fullBlock: Boolean = false
 
     /**
+     * Allows adjacent melee attacks across non-walkable terrain using projectile line of sight.
+     */
+    open val allowMeleeAcrossTerrain: Boolean = false
+
+    /**
      * Optional collision profile for NPCs using this behavior.
      * A null profile preserves the individual collision rules below.
      */

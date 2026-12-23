@@ -6,6 +6,7 @@ import core.api.stopWalk
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
 import core.game.world.map.RegionManager
+import core.game.world.map.path.ClipMaskSupplier
 import shared.consts.Graphics
 import shared.consts.NPCs
 import shared.consts.Sounds
@@ -23,16 +24,22 @@ class SuspiciousWaterBehavior : NPCBehavior(NPCs.DAGANNOTH_WATER_CREATURE_1X1_IN
 
     override fun onCreation(self: NPC) {
         self.attributes.remove(ATTR_TRIGGERED)
+        self.setWalks(true)
+        self.isNeverWalks = false
     }
+
+    override fun getClippingSupplier(self: NPC): ClipMaskSupplier =
+        ClipMaskSupplier { z, x, y -> RegionManager.getWaterClipFlag(z, x, y) }
 
     override fun tick(self: NPC): Boolean {
         if (self.attributes[ATTR_TRIGGERED] == true) {
             return false
         }
 
+        if (core.game.world.GameWorld.ticks < self.getAttribute("spinolyp:surface-at", 0)) return true
         val players = RegionManager.getLocalPlayers(self.location, 4)
         if (players.isEmpty()) {
-            return false
+            return true
         }
 
         val target = players.first()
@@ -45,13 +52,18 @@ class SuspiciousWaterBehavior : NPCBehavior(NPCs.DAGANNOTH_WATER_CREATURE_1X1_IN
         val spinolypId = SPINOLYPS.random()
 
 
+        val origin = self.location.transform(0, 0, 0)
+        val health = self.getAttribute("spinolyp:health", 75)
+        val retreated = self.getAttribute("spinolyp:retreated", false)
         self.clear()
 
-        val spinolyp = SpinolypNPC(spinolypId, self.location)
+        val spinolyp = SpinolypNPC(spinolypId, origin)
         spinolyp.init()
+        spinolyp.skills.setLevel(core.game.node.entity.skill.Skills.HITPOINTS, health.coerceIn(1, spinolyp.skills.maximumLifepoints))
+        spinolyp.setAttribute("spinolyp:retreated", retreated)
         spinolyp.isAggressive = true
         spinolyp.aggressiveHandler.selectTarget()
 
-        return true
+        return false
     }
 }

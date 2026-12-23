@@ -7,7 +7,6 @@ import core.game.node.entity.combat.*
 import core.game.node.entity.combat.equipment.SwitchAttack
 import core.game.node.entity.combat.spell.CombatSpell
 import core.game.node.entity.npc.AbstractNPC
-import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.SpellBookManager
 import core.game.world.map.Location
@@ -19,7 +18,7 @@ import shared.consts.NPCs
  * @author Vexia
  * @author Vexia (original SpinolypNPC.SpinolpySwingHandler)
  */
-class SpinolypNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location) {
+class SpinolypNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location, false) {
 
     private val DESPAWN_DISTANCE = 6
 
@@ -30,6 +29,8 @@ class SpinolypNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, loc
 
     override fun init() {
         super.init()
+        isNeverWalks = true
+        setWalks(false)
         locks.lockMovement(Int.MAX_VALUE)
         getAggressiveHandler().isAllowTolerance = false
     }
@@ -40,20 +41,25 @@ class SpinolypNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, loc
     override fun getSwingHandler(swing: Boolean): CombatSwingHandler = SWING_HANDLER
 
     override fun tick() {
+        if (!isActive) return
+        if (DeathTask.isDead(this) || isRespawning) {
+            super.tick()
+            return
+        }
         val players = RegionManager
             .getLocalPlayers(location, DESPAWN_DISTANCE)
             .filterIsInstance<Player>()
 
         if (players.isEmpty()) {
-            val loc = location
-
-            clear()
-
-            val water = NPC(NPCs.DAGANNOTH_WATER_CREATURE_1X1_INVISIBLE3_2895, loc)
-            water.init()
+            SpinolypBehavior.submerge(this)
             return
         }
         super.tick()
+    }
+
+    override fun onRespawn() {
+        super.onRespawn()
+        locks.lockMovement(Int.MAX_VALUE)
     }
 
     override fun sendImpact(state: BattleState) {

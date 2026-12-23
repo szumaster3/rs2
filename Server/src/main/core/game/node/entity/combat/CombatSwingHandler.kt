@@ -19,6 +19,7 @@ import core.game.system.config.ItemConfigParser
 import core.game.world.map.Direction
 import core.game.world.map.path.WorldClipMaskSupplier
 import core.game.world.map.path.bfs.StepValidator
+import core.game.world.map.path.bfs.LineValidator
 import core.game.world.update.flag.context.Animation
 import core.tools.Log
 import core.tools.RandomFunction
@@ -252,7 +253,16 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
         return InteractionType.STILL_INTERACT
     }
 
+    protected fun allowsTerrainMelee(entity: Entity, victim: Entity): Boolean =
+        entity is Player && victim is NPC &&
+            victim.behavior.allowMeleeAcrossTerrain &&
+            entity.location.z == victim.location.z &&
+            entity.location != victim.location &&
+            MeleeSwingHandler.canMelee(entity, victim, 1) &&
+            LineValidator.hasLineOfSight(entity, victim, false)
+
     protected fun canStepTowards(entity: Entity, victim: Entity): InteractionType {
+        if (allowsTerrainMelee(entity, victim)) return InteractionType.STILL_INTERACT
         val closestVictimTile = victim.getClosestOccupiedTile(entity.location)
         val closestEntityTile = entity.getClosestOccupiedTile(closestVictimTile)
         var next = closestEntityTile
