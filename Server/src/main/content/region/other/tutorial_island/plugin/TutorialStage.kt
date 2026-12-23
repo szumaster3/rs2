@@ -900,6 +900,7 @@ object TutorialStage {
                     player,
                     "Attacking",
                     "",
+                    "",
                     "To attack the rat, click it and select the attack option. You",
                     "will then walk over to it and start hitting it."
                 )
