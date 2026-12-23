@@ -669,14 +669,14 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                             player.getPacketDispatch().sendSceneryAnimation(RegionManager.getObject(cutscene.getBase().transform(9, 55, 0)), new Animation(Animations.CURTAIN_CLOSING_4347));
                             break;
                         case 11:
-                            grubfoot.getProperties().setTeleportLocation(cutscene.getBase().transform(9, 55, 0));
                             player.getPacketDispatch().sendSceneryAnimation(RegionManager.getObject(cutscene.getBase().transform(9, 55, 0)), new Animation(Animations.CURTAIN_OPEN_4346));
+                            grubfoot.getProperties().setTeleportLocation(cutscene.getBase().transform(10, 55, 0));
                             break;
                         case 12:
                             player.getDialogueInterpreter().sendPlainMessage(true, "...And emerges wearing " + type.name().toLowerCase() + " armour.");
                             break;
                         case 13:
-                            Pathfinder.find(grubfoot, npc.getLocation().transform(-1, 0, 0)).walk(grubfoot);
+                            Pathfinder.find(grubfoot, cutscene.getBase().transform(13, 55, 0)).walk(grubfoot);
                             break;
                         case 16:
                             stage = endStage;
