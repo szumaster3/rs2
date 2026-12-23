@@ -1,18 +1,79 @@
 package content.global.skill.slayer.dungeon.waterbirth_dungeon
 
 import content.data.Quests
+import content.global.skill.slayer.dungeon.waterbirth_dungeon.WaterbirthDungeonListener.Companion.DOORS
 
 import core.api.*
 import core.game.global.action.ClimbActionHandler
 import core.game.interaction.InteractionListener
+import core.game.node.Node
+import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.warning.WarningManager
 import core.game.node.entity.player.link.warning.WarningType
 import core.game.world.map.Location
+import core.game.world.map.RegionManager
+import core.game.world.map.zone.ZoneBorders
+import core.game.world.map.zone.ZoneRestriction
+import shared.consts.Items
 import shared.consts.Scenery
 
-class WaterbirthDungeonListener : InteractionListener {
+class WaterbirthDungeonListener : InteractionListener, MapArea {
+
+    override fun defineAreaBorders(): Array<ZoneBorders> = arrayOf(
+        ZoneBorders(2423, 10090, 2585, 10195),
+        ZoneBorders(1792, 4352, 1855, 4415),
+        ZoneBorders(1856, 4352, 1919, 4415),
+        ZoneBorders(1920, 4352, 1983, 4415),
+        ZoneBorders(2880, 4416, 2943, 4479),
+    )
+
+    override fun getRestrictions() = arrayOf(ZoneRestriction.RANDOM_EVENTS)
+
+    override fun defineDestinationOverrides() {
+        setDest(SCENERY, DOORS, "open") { entity, door ->
+            val location = entity.location
+            if (location.x > door.location.x) {
+                door.location.transform(1, 0, 0)
+            } else {
+                pads(door).minByOrNull { location.getDistance(it) } ?: location
+            }
+        }
+
+        setDest(NPC, WaterbirthDungeon.DoorSupportNPC.IDS, "destroy") { entity, _ ->
+            entity.location
+        }
+    }
 
     override fun defineListeners() {
+
+        /*
+         * Handles interaction with door support doors.
+         */
+
+        on(DOORS, SCENERY, "open") { player, node ->
+            if (!canOpenDoor(player, node)) {
+                sendMessage(player, "You cannot see a way to open this door...")
+            } else if (node.isActive) {
+                playGlobalAudio(player.location, 1065)
+                replaceScenery(node.asScenery(), Scenery.DOOR_8962, 30)
+            }
+            return@on true
+        }
+
+        /*
+         * Handles interaction with door support doors.
+         */
+
+        on(WaterbirthDungeon.DoorSupportNPC.IDS, NPC, "destroy") { player, node ->
+            val door = node as? WaterbirthDungeon.DoorSupportNPC ?: return@on true
+            if (!canAttackFromSide(player, door) || player.location.getDistance(door.location) <= 3) {
+                sendMessage(player, "This door does not seem to be openable from this side...")
+            } else if (!door.isDestroyed) {
+                player.attack(door)
+            }
+            return@on true
+        }
+
         /*
          * Handles enter to waterbirth dungeon.
          */
@@ -124,5 +185,30 @@ class WaterbirthDungeonListener : InteractionListener {
             ClimbActionHandler.climb(player, ClimbActionHandler.CLIMB_UP, Location(1912, 4367, 0))
             return@on true
         }
+    }
+
+    private fun pads(door: Node): List<Location> = listOf(
+        door.location.transform(-1, 0, 0),
+        door.location.transform(-1, 2, 0)
+    )
+
+    private fun canOpenDoor(player: Player, door: Node): Boolean {
+        if (player.location.x > door.location.x) return true
+        return pads(door).all { isPressurePadActive(player, it) }
+    }
+
+    private fun isPressurePadActive(player: Player, location: Location): Boolean =
+        RegionManager.getRegionPlane(location).players.any { it.isActive && it.location == location } ||
+                RegionManager.getRegionPlane(location).getItem(Items.PET_ROCK_3695, location, player) != null
+
+    private fun canAttackFromSide(player: Player, node: Node): Boolean = when (node.location) {
+        WaterbirthDungeon.DoorSupportLocation.NORTH -> player.location.y <= node.location.y
+        WaterbirthDungeon.DoorSupportLocation.WEST -> player.location.x >= node.location.x
+        WaterbirthDungeon.DoorSupportLocation.SOUTH -> player.location.y >= node.location.y
+        else -> false
+    }
+
+    companion object {
+        private val DOORS = intArrayOf(Scenery.DOOR_8958, Scenery.DOOR_8959, Scenery.DOOR_8960)
     }
 }
