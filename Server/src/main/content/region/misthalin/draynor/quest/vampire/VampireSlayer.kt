@@ -32,7 +32,7 @@ class VampireSlayer : Quest(Quests.VAMPIRE_SLAYER) {
             line(player, "locals are being attacked by a terrifying Vampire!", line++, true)
             line++
             line(player, "I need to speak to !!Dr Harlow?? who can normally be found in", line++,)
-            line(player, "the !!Blue Moon Inn?? in !!Varrock??.", line++, true)
+            line(player, "the !!Blue Moon Inn?? in !!Varrock??.", line++)
         }
         if (getStage(player) == 20) {
             line(player, "I spoke to Morgan in Draynor Village. He told me that the", line++, true)
@@ -43,6 +43,7 @@ class VampireSlayer : Quest(Quests.VAMPIRE_SLAYER) {
             line++
             line(player, "I should see what advice !!Dr Harlow?? can give me about killing", line++, true)
             line(player, "!!Vampires??.", line++, true)
+            line++
             line(player, "When I'm ready, I should go to !!Draynor Manor??, north of", line++)
             line(player, "Draynor to kill the !!Vampire?? that's living in the basement.", line++)
         }
@@ -57,8 +58,9 @@ class VampireSlayer : Quest(Quests.VAMPIRE_SLAYER) {
             line(player, "I'm fighting it. I've got a hammer to drive the stake deep", line++, true)
             line(player, "into the Vampire's chest, and I have some garlic which", line++, true)
             line(player, "should weaken the Vampire.", line++, true)
-            line(player, "When i'm ready, I should go to !!Draynor Manor??, north of", line++, true)
-            line(player, "Draynor to kill the !!Vampire?? that's living in the basement.", line++, true)
+            line++
+            line(player, "When i'm ready, I should go to !!Draynor Manor??, north of", line++)
+            line(player, "Draynor to kill the !!Vampire?? that's living in the basement.", line++)
         }
         if (getStage(player) == 100) {
             line(player, "I spoke to Morgan in Draynor Village. He told me that the", line++, true)

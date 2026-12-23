@@ -137745,8 +137745,20 @@
   },
   {
     "examine": "Look! And stand your ground!",
+    "melee_animation": "3331",
+    "range_animation": "3331",
+    "attack_speed": "5",
+    "defence_animation": "3332",
+    "magic_animation": "3331",
+    "death_animation": "12604",
+    "defence_level": "20",
+    "safespot": null,
     "name": "Count Draynor",
-    "id": "9356"
+    "strength_level": "1",
+    "aggressive": "true",
+    "id": "9356",
+    "range_level": "1",
+    "attack_level": "20"
   },
   {
     "examine": "Look! And stand your ground!",
