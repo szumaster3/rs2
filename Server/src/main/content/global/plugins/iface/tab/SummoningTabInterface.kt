@@ -1,6 +1,7 @@
 package content.global.plugins.iface.tab
 
 import content.global.skill.summoning.SummoningScroll
+import content.region.asgarnia.taverley.quest.wolf.plugin.SummoningTrainingRoom.FluffyCutscene.FluffyDialogue
 import content.global.skill.summoning.familiar.BurdenBeast
 import content.global.skill.summoning.familiar.FamiliarSpecial
 import content.global.skill.summoning.pets.Pet
@@ -145,6 +146,11 @@ class SummoningTabInterface : InterfaceListener {
         val definition = IfaceDefinition.forId(iface, button) ?: return false
         if (definition.ops?.getOrNull(0) != "Cast" || !matchesSpecialMove(player, iface, button)) return false
         val familiar = player.familiarManager.familiar ?: return false
+        val dialogue = player.getAttribute<FluffyDialogue?>("wolf-dial", null)
+        if (dialogue != null && player.getAttribute<Any?>("in-cutscene", null) != null) {
+            dialogue.executeHowl()
+            return true
+        }
         player.settings.interruptRest()
         familiar.executeSpecialMove(FamiliarSpecial(player))
         return true

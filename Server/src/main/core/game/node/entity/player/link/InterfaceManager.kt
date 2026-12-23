@@ -6,7 +6,6 @@ import content.data.GameAttributes
 import content.global.plugins.iface.tab.NotesInterface
 import content.global.plugins.iface.tab.ObjectiveInterface
 import content.region.other.tutorial_island.plugin.TutorialStage
-import core.api.isQuestComplete
 import core.api.log
 import core.cache.Cache
 import core.cache.def.impl.IfaceDefinition
@@ -524,7 +523,7 @@ class InterfaceManager(val player: Player) {
             InterfaceContext(player, windowPaneId, if (isResizable) 171 else 137, Components.TOPSTAT_RUN_750, true)
         )
         //Summoning bar
-        if (isQuestComplete(player, Quests.WOLF_WHISTLE.questName) && settings?.isMembers == true) {
+        if (hasSummoningAccess()) {
             // subchanged and script810 read varbit 4280 when attaching the orb.
             if (core.api.getVarbit(player, Vars.VARBIT_SUMMONING_ORB_ENABLED_4280) != 1) core.api.setVarbit(player, Vars.VARBIT_SUMMONING_ORB_ENABLED_4280, 1)
             prepareAttachmentSession()
@@ -592,13 +591,12 @@ class InterfaceManager(val player: Player) {
      */
     private fun restoreFollowerDetails() {
         if (followerTabRemoved || !Gameframe.isGameframe(windowPaneId)) return
-        if (!isQuestComplete(player, Quests.WOLF_WHISTLE.questName) || settings?.isMembers != true) return
+        if (!hasSummoningAccess()) return
         if (!player.familiarManager.hasFamiliar()) return
         if (!isAttached(windowPaneId, if (isResizable) 172 else 139, Components.TOPSTAT_LORE_747)) return
         val child = Gameframe.tabChild(windowPaneId, FOLLOWER_TAB)
         if (!isAttached(windowPaneId, child, Components.LORE_STATS_SIDE_662)) {
-            PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, windowPaneId,
-                child, Components.LORE_STATS_SIDE_662, true))
+            PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, windowPaneId, child, Components.LORE_STATS_SIDE_662, true))
         }
     }
 
@@ -1373,6 +1371,12 @@ class InterfaceManager(val player: Player) {
             PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, windowPaneId, chatChild, 752, true))
         if (!isAttached(752, 9, 137))
             PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, 752, 9, 137, true))
+    }
+
+
+    private fun hasSummoningAccess(): Boolean {
+        return settings?.isMembers == true &&
+                player.questRepository.getQuest(Quests.WOLF_WHISTLE.questName)!!.getStage(player) >= 40
     }
 
     companion object {

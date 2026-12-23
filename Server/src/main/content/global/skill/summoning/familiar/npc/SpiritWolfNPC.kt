@@ -5,7 +5,7 @@ import content.global.skill.summoning.familiar.FamiliarSpecial
 import core.api.playAudio
 import core.api.sendMessage
 import core.game.activity.CutscenePlugin
-import core.game.dialogue.Dialogue
+import content.region.asgarnia.taverley.quest.wolf.plugin.SummoningTrainingRoom.FluffyCutscene.FluffyDialogue
 import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.NPC
@@ -47,6 +47,7 @@ class SpiritWolfNPC @JvmOverloads constructor(owner: Player? = null, id: Int = N
         if (cutscene != null) {
             properties.teleportLocation = cutscene!!.base.transform(44, 52, 1)
             faceLocation(cutscene!!.base.transform(42, 53, 1))
+            owner.getAttribute<FluffyDialogue?>("wolf-dial", null)?.onWolfSummoned()
         }
     }
 
@@ -79,8 +80,7 @@ class SpiritWolfNPC @JvmOverloads constructor(owner: Player? = null, id: Int = N
                 sendMessage(owner, "You can't do this right now.")
                 return false
             }
-            val dial = owner.getAttribute<Dialogue>("wolf-dial", null)
-            dial?.handle(0, 0) ?: cutscene!!.stop(true)
+            owner.getAttribute<FluffyDialogue?>("wolf-dial", null)?.executeHowl()
             return false
         }
         if (!canAttack(npc)) {

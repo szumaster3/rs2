@@ -47,8 +47,8 @@ class PiratesTreasure : Quest(Quests.PIRATES_TREASURE) {
 
             10 -> {
                 if (!inInventory(player, KARAMJAN_RUM)) {
-                    line(player, "I have spoken to !!Redbeard Frank??. He has agreed to tell me", line++)
-                    line(player, "the location of some !!treasure?? for some !!Karamjan rum??.", line++)
+                    line(player, "I have spoken to !!Redbeard Frank??. He has agreed to tell me", line++, true)
+                    line(player, "the location of some !!treasure?? for some !!Karamjan rum??.", line++, true)
                     line(player, "I have taken employment on the !!banana plantation??,", line++)
                     line(player, "as the !!Customs Officers?? might not notice the rum if", line++)
                     line(player, "it is covered in !!bananas??.", line++)
@@ -56,16 +56,16 @@ class PiratesTreasure : Quest(Quests.PIRATES_TREASURE) {
                     line(player, "Now all I need is some !!rum?? to hide in the next crate", line++)
                     line(player, "destined for !!Wydin's store??...", line)
                 } else {
-                    line(player, "I have spoken to !!Redbeard Frank??. He has agreed to tell me", line++)
-                    line(player, "the location of some !!treasure?? for some !!Karamjan rum??.", line++)
+                    line(player, "I have spoken to !!Redbeard Frank??. He has agreed to tell me", line++, true)
+                    line(player, "the location of some !!treasure?? for some !!Karamjan rum??.", line++, true)
                     line++
                     line(player, "I have the !!Karamjan rum??. I should take it to !!Redbeard Frank??.", line)
                 }
             }
 
             20 -> {
-                line(player, "<str>I have smuggled some rum off Karamja, and retrieved it", line++)
-                line(player, "<str>from the back room of Wydin's shop.", line++)
+                line(player, "<str>I have smuggled some rum off Karamja, and retrieved it", line++, true)
+                line(player, "<str>from the back room of Wydin's shop.", line++, true)
                 line++
                 line(player, "I have given the rum to !!Redbeard Frank??. He has told me", line++)
                 line(player, "that the !!treasure?? is hidden in the chest in the upstairs", line++)

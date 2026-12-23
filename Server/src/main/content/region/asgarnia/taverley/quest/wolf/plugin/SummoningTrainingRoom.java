@@ -183,6 +183,7 @@ public final class SummoningTrainingRoom extends OptionHandler {
         public void end() {
             super.end();
             removeAttribute(player, "in-cutscene");
+            removeAttribute(player, "wolf-dial");
             player.getFamiliarManager().dismiss();
         }
 
@@ -264,6 +265,35 @@ public final class SummoningTrainingRoom extends OptionHandler {
                 return true;
             }
 
+            /**
+             * Advances the tutorial once the spirit wolf has actually spawned.
+             */
+            public void onWolfSummoned() {
+                if (quest.getStage(player) != 50 || (stage != -5 && stage != 6) || wolf != null) {
+                    return;
+                }
+                if (player.getFamiliarManager().getFamiliar() == null) return;
+                close();
+                stage = 6;
+                handle(0, 0);
+            }
+
+            /**
+             * Handles the tutorial Howl without consuming normal familiar resources twice.
+             */
+            public boolean executeHowl() {
+                if (quest.getStage(player) != 50 || stage != 7 || wolf == null || fluffy == null ||
+                        player.getFamiliarManager().getFamiliar() != wolf ||
+                        player.getAttribute("in-cutscene", null) != cutscene) return false;
+                if (!player.getInventory().remove(HOWL_SCROLL)) {
+                    player.getPacketDispatch().sendMessage("You do not have enough scrolls left to do this special move.");
+                    return false;
+                }
+                stage = -7;
+                handle(0, 0);
+                return true;
+            }
+
             @Override
             public boolean handle(int interfaceId, int buttonId) {
                 switch (quest.getStage(player)) {
@@ -308,7 +338,7 @@ public final class SummoningTrainingRoom extends OptionHandler {
                                 int y = player.getLocation().getY() - 1;
                                 int height = 300;
                                 PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.POSITION, x, y, height, 1, 100));
-                                PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.ROTATION, x + 1000, y + 13, height, 1, 100));
+                                PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.ROTATION, fluffy.getLocation().getX(), fluffy.getLocation().getY(), 100, 1, 100));
                                 player.faceLocation(cutscene.getBase().transform(44, 50, 1));
                                 GameWorld.getPulser().submit(new Pulse(1, player, fluffy) {
                                     int counter = 0;
@@ -403,7 +433,7 @@ public final class SummoningTrainingRoom extends OptionHandler {
                                 int y = player.getLocation().getY() - 1;
                                 int height = 300;
                                 PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.POSITION, x, y, height, 1, 100));
-                                PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.ROTATION, x + 1000, y + 13, height, 1, 100));
+                                PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.ROTATION, fluffy.getLocation().getX(), fluffy.getLocation().getY(), 100, 1, 100));
                                 player.faceLocation(cutscene.getBase().transform(44, 50, 1));
                                 close();
                                 player("Oh, good. It's too busy gnawing to notice me.");
@@ -433,6 +463,9 @@ public final class SummoningTrainingRoom extends OptionHandler {
                                 stage = 6;
                                 break;
                             case 6:
+                                if (wolf != null || !player.getFamiliarManager().hasFamiliar()) break;
+                                wolf = player.getFamiliarManager().getFamiliar();
+                                stage = -6;
                                 Location l = cutscene.getBase().transform(46, 50, 0);
                                 x = l.getX() + 1;
                                 y = l.getY() - 2;
@@ -440,8 +473,7 @@ public final class SummoningTrainingRoom extends OptionHandler {
                                 player.lock();
                                 player.getLocks().lockMovement(100000);
                                 PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.POSITION, x, y, height, 1, 95));
-                                PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.ROTATION, x + 1000, y + 17, height, 1, 95));
-                                wolf = player.getFamiliarManager().getFamiliar();
+                                PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.ROTATION, fluffy.getLocation().getX(), fluffy.getLocation().getY(), 100, 1, 95));
                                 GameWorld.getPulser().submit(new Pulse(1, player, fluffy) {
                                     int counter;
 
@@ -457,6 +489,8 @@ public final class SummoningTrainingRoom extends OptionHandler {
                                             case 4:
                                                 player("Get that thing!");
                                                 stage = 7;
+                                                player.unlock();
+                                                player.getLocks().lockMovement(100000);
                                                 return true;
                                         }
                                         return false;
@@ -464,13 +498,16 @@ public final class SummoningTrainingRoom extends OptionHandler {
                                 });
                                 break;
                             case 7:
+                                close();
+                                break;
+                            case -7:
                                 player.getLocks().lockMovement(1000000);
                                 player.lock();
                                 close();
                                 fluffy.animate(SHUDDER_ANIMATION);
-                                if (player.getInventory().remove(HOWL_SCROLL)) {
+                                {
                                     player.getDialogueInterpreter().setDialogue(this);
-                                    player.getDialogueInterpreter().getDialogue().setStage(8);
+                                    stage = -8;
                                     GameWorld.getPulser().submit(new Pulse(1, player, fluffy, wolf) {
                                         int counter;
 

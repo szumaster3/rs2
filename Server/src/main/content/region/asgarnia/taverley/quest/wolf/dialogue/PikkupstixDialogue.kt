@@ -1,4 +1,4 @@
-package content.region.asgarnia.taverley.dialogue
+package content.region.asgarnia.taverley.quest.wolf.dialogue
 
 import content.data.Quests
 
@@ -187,6 +187,7 @@ class PikkupstixDialogue(player: Player? = null) : Dialogue(player) {
                         return true
                     }
                     quest!!.setStage(player, 40)
+                    player.interfaceManager.openInfoBars()
                     npc("Here are the pouches, spirit shards and charms you will", "need to make the spirit wolf pouch and Howl scrolls.", "This key is to the trapdoor over there, which leads to", "the obelisk.")
                     stage = 20
                 }
