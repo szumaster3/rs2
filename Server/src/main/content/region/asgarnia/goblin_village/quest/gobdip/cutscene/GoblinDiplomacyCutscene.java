@@ -653,7 +653,7 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
          * @param endStage the end stage.
          */
         public void sendGrubFoot(final GrubFoot grubFoot, final int endStage) {
-            Pathfinder.find(grubfoot, grubfoot.getLocation().transform(-4, 0, 0)).walk(grubfoot);
+            Pathfinder.find(grubfoot, cutscene.getBase().transform(9, 55, 0)).walk(grubfoot);
             GameWorld.getPulser().submit(new Pulse(1, player) {
                 int counter;
 
@@ -665,12 +665,12 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                             break;
                         case 7:
                             grubfoot.transform(grubFoot.getId());
-                            grubfoot.getProperties().setTeleportLocation(grubfoot.getLocation().transform(-1, 0, 0));
-                            player.getPacketDispatch().sendSceneryAnimation(RegionManager.getObject(cutscene.getBase().transform(9, 55, 0)), new Animation(Animations.ADVISOR_SEERS_GUARD_CLOSE_24));
+                            grubfoot.getProperties().setTeleportLocation(cutscene.getBase().transform(8, 55, 0));
+                            player.getPacketDispatch().sendSceneryAnimation(RegionManager.getObject(cutscene.getBase().transform(9, 55, 0)), new Animation(Animations.CURTAIN_CLOSING_4347));
                             break;
                         case 11:
-                            grubfoot.getProperties().setTeleportLocation(grubfoot.getLocation().transform(1, 0, 0));
-                            player.getPacketDispatch().sendSceneryAnimation(RegionManager.getObject(cutscene.getBase().transform(9, 55, 0)), new Animation(Animations.ADVISOR_SEERS_GUARD_CLOSE_24));
+                            grubfoot.getProperties().setTeleportLocation(cutscene.getBase().transform(9, 55, 0));
+                            player.getPacketDispatch().sendSceneryAnimation(RegionManager.getObject(cutscene.getBase().transform(9, 55, 0)), new Animation(Animations.CURTAIN_OPEN_4346));
                             break;
                         case 12:
                             player.getDialogueInterpreter().sendPlainMessage(true, "...And emerges wearing " + type.name().toLowerCase() + " armour.");

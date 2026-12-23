@@ -38,8 +38,8 @@ class GoblinDiplomacy : Quest(Quests.GOBLIN_DIPLOMACY, Vars.VARP_QUEST_GOBLIN_DI
                     line(player, "I have some !!Orange Goblin Armour??. I should show it to the", line++, true)
                     line(player, "generals.", line)
                 } else {
-                    line(player, "I should bring the goblins some !!Orange Goblin Armour??", line++, true)
-                    line(player, "Maybe the generals will know where to get some.", line, true)
+                    line(player, "I should bring the goblins some !!Orange Goblin Armour??", line++)
+                    line(player, "Maybe the generals will know where to get some.", line)
                 }
             }
 
@@ -54,8 +54,8 @@ class GoblinDiplomacy : Quest(Quests.GOBLIN_DIPLOMACY, Vars.VARP_QUEST_GOBLIN_DI
                     line(player, "I have some !!Blue Goblin Armour??. I should show it to the", line++, true)
                     line(player, "generals.", line, true)
                 } else {
-                    line(player, "I should bring the goblins some !!Blue Goblin Armour??", line++, true)
-                    line(player, "Maybe the generals will know where to get some.", line, true)
+                    line(player, "I should bring the goblins some !!Blue Goblin Armour??", line++)
+                    line(player, "Maybe the generals will know where to get some.", line)
                 }
             }
 
@@ -72,8 +72,8 @@ class GoblinDiplomacy : Quest(Quests.GOBLIN_DIPLOMACY, Vars.VARP_QUEST_GOBLIN_DI
                     line(player, "I have some !!Brown Goblin Armour??. I should show it to the", line++, true)
                     line(player, "generals.", line, true)
                 } else {
-                    line(player, "I should bring the goblins some !!Brown Goblin Armour??", line++, true)
-                    line(player, "Maybe the generals will know where to get some.", line, true)
+                    line(player, "I should bring the goblins some !!Brown Goblin Armour??", line++)
+                    line(player, "Maybe the generals will know where to get some.", line)
                 }
             }
 
@@ -88,7 +88,7 @@ class GoblinDiplomacy : Quest(Quests.GOBLIN_DIPLOMACY, Vars.VARP_QUEST_GOBLIN_DI
                 line(player, "didn't like it.", line++, true)
                 line(player, "Unfortunately the goblins were very stupid, and it turned", line++, true)
                 line(player, "out that they liked the original colour the most.", line++, true)
-                line(player, "That's goblins for you I guess.", line - 1, true)
+                line(player, "That's goblins for you I guess.", line++, true)
                 line++
                 line(player, "<col=FF0000>QUEST COMPLETE!</col>", line, false)
             }
