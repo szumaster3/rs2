@@ -1,8 +1,7 @@
-package content.region.asgarnia.port_sarim.dialogue
+package content.region.asgarnia.port_sarim.quest.hunt.dialogue
 
 import content.data.Quests
 import core.api.*
-
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
@@ -38,29 +37,38 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> {
-                if (quest!!.getStage(player) == 20 && !inInventory(player, Items.CHEST_KEY_432) && !inBank(player,
-                        Items.CHEST_KEY_432
-                    )
-                ) {
-                    player("I seem to have lost my chest key...")
-                    stage = 700
-                    return true
+                when {
+                    quest!!.getStage(player) == 20 &&
+                            !inInventory(player, Items.CHEST_KEY_432) &&
+                            !inBank(player, Items.CHEST_KEY_432) -> {
+                        player("I seem to have lost my chest key...")
+                        stage = 700
+                    }
+
+                    quest!!.getStage(player) == 10 -> {
+                        npc("Have ye brought some rum for yer ol' mate Frank?")
+                        stage = 20
+                    }
+
+                    quest!!.getStage(player) == 0 -> {
+                        options(
+                            "I'm in search of treasure.",
+                            "Arr!",
+                            "Do you have anything for trade?",
+                            "Tell me about the Falador Achievement Diary."
+                        )
+                        stage = 11
+                    }
+
+                    else -> {
+                        options(
+                            "Arr!",
+                            "Do you have anything for trade?",
+                            "Tell me about the Falador Achievement Diary."
+                        )
+                        stage = 10
+                    }
                 }
-                if (quest!!.getStage(player) == 10) {
-                    npc("Have ye brought some rum for yer ol' mate Frank?")
-                    stage = 20
-                }
-                if (quest!!.getStage(player) == 0) {
-                    options(
-                        "I'm in search of treasure.",
-                        "Arr!",
-                        "Do you have anything for trade?",
-                        "Tell me about the Falador Achievement Diary.",
-                    )
-                    stage = 11
-                }
-                options("Arr!", "Do you have anything for trade?", "Tell me about the Falador Achievement Diary.")
-                stage = 10
             }
 
             10 -> when (buttonId) {
@@ -142,7 +150,7 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
 
             24 -> {
                 player("Well I'll give it another shot.")
-                stage = 25
+                stage = 999
             }
 
             999 -> end()

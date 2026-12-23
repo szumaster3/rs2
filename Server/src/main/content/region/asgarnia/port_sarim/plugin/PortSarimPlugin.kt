@@ -77,37 +77,44 @@ class PortSarimPlugin : InteractionListener {
         on(Scenery.CRATE_2071, IntType.SCENERY, "search") { player, _ ->
             sendMessage(player, "There are lots of bananas in the crate.")
 
-            val rumAvailable = player.getAttribute("wydin-rum", false)
-
-            if (!rumAvailable) {
-                setTitle(player, 2)
-                sendOptions(player, "Do you want to take a banana?", "Yes.", "No.")
-                addDialogueAction(player) { _, option ->
-                    closeDialogue(player)
-                    if (option == 2) {
-                        if (freeSlots(player) == 0) {
-                            sendMessage(player, "Not enough inventory space to take a banana.")
-                            return@addDialogueAction
-                        }
-                        lock(player, 2)
-                        animate(player, Animations.HUMAN_PICKUPTABLE_832)
-                        sendMessage(player, "You take a banana.")
-                        addItem(player, Items.BANANA_1963)
-                    }
-                }
-            } else {
+            if (player.getAttribute("wydin-rum", false)) {
                 if (freeSlots(player) == 0) {
                     sendMessage(player, "Not enough inventory space to take your rum.")
                     return@on true
                 }
+
                 lock(player, 2)
                 animate(player, Animations.HUMAN_PICKUPTABLE_832)
+
                 if (addItem(player, Items.KARAMJAN_RUM_431)) {
                     sendMessage(player, "You find your bottle of rum in amongst the bananas.")
                     removeAttributes(player, "wydin-rum", "stashed-rum")
                 }
 
+                return@on true
             }
+
+            val title = "Do you want to take a banana?"
+
+            sendOptions(player, title, "Yes.", "No.")
+            addDialogueAction(player) { _, option ->
+                closeDialogue(player)
+
+                if (option != 2) return@addDialogueAction
+
+                if (freeSlots(player) == 0) {
+                    sendMessage(player, "Not enough inventory space to take a banana.")
+                    return@addDialogueAction
+                }
+
+                lock(player, 2)
+                animate(player, Animations.HUMAN_PICKUPTABLE_832)
+
+                if (addItem(player, Items.BANANA_1963)) {
+                    sendMessage(player, "You take a banana.")
+                }
+            }
+
             return@on true
         }
 

@@ -2797,7 +2797,7 @@ fun setComponentVisibility(
  * Adjusts the option dialogue layout based on the title length.
  */
 fun setTitle(player: Player, options: Int, title: String) {
-    setTitle(player, options, title.length > 30)
+    setTitle(player, options, title.length > 25)
 }
 
 /**
