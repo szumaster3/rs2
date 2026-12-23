@@ -47,7 +47,12 @@ public final class ErnestTheChickenPlugin extends OptionHandler {
 
     @Override
     public Plugin<Object> newInstance(Object arg) throws Throwable {
-        SceneryDefinition.forId(shared.consts.Scenery.DOOR_11450).getHandlers().put("option:open", this);
+        for (int id = 137; id <= 145; id++) {
+            SceneryDefinition.forId(id).getHandlers().put("option:open", this);
+        }
+        for (int id = 47378; id <= 47402; id += 3) {
+            SceneryDefinition.forId(id).getHandlers().put("option:open", this);
+        }
         for (Lever lever : Lever.values()) {
             for (int i : lever.getObjectIds()) {
                 SceneryDefinition.forId(i).getHandlers().put("option:pull", this);
@@ -72,7 +77,10 @@ public final class ErnestTheChickenPlugin extends OptionHandler {
                 extension.inspect(lever);
                 break;
             case "open":
-                extension.walk(object);
+                final Scenery door = object.getWrapper();
+                if (door.getId() >= 137 && door.getId() <= 145 && door.getChild(player).getDefinition().hasAction("open")) {
+                    extension.walk(door);
+                }
                 return true;
         }
         return true;
@@ -173,13 +181,15 @@ public final class ErnestTheChickenPlugin extends OptionHandler {
                     Point p = (Point) getWalkData()[0];
                     int[] rotation = (int[]) getWalkData()[1];
                     Location destination = (Location) getWalkData()[2];
-                    final Scenery opened = object.transform(object.getId(), rotation[0]);
+                    final Scenery visible = object.getChild(player);
+                    if (!visible.getDefinition().hasAction("open") || destination.equals(player.getLocation())) return true;
+                    final Scenery opened = object.transform(visible.getId(), rotation[0]);
                     opened.setCharge(88);
                     opened.setLocation(object.getLocation().transform((int) p.getX(), (int) p.getY(), 0));
-                    final Scenery second = DoorActionHandler.getSecondDoor(object);
-                    SceneryBuilder.replace(object, opened, 2);
-                    if (second != null) {
-                        final Scenery secondOpened = second.transform(second.getId(), rotation[1]);
+                    final Scenery second = DoorActionHandler.getSecondDoor(visible);
+                    if (!SceneryBuilder.replace(object, opened, 2)) return true;
+                    if (second != null && second.getWrapper().getId() == object.getId()) {
+                        final Scenery secondOpened = second.transform(second.getChild(player).getId(), rotation[1]);
                         secondOpened.setCharge(88);
                         secondOpened.setLocation(second.getLocation().transform((int) p.getX(), (int) p.getY(), 0));
                         SceneryBuilder.replace(second, secondOpened, 2);
