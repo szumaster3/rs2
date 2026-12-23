@@ -81,7 +81,7 @@ class CagedOgreBehavior : NPCBehavior(NPCs.LATHASTRAININGOGRE_2801) {
         val allowedStyle = style != CombatStyle.MELEE || usesHalberd(attacker)
         val canRetaliate = canRetaliate(self, attacker)
         if (allowedStyle && !canRetaliate) return true
-        if (shouldSendMessage) sendMessage(attacker, "The ogres can only be ranged.")
+        if (shouldSendMessage) sendMessage(attacker, "These ogres are for ranged combat only.")
         return false
     }
 
