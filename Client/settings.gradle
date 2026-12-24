@@ -1,4 +1,4 @@
-rootProject.name = "rt5-client"
+rootProject.name = "Client"
 
 dependencyResolutionManagement {
     repositories {
