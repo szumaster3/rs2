@@ -11,7 +11,7 @@ private const val STAGE_KNIT_SWEATER = 10
 private const val STAGE_KNIT_WIG = 20
 private const val STAGE_REPAIR_HOLES = 30
 
-class NedDialogueFile(val questStage: Int) : DialogueFile() {
+class NedPARDialogue(val questStage: Int) : DialogueFile() {
 
     private val WIG_WOOL = Item(Items.BALL_OF_WOOL_1759, 3)
     private val WIG = Item(Items.WIG_2421)

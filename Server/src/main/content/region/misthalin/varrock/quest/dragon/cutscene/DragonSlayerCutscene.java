@@ -44,18 +44,10 @@ public final class DragonSlayerCutscene extends CutscenePlugin {
 
     private final BobingPulse bobinPulse = new BobingPulse();
 
-    /**
-     * Instantiates a new Dragon slayer cutscene.
-     */
     public DragonSlayerCutscene() {
         this(null);
     }
 
-    /**
-     * Instantiates a new Dragon slayer cutscene.
-     *
-     * @param p the p
-     */
     public DragonSlayerCutscene(final Player p) {
         super(Quests.DRAGON_SLAYER.getQuestName(), true);
         this.player = p;
@@ -115,12 +107,6 @@ public final class DragonSlayerCutscene extends CutscenePlugin {
         return base.transform(38, 5, 1);
     }
 
-    /**
-     * Bob.
-     *
-     * @param position the position
-     * @param rotation the rotation
-     */
     public void bob(final CameraContext position, final CameraContext rotation) {
         PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, position);
         PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, rotation);
@@ -137,9 +123,6 @@ public final class DragonSlayerCutscene extends CutscenePlugin {
      */
     public class BobingPulse extends Pulse {
 
-        /**
-         * The Alternate.
-         */
         boolean alternate = false;
 
         private CameraContext position = null;
@@ -148,9 +131,6 @@ public final class DragonSlayerCutscene extends CutscenePlugin {
 
         private int counter = 0;
 
-        /**
-         * Instantiates a new Bobing pulse.
-         */
         public BobingPulse() {
             super(1);
         }
@@ -211,11 +191,6 @@ public final class DragonSlayerCutscene extends CutscenePlugin {
         };
     }
 
-    /**
-     * Gets bobin pulse.
-     *
-     * @return the bobin pulse
-     */
     public BobingPulse getBobinPulse() {
         return bobinPulse;
     }
@@ -238,18 +213,10 @@ public final class DragonSlayerCutscene extends CutscenePlugin {
 
         private boolean finished = false;
 
-        /**
-         * Instantiates a new Ds ned dialogue.
-         */
         public DSNedDialogue() {
 
         }
 
-        /**
-         * Instantiates a new Ds ned dialogue.
-         *
-         * @param player the player
-         */
         public DSNedDialogue(Player player) {
 
             super(player);
@@ -498,9 +465,6 @@ public final class DragonSlayerCutscene extends CutscenePlugin {
             return true;
         }
 
-        /**
-         * Start fires.
-         */
         public void startFires() {
             for (Location fire : fires) {
                 player.getPacketDispatch().sendPositionedGraphic(453, 0, 1, fire);

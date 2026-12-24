@@ -1,9 +1,9 @@
 package content.region.misthalin.draynor.dialogue
 
 import content.data.Quests
-import content.region.desert.quest.rescue.dialogue.NedDialogueFile
+import content.region.desert.quest.rescue.dialogue.NedPARDialogue
 import content.region.misthalin.lumbridge.diary.dialogue.NedDiaryDialogue
-import content.region.misthalin.varrock.quest.dragon.dialogue.NedDialogue
+import content.region.misthalin.varrock.quest.dragon.dialogue.NedDSDialogue
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
@@ -41,8 +41,8 @@ class NedDialogue(player: Player? = null) : Dialogue(player) {
                 val dSlayerStage = player.questRepository.getStage(Quests.DRAGON_SLAYER.questName)
                 val parStage = player.questRepository.getStage(Quests.PRINCE_ALI_RESCUE.questName)
                 showTopics(
-                    IfTopic("I'd like to talk about ${Quests.DRAGON_SLAYER.questName}.", NedDialogue(dSlayerStage), dSlayerStage == 20 || dSlayerStage == 30),
-                    IfTopic("I'd like to talk about ${Quests.PRINCE_ALI_RESCUE.questName}.", NedDialogueFile(parStage), parStage == 20 || parStage == 30 || parStage == 40 || parStage == 50),
+                    IfTopic("I'd like to talk about ${Quests.DRAGON_SLAYER.questName}.", NedDSDialogue(dSlayerStage), dSlayerStage == 20 || dSlayerStage == 30, true),
+                    IfTopic("I'd like to talk about ${Quests.PRINCE_ALI_RESCUE.questName}.", NedPARDialogue(parStage), parStage == 20 || parStage == 30 || parStage == 40 || parStage == 50, true),
                     Topic("Yes, I would like some rope.", 10),
                     Topic("No thanks Ned, I don't need any.", END_DIALOGUE),
                     Topic("I'd like to ask about my Achievement Diary.", NedDiaryDialogue()),

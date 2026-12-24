@@ -163,19 +163,6 @@ class PortSarimPlugin : InteractionListener {
         }
 
         /*
-         * Handles attacking Wormbrain NPC.
-         */
-
-        on(NPCs.WORMBRAIN_745, IntType.NPC, "attack") { player, node ->
-            if (getQuestStage(player, Quests.DRAGON_SLAYER.questName) != 20) {
-                sendMessage(player, "The goblin is already in prison. You have no reason to attack him.")
-            } else {
-                player.properties.combatPulse.attack(node)
-            }
-            return@on true
-        }
-
-        /*
          * Handles entering the icy cavern.
          */
 

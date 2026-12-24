@@ -3,7 +3,6 @@ package content.region.misthalin.varrock.quest.dragon
 import core.game.node.entity.player.link.SpellBookManager.SpellBook
 import content.global.skill.magic.spells.ModernSpells
 import content.data.Quests
-
 import content.global.skill.agility.AgilityHandler
 import content.region.misthalin.lumbridge.dialogue.DukeHoracioDialogue
 import content.region.misthalin.varrock.quest.dragon.cutscene.DragonSlayerCutscene
@@ -12,7 +11,6 @@ import content.region.misthalin.varrock.quest.dragon.dialogue.GuildmasterDialogu
 import content.region.misthalin.varrock.quest.dragon.dialogue.OziachDialogue
 import content.region.misthalin.varrock.quest.dragon.dialogue.WormbrainDialogue
 import content.region.misthalin.varrock.quest.dragon.npc.*
-import content.region.misthalin.varrock.quest.dragon.plugin.DragonSlayerPlugin
 import core.api.*
 import core.game.event.EventHook
 import core.game.event.PickUpEvent
@@ -86,15 +84,19 @@ class DragonSlayer : Quest(Quests.DRAGON_SLAYER), LoginListener {
             line(player, "a !!ship??, a !!captain?? to take me there and some kind of", line++)
             line(player, "!!protection?? against the dragon's breath.", line++)
 
+            val hasFullMap = getQuestStage(player, Quests.DRAGON_SLAYER.questName) >= 30 ||
+                    player.inventory.containsItem(CRANDOR_MAP) ||
+                    player.bank.containsItem(CRANDOR_MAP)
+
             // Map pieces.
-            if (!player.inventory.containsItem(MAZE_PIECE) && !player.bank.containsItem(MAZE_PIECE)) {
+            if (!hasFullMap && !player.inventory.containsItem(MAZE_PIECE) && !player.bank.containsItem(MAZE_PIECE)) {
                 line(player, "One-third of the map is in !!Melzar's Maze?? near !!Rimmington??.", line++)
             } else {
                 line(player, "I found the piece of the map hidden in !!Melzar's Maze??.", line++, true)
             }
 
-            // Oracle Ice mountain.
-            if (!player.inventory.containsItem(MAGIC_PIECE) && !player.bank.containsItem(MAGIC_PIECE)) {
+            // Oracle Ice Mountain.
+            if (!hasFullMap && !player.inventory.containsItem(MAGIC_PIECE) && !player.bank.containsItem(MAGIC_PIECE)) {
                 line(player, "One-third of the map is hidden and only the !!Oracle?? on", line++)
                 line(player, "!!Ice Mountain?? will know where it is.", line++)
             } else {
@@ -103,7 +105,7 @@ class DragonSlayer : Quest(Quests.DRAGON_SLAYER), LoginListener {
             }
 
             // Goblin Wormbrain.
-            if (!player.inventory.containsItem(WORMBRAIN_PIECE) && !player.bank.containsItem(WORMBRAIN_PIECE)) {
+            if (!hasFullMap && !player.inventory.containsItem(WORMBRAIN_PIECE) && !player.bank.containsItem(WORMBRAIN_PIECE)) {
                 line(player, "One-third of the map was stolen by a !!goblin?? from the", line++)
                 line(player, "!!Goblin Village??.", line++)
             } else {
@@ -112,7 +114,7 @@ class DragonSlayer : Quest(Quests.DRAGON_SLAYER), LoginListener {
             }
 
             // Anti-dragon shield.
-            if (!player.inventory.containsItem(SHIELD) && !player.bank.containsItem(SHIELD)) {
+            if (!player.inventory.containsItem(SHIELD) && !player.bank.containsItem(SHIELD) && !player.equipment.containsItem(SHIELD)) {
                 line(player, "I should ask the !!Duke of Lumbridge?? for an !!anti-dragon", line++)
                 line(player, "shield??.", line++)
             } else {
@@ -189,7 +191,7 @@ class DragonSlayer : Quest(Quests.DRAGON_SLAYER), LoginListener {
             line(player, "so I no longer need to worry about finding a seaworthy ship and captain.", line++, true)
             line(player, "I sailed to !!Crandor?? and killed the !!dragon??. I am not a true", line++, true)
             line(player, "champion and have proved myself worthy to wear !!rune platebody??.", line++, true)
-
+            line++
             line(player, "<col=FF0000>QUEST COMPLETE!</col>", line++, false)
             line(player, "I gained !!2 Quest Points??, !!18,650 Strength XP??, !!18,650 Defence XP??", line++, false)
             line(player, "and the right to wear !!rune platebodies??.", line++, false)
@@ -200,7 +202,6 @@ class DragonSlayer : Quest(Quests.DRAGON_SLAYER), LoginListener {
     @Throws(Throwable::class)
     override fun newInstance(`object`: Any?): Quest {
         definePlugins(
-            DragonSlayerPlugin(),
             DragonSlayerCutscene(),
             MazeKeyNPC(),
             MelzarTheMadNPC(),
@@ -299,9 +300,10 @@ class DragonSlayer : Quest(Quests.DRAGON_SLAYER), LoginListener {
             }
             playAudio(player, Sounds.DRAGONSLAYER_MAGICDOOR_3758)
             sendMessage(player, "The door opens...")
+            lock(player, 3)
             val `object` = getObject(Location(3050, 9839, 0))
             player.faceLocation(`object`!!.location)
-            animateScenery(`object`, 6636)
+            animateScenery(`object`, Animations.DRAGON_SLAYER_QIP_MAGIC_DOOR_OPEN_6636)
             Pulser.submit(
                 object : Pulse(1, player) {
                     var counter = 0
@@ -318,9 +320,9 @@ class DragonSlayer : Quest(Quests.DRAGON_SLAYER), LoginListener {
                                 null, 0.0, null,
                             )
 
-                            5 -> animateScenery(`object`, 6637)
+                            5 -> animateScenery(`object`, Animations.DRAGON_SLAYER_QIP_MAGIC_DOOR_CLOSING_6637)
                             6 -> {
-                                animateScenery(`object`, 6635)
+                                animateScenery(`object`, Animations.DRAGON_SLAYER_QIP_MAGIC_DOOR_READY_6635)
                                 return true
                             }
                         }
