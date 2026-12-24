@@ -20,7 +20,7 @@ import shared.consts.Items
 import shared.consts.Sounds
 
 /**
- * Represents enchanted jewellery items and their corresponding teleport options.
+ * Represents enchanted jewelry items and their corresponding teleport options.
  * @author Vexia, downthecrop, Player Name
  */
 enum class EnchantedJewellery(
@@ -199,7 +199,7 @@ enum class EnchantedJewellery(
     );
 
     /**
-     * Handles the use of enchanted jewellery.
+     * Handles the use of enchanted jewelry.
      */
     fun use(
         player: Player,
@@ -289,7 +289,7 @@ enum class EnchantedJewellery(
     }
 
     /**
-     * Handles jewellery after teleportation.
+     * Handles jewelry after teleportation.
      */
     private fun handleJewelleryUsage(
         player: Player,
@@ -299,18 +299,12 @@ enum class EnchantedJewellery(
         isEquipped: Boolean,
         location: Location
     ) {
-        val lastCharge = isLastItemIndex(itemIndex)
+        val remainingCharges = ids.lastIndex - itemIndex - if (crumbled) 0 else 1
+        val lastCharge = remainingCharges == 0
         val jewelleryType = getJewelleryType(item)
 
-        if (lastCharge) {
-            if (crumbled) {
-                crumbleJewellery(player, item, isEquipped)
-            } else {
-                sendMessage(
-                    player,
-                    "You will need to recharge your $jewelleryType before you can use it again."
-                )
-            }
+        if (lastCharge && crumbled) {
+            crumbleJewellery(player, item, isEquipped)
         } else {
             replaceJewellery(player, item, nextItem, isEquipped)
         }
@@ -319,12 +313,19 @@ enum class EnchantedJewellery(
 
         sendMessage(
             player,
-            if (lastCharge) {
-                "You use your ${getPossessiveJewelleryName(item)} last charge."
-            } else {
-                "Your $jewelleryType has ${Util.convert(ids.size - itemIndex - 1)} uses left."
+            when (remainingCharges) {
+                0 -> "You use your ${getPossessiveJewelleryName(item)} last charge."
+                1 -> "Your $jewelleryType has one use left."
+                else -> "Your $jewelleryType has ${Util.convert(remainingCharges)} uses left."
             }
         )
+
+        if (lastCharge && !crumbled) {
+            sendMessage(
+                player,
+                "You will need to recharge your $jewelleryType before you can use it again."
+            )
+        }
 
         player.dispatch(
             TeleportEvent(
@@ -337,7 +338,7 @@ enum class EnchantedJewellery(
     }
 
     /**
-     * Replaces the current jewellery item with the next charge.
+     * Replaces the current jewelry item with the next charge.
      */
     private fun replaceJewellery(
         player: Player,
@@ -358,7 +359,7 @@ enum class EnchantedJewellery(
     }
 
     /**
-     * Removes a depleted jewellery item.
+     * Removes a depleted jewelry item.
      */
     private fun crumbleJewellery(
         player: Player,
@@ -421,7 +422,7 @@ enum class EnchantedJewellery(
     }
 
     /**
-     * Checks if the player can teleport using the jewellery.
+     * Checks if the player can teleport using the jewelry.
      */
     private fun canTeleport(
         player: Player,
@@ -429,7 +430,7 @@ enum class EnchantedJewellery(
     ): Boolean = player.zoneMonitor.teleport(1, item)
 
     /**
-     * Gets the next item in the jewellery sequence.
+     * Gets the next item in the jewelry sequence.
      */
     fun getNext(index: Int): Int =
         ids.getOrElse(index + 1) { ids.last() }
@@ -441,13 +442,13 @@ enum class EnchantedJewellery(
         locations.getOrElse(index) { locations.last() }
 
     /**
-     * Gets the jewellery name without its charge suffix.
+     * Gets the jewelry name without its charge suffix.
      */
     fun getJewelleryName(item: Item): String =
         item.name.replace(CHARGE_SUFFIX_REGEX, "")
 
     /**
-     * Gets the generic jewellery type name.
+     * Gets the generic jewelry type name.
      */
     fun getJewelleryType(item: Item): String =
         when (this) {
@@ -480,7 +481,7 @@ enum class EnchantedJewellery(
         index == ids.lastIndex
 
     /**
-     * Gets the index of the item in the jewellery sequence.
+     * Gets the index of the item in the jewelry sequence.
      */
     fun getItemIndex(item: Item): Int =
         ids.indexOf(item.id)
