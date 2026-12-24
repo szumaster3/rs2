@@ -1,4 +1,4 @@
-package content.global.plugins.inter.with_scenery
+package content.region.asgarnia.falador.diary.plugin
 
 import content.region.asgarnia.falador.diary.FaladorAchievementDiary
 import core.api.finishDiaryTask

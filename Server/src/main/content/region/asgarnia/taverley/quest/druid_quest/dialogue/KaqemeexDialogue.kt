@@ -1,4 +1,4 @@
-package content.region.asgarnia.taverley.dialogue
+package content.region.asgarnia.taverley.quest.druid_quest.dialogue
 
 import content.data.Quests
 

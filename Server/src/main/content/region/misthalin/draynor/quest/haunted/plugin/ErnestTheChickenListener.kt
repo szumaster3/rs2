@@ -1,6 +1,11 @@
-package content.global.plugins.inter.with_scenery
+package content.region.misthalin.draynor.quest.haunted.plugin
 
-import core.api.*
+import core.api.animate
+import core.api.getAttribute
+import core.api.lock
+import core.api.removeItemFromSlot
+import core.api.sendMessage
+import core.api.setAttribute
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import shared.consts.Animations
@@ -8,9 +13,9 @@ import shared.consts.Items
 import shared.consts.Scenery
 
 /**
- * @author Byte (original PoisonFountainListener)
+ * @author Byte
  */
-class PoisonFountainPlugin : InteractionListener {
+class ErnestTheChickenListener : InteractionListener {
 
     override fun defineListeners() {
 

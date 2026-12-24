@@ -1,27 +1,101 @@
-package content.global.plugins.inter.with_scenery
+package content.region.asgarnia.port_sarim.quest.hunt.plugin
 
+import content.data.Quests
+import content.region.asgarnia.port_sarim.quest.hunt.PiratesTreasure
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.item.Item
-import shared.consts.Animations
-import shared.consts.Items
-import shared.consts.Scenery
+import core.game.world.map.Location
+import shared.consts.*
 import kotlin.math.min
 
 /**
- * @author Byte (original KaramjaBananaCrateListener)
+ * @author Vexia (original PiratesTreasurePlugin)
+ * @author 'Vexia (original PiratesTreasurePlugin.TreasureDigPlugin)
  */
-class KaramjaBananaCratePlugin : InteractionListener {
+class PiratesTreasurePlugin : InteractionListener {
 
     companion object {
+        private val DIG_LOCATIONS = arrayOf(
+            Location(2999, 3383, 0),
+            Location(3000, 3383, 0)
+        )
         private const val CRATE_CAPACITY = 10
     }
 
     override fun defineListeners() {
+
         /*
-         * Handles stash the karamjan rum into the crate.
+         * Handles opening chest upstairs in Blue Moon Inn.
          */
+
+        on(Scenery.CHEST_2079, IntType.SCENERY, "open") { player, _ ->
+            sendMessage(player, "The chest is locked.")
+            return@on true
+        }
+
+        /*
+         * Handles read the pirate message.
+         */
+
+        on(Items.PIRATE_MESSAGE_433, IntType.ITEM, "read") { player, _ ->
+            openInterface(player, Components.MESSAGESCROLL_HANDWRITING_222)
+            sendString(player, "Visit the city of the White Knights. In the park,", 222, 5)
+            sendString(player, "Saradomin points to the X which marks the spot.", 222, 6)
+            setAttribute(player, "/save:pirate-read", true)
+            return@on true
+        }
+
+        /*
+         * Handles opening reward casket.
+         */
+
+        on(Items.CASKET_7956, IntType.ITEM, "open") { player, node ->
+            if (removeItem(player, node.asItem())) {
+                for (reward in PiratesTreasure.CASKET_REWARDS) {
+                    addItemOrDrop(player, reward.id, reward.amount)
+                }
+                sendMessage(player, "You open the casket, and find One-Eyed Hector's treasure.")
+            }
+            return@on true
+        }
+
+        /*
+         * Handles dig at treasure locations.
+         */
+
+        DIG_LOCATIONS.forEach { location ->
+            onDig(location) { player ->
+                val quest = getQuest(player, Quests.PIRATES_TREASURE.questName)
+                if (quest.getStage(player) != 20) {
+                    sendMessage(player, "You dig a hole in the ground...")
+                    sendMessage(player, "But find nothing.")
+                    return@onDig
+                }
+
+                if (player.getAttribute(PiratesTreasure.GARDENER_ATTACK, false)) {
+                    sendMessage(player, "You dig a hole in the ground...")
+                    sendMessage(player, "and find a little chest of treasure.")
+                    quest.finish(player)
+                } else {
+                    if (getAttribute(player, "gardener-dug", false)) return@onDig
+                    val npc = core.game.node.entity.npc.
+                    NPC.create(NPCs.FALADOR_GARDENER_1217, player.location.transform(0, 1, 0))
+                    npc.setAttribute("target", player)
+                    npc.isRespawn = false
+                    npc.init()
+                    npc.sendChat("First moles, now this! Take this, vandal!")
+                    npc.properties.combatPulse.attack(player)
+                    setAttribute(player, "gardener-dug", true)
+                    registerHintIcon(player, npc)
+                }
+            }
+        }
+
+        /*
+ * Handles stash the karamjan rum into the crate.
+ */
 
         onUseWith(IntType.SCENERY, Items.KARAMJAN_RUM_431, Scenery.CRATE_2072) { player, used, _ ->
             if (!player.savedData.globalData.isLuthasTask()) {
@@ -95,7 +169,7 @@ class KaramjaBananaCratePlugin : InteractionListener {
             sendMessage(
                 player,
                 "The crate has " + currNumBananasInCrate + " banana" + (if (currNumBananasInCrate > 1) "s" else "") +
-                    " inside.",
+                        " inside.",
             )
             return@on true
         }
@@ -129,6 +203,22 @@ class KaramjaBananaCratePlugin : InteractionListener {
                 player.savedData.globalData.karamjaBananas + bananasToBeAdded,
             )
             return@on true
+        }
+
+        /*
+         * Handles using the chest key (Pirate's Treasure quest).
+         */
+
+        onUseWith(IntType.SCENERY, Items.CHEST_KEY_432, Scenery.CHEST_2079) { player, used, with ->
+            val key = used.asItem()
+            if (!isInInventorySlot(player, key) || !with.isActive || getScenery(with.location) !== with) return@onUseWith true
+            replaceSlot(player, key.slot, Item(Items.PIRATE_MESSAGE_433))
+            replaceScenery(with.asScenery(), 2080, 3)
+            playAudio(player, Sounds.PIRATECHEST_UNLOCK_2308)
+            sendMessage(player, "You unlock the chest.")
+            sendMessage(player, "All that's in the chest is a message...",1)
+            sendMessage(player, "You take the message from the chest.",2)
+            return@onUseWith true
         }
     }
 }
