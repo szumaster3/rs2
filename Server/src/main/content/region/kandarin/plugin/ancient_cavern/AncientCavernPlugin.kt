@@ -1,4 +1,4 @@
-package content.global.skill.slayer.dungeon.ancient_cavern
+package content.region.kandarin.plugin.ancient_cavern
 
 import content.global.skill.agility.AgilityHandler
 import core.api.*

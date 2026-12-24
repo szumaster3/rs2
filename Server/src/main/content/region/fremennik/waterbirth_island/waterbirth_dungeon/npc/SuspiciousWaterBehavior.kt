@@ -1,10 +1,12 @@
-package content.global.skill.slayer.dungeon.waterbirth_dungeon
+package content.region.fremennik.waterbirth_island.waterbirth_dungeon.npc
 
 import core.api.playAudio
 import core.api.sendGraphics
 import core.api.stopWalk
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
+import core.game.node.entity.skill.Skills
+import core.game.world.GameWorld
 import core.game.world.map.RegionManager
 import core.game.world.map.path.ClipMaskSupplier
 import shared.consts.Graphics
@@ -36,7 +38,7 @@ class SuspiciousWaterBehavior : NPCBehavior(NPCs.DAGANNOTH_WATER_CREATURE_1X1_IN
             return false
         }
 
-        if (core.game.world.GameWorld.ticks < self.getAttribute("spinolyp:surface-at", 0)) return true
+        if (GameWorld.ticks < self.getAttribute("spinolyp:surface-at", 0)) return true
         val players = RegionManager.getLocalPlayers(self.location, 4)
         if (players.isEmpty()) {
             return true
@@ -59,7 +61,7 @@ class SuspiciousWaterBehavior : NPCBehavior(NPCs.DAGANNOTH_WATER_CREATURE_1X1_IN
 
         val spinolyp = SpinolypNPC(spinolypId, origin)
         spinolyp.init()
-        spinolyp.skills.setLevel(core.game.node.entity.skill.Skills.HITPOINTS, health.coerceIn(1, spinolyp.skills.maximumLifepoints))
+        spinolyp.skills.setLevel(Skills.HITPOINTS, health.coerceIn(1, spinolyp.skills.maximumLifepoints))
         spinolyp.setAttribute("spinolyp:retreated", retreated)
         spinolyp.isAggressive = true
         spinolyp.aggressiveHandler.selectTarget()

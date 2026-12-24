@@ -1,4 +1,4 @@
-package content.global.skill.slayer.dungeon
+package content.region.asgarnia.taverley.plugin
 
 import content.data.Quests
 

@@ -1,4 +1,4 @@
-package content.global.skill.slayer.dungeon
+package content.region.tirannwn.plugin
 
 import core.api.teleport
 import core.game.interaction.IntType

@@ -1,4 +1,4 @@
-package content.global.skill.slayer.dungeon.ancient_cavern
+package content.region.kandarin.plugin.ancient_cavern
 
 import core.game.node.entity.player.link.SpellBookManager.SpellBook
 import content.global.skill.magic.spells.ModernSpells

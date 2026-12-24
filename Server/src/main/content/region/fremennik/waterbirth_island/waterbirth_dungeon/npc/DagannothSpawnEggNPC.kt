@@ -1,4 +1,4 @@
-package content.global.skill.slayer.dungeon.waterbirth_dungeon
+package content.region.fremennik.waterbirth_island.waterbirth_dungeon.npc
 
 import core.api.playAudio
 import core.game.node.entity.Entity
@@ -42,7 +42,7 @@ class DagannothSpawnEggNPC : AbstractNPC {
         Pulser.submit(object : Pulse(1) {
             private var stage = 0
             private val spawns = mutableListOf<NPC>()
-            val spawn = NPC.create(NPCs.DAGANNOTH_SPAWN_2454, location.transform(-1, 0, 0))
+            val spawn = create(NPCs.DAGANNOTH_SPAWN_2454, location.transform(-1, 0, 0))
             override fun pulse(): Boolean {
                 stage++
                 when (stage) {

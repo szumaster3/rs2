@@ -1,5 +1,8 @@
-package content.global.skill.slayer.dungeon.waterbirth_dungeon
+package content.region.fremennik.waterbirth_island.waterbirth_dungeon
 
+import content.region.fremennik.waterbirth_island.waterbirth_dungeon.npc.DagannothKingNPC
+import content.region.fremennik.waterbirth_island.waterbirth_dungeon.npc.DagannothSpawnEggNPC
+import content.region.fremennik.waterbirth_island.waterbirth_dungeon.npc.SpinolypNPC
 import core.api.playAudio
 import core.api.sendMessage
 import core.game.node.entity.Entity

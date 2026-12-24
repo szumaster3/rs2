@@ -1,4 +1,4 @@
-package content.global.skill.slayer.dungeon
+package content.region.karamja.plugin
 
 import content.global.skill.agility.AgilityHandler
 import content.region.karamja.brimhaven.plugin.BrimhavenUtils

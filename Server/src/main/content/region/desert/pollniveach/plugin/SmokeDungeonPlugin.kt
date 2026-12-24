@@ -1,4 +1,4 @@
-package content.global.skill.slayer.dungeon
+package content.region.desert.pollniveach.plugin
 
 import content.global.skill.slayer.SlayerEquipmentFlags
 import core.api.*

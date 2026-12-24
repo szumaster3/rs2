@@ -1,4 +1,4 @@
-package content.global.skill.slayer.dungeon.waterbirth_dungeon
+package content.region.fremennik.waterbirth_island.waterbirth_dungeon.npc
 
 import content.global.skill.magic.spells.ModernSpells
 import core.api.applyPoison

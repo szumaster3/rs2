@@ -1,7 +1,7 @@
-package content.global.skill.slayer.dungeon.waterbirth_dungeon
+package content.region.fremennik.waterbirth_island.waterbirth_dungeon.plugin
 
 import content.data.Quests
-import content.global.skill.slayer.dungeon.waterbirth_dungeon.WaterbirthDungeonListener.Companion.DOORS
+import content.region.fremennik.waterbirth_island.waterbirth_dungeon.WaterbirthDungeon
 
 import core.api.*
 import core.game.global.action.ClimbActionHandler
@@ -17,7 +17,7 @@ import core.game.world.map.zone.ZoneRestriction
 import shared.consts.Items
 import shared.consts.Scenery
 
-class WaterbirthDungeonListener : InteractionListener, MapArea {
+class WaterbirthDungeonPlugin : InteractionListener, MapArea {
 
     override fun defineAreaBorders(): Array<ZoneBorders> = arrayOf(
         ZoneBorders(2423, 10090, 2585, 10195),

@@ -1,4 +1,4 @@
-package content.global.skill.slayer.dungeon.waterbirth_dungeon
+package content.region.fremennik.waterbirth_island.waterbirth_dungeon.plugin
 
 import content.data.Quests
 
