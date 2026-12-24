@@ -38,18 +38,18 @@ class BlackKnightsFortress : Quest(Quests.BLACK_KNIGHTS_FORTRESS) {
         }
 
         if (stage >= 10) {
-            line(player, "!!Sir Amik Varze?? has asked me to investigate the !!Black??", line++, getAttribute(player, GameAttributes.QUEST_BKF_DOSSIER_INTER, false))
-            line(player, "!!Knights' Fortress?? which is located on !!Ice Mountain??.", line++, getAttribute(player, GameAttributes.QUEST_BKF_DOSSIER_INTER, false))
-            line(player, "I need to disguise myself to gain entry to the !!Black??", line++, getAttribute(player, GameAttributes.QUEST_BKF_DOSSIER_INTER, false))
-            line(player, "!!Knights' Fortress??.", line++, getAttribute(player, GameAttributes.QUEST_BKF_DOSSIER_INTER, false))
+            line(player, "!!Sir Amik Varze?? has asked me to investigate the !!Black??", line++, true)
+            line(player, "!!Knights' Fortress?? which is located on !!Ice Mountain??.", line++, true)
+            line(player, "I need to disguise myself to gain entry to the !!Black??", line++)
+            line(player, "!!Knights' Fortress??.", line++)
         }
 
         if (stage >= 20) {
             line(player, "Sir Amik Varze asked me to investigate the Black Knights'", line++, true)
             line(player, "Fortress. I sneaked inside disguised as a Guard.", line++, true)
-            line(player, "I eavesdropped on a Witch and the Black Knight Captain", line++, true)
-            line(player, "and discovered that their invincibility potion can be", line++, true)
-            line(player, "destroyed with a normal !!cabbage??.", line++, true)
+            line(player, "I eavesdropped on a Witch and the Black Knight Captain", line++)
+            line(player, "and discovered that their invincibility potion can be", line++)
+            line(player, "destroyed with a normal !!cabbage??.", line++)
         }
 
         if (stage >= 30) {

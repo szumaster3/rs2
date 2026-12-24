@@ -17,6 +17,31 @@ import shared.consts.Components
 class QuestTabInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {
+
+        /*
+         * Handles filter quests.
+         */
+
+        intArrayOf(9, 10).forEach { button ->
+            onNative(Components.QUESTLIST_V4_190, button) { player, _, operation, _, _, _ ->
+                if (operation != InterfaceOperation.OP1) return@onNative false
+                setVarbit(player, 4537, 1 - getVarbit(player, 4537))
+                return@onNative true
+            }
+        }
+
+        /*
+         * Handles reverse group order.
+         */
+
+        intArrayOf(11, 12).forEach { button ->
+            onNative(Components.QUESTLIST_V4_190, button) { player, _, operation, _, _, _ ->
+                if (operation != InterfaceOperation.OP1) return@onNative false
+                setVarbit(player, 4538, 1 - getVarbit(player, 4538))
+                return@onNative true
+            }
+        }
+
         onNative(Components.QUESTLIST_V4_190, 18) { player, _, operation, _, slot, _ ->
             val definition = QuestDefinition.forSlot(slot) ?: return@onNative false
             val hasOverview = ObjectiveInterface.questHasOverview(slot)
