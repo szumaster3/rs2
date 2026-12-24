@@ -283,7 +283,7 @@ class FaladorPlugin : InteractionListener {
         }
 
         on(MAKEOVER_MAGES, IntType.NPC, "makeover") { player, _ ->
-            AppearanceInterface.openMakeoverShop(player, Component(Components.MAKEOVER_MAGE_205))
+            openInterface(player, AppearanceInterface.MAKEOVER_MAGE_INTERFACE_ID)
             return@on true
         }
     }

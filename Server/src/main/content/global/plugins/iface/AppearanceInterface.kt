@@ -84,6 +84,7 @@ class AppearanceInterface : InterfaceListener {
             openMakeoverShop(player, component)
             return@onOpen true
         }
+
         onNative(MAKEOVER_MAGE_INTERFACE_ID) { player, _, operation, button, slot, _ ->
             if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
             // interface_205 passes these gender and colour values to the makeover CS2 hooks.
@@ -210,7 +211,9 @@ class AppearanceInterface : InterfaceListener {
          * ╚════════════════════════════════════════════╝ */
         val PLAYER_KIT_PAID_ATTRIBUTE = "player_kit:paid"
         val PLAYER_KIT_TYPE_ATTRIBUTE = "player_kit:type"
-        val PLAYER_KIT_GENDER_SAVE_ATTIBUTE = "player_kit:gender"
+        val PLAYER_KIT_GENDER_SAVE_ATTRIBUTE = "player_kit:gender"
+        @Deprecated("Use PLAYER_KIT_GENDER_SAVE_ATTRIBUTE instead.")
+        val PLAYER_KIT_GENDER_SAVE_ATTIBUTE = PLAYER_KIT_GENDER_SAVE_ATTRIBUTE
         val PLAYER_KIT_SKIN_COLOR_SAVE_ATTRIBUTE = "player_kit:skin-color"
         val PLAYER_KIT_WRIST_SAVE_ATTRIBUTE = "player_kit:wrists"
         val PLAYER_KIT_HAIR_SAVE_ATTRIBUTE = "player_kit:hair"
@@ -405,6 +408,9 @@ class AppearanceInterface : InterfaceListener {
             }
             removeAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE)
             removeAttribute(player, HAIRDRESSER_TAB)
+            removeAttribute(player, PLAYER_KIT_HAIR_SAVE_ATTRIBUTE)
+            removeAttribute(player, PLAYER_KIT_HAIR_COLOR_SAVE_ATTRIBUTE)
+            removeAttribute(player, PLAYER_KIT_BEARD_SAVE_ATTRIBUTE)
         }
 
         /**
@@ -431,7 +437,7 @@ class AppearanceInterface : InterfaceListener {
         /**
          * Opens the makeover mage interface.
          */
-        fun openMakeoverShop(player: Player, component: Component) {
+        private fun openMakeoverShop(player: Player, component: Component) {
             if (inInventory(player, Items.MAKEOVER_VOUCHER_5606)) {
                 sendString(player, "USE MAKEOVER VOUCHER", component.id, MAKEOVER_CONFIRM_COMPONENT_ID)
             }
@@ -445,15 +451,15 @@ class AppearanceInterface : InterfaceListener {
                 val paid = getAttribute(p, PLAYER_KIT_PAID_ATTRIBUTE, false)
 
                 if (paid) {
-                    val newColor = getAttribute(player, PLAYER_KIT_SKIN_COLOR_SAVE_ATTRIBUTE, -1)
-                    val newGender = getAttribute(player, PLAYER_KIT_GENDER_SAVE_ATTIBUTE, -1)
+                    val newColor = getAttribute(p, PLAYER_KIT_SKIN_COLOR_SAVE_ATTRIBUTE, -1)
+                    val newGender = getAttribute(p, PLAYER_KIT_GENDER_SAVE_ATTRIBUTE, -1)
                     if (newGender > -1) mapAppearance(p, Gender.values()[newGender])
-                    if (newColor > -1) updateSkinColor(player, newColor)
+                    if (newColor > -1) updateSkinColor(p, newColor)
                     refreshAppearance(p)
-                    removeAttribute(p, PLAYER_KIT_PAID_ATTRIBUTE)
                 }
+                removeAttribute(p, PLAYER_KIT_PAID_ATTRIBUTE)
                 removeAttribute(p, PLAYER_KIT_SKIN_COLOR_SAVE_ATTRIBUTE)
-                removeAttribute(p, PLAYER_KIT_GENDER_SAVE_ATTIBUTE)
+                removeAttribute(p, PLAYER_KIT_GENDER_SAVE_ATTRIBUTE)
                 true
             }
         }
@@ -550,6 +556,12 @@ class AppearanceInterface : InterfaceListener {
             }
 
             removeAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE)
+            removeAttribute(player, PLAYER_KIT_TORSO_SAVE_ATTRIBUTE)
+            removeAttribute(player, PLAYER_KIT_TORSO_COLOR_SAVE_ATTRIBUTE)
+            removeAttribute(player, PLAYER_KIT_ARMS_SAVE_ATTRIBUTE)
+            removeAttribute(player, PLAYER_KIT_ARMS_COLOR_SAVE_ATTRIBUTE)
+            removeAttribute(player, PLAYER_KIT_LEGS_SAVE_ATTRIBUTE)
+            removeAttribute(player, PLAYER_KIT_LEGS_COLOR_SAVE_ATTRIBUTE)
             return true
         }
 
@@ -628,7 +640,7 @@ class AppearanceInterface : InterfaceListener {
         }
 
         private fun updateGender(player: Player, gender: Gender) {
-            setAttribute(player, PLAYER_KIT_GENDER_SAVE_ATTIBUTE, gender.ordinal)
+            setAttribute(player, PLAYER_KIT_GENDER_SAVE_ATTRIBUTE, gender.ordinal)
             setVarbit(player, MAKEOVER_GENDER_VARBIT, if (gender == Gender.MALE) 0 else 1)
         }
 
@@ -752,9 +764,9 @@ class AppearanceInterface : InterfaceListener {
          * @param player The player.
          */
         private fun shoePay(player: Player) {
-            val newColor = getAttribute(player, PLAYER_KIT_FEET_SAVE_ATTRIBUTE, player.appearance.feet.color)
+            val originalColor = getAttribute(player, PLAYER_KIT_FEET_SAVE_ATTRIBUTE, player.appearance.feet.color)
 
-            if (newColor == player.appearance.feet.color) {
+            if (originalColor == player.appearance.feet.color) {
                 closeInterface(player)
                 return
             }
@@ -780,7 +792,7 @@ class AppearanceInterface : InterfaceListener {
             val oldSkin = player.appearance.skin.color
 
             val newSkin = getAttribute(player, PLAYER_KIT_SKIN_COLOR_SAVE_ATTRIBUTE, oldSkin)
-            val newGender = Gender.values()[player.getAttribute(PLAYER_KIT_GENDER_SAVE_ATTIBUTE, oldGender.ordinal)]
+            val newGender = Gender.values()[player.getAttribute(PLAYER_KIT_GENDER_SAVE_ATTRIBUTE, oldGender.ordinal)]
 
             if (newSkin == oldSkin && newGender == oldGender) {
                 sendMessage(player, "You must select an option first.")
