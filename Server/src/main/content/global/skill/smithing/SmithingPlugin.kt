@@ -25,10 +25,12 @@ class SmithingPlugin : InteractionListener {
             Scenery.ANVIL_2783,
             Scenery.ANVIL_4306,
             Scenery.ANVIL_6150,
+            Scenery.ANVIL_17073,
             Scenery.ANVIL_22725,
             Scenery.LATHE_26817,
             Scenery.ANVIL_26822,
-            Scenery.ANVIL_37622
+            Scenery.ANVIL_37622,
+            Scenery.ANVIL_43048
         )
 
         private val BARS = intArrayOf(
