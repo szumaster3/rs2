@@ -4,6 +4,7 @@ import core.net.packet.ServerProt
 
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.world.map.Direction
 import core.game.world.map.RegionManager
 import core.game.world.repository.Repository
 import core.ServerConstants
@@ -137,9 +138,7 @@ object NPCRenderer {
             val maskBytes = scratch.toByteBuffer().position()
             val spawnBits = 15 + 2 * bits + 1 + 14 + 3 + 2 + 1
             if (!fits(spawnBits, maskBytes, 0)) continue
-            val direction = checkNotNull(npc.direction) {
-                "Missing direction for NPC ${npc.id} (index=${npc.index}, location=${npc.location})"
-            }
+            val direction = npc.direction ?: Direction.SOUTH
             val dir = movementDirections[direction.ordinal]
             buffer.putBits(15, npc.index).putBits(bits, offsetY).putBits(bits, offsetX)
             buffer.putBits(1, if (maskBytes > 0) 1 else 0)
