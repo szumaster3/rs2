@@ -176,7 +176,7 @@ object LevelUp {
             value = (value and TOTAL_INDEX_MASK.inv()) or TOTAL_MILESTONE or (index shl TOTAL_SHIFT)
             player.skills.skillMilestone = index
             playAudio(player, Sounds.FIREWORK_2396, 1)
-            Graphics.send(Graphics(GRAPHIC.random(), 100, 50), player.location)
+            sendGraphics(GRAPHIC.random(), player.location)
             sendMessage(player, DARK_RED + "Well done! You've reached the total level ${totalMilestones[index]} milestone!")
         }
         return value
@@ -208,17 +208,21 @@ object LevelUp {
     fun sendFlashingIcons(player: Player, slot: Int) {
         var value = 0
         for (i in Skills.SKILL_NAME.indices) {
-            if (player.getAttribute("levelup:$i", false)) {
+            if (getAttribute(player, "levelup:$i", false)) {
                 value = value or FLASH_ICONS[i]
             }
         }
-        if (slot > -1) {
-            val guideId = skillGuideIds[slot] ?: return
-            value = value or (guideId shl 26)
-            if (!player.interfaceManager.hasChatbox() && player.dialogueInterpreter.dialogue == null) {
-                openChatbox(player, Components.GAME_INTERFACE_740)
-            }
-        }
+
+        val guideId = skillGuideIds[slot] ?: 0
+        value = value or (guideId shl 26)
+
         setVarp(player, Vars.VARP_IFACE_SKILL_FLASH_ICONS_1179, value)
+
+        if (guideId > 0 &&
+            !player.interfaceManager.hasChatbox() &&
+            player.dialogueInterpreter.dialogue == null
+        ) {
+            openChatbox(player, Components.GAME_INTERFACE_740)
+        }
     }
 }
