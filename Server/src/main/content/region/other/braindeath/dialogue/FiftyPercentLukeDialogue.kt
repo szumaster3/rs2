@@ -88,7 +88,7 @@ class FiftyPercentLukeDialogue(player: Player? = null) : Dialogue(player) {
             49 -> playerl(Chathead.NEUTRAL, "There there.").also { stage++ }
             50 -> end()
             // How flammable are you?
-            51 -> npcl(Chathead.HALF_ASKING, "What kind of question is that?").also { stage++ }
+            51 -> npcl(Chathead.OLD_DEFAULT, "What kind of question is that?").also { stage++ }
             52 -> playerl(Chathead.FRIENDLY,"I'll soon have you out of the way! Burn!").also {
                 player.animate(Animation(Animations.HUMAN_CREATEFIRE_733))
                 stage++
