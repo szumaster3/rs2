@@ -3,6 +3,7 @@ package core.net.packet.`in`
 import core.game.node.entity.player.Player
 
 sealed class Packet {
+    data class PhotoUpload(val player: Player, val bytes: ByteArray) : Packet()
     // Wire-only selection metadata; legacy callers keep their existing constructors.
     var nativeSelection: NativeSelection? = null
     var interactionRun: Boolean? = null

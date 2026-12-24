@@ -170,6 +170,7 @@ object PacketProcessor {
             is Packet.ComponentSceneryAction,
             is Packet.ComponentGroundItemAction -> processComponentUseWith(pkt)
 
+            is Packet.PhotoUpload -> content.global.plugins.iface.PhotoBoothInterface.receivePhoto(pkt.player, pkt.bytes)
             is Packet.NativeDrag -> processNativeDrag(pkt)
             is Packet.ComponentTileAction -> {
                 val player = pkt.player

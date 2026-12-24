@@ -363,6 +363,17 @@ public final class Static201 {
 										}
 										local516 = local90 + local19.width / 2 + (local19.anInt4307 * local1161 >> 9);
 										local564 = (local19.anInt4253 * local514 >> 9) + local19.height / 2 + local95;
+                                        // Keep Photo Booth portraits inside their original preview bounds.
+                                        int boothScale = local19.id == ((549 << 16) | 54) ? 85
+                                                : local19.id == ((549 << 16) | 82) ? 90 : 100;
+                                        if (boothScale != 100) {
+                                            int centerX = local90 + local19.width / 2;
+                                            int centerY = local95 + local19.height / 2;
+                                            local516 = centerX + (local516 - centerX) * boothScale / 100;
+                                            local564 = centerY + (local564 - centerY) * boothScale / 100;
+                                            local1161 = local1161 * boothScale / 100;
+                                            local514 = local514 * boothScale / 100;
+                                        }
 										Static76.aClass14_3.method3932();
 										Rasteriser.instance.method2896(Static76.aClass14_3);
 										local588 = local19.modelZoom * RasteriserBase.anIntArray178[local19.modelXAngle << 3] >> 15;
@@ -385,11 +396,13 @@ public final class Static201 {
 										if (Static88.clipcomponents) {
 											Rasteriser.instance.method2817(local90, local95, local90 + local19.width, local95 + local19.height);
 										}
+										int[] avatarBefore = PhotoBoothCapture.before(local19.id, Rasteriser.instance, local90, local95, local19.width, local19.height);
 										if (local19.modelOrtho) {
 											local1477.method3844(Static232.aClass14_4, null, local19.modelZoom);
 										} else {
 											local1477.method3835(Static232.aClass14_4, null, 1);
 										}
+										PhotoBoothCapture.after(local19.id, Rasteriser.instance, local90, local95, local19.width, local19.height, avatarBefore);
 										if (Static88.clipcomponents) {
 											Rasteriser.instance.method2895(arg5, arg3, arg6, arg0);
 										}

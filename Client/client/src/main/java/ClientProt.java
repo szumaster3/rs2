@@ -4,6 +4,7 @@ import org.openrs2.deob.annotation.OriginalMember;
 
 @OriginalClass("client!mc")
 public final class ClientProt {
+    public static final ClientProt PHOTO_UPLOAD = new ClientProt(82, -1);
 
 	@OriginalMember(owner = "client!pk", name = "kb", descriptor = "Lclient!mc;")
 	public static final ClientProt PACKET_0 = new ClientProt(0, 2);

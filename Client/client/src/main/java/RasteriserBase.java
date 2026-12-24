@@ -8,6 +8,9 @@ import org.openrs2.deob.annotation.Pc;
 @OriginalClass("client!wm")
 public abstract class RasteriserBase {
 
+	// Reads RGB pixels in top-left screen coordinates.
+	public abstract int[] readAvatarPixels(int x, int y, int width, int height);
+
 	@OriginalMember(owner = "client!wm", name = "h", descriptor = "[I")
 	public static final int[] anIntArray178 = new int[16384];
 

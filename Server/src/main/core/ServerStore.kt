@@ -30,6 +30,7 @@ class ServerStore : PersistWorld {
         val gson = Gson()
         var count = 0
         dir.listFiles()?.forEach { file ->
+            if (!file.isFile || !file.extension.equals("json", ignoreCase = true)) return@forEach
             val key = file.nameWithoutExtension
             try {
                 FileReader(file).use { reader ->

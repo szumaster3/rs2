@@ -15,6 +15,17 @@ import org.openrs2.deob.annotation.Pc;
 @OriginalClass("client!bf")
 public final class Class19_Sub1 extends RasteriserBase implements Interface8 {
 
+	@Override
+	public int[] readAvatarPixels(int x, int y, int width, int height) {
+		if (width <= 0 || height <= 0 || x < 0 || y < 0 || width > anInt582 - x || height > anInt587 - y) return null;
+		int[] pixels = new int[width * height];
+		for (int row = 0; row < height; row++) {
+			this.gl.glReadPixels(this.anInt619 + x, this.anInt594 + this.anInt587 - 1 - y - row,
+				width, 1, GL.GL_BGRA, this.anInt592, IntBuffer.wrap(pixels, row * width, width));
+		}
+		return pixels;
+	}
+
 	@OriginalMember(owner = "client!bf", name = "F", descriptor = "Lclient!mf;")
 	private Interface8 anInterface8_1;
 

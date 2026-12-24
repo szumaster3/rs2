@@ -1,7 +1,7 @@
 package core.net.packet
 
 object ClientProt {
-    const val COUNT = 82
+    const val COUNT = 83
     const val OPOBJ_EXAMINE = 0 // Client: PACKET_0
     const val MESSAGE_PRIVATE = 1 // Client: MESSAGE_PRIVATE
     const val IF_BUTTON3 = 2 // Client: PACKET_2
@@ -85,6 +85,8 @@ object ClientProt {
     const val OPOBJ3 = 80 // Client: PACKET_80
     const val EVENT_HOST_PING = 81 // Client: IDLE_TIMER
 
+    const val PHOTO_UPLOAD = 82 // Private RS2 extension.
+
     private val LENGTHS = intArrayOf(
         2, -1, 8, 7, 8, 7, 15, 4, 6, 15,
         8, 16, 8, 16, 8, -1, -1, 8, -1, -1,
@@ -94,7 +96,7 @@ object ClientProt {
         3, 0, 12, -1, 8, 0, -1, 8, 2, 18,
         -1, -1, 3, 8, -1, 4, 2, 4, 3, 3,
         3, 0, 7, 7, -1, 11, -1, -1, 5, 7,
-        7, 2
+        7, 2, -1
     )
     private val NAMES = arrayOf(
         "OPOBJ_EXAMINE", "MESSAGE_PRIVATE", "IF_BUTTON3", "OPLOC2",
@@ -117,7 +119,7 @@ object ClientProt {
         "OPNPC5", "OPPLAYER4", "OPNPC3", "NO_TIMEOUT",
         "OPLOC4", "OPLOC1", "RESUME_P_STRINGDIALOG", "IF_ON_NPC",
         "CLIENT_CHEAT", "REPORT_ABUSE", "MOVE_GAMECLICK", "OPOBJ4",
-        "OPOBJ3", "EVENT_HOST_PING"
+        "OPOBJ3", "EVENT_HOST_PING", "PHOTO_UPLOAD"
     )
 
     @JvmStatic

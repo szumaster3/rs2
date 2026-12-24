@@ -2786,6 +2786,7 @@ public class Protocol {
 		if (arg1 == 1) {
 			writeOpcode(ClientProt.IF_BUTTON);
 			Static185.method3398(arg3, local8.objId, arg0);
+            PhotoBoothUpload.click(arg0);
 		}
 		if (arg1 == 2) {
 			writeOpcode(ClientProt.PACKET_4);
@@ -3409,6 +3410,7 @@ public class Protocol {
 			return;
 		}
 		ReflectionCheck.mainLogic(outboundBuffer, ClientProt.REFLECTION_CHECK.getOpcode());
+        PhotoBoothUpload.tick();
 		if (Static385.aClass2_Sub16_2 == null) {
 			if (MonotonicClock.currentTimeMillis() >= Static375.aLong222) {
 				Static385.aClass2_Sub16_2 = Static4.aClass162_1.method4114(client.hostname);
@@ -3904,6 +3906,7 @@ public class Protocol {
 
 	@OriginalMember(owner = "client!mh", name = "b", descriptor = "(B)V")
 	public static void method3725() {
+        PhotoBoothUpload.cancel();
 		if (anInt1870 > 0) {
 			LoginManager.logout();
 		} else {

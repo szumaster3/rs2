@@ -24,7 +24,11 @@ class GameReadEvent(session: IoSession, buffer: ByteBuffer) : IoReadEvent(sessio
             if (player.session !== session || !session.isActive) return@packet
             session.lastPing = System.currentTimeMillis()
             if (opcode != ClientProt.TRANSMITVAR_VERIFYID) {
-                if (player.opCounts[opcode] >= 10) return@packet
+                val limit = if (opcode == ClientProt.PHOTO_UPLOAD) 100 else 10
+                if (player.opCounts[opcode] >= limit) {
+                    if (opcode == ClientProt.PHOTO_UPLOAD)
+                    return@packet
+                }
                 player.opCounts[opcode]++
             }
             val packet = try {

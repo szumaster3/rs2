@@ -10,6 +10,13 @@ import core.tools.StringUtils
 
 enum class Decoders578(val opcode: Int) {
     /******************************************
+     * PHOTO BOOTH
+     ******************************************/
+    PHOTO_UPLOAD(ClientProt.PHOTO_UPLOAD) {
+        override fun decode(player: Player, buffer: IoBuffer): Packet =
+            Packet.PhotoUpload(player, buffer.readRemainingBytes())
+    },
+    /******************************************
      * INTERFACE INTERACTIONS
      ******************************************/
     IF_BUTTON1(ClientProt.IF_BUTTON1) {

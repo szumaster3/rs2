@@ -9,6 +9,16 @@ import org.openrs2.deob.annotation.Pc;
 @OriginalClass("client!j")
 public final class Class19_Sub2 extends RasteriserBase {
 
+	@Override
+	public int[] readAvatarPixels(int x, int y, int width, int height) {
+		if (width <= 0 || height <= 0 || x < 0 || y < 0 || width > anInt2863 - x || height > anInt2861 - y) return null;
+		int[] pixels = new int[width * height];
+		for (int row = 0; row < height; row++) {
+			System.arraycopy(anIntArray179, (y + row) * anInt2863 + x, pixels, row * width, width);
+		}
+		return pixels;
+	}
+
 	@OriginalMember(owner = "client!j", name = "s", descriptor = "I")
 	public int anInt2840;
 
