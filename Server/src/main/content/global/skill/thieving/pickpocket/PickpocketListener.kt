@@ -79,8 +79,13 @@ class PickpocketListener : InteractionListener {
     }
 
     private fun onFail(player: Player, npc: NPC, npcName: String, data: Pickpocket) {
+        val animation = when (npc.id) {
+            NPCs.GNOMEFEMALE_168, NPCs.GNOMEFEMALE_DSKINNED_169 -> 191
+            else -> Animations.HUMAN_UNARMEDPUNCH_422
+        }
+
         npc.faceLocation(player.location)
-        npc.animator.animate(Animation(Animations.HUMAN_UNARMEDPUNCH_422))
+        npc.animator.animate(Animation(animation))
         data.message?.let { npc.sendChat(it) }
         sendMessage(player, "You fail to pick the $npcName's pocket.")
         playHurtAudio(player, 20)

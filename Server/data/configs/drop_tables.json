@@ -8773,7 +8773,7 @@
       }
     ],
     "charm": [],
-    "ids": "163,164,2781",
+    "ids": "163,164,168,169,2781",
     "description": "Gnome guard (level: 23)",
     "main": [
       {
