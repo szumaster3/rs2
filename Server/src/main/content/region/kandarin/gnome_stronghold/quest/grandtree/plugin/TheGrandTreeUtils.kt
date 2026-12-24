@@ -25,14 +25,23 @@ object TheGrandTreeUtils {
     const val FEMI_HELP_TRUE = "/save:grandtree:free_gate"
     const val FEMI_TALK = "/save:grandtree:femi_talked"
 
-    val ROOTS_LOCATION =
-        arrayOf(
-            Location(2467, 9896, 0),
-            Location(2468, 9890, 0),
-            Location(2465, 9891, 0),
-            Location(2465, 9891, 0),
-            Location(2473, 9897, 0),
-        )
+    val ROOTS_LOCATION = arrayOf(
+        Location(2467, 9896, 0),
+        Location(2468, 9890, 0),
+        Location(2465, 9891, 0),
+        Location(2473, 9897, 0),
+        Location(2439, 9881, 0),
+        Location(2443, 9878, 0),
+        Location(2444, 9893, 0),
+        Location(2452, 9893, 0),
+        Location(2455, 9874, 0),
+        Location(2456, 9886, 0),
+        Location(2457, 9881, 0),
+        Location(2467, 9872, 0),
+        Location(2481, 9904, 0),
+        Location(2485, 9885, 0),
+        Location(2490, 9889, 0),
+    )
 
     val KARAMJA_GATE = intArrayOf(2438, 2439)
     const val HAZELMERE_SCROLL = Items.HAZELMERES_SCROLL_786

@@ -203,18 +203,30 @@ class TheGrandTreePlugin : InteractionListener {
             return@on true
         }
 
-        on(32319, IntType.SCENERY, "search") { player, node ->
-            if (getQuestStage(player, Quests.THE_GRAND_TREE.questName) != 99 || hasAnItem(player, Items.DACONIA_ROCK_793).container != null) {
+        on(intArrayOf(shared.consts.Scenery.ROOT_32319, shared.consts.Scenery.ROOT_32320), IntType.SCENERY, "search") { player, node ->
+            if (getQuestStage(player, Quests.THE_GRAND_TREE.questName) != 99 ||
+                hasAnItem(player, Items.DACONIA_ROCK_793).container != null
+            ) {
                 return@on true
             }
 
-            if (node.location == TheGrandTreeUtils.ROOTS_LOCATION.getOrNull(
-                    getAttribute(player, TheGrandTreeUtils.DRACONIA_ROCK, 1) - 1
-                )
-            ) {
-                sendItemDialogue(player, Item(Items.DACONIA_ROCK_793), "You've found a Daconia rock!")
-                addItemOrDrop(player, Items.DACONIA_ROCK_793)
+            val rockLocation = TheGrandTreeUtils.ROOTS_LOCATION.getOrNull(
+                getAttribute(player, TheGrandTreeUtils.DRACONIA_ROCK, 1) - 1
+            )
+
+            if (node.location != rockLocation) {
+                sendMessage(player, "You search the root but don't find anything.")
+                return@on true
             }
+
+            sendItemDialogue(player, Item(Items.DACONIA_ROCK_793), "You've found a Daconia rock!")
+
+            if (freeSlots(player) == 0) {
+                sendMessage(player, "You don't have enough space to hold the rock.")
+                return@on true
+            }
+
+            addItem(player, Items.DACONIA_ROCK_793)
             return@on true
         }
 

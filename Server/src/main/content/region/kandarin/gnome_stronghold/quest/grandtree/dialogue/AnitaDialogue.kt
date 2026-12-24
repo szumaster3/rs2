@@ -28,7 +28,7 @@ class AnitaDialogue(player: Player? = null) : Dialogue(player) {
         when (getQuestStage(player!!, Quests.THE_GRAND_TREE.questName)) {
             in 0..59 -> sendDialogue(player!!, "Anita seems too busy to talk.").also { stage = END_DIALOGUE }
             60 -> {
-                if (player!!.hasItem(Item(Items.GLOUGHS_KEY_788)) && stage < 12) {
+                if (player!!.hasItem(Item(Items.GLOUGHS_KEY_788)) && stage in 0..2){
                     when (stage) {
                         0 -> npcl(Chathead.OLD_DEFAULT, "Have you taken that key to Glough yet?").also { stage++ }
                         1 -> playerl(Chathead.NEUTRAL, "No, I'm still carrying it around.").also { stage++ }
