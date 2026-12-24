@@ -123,7 +123,7 @@ class DemonSlayer : Quest(Quests.DEMON_SLAYER) {
         drawReward(player, "3 Quests Points", line++)
         drawReward(player, "Silverlight", line)
         sendItemZoomOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, DemonSlayerUtils.SILVERLIGHT.id, 230)
-        removeAttributes(player, "demon-slayer:traiborn", "demon-slayer:incantation", "demon-slayer:poured", "demon-slayer:received")
+        removeAttributes(player, "demon-slayer:traiborn", "demon-slayer:incantation", "demon-slayer:poured", "demon-slayer:received", "demon-slayer:third-key", "demon-slayer:cutscene", "cutscene")
         updateQuestTab(player)
     }
 

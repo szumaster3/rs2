@@ -174,7 +174,7 @@ class SirPyrsinDialogue(player: Player? = null) : Dialogue(player) {
                                         player.face(npc)
                                     }
 
-                                    2 -> npc.animate(Animation(Animations.QIP_DS_PLAYER_OPENING_MANHOLE_4597))
+                                    2 -> npc.animate(Animation(Animations.CLAN_BATTLEFIELD_MELEE_READY_4607))
                                     9 -> {
                                         npc.animate(Animation(Animations.CLAN_BATTLEFIELD_MELEE_READY_4607))
                                     }
@@ -194,11 +194,11 @@ class SirPyrsinDialogue(player: Player? = null) : Dialogue(player) {
                                             )
                                         ) {
                                             addItemOrDrop(player, DemonSlayerUtils.SILVERLIGHT.id)
-                                            setVarp(player, Vars.VARP_QUEST_DEMON_SLAYER_PROGRESS_222, 5653570, true)
+                                            setVarbit(player, 2567, 1, true)
                                             setAttribute(player, "/save:demon-slayer:received", true)
                                             playAudio(player, Sounds.RECEIVE_SILVERLIGHT_2990)
-                                            npc.animate(Animation(Animations.QIP_DS_MANHOLE_CLOSING_4608))
-                                            player.animate(Animation(Animations.CLAN_BATTLEFIELD_MELEE_ATTACK_4604))
+                                            npc.animate(Animation(Animations.CLAN_BATTLEFIELD_MELEE_READY_4607))
+                                            
                                             quest!!.setStage(player, 30)
                                             exchanged = true
                                         }

@@ -36,16 +36,15 @@ class TraibornDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         val questStage = getQuestStage(player, Quests.DEMON_SLAYER.questName)
         val talkAgain = player.getAttribute("demon-slayer:traiborn", false)
-        val hasBones = player.inventory.containsItem(BONES[0]) || player.inventory.containsItem(BONES[1])
         val hasKey = hasAnItem(player, DemonSlayerUtils.THIRD_KEY.id).container != null
         val receivedKey = player.getAttribute("demon-slayer:third-key", false)
 
         when (stage) {
-            0 -> if (hasBones || talkAgain) {
+            0 -> if (questStage == 20 && talkAgain && !hasKey) {
                 npc("How are you doing finding bones?").also { stage = 12 }
             } else if (receivedKey && hasKey && questStage < 100) {
                 npcl(Chathead.THINKING, "Don't you have somewhere to be, young thingummywut? You still have that key you asked me for.").also { stage = 57 }
-            } else if (!hasKey && receivedKey) {
+            } else if (questStage == 20 && !hasKey && receivedKey) {
                 player("I've lost the key you gave to me.").also { stage = 21 }
             } else {
                 showTopics(
@@ -78,7 +77,7 @@ class TraibornDialogue(player: Player? = null) : Dialogue(player) {
             }
             12 -> {
                 val bonesInInventory = BONES.sumOf { amountInInventory(player, it.id) }
-                if (bonesInInventory == 0) {
+                if (bonesInInventory == 0 && player.getAttribute(TOTAL_BONES, 0) < TOTAL_BONES_NEEDED) {
                     player("I don't have any bones yet.")
                     stage = 18
                 } else {
@@ -118,8 +117,6 @@ class TraibornDialogue(player: Player? = null) : Dialogue(player) {
                     npc("I still need $remaining more.")
                     stage = 56
                 } else {
-                    removeAttribute(player, TOTAL_BONES)
-                    removeAttribute(player, LAST_GIVEN_BONES)
                     npc("Hurrah! That's all $TOTAL_BONES_NEEDED sets of bones.")
                     stage = 16
                 }
@@ -130,13 +127,20 @@ class TraibornDialogue(player: Player? = null) : Dialogue(player) {
                 stage++
             }
             17 -> {
+                if (freeSlots(player) == 0) {
+                    npc("Make some inventory space and talk to me again.")
+                    stage = END_DIALOGUE
+                    return true
+                }
+                if (!player.inventory.add(DemonSlayerUtils.THIRD_KEY)) return true
+                removeAttribute(player, TOTAL_BONES)
+                removeAttribute(player, LAST_GIVEN_BONES)
                 val scenery = Scenery(shared.consts.Scenery.WARDROBE_17434, Location.create(3113, 3161, 1), 11, 1)
                 SceneryBuilder.add(scenery)
                 npc.faceLocation(scenery.location)
                 npc.animate(ANIMATION)
 
                 removeAttribute(player, "demon-slayer:traiborn")
-                player.inventory.add(DemonSlayerUtils.THIRD_KEY)
                 interpreter.sendItemMessage(DemonSlayerUtils.THIRD_KEY.id, "Traiborn hands you a key.")
                 setAttribute(player, "/save:demon-slayer:third-key", true)
                 stage = 19

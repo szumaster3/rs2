@@ -48,12 +48,13 @@ public class WallyCutscenePlugin extends CutscenePlugin {
     public void open() {
         player.lock();
         PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.POSITION, player.getLocation().getX() + 2, player.getLocation().getY() + 3, 305, 1, 35));
-        PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.ROTATION, player.getLocation().getX() + 10, player.getLocation().getY() + 12, 305, 1, 35));
+        PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.ROTATION, base.transform(27, 42, 0).getX(), base.transform(27, 42, 0).getY(), 100, 1, 35));
         player.getDialogueInterpreter().open(NPCs.GYPSY_ARIS_882, Repository.findNPC(NPCs.GYPSY_ARIS_882), this);
     }
 
     @Override
     public void end() {
+        super.end();
         player.unlock();
     }
 

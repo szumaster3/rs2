@@ -26,8 +26,8 @@ class DemonSlayerCutscene : MapArea {
         val hasSilverlight = inInventory(entity, Items.SILVERLIGHT_2402) || inEquipment(entity, Items.SILVERLIGHT_2402)
 
         if (getQuestStage(entity, Quests.DEMON_SLAYER.questName) == 30 && !alreadyInCutscene && hasSilverlight) {
-            ActivityManager.start(entity, "Demon Slayer Cutscene", false)
             setAttribute(entity, "demon-slayer:cutscene", true)
+            ActivityManager.start(entity, "Demon Slayer Cutscene", false)
         }
     }
 }

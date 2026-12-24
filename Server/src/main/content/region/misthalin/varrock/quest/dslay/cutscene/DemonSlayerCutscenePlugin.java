@@ -4,7 +4,6 @@ import content.global.skill.magic.spells.ModernSpells;
 import content.data.Quests;
 
 import content.region.misthalin.varrock.quest.dslay.plugin.DemonSlayerUtils;
-import core.game.activity.ActivityManager;
 import core.game.activity.ActivityPlugin;
 import core.game.activity.CutscenePlugin;
 import core.game.dialogue.Dialogue;
@@ -15,7 +14,6 @@ import core.game.node.entity.npc.AbstractNPC;
 import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
 import core.game.node.entity.player.link.SpellBookManager.SpellBook;
-import core.game.node.entity.player.link.quest.Quest;
 import core.game.node.entity.skill.Skills;
 import core.game.node.scenery.Scenery;
 import core.game.node.scenery.SceneryBuilder;
@@ -30,11 +28,9 @@ import core.net.packet.PacketRepository;
 import core.net.packet.out.Encoders578;
 import core.net.packet.out.PacketContext.CameraContext;
 import core.net.packet.out.PacketContext.MinimapStateContext;
-import shared.consts.Music;
 import shared.consts.NPCs;
 import shared.consts.Sounds;
 import shared.consts.Animations;
-import shared.consts.Vars;
 
 import static core.api.ContentAPIKt.*;
 
@@ -128,7 +124,7 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
             n.animate(WIZARD_ANIM);
         }
         PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.POSITION, player.getLocation().getX(), player.getLocation().getY(), 450, 1, 100));
-        PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.ROTATION, player.getLocation().getX() - 15, player.getLocation().getY() + -55, 450, 1, 100));
+        PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.ROTATION, base.transform(27, 42, 0).getX(), base.transform(27, 42, 0).getY(), 100, 1, 100));
         player.lock();
         player.getDialogueInterpreter().open(DENATH, npcs.get(2), this);
     }
@@ -136,23 +132,9 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
     @Override
     public void end() {
         super.end();
+        removeAttribute(player, "demon-slayer:cutscene");
+        removeAttribute(player, "cutscene");
         player.unlock();
-    }
-
-    @Override
-    public boolean enter(final Entity entity) {
-        if (!(entity instanceof Player)) {
-            return true;
-        }
-        final Player player = ((Player) entity);
-        final Quest quest = player.getQuestRepository().getQuest(Quests.DEMON_SLAYER.getQuestName());
-        boolean in = player.getAttribute("demon-slayer:cutscene", false);
-        if (quest.getStage(player) == 30 && !in && (player.getEquipment().containsItem(DemonSlayerUtils.SILVERLIGHT) || player.getInventory().containsItem(DemonSlayerUtils.SILVERLIGHT))) {
-            ActivityManager.start(player, "Demon Slayer Cutscene", false);
-            setAttribute(player, "demon-slayer:cutscene", true);
-            return super.enter(entity);
-        }
-        return super.enter(entity);
     }
 
     @Override
@@ -162,7 +144,7 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
             return;
         }
         Player player = ((Player) entity);
-        if (base != null && player.getAttribute("demon-slayer:cutscene", false) && player.getLocation().getDistance(base.transform(27, 42, 0)) > 8) {
+        if (base != null && player.getAttribute("cutscene", null) == this && player.getLocation().getDistance(base.transform(27, 42, 0)) > 8) {
             stop(true);
         }
         super.locationUpdate(entity, last);
@@ -350,6 +332,9 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
         @Override
         public boolean open(Object... args) {
             cutscene = player.getAttribute("cutscene", null);
+            if (cutscene == null || cutscene.delrith == null || cutscene.delrith.getId() != WEAKENED_DELRITH) return false;
+            counter = 0;
+            incantation.setLength(0);
             player("Now what was that incantation again?");
             stage = 0;
             return true;
@@ -365,9 +350,10 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
                 case 1:
                     switch (buttonId) {
                         default:
+                            if (buttonId < 1 || buttonId > WORDS.length) return true;
                             String text = WORDS[buttonId - 1] + (counter != 4 ? "..." : "!");
                             if (text.contains("!")) {
-                                incantation.append(text.replace("!", ""));
+                                incantation.append(text.replace("!", "..."));
                             } else {
                                 incantation.append(text + " ");
                             }
@@ -397,18 +383,18 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
                     end();
                     break;
                 case 4:
+                    stage = 5;
                     interpreter.sendPlainMessage(true, "Delrith is sucked into the vortex...");
                     cutscene.delrith.animate(new Animation(Animations.QIP_DS_DELRITH_BANISHED_4624));
                     player.lock();
                     GameWorld.getPulser().submit(new Pulse(10) {
                         @Override
                         public boolean pulse() {
-                            cutscene.delrith.clear();
                             interpreter.sendDialogue("...back into the dark dimension from which he came.");
                             player.unlock();
-                            cutscene.end();
                             cutscene.delrith.clear();
-                            setVarp(player, Vars.VARP_QUEST_DEMON_SLAYER_PROGRESS_222, 5653570, true);
+                            cutscene.stop(true);
+                            
                             player.getQuestRepository().getQuest(Quests.DEMON_SLAYER.getQuestName()).finish(player);
                             end();
                             return true;
@@ -479,12 +465,13 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
                     stage = 1;
                     break;
                 case 1:
+                    stage = -1;
                     player.getProperties().setTeleportLocation(cutscene.getBase().transform(28, 35, 0));
                     cutscene.stoneTable = new Scenery(17437, cutscene.getBase().transform(27, 41, 0));
                     playAudio(player, Sounds.DS_REPLACE_TABLE_2986);
                     SceneryBuilder.add(cutscene.stoneTable);
-                    PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.POSITION, player.getLocation().getX() - 1, player.getLocation().getY() + 2, 380, 1, 98));
-                    PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.ROTATION, player.getLocation().getX() + 19, player.getLocation().getY() - 55, 380, 1, 98));
+                    PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.POSITION, cutscene.getBase().transform(27, 37, 0).getX(), cutscene.getBase().transform(27, 37, 0).getY(), 380, 1, 98));
+                    PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.ROTATION, cutscene.getBase().transform(27, 42, 0).getX(), cutscene.getBase().transform(27, 42, 0).getY(), 100, 1, 98));
                     interpreter.sendPlainMessage(true, "The wizards cast an evil spell...");
                     GameWorld.getPulser().submit(new Pulse(1, player) {
                         int counter = 0;
@@ -501,10 +488,12 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
                                     player.getProperties().setTeleportLocation(cutscene.getBase().transform(26, 48, 0));
                                     player.setLocation(cutscene.getBase().transform(26, 48, 0));
                                     PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.POSITION, player.getLocation().getX() - 1, player.getLocation().getY() - 3, 390, 1, 100));
-                                    PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.ROTATION, player.getLocation().getX() + 30, player.getLocation().getY() - 55, 390, 1, 100));
-                                    setVarp(player, Vars.VARP_QUEST_DEMON_SLAYER_PROGRESS_222, 14194946, true);
+                                    PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.ROTATION, cutscene.getBase().transform(27, 40, 0).getX(), cutscene.getBase().transform(27, 40, 0).getY(), 100, 1, 100));
+                                    
                                     playAudio(player, Sounds.DS_TABLE_EXPLOSION_2988, 1);
-                                    SceneryBuilder.replace(cutscene.stoneTable, cutscene.stoneTable.transform(17438));
+                                    Scenery replacement = cutscene.stoneTable.transform(17438);
+                                    SceneryBuilder.replace(cutscene.stoneTable, replacement);
+                                    cutscene.stoneTable = replacement;
                                     npc("Ha ha ha! At last you are free, my demonic brother!", "Rest now, and then have your revenge on this pitiful", "city!");
                                     stage = 2;
                                     return true;

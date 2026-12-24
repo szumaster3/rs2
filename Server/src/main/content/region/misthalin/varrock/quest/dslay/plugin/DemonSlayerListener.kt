@@ -62,9 +62,9 @@ class DemonSlayerListener : InteractionListener {
 
         on(Objects.RUSTY_KEY_17429, IntType.SCENERY, "take") { player, _ ->
             val questStage = getQuestStage(player, Quests.DEMON_SLAYER.questName)
-            if (questStage == 20) {
+            if (questStage == 20 && getVarbit(player, Vars.VARBIT_QUEST_DEMON_SLAYER_DRAIN_2568) == 1 && !player.hasItem(DemonSlayerUtils.FIRST_KEY)) {
                 if (player.inventory.add(DemonSlayerUtils.FIRST_KEY)) {
-                    setVarbit(player, Vars.VARBIT_QUEST_DEMON_SLAYER_DRAIN_2568, 0, true)
+                    setVarbit(player, Vars.VARBIT_QUEST_DEMON_SLAYER_DRAIN_2568, 2, true)
                     sendItemDialogue(
                         player,
                         DemonSlayerUtils.FIRST_KEY.id,
@@ -113,7 +113,7 @@ class DemonSlayerListener : InteractionListener {
                 player.animate(ANIMATION)
                 sendMessage(player, "You pour the liquid down the drain.")
 
-                if (quest < 20) return@onUseWith true
+                if (quest != 20) return@onUseWith true
                 if (getVarbit(player, Vars.VARBIT_QUEST_DEMON_SLAYER_DRAIN_2568) == 1) return@onUseWith true
                 if (!player.hasItem(DemonSlayerUtils.FIRST_KEY)) {
                     playAudio(player, Sounds.KEY_DROPPING_DOWN_DRAIN_2983)

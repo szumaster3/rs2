@@ -4,10 +4,8 @@ import content.data.Quests
 
 import content.region.misthalin.varrock.quest.dslay.plugin.DemonSlayerUtils
 import core.api.sendMessage
-import core.api.sendNPCDialogue
 import core.game.activity.ActivityManager
 import core.game.activity.CutscenePlugin
-import core.game.component.Component
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
@@ -45,11 +43,7 @@ class GypsyArisDialogue(player: Player? = null) : Dialogue(player) {
                     return true
                 }
                 npc("Greetings. How goes the quest?").also {
-                    stage = if (quest!!.getStage(player) != 30) {
-                        1
-                    } else {
-                        0
-                    }
+                    stage = if (quest!!.getStage(player) == 10) 1 else 0
                 }
             }
 
@@ -168,7 +162,7 @@ class GypsyArisDialogue(player: Player? = null) : Dialogue(player) {
                 15 -> npc("Aargh!").also { stage++ }
                 16 -> player("Are you all right?").also { stage++ }
                 17 -> npc("It's Delrith! Delrith is coming!").also { stage++ }
-                18 -> player("Who's Delrith?").also { stage++ }
+                18 -> player("Who's Delrith?").also { stage = 50 }
                 50 -> npc("Delrith...").also { stage++ }
                 51 -> npc("Delrith is a powerful demon.").also { stage++ }
                 52 -> npc("Oh! I really hope he didn't see me looking at him", "through my crystal ball!").also { stage++ }
@@ -207,8 +201,8 @@ class GypsyArisDialogue(player: Player? = null) : Dialogue(player) {
                     3 -> player("So how did Wally kill Delrith?").also { stage = 180 }
                 }
                 180 -> {
-                    ActivityManager.start(player, "Wally cutscene", false)
                     end()
+                    ActivityManager.start(player, "Wally cutscene", false)
                 }
 
                 20 -> npc("You have been on this world a relatively short time. At", "least compared to me.").also { stage++ }
@@ -224,6 +218,8 @@ class GypsyArisDialogue(player: Player? = null) : Dialogue(player) {
                 }
                 200 -> {
                     val wally = NPC.create(NPCs.WALLY_4664, cutscene!!.base.transform(31, 40, 0))
+                    this.wally = wally
+                    wally.setWalks(false)
                     wally.direction = Direction.WEST
                     cutscene!!.npcs.add(wally)
                     wally.init()
@@ -244,9 +240,9 @@ class GypsyArisDialogue(player: Player? = null) : Dialogue(player) {
                         CameraContext(
                             player,
                             CameraContext.CameraType.ROTATION,
-                            player.location.x + 190,
-                            player.location.y + 14,
-                            260,
+                            wally.location.x,
+                            wally.location.y,
+                            100,
                             1,
                             10,
                         ),
@@ -263,74 +259,41 @@ class GypsyArisDialogue(player: Player? = null) : Dialogue(player) {
                     stage = 201
                 }
 
-                201 -> sendNPCDialogue(player, wally!!.id, "Now, what was that incantation again?").also { stage++ }
-                202 -> sendNPCDialogue(player, wally!!.id, DemonSlayerUtils.generateIncantation(player) + "!")
+                201 -> interpreter.sendDialogues(wally!!, Chathead.FURIOUS, "Now, what was that incantation again?").also { stage++ }
+                202 -> interpreter.sendDialogues(wally!!, Chathead.FURIOUS, DemonSlayerUtils.getIncantation(player) + "!").also { stage++ }
                 203 -> {
+                    val scene = cutscene ?: return false
+                    val hero = wally ?: return false
+                    stage = 206 // Ignore further continue packets during the transition.
                     close()
-                    player.interfaceManager.openOverlay(Component(115))
-                    Pulser.submit(
-                        object : Pulse(1) {
-                            var counter = 0
-
-                            override fun pulse(): Boolean {
-                                when (counter++) {
-                                    1 -> player.properties.teleportLocation = cutscene!!.base.transform(25, 36, 0)
-                                    3 -> {
-                                        wally!!.direction = Direction.SOUTH_WEST
-                                        wally!!.properties.teleportLocation = cutscene!!.base.transform(28, 40, 0)
-                                        PacketRepository.send(
-                                            Encoders578.CAMERA_VIEW_PACKET,
-                                            CameraContext(
-                                                player,
-                                                CameraContext.CameraType.POSITION,
-                                                player.location.x,
-                                                player.location.y,
-                                                440,
-                                                1,
-                                                100,
-                                            ),
-                                        )
-                                        PacketRepository.send(
-                                            Encoders578.CAMERA_VIEW_PACKET,
-                                            CameraContext(
-                                                player,
-                                                CameraContext.CameraType.ROTATION,
-                                                player.location.x + 1,
-                                                player.location.y + 1,
-                                                440,
-                                                1,
-                                                100,
-                                            ),
-                                        )
-                                        player.interfaceManager.closeOverlay()
-                                        player.interfaceManager.close()
-                                        wally!!.animate(Animation(Animations.CLAN_BATTLEFIELD_MELEE_ATTACK_4604))
-                                        sendNPCDialogue(player, wally!!.id, "I am the greatest demon slayer EVER!")
-                                        stage = 204
-                                    }
-
-                                    4 -> {
-                                        player.interfaceManager.closeOverlay()
-                                        player.interfaceManager.close()
-                                        wally!!.animate(Animation(Animations.CLAN_BATTLEFIELD_MELEE_ATTACK_4604))
-                                        sendNPCDialogue(player, wally!!.id, "I am the greatest demon slayer EVER!")
-                                        stage = 204
-                                    }
-
-                                    5 -> {
-                                        wally!!.animate(Animation(Animations.CLAN_BATTLEFIELD_MELEE_ATTACK_4604))
-                                        return true
-                                    }
+                    Pulser.submit(object : Pulse(1, player) {
+                        var counter = 0
+                        override fun pulse(): Boolean {
+                            when (counter++) {
+                                1 -> player.properties.teleportLocation = scene.base.transform(25, 36, 0)
+                                3 -> {
+                                    hero.direction = Direction.SOUTH_WEST
+                                    hero.properties.teleportLocation = scene.base.transform(28, 40, 0)
+                                    val camera = scene.base.transform(25, 36, 0)
+                                    val target = scene.base.transform(28, 40, 0)
+                                    PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, CameraContext(player, CameraContext.CameraType.POSITION, camera.x, camera.y, 440, 1, 100))
+                                    PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, CameraContext(player, CameraContext.CameraType.ROTATION, target.x, target.y, 100, 1, 100))
+                                    hero.animate(Animation(Animations.QIP_DS_WALLY_CUTSCENE_4603))
+                                    player.dialogueInterpreter.setDialogue(this@GypsyArisDialogue)
+                                    stage = 204
+                                    interpreter.sendDialogues(hero, Chathead.FURIOUS, "I am the greatest demon slayer EVER!")
+                                    return true
                                 }
-                                return false
                             }
-                        },
-                    )
+                            return false
+                        }
+                    })
                 }
                 204 -> npc("By reciting the correct magical incantation, and", "thrusting Silverlight into Delrith while he was newly", "summoned, Wally was able to imprison Delrith in the", "stone block in the centre of the circle.").also { stage++ }
                 205 -> {
-                    cutscene!!.stop(true)
+                    val scene = cutscene ?: return false
                     close()
+                    scene.stop(true)
                 }
             }
         }
