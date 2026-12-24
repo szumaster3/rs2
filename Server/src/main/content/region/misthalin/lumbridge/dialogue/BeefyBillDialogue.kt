@@ -1,10 +1,12 @@
 package content.region.misthalin.lumbridge.dialogue
 
+import content.region.misthalin.lumbridge.diary.LumbridgeAchievementDiary
 import core.api.*
 import core.game.dialogue.Chathead
 import core.game.dialogue.DialogueFile
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.item.Item
 import core.tools.END_DIALOGUE
 import shared.consts.Items
@@ -111,6 +113,14 @@ class BeefyBillBankDialogue(private val itemId: Int) : DialogueFile() {
                     addItemOrDrop(p, itemId, total)
                     end(); return
                 }
+
+                finishDiaryTask(
+                    p,
+                    DiaryType.LUMBRIDGE,
+                    2,
+                    LumbridgeAchievementDiary.Companion.MediumTasks.BEEFY_BILL_BANK_ITEMS
+                )
+
                 npcl(Chathead.FRIENDLY, if (offer.fee == 0) "Um...okay, I suppose I'll do it for free." else "Pleasure doing business with ya, mate!")
                 stage = END_DIALOGUE
             }
