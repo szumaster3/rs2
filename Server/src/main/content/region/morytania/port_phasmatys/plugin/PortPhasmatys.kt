@@ -26,13 +26,12 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Sounds
-import java.util.*
 
 /**
  * @author Vexia (original PhasmatysZone)
  */
 @Initializable
-class PhasmatysPlugin : MapZone("Port phasmatys", true), Plugin<Any?> {
+class PortPhasmatys : MapZone("Port phasmatys", true), Plugin<Any?> {
 
     @Throws(Throwable::class)
     override fun newInstance(arg: Any?): Plugin<Any?> {

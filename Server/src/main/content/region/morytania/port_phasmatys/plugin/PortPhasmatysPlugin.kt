@@ -19,9 +19,9 @@ import core.tools.END_DIALOGUE
 import shared.consts.*
 
 /**
- * @author Vexia (original EctoplasmFillPlugin)
+ * @author Vexia
  */
-class PhasmatysListener : InteractionListener {
+class PortPhasmatysPlugin : InteractionListener {
 
     override fun defineListeners() {
 
