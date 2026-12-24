@@ -1,6 +1,7 @@
 package content.global.travel.glider
 
 import content.data.Quests
+import content.global.travel.glider.GnomeGliderPlugin.Companion.canUseGlider
 
 import core.api.*
 import core.api.utils.PlayerCamera
@@ -71,7 +72,17 @@ class GnomeGliderPlugin : InteractionListener, InterfaceListener {
             NPCs.CAPTAIN_ERRDO_3811,
             NPCs.CAPTAIN_KLEMFOODLE_3812
         )
+
+        fun canUseGlider(player: Player, npcId: Int): Boolean =
+            when (npcId) {
+                NPCs.CAPTAIN_ERRDO_3811 ->
+                    getQuestStage(player, Quests.THE_GRAND_TREE.questName) >= 55
+
+                else ->
+                    isQuestComplete(player, Quests.THE_GRAND_TREE.questName)
+            }
     }
+
 
     override fun defineListeners() {
 
@@ -79,11 +90,11 @@ class GnomeGliderPlugin : InteractionListener, InterfaceListener {
          * Handles glider configs.
          */
 
-        on(CAPTAIN_NPC_ID, IntType.NPC, "glider") { player, _ ->
-            if (!isQuestComplete(player, Quests.THE_GRAND_TREE.questName)) {
-                sendMessage(player, "You must complete The Grand Tree Quest to access the gnome glider.")
-            } else {
+        on(CAPTAIN_NPC_ID, IntType.NPC, "glider") { player, npc ->
+            if (canUseGlider(player, npc.id)) {
                 openInterface(player, Components.GLIDERMAP_138)
+            } else {
+                sendMessage(player, "You must complete The Grand Tree Quest to access the gnome glider.")
             }
             return@on true
         }
@@ -209,22 +220,24 @@ class GliderPulse(
 
 class GnomeCaptainDialogue : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
-        when(stage) {
+        val player = player ?: return
+
+        when (stage) {
             0 -> npcl(Chathead.OLD_DEFAULT, "What do you want human?").also { stage++ }
             1 -> playerl(Chathead.HALF_GUILTY, "May you fly me somewhere on your glider?").also { stage++ }
-            2 -> if (!isQuestComplete(player!!, Quests.THE_GRAND_TREE.questName)) {
-                end()
-                npcl(Chathead.OLD_ANGRY3, "I only fly friends of the gnomes!")
-                sendMessage(player!!, "You must complete The Grand Tree Quest to access the gnome glider.")
-                stage = END_DIALOGUE
-            } else {
-                npc(Chathead.OLD_DEFAULT, "If you wish.")
-                stage++
+            2 -> {
+                if (canUseGlider(player, npc!!.id)) {
+                    npcl(Chathead.OLD_DEFAULT, "If you wish.")
+                    stage++
+                } else {
+                    npcl(Chathead.OLD_ANGRY3, "I only fly friends of the gnomes!")
+                    sendMessage(player, "You must complete The Grand Tree Quest to access the gnome glider.")
+                    stage = END_DIALOGUE
+                }
             }
             3 -> {
                 end()
-                openInterface(player!!, Components.GLIDERMAP_138)
-                stage = END_DIALOGUE
+                openInterface(player, Components.GLIDERMAP_138)
             }
         }
     }
