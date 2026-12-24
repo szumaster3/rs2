@@ -46,7 +46,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             2 -> {
                 npc!!.attack(player)
-                endFile()
+                end()
             }
 
             // Main options
@@ -135,7 +135,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             111 -> {
                 npc!!.attack(player)
-                endFile()
+                end()
             }
 
             // Rare artefacts
@@ -146,7 +146,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             121 -> {
                 npc!!.attack(player)
-                endFile()
+                end()
             }
 
             // Out of my way fool
@@ -188,12 +188,12 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
                     Chathead.FRIENDLY,
                     "Only members of our order are allowed to handle the staff."
                 )
-                endFile()
+                end()
             }
 
             204 -> {
                 npc!!.attack(player)
-                endFile()
+                end()
             }
 
             205 -> {
@@ -201,7 +201,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
                     Chathead.FRIENDLY,
                     "That is a wise decision. Stay a while and let your soul be cleansed!"
                 )
-                endFile()
+                end()
             }
 
             // Guardians of Armadyl
@@ -280,7 +280,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             313 -> {
                 npcl(Chathead.FRIENDLY, "Go in peace.")
-                endFile()
+                end()
             }
 
             314 -> {
@@ -288,7 +288,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
                     Chathead.FRIENDLY,
                     "Saradominists. Bleh. They only acknowledge those three. There are at least twenty gods!"
                 )
-                endFile()
+                end()
             }
 
             // Who are the Mahjarrat?
@@ -343,7 +343,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             325 -> {
                 npcl(Chathead.FRIENDLY, "Do not fear! We are devoted to our charge!")
-                endFile()
+                end()
             }
 
             // Wow! You must be really old!
@@ -352,7 +352,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
                     Chathead.ANGRY,
                     "No! I am not old! My family has guarded the staff for many generations."
                 )
-                endFile()
+                end()
             }
 
             // Shared confrontation options
@@ -395,7 +395,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             511 -> {
                 npc!!.attack(player)
-                endFile()
+                end()
             }
 
             // I just thought of something
@@ -406,7 +406,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             521 -> {
                 npc!!.attack(player)
-                endFile()
+                end()
             }
 
             // Yearly bath
@@ -497,14 +497,14 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
                     setAttribute(player!!, GameAttributes.QUEST_IKOV_SELECTED_END, 1)
                     setQuestStage(player!!, Quests.TEMPLE_OF_IKOV.questName, 6)
                 } else if (questStage != 6 || getAttribute(player!!, GameAttributes.QUEST_IKOV_SELECTED_END, 0) != 1) {
-                    endFile()
+                    end()
                     return
                 }
 
                 if (!hasAnItem(player!!, Items.ARMADYL_PENDANT_87).exists()) {
                     addItemOrDrop(player!!, Items.ARMADYL_PENDANT_87)
                 }
-                endFile()
+                end()
             }
 
             // Refuse to help
@@ -515,13 +515,13 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             551 -> {
                 npc!!.attack(player)
-                endFile()
+                end()
             }
 
             // Need time to think
             560 -> {
                 npcl(Chathead.FRIENDLY, "Linger a while and be at peace.")
-                endFile()
+                end()
             }
         }
     }

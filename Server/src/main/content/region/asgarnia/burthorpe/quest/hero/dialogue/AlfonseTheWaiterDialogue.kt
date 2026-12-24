@@ -81,11 +81,11 @@ class AlfonseTheWaiterDialogueFile : DialogueFile() {
             2 -> {
                 when (buttonID) {
                     1 -> {
-                        endFile()
+                        end()
                         openNpcShop(player!!, npc!!.id)
                     }
 
-                    2 -> endFile()
+                    2 -> end()
 
                     3 -> {
                         if (getQuestStage(player!!, Quests.HEROES_QUEST.questName) >= 2 && HeroesQuest.isPhoenix(player!!)) {
@@ -109,7 +109,7 @@ class AlfonseTheWaiterDialogueFile : DialogueFile() {
                 stage = 5
             }
 
-            4 -> endFile()
+            4 -> end()
 
             5 -> {
                 dialogue("Alfonse winks at you.")
@@ -120,7 +120,7 @@ class AlfonseTheWaiterDialogueFile : DialogueFile() {
                 if (getQuestStage(player!!, Quests.HEROES_QUEST.questName) == 2) {
                     setQuestStage(player!!, Quests.HEROES_QUEST.questName, 3)
                 }
-                endFile()
+                end()
             }
         }
     }

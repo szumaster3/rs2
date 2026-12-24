@@ -48,7 +48,7 @@ class SirReenItchoodDialogue(private val dialogueNum: Int = 0) : DialogueFile() 
                         stage = 90
                     }
 
-                    else -> endFile()
+                    else -> end()
                 }
             }
 

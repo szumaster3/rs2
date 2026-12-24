@@ -71,7 +71,7 @@ class SirSpishyusDialogue(private val dialogueNum: Int = 0) : DialogueFile() {
                 stage = 100
             }
 
-            100 -> endFile()
+            100 -> end()
 
             200 -> {
                 end()

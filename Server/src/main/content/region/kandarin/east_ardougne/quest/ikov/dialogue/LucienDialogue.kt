@@ -36,7 +36,7 @@ class LucienDialogueFile : DialogueFile() {
                     in 1..7 -> 200
                     0 -> 1
                     else -> {
-                        endFile()
+                        end()
                         return
                     }
                 }
@@ -45,7 +45,7 @@ class LucienDialogueFile : DialogueFile() {
             // Quest completed
             100 -> {
                 sendMessage(player!!, "You have completed the Temple of Ikov quest.")
-                endFile()
+                end()
             }
 
             // Quest stages 1-7
@@ -78,7 +78,7 @@ class LucienDialogueFile : DialogueFile() {
 
             205 -> {
                 playerl("I'm up for it!")
-                endFile()
+                end()
             }
 
             211 -> {
@@ -88,7 +88,7 @@ class LucienDialogueFile : DialogueFile() {
 
             212 -> {
                 if (hasAnItem(player!!, Items.PENDANT_OF_LUCIEN_86).exists()) {
-                    endFile()
+                    end()
                     return
                 }
                 addItemOrDrop(player!!, Items.PENDANT_OF_LUCIEN_86)
@@ -100,7 +100,7 @@ class LucienDialogueFile : DialogueFile() {
                     Items.PENDANT_OF_LUCIEN_86,
                     "Lucien has given you another pendant!"
                 )
-                endFile()
+                end()
             }
 
             // Initial quest dialogue
@@ -140,7 +140,7 @@ class LucienDialogueFile : DialogueFile() {
 
             5 -> {
                 npcl("Well, if you see any be sure to point them in my direction.")
-                endFile()
+                end()
             }
 
             6 -> {
@@ -218,7 +218,7 @@ class LucienDialogueFile : DialogueFile() {
 
             23 -> {
                 if (getQuestStage(player!!, Quests.TEMPLE_OF_IKOV.questName) != 0) {
-                    endFile()
+                    end()
                     return
                 }
                 if (!hasAnItem(player!!, Items.PENDANT_OF_LUCIEN_86).exists()) {
@@ -247,13 +247,13 @@ class LucienDialogueFile : DialogueFile() {
             }
 
             27 -> {
-                endFile()
+                end()
             }
 
             // Too dangerous
             30 -> {
                 npcl("Wimp! Call yourself a hero?! My daughter is more a hero than you!")
-                endFile()
+                end()
             }
 
             // What's the reward?

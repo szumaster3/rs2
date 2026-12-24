@@ -528,7 +528,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
                     }
                 }
 
-                61 -> endFile()
+                61 -> end()
 
                 62 -> {
                     if (!player!!.inventory.isEmpty || !player!!.equipment.isEmpty ||
@@ -543,11 +543,11 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
                     }
                     RDUtils.shuffleTask(player!!)
                     EnterTestingRoomCutscene(player!!).start()
-                    endFile()
+                    end()
                 }
 
                 // "No, I've changed my mind." branch.
-                70 -> endFile()
+                70 -> end()
 
                 // Returning player, quest stage 2.
                 50 -> {
@@ -604,7 +604,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
                     stage = 83
                 }
 
-                83 -> endFile()
+                83 -> end()
 
                 84 -> {
                     if (!player!!.inventory.isEmpty || !player!!.equipment.isEmpty ||
@@ -616,13 +616,13 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
                     }
                     RDUtils.shuffleTask(player!!)
                     EnterTestingRoomCutscene(player!!).start()
-                    endFile()
+                    end()
                 }
 
                 // Quest completion.
                 90 -> {
                     finishQuest(player!!, Quests.RECRUITMENT_DRIVE.questName)
-                    endFile()
+                    end()
                 }
             }
         }
@@ -655,7 +655,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
                     stage = 2
                 }
 
-                2 -> endFile()
+                2 -> end()
             }
         }
     }

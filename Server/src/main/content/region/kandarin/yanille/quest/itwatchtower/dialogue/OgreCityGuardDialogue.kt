@@ -94,7 +94,7 @@ class BattlementDialogue : DialogueFile() {
             }
             10 -> npc(Chathead.OLD_DEFAULT, "Well, well, look at this. My favourite: rock cake! Okay,", "we will let it through.").also { stage++ }
             11 -> {
-                endFile()
+                end()
                 val destination = player!!.location.transform(2,0,0)
                 forceMove(player!!, player!!.location, destination, 0, 90, null, Animations.TOURTRAP_QIP_ESCAPE_THROUGH_BARS_5038)
                 sendMessage(player!!, "You climb over the low wall.")

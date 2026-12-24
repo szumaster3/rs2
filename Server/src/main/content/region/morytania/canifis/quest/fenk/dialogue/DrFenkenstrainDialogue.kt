@@ -95,7 +95,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
 
                     2 -> {
                         npcl("I've posted a note on the signpost in Canifis about it. Go take a look at it first.")
-                        endFile()
+                        end()
                     }
                 }
             }
@@ -122,7 +122,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
 
                             2 -> {
                                 playerl("No.")
-                                endFile()
+                                end()
                             }
                         }
                     }
@@ -230,7 +230,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
 
                         if (!correctAnswers) {
                             npcl("Looks like you're not the @g[man,woman] for the job.")
-                            endFile()
+                            end()
                         } else {
                             npcl("Looks like you're just the @g[man,woman] for the job! Welcome aboard!")
                             stage = 23
@@ -298,7 +298,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
                         if (getQuestStage(p, Quests.CREATURE_OF_FENKENSTRAIN.questName) == 1) {
                             setQuestStage(p, Quests.CREATURE_OF_FENKENSTRAIN.questName, 2)
                         }
-                        endFile()
+                        end()
                     }
                 }
             }
@@ -362,7 +362,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
 
                             5 -> {
                                 playerl("I must get back to work, sir.")
-                                endFile()
+                                end()
                             }
                         }
                     }
@@ -426,7 +426,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
 
                     206 -> {
                         if (!allPartsSubmitted(p)) {
-                            endFile()
+                            end()
                         } else {
                             npcl("Superb! Those are all the parts I need. Now to sew them together...")
                             stage = 207
@@ -447,7 +447,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
                         if (getQuestStage(p, Quests.CREATURE_OF_FENKENSTRAIN.questName) == 2 && allPartsSubmitted(p)) {
                             setQuestStage(p, Quests.CREATURE_OF_FENKENSTRAIN.questName, 3)
                         }
-                        endFile()
+                        end()
                     }
 
                     // Where to find body parts
@@ -469,7 +469,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
                         npcl(
                             "There is also a mausoleum on an island west of this castle. I expect the bodies that are buried there to be extremely well preserved, as they were wealthy in life."
                         )
-                        endFile()
+                        end()
                     }
 
                     // Remind me what you want
@@ -482,7 +482,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
 
                     221 -> {
                         playerl("Right...okay...if you insist.")
-                        endFile()
+                        end()
                     }
 
                     // Why are you making this creature?
@@ -510,13 +510,13 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
 
                     234 -> {
                         npcl("Enough questions, now. Get back to your work.")
-                        endFile()
+                        end()
                     }
 
                     // Will this creature put me out of a job?
                     240 -> {
                         npcl("No, my friend. I have a very special purpose in mind for this creature.")
-                        endFile()
+                        end()
                     }
                 }
             }
@@ -572,7 +572,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
                         )
 
                         if (!hasNeedle || !hasThread) {
-                            endFile()
+                            end()
                         } else {
                             setVarp(
                                 p,
@@ -646,7 +646,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
                         ) {
                             setQuestStage(p, Quests.CREATURE_OF_FENKENSTRAIN.questName, 4)
                         }
-                        endFile()
+                        end()
                     }
                 }
             }
@@ -668,7 +668,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
 
                     401 -> {
                         npcl("Remember this, @name, my experiment will only work with a conductor made from silver.")
-                        endFile()
+                        end()
                     }
                 }
             }
@@ -736,7 +736,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
                             setQuestStage(p, Quests.CREATURE_OF_FENKENSTRAIN.questName, 6)
                         }
                         addItemOrDrop(p, Items.TOWER_KEY_4185)
-                        endFile()
+                        end()
                     }
                 }
             }
@@ -759,7 +759,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
 
                     601 -> {
                         npcl("Please, hurry - save me!!!!")
-                        endFile()
+                        end()
                     }
                 }
             }
@@ -796,7 +796,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
                         npcl(
                             "No! I refuse to release you! You must help me build another creature to destroy this dreadful mistake!!"
                         )
-                        endFile()
+                        end()
                     }
                 }
             }
@@ -818,7 +818,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
 
                     801 -> {
                         npcl("theyrecomingtogetme theyrecomingtogetme...")
-                        endFile()
+                        end()
                     }
                 }
             }

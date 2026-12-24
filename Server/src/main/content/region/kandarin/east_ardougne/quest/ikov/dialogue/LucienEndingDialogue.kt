@@ -41,7 +41,7 @@ class LucienEndingDialogueFile : DialogueFile() {
             // Quest completed
             100 -> {
                 sendMessage(player!!, "You have completed the Temple of Ikov quest.")
-                endFile()
+                end()
             }
 
             // Ask for the Staff of Armadyl
@@ -68,14 +68,14 @@ class LucienEndingDialogueFile : DialogueFile() {
                 when (buttonID) {
                     1 -> {
                         if (!inInventory(player!!, Items.STAFF_OF_ARMADYL_84)) {
-                            endFile()
+                            end()
                             return
                         }
                         stage = 12
                     }
 
                     2 -> {
-                        endFile()
+                        end()
                     }
                 }
             }
@@ -121,13 +121,13 @@ class LucienEndingDialogueFile : DialogueFile() {
             // Player does not have the staff
             20 -> {
                 playerl(Chathead.FRIENDLY, "No, not yet.")
-                endFile()
+                end()
             }
 
             // Other quest stages
             200 -> {
                 npcl("Not here. Meet me at the Flying Horse Inn in East Ardougne.")
-                endFile()
+                end()
             }
         }
     }

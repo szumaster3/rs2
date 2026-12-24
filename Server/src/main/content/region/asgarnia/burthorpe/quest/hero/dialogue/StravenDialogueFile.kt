@@ -81,7 +81,7 @@ class StravenDialogueFile : DialogueFile() {
                 if (getQuestStage(player!!, Quests.HEROES_QUEST.questName) == 1) {
                     setQuestStage(player!!, Quests.HEROES_QUEST.questName, 2)
                 }
-                endFile()
+                end()
             }
 
             // Quest stages 2, 3 and 4.
@@ -148,7 +148,7 @@ class StravenDialogueFile : DialogueFile() {
                         setQuestStage(player!!, Quests.HEROES_QUEST.questName, 6)
                     }
                 }
-                endFile()
+                end()
             }
 
             // Quest stage 6.
@@ -159,10 +159,10 @@ class StravenDialogueFile : DialogueFile() {
 
             31 -> {
                 addItemOrDrop(player!!, Items.THIEVES_ARMBAND_1579)
-                endFile()
+                end()
             }
 
-            100 -> endFile()
+            100 -> end()
         }
     }
 }

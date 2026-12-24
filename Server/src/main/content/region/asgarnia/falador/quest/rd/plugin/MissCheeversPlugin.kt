@@ -375,7 +375,7 @@ private class VialShelfDialogueFile(
                         stage = 100
                     }
 
-                    else -> endFile()
+                    else -> end()
                 }
             }
 
@@ -444,7 +444,7 @@ private class VialShelfDialogueFile(
                 end()
             }
 
-            100 -> endFile()
+            100 -> end()
         }
     }
 }

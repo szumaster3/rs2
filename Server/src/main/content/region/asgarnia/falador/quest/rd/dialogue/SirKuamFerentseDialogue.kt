@@ -40,7 +40,7 @@ class SirKuamFerentseDialogue(
                 SirLeyeNPC.init(player!!)
             }
 
-            10 -> endFile()
+            10 -> end()
         }
     }
 }

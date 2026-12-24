@@ -56,7 +56,7 @@ class WineldaDialogueFile : DialogueFile() {
 
             3 -> {
                 teleport(player!!, Location(2664, 9876, 0))
-                endFile()
+                end()
             }
 
             // Winelda is waiting for the limpwurt roots.
@@ -81,7 +81,7 @@ class WineldaDialogueFile : DialogueFile() {
             13 -> {
                 if (getQuestStage(player!!, Quests.TEMPLE_OF_IKOV.questName) != 4 ||
                     !removeItem(player!!, Item(Items.LIMPWURT_ROOT_225, 20))) {
-                    endFile()
+                    end()
                     return
                 }
                 setQuestStage(player!!, Quests.TEMPLE_OF_IKOV.questName, 5)
@@ -108,7 +108,7 @@ class WineldaDialogueFile : DialogueFile() {
 
             17 -> {
                 teleport(player!!, Location(2664, 9876, 0))
-                endFile()
+                end()
             }
 
             20 -> {
@@ -118,7 +118,7 @@ class WineldaDialogueFile : DialogueFile() {
 
             21 -> {
                 npcl(Chathead.FRIENDLY, "We needs 20 rooteses!")
-                endFile()
+                end()
             }
 
             30 -> {
@@ -128,7 +128,7 @@ class WineldaDialogueFile : DialogueFile() {
 
             31 -> {
                 npcl(Chathead.FRIENDLY, "We needs 20 Limpwurt roots for pot.")
-                endFile()
+                end()
             }
 
             // Initial interaction.
@@ -161,7 +161,7 @@ class WineldaDialogueFile : DialogueFile() {
 
             111 -> {
                 npcl(Chathead.FRIENDLY, "Hehe! Ye'll come back! They always come back!")
-                endFile()
+                end()
             }
 
             // Yes we do!
@@ -232,7 +232,7 @@ class WineldaDialogueFile : DialogueFile() {
 
             149 -> {
                 setAttribute(player!!, GameAttributes.QUEST_IKOV_WINELDA_INTER, true)
-                endFile()
+                end()
             }
         }
     }
