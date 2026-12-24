@@ -77,8 +77,8 @@ class GnomeStrongholdCourse
                 return true
             }
 
-            4058, 154 -> {
-                val index = if (node.id == 154) 0 else 1
+            43543, 43544 -> {
+                val index = if (node.id == 43544) 0 else 1
                 val x = 2484 + index * 3
                 if (node.location.y == 3435) {
                     sendMessage(player, "You can't do that from here.")
@@ -116,7 +116,7 @@ class GnomeStrongholdCourse
                 return Location.create(x, n.getLocation().y - 1, 0)
             }
 
-            4058, 154 -> if (n.getLocation().y == 3431) {
+            43543, 43544 -> if (n.getLocation().y == 3431) {
                 return n.getLocation().transform(0, -1, 0)
             }
         }
@@ -143,8 +143,8 @@ class GnomeStrongholdCourse
         SceneryDefinition.forId(2314).handlers["option:climb-down"] = this
         SceneryDefinition.forId(2315).handlers["option:climb-down"] = this
         SceneryDefinition.forId(2286).handlers["option:climb-over"] = this
-        SceneryDefinition.forId(4058).handlers["option:squeeze-through"] = this
-        SceneryDefinition.forId(154).handlers["option:squeeze-through"] = this
+        SceneryDefinition.forId(43544).handlers["option:squeeze-through"] = this
+        SceneryDefinition.forId(43543).handlers["option:squeeze-through"] = this
     }
 
     override fun createInstance(player: Player): AgilityCourse = GnomeStrongholdCourse(player)
