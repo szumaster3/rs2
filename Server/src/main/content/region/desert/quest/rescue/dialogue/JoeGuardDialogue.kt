@@ -1,4 +1,4 @@
-package content.region.misthalin.draynor.dialogue
+package content.region.desert.quest.rescue.dialogue
 
 import content.data.Quests
 
@@ -31,7 +31,7 @@ class JoeGuardDialogue(player: Player? = null) : Dialogue(player) {
         when (quest!!.getStage(player)) {
             40 -> {
                 if (player.getAttribute("guard-drunk", false)) {
-                    npc("Halt! Who goes there?").also { stage = 23 }
+                    npc(Chathead.DRUNK, "Halt! Who goes there?").also { stage = 23 }
                     return true
                 }
                 if (player.inventory.contains(Items.BEER_1917, 3)) {
@@ -74,10 +74,10 @@ class JoeGuardDialogue(player: Player? = null) : Dialogue(player) {
                     stage = 19
                     setAttribute(player, "/save:guard-drunk", true)
                 }
-                19 -> npc("Franksh, that wash just what I need to shtay on guard.", "No more beersh, I don't want to get drunk.").also { stage++ }
+                19 -> npc(Chathead.DRUNK,"Franksh, that wash just what I need to shtay on guard.", "No more beersh, I don't want to get drunk.").also { stage++ }
                 20 -> sendDialogue(player, "The guard is drunk, and no longer a problem.").also { stage = END_DIALOGUE }
                 23 -> playerl(Chathead.HALF_ASKING,"Hello friend, I am just rescuing the prince, is that ok?").also { stage++ }
-                24 -> npc("Thatsh a funny joke. You are lucky I am shober. Go", "in peace, friend.").also { stage = END_DIALOGUE }
+                24 -> npc(Chathead.DRUNK,"Thatsh a funny joke. You are lucky I am shober. Go", "in peace, friend.").also { stage = END_DIALOGUE }
             }
             return true
         }

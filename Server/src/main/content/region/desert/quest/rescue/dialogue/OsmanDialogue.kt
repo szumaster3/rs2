@@ -1,4 +1,4 @@
-package content.minigame.sorceress.dialogue
+package content.region.desert.quest.rescue.dialogue
 
 import core.game.dialogue.Chathead
 import content.data.Quests
