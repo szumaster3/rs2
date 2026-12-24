@@ -5,9 +5,7 @@ import core.game.node.entity.combat.BattleState
 import core.game.node.entity.npc.AbstractNPC
 import core.game.node.entity.npc.agg.AggressiveBehavior
 import core.game.node.entity.npc.agg.AggressiveHandler
-import core.game.node.entity.player.Player
 import core.game.world.map.Location
-import core.game.world.map.RegionManager
 import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.NPCs
@@ -18,6 +16,8 @@ import shared.consts.NPCs
  */
 @Initializable
 class RockCrabNPC(id: Int = -1, location: Location? = null) : AbstractNPC(id, location, false) {
+    private var aggressor = false
+    private var target: Entity? = null
 
     init {
         if (id != -1 && location != null) {
@@ -28,7 +28,12 @@ class RockCrabNPC(id: Int = -1, location: Location? = null) : AbstractNPC(id, lo
     }
 
     override fun onAttack(target: Entity) {
-        if (target is Player && id == originalId) awaken()
+        aggressor = true
+        this.target = target
+
+        if (id == originalId) {
+            awaken()
+        }
     }
 
     private fun awaken() {
@@ -36,28 +41,40 @@ class RockCrabNPC(id: Int = -1, location: Location? = null) : AbstractNPC(id, lo
             NPCs.ROCKS_1266 -> NPCs.HORROR_ROCKCRAB_1265
             NPCs.ROCKS_1268 -> NPCs.HORROR_ROCKCRAB_SMALL_1267
             NPCs.BOULDER_2453 -> NPCs.GIANT_ROCKCRAB_2452
-            NPCs.DAGANNOTH_ROCK_LOBSTER_2X2_LOC_2890 -> NPCs.DAGANNOTH_ROCK_LOBSTER_2X2_2889
+            NPCs.DAGANNOTH_ROCK_LOBSTER_2X2_LOC_2890 ->
+                NPCs.DAGANNOTH_ROCK_LOBSTER_2X2_2889
             else -> return
         }
+
         transform(activeId)
     }
 
     override fun handleTickActions() {
         super.handleTickActions()
-        if (inCombat()) return
 
-        if (id == originalId) {
-            if (!isInvisible && RegionManager.getLocalPlayers(this, 3).isNotEmpty()) awaken()
-        } else if (isInvisible || RegionManager.getLocalPlayers(this, 12).none { it.location.getDistance(location) <= 12.0 }) {
+        val currentTarget = target
+
+        if (isInvisible || (
+                    aggressor &&
+                            !inCombat() &&
+                            currentTarget != null &&
+                            currentTarget.location.getDistance(location) > 12
+                    )
+        ) {
             reTransform()
+            aggressor = false
+            target = null
             walkingQueue.reset()
             isWalks = false
         }
     }
 
     override fun sendImpact(state: BattleState) {
-        val hit = state.estimatedHit
-        if ((hit >= 3 && RandomFunction.random(30) != 5) || (hit == 2 && RandomFunction.random(30) != 5)) {
+        if (state.estimatedHit >= 3 && RandomFunction.random(30) != 5) {
+            state.estimatedHit = 0
+        }
+
+        if (state.estimatedHit == 2 && RandomFunction.random(30) != 5) {
             state.estimatedHit = 0
         }
     }
@@ -78,8 +95,7 @@ class RockCrabNPC(id: Int = -1, location: Location? = null) : AbstractNPC(id, lo
             override fun ignoreCombatLevelDifference(): Boolean = true
 
             override fun canSelectTarget(entity: Entity, target: Entity): Boolean {
-                return target is Player &&
-                        super.canSelectTarget(entity, target) &&
+                return super.canSelectTarget(entity, target) &&
                         entity.location.withinDistance(target.location, 3)
             }
         }
