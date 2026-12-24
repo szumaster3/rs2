@@ -1,0 +1,31 @@
+import org.openrs2.deob.annotation.OriginalArg;
+import org.openrs2.deob.annotation.OriginalMember;
+import org.openrs2.deob.annotation.Pc;
+
+public final class Static145 {
+
+	@OriginalMember(owner = "client!ig", name = "a", descriptor = "(I)V")
+	public static void method2695() {
+		@Pc(18) boolean local18 = Cs1ScriptRunner.aClass161_14 != null || InterfaceList.anInt6449 > 0;
+		if (local18) {
+			Static116.anInt2357 = 1;
+		}
+		Class2_Sub5 entry = MiniMenu.getDefaultEntry();
+		if (local18) {
+			Static32.aClass2_Sub5_2 = entry;
+		} else {
+			Protocol.method4427(entry, Mouse.clickButton.getY(), Mouse.clickButton.getX());
+		}
+	}
+
+	@OriginalMember(owner = "client!ig", name = "a", descriptor = "(Lclient!tl;Lclient!tl;Z)V")
+	public static void method2696(@OriginalArg(0) SecondaryNode arg0, @OriginalArg(1) SecondaryNode arg1) {
+		if (arg1.secondaryPrev != null) {
+			arg1.unlinkSecondary();
+		}
+		arg1.secondaryNext = arg0.secondaryNext;
+		arg1.secondaryPrev = arg0;
+		arg1.secondaryPrev.secondaryNext = arg1;
+		arg1.secondaryNext.secondaryPrev = arg1;
+	}
+}

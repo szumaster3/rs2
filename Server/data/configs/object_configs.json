@@ -15862,5 +15862,9 @@
   {
     "examine": "A broken pillar.",
     "ids": "9988,9989,9990,9991,9992,9993,9994,9995,9996,9997,9998,9999,10000,10001,52007,52008,52009"
+  },
+  {
+    "examine": "This will take my picture and send it to the web.",
+    "ids": "46396"
   }
 ]
