@@ -13,7 +13,6 @@ public final class PhotoBoothUpload {
 
     static void click(int hash) {
         if ((hash >>> 16) != 549) return;
-        System.out.println("[PhotoBooth] Button " + (hash & 65535));
         switch (hash & 65535) {
             case 13: cancel(); break;
             case 31: if (!waiting) cancel(); break;
@@ -44,17 +43,18 @@ public final class PhotoBoothUpload {
             try {
                 ByteArrayOutputStream bytes = new ByteArrayOutputStream();
                 DataOutputStream data = new DataOutputStream(bytes);
-                for (BufferedImage image : images) {
+                for (int i = 0; i < images.length; i++) {
+                    BufferedImage image = images[i];
+                    if (image.getWidth() != (i == 0 ? 113 : 129) || image.getHeight() != (i == 0 ? 117 : 210)) throw new IllegalStateException("Invalid avatar dimensions");
                     ByteArrayOutputStream png = new ByteArrayOutputStream();
                     if (!ImageIO.write(image, "png", png)) throw new IllegalStateException("PNG writer unavailable");
                     data.writeInt(png.size()); png.writeTo(data);
                 }
                 payload = bytes.toByteArray();
-                System.out.println("[PhotoBooth] Encoded PNG payload: " + payload.length + " bytes");
                 if (payload.length > 524288) { cancel(); return; }
             } catch (Exception ex) { ex.printStackTrace(); cancel(); return; }
         }
-        for (int i = 0; i < 1 && offset < payload.length && Protocol.outboundBuffer.pos < 2500; i++) {
+        if (offset < payload.length && Protocol.outboundBuffer.pos < 2500) {
             int count = Math.min(252, payload.length - offset);
             Protocol.writeOpcode(ClientProt.PHOTO_UPLOAD);
             Protocol.outboundBuffer.p1(count + 3);
@@ -62,6 +62,6 @@ public final class PhotoBoothUpload {
             Protocol.outboundBuffer.p1(offset + count == payload.length ? 1 : 0);
             for (int j = 0; j < count; j++) Protocol.outboundBuffer.p1(payload[offset++] & 255);
         }
-        if (offset == payload.length) { System.out.println("[PhotoBooth] Queued " + sequence + " chunks, " + offset + " bytes"); cancel(); }
+        if (offset == payload.length) { cancel(); }
     }
 }

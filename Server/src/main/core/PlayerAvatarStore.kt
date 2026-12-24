@@ -14,10 +14,14 @@ object PlayerAvatarStore {
     fun save(username: String, head: BufferedImage, body: BufferedImage) {
         val name = username.lowercase(Locale.ROOT)
         require(name.matches(Regex("[a-z0-9 _-]{1,32}"))) { "Invalid avatar username" }
-        require(listOf(head, body).all { it.width in 1..1024 && it.height in 1..1024 })
+        require(head.width == 113 && head.height == 117 && body.width == 129 && body.height == 210)
         val root = java.io.File(requireNotNull(ServerConstants.STORE_PATH)).toPath()
         val directory = root.resolve("player_avatars").resolve(name)
-        println("[PhotoBooth] Saving GIFs to ${directory.toAbsolutePath()}")
+        Files.createDirectories(root)
+        val avatars = root.resolve("player_avatars")
+        require(!Files.isSymbolicLink(avatars))
+        Files.createDirectories(avatars)
+        require(!Files.isSymbolicLink(directory))
         Files.createDirectories(directory)
         val headTemp = Files.createTempFile(directory, "chat-", ".tmp")
         try {
@@ -25,13 +29,39 @@ object PlayerAvatarStore {
             try {
                 check(ImageIO.write(head, "gif", headTemp.toFile())) { "GIF writer unavailable" }
                 check(ImageIO.write(body, "gif", bodyTemp.toFile())) { "GIF writer unavailable" }
-                Files.move(headTemp, directory.resolve("chat.gif"), StandardCopyOption.REPLACE_EXISTING)
-                Files.move(bodyTemp, directory.resolve("full.gif"), StandardCopyOption.REPLACE_EXISTING)
+                val chat = directory.resolve("chat.gif")
+                val full = directory.resolve("full.gif")
+                require(!Files.isSymbolicLink(chat) && !Files.isSymbolicLink(full))
+                val backup = Files.createTempFile(directory, "chat-backup-", ".tmp")
+                val hadChat = Files.exists(chat)
+                var preserveBackup = false
+                try {
+                    if (hadChat) Files.copy(chat, backup, StandardCopyOption.REPLACE_EXISTING)
+                    replace(headTemp, chat)
+                    try {
+                        replace(bodyTemp, full)
+                    } catch (failure: Exception) {
+                        try {
+                            if (hadChat) replace(backup, chat) else Files.deleteIfExists(chat)
+                        } catch (rollback: Exception) {
+                            preserveBackup = true
+                            failure.addSuppressed(rollback)
+                            throw IllegalStateException("Avatar rollback failed; backup: $backup", failure)
+                        }
+                        throw failure
+                    }
+                } finally {
+                    // Keep the backup if rollback itself failed.
+                    if (!preserveBackup) Files.deleteIfExists(backup)
+                }
             } finally {
                 Files.deleteIfExists(bodyTemp)
             }
         } finally {
             Files.deleteIfExists(headTemp)
         }
+    }
+    private fun replace(source: java.nio.file.Path, target: java.nio.file.Path) {
+        Files.move(source, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
     }
 }

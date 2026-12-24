@@ -288,5 +288,9 @@ enum class Chathead(val animationId: Int) {
     TZKIH_NORMAL(8482),
     TZKIH_HAPPY(8479),
     TZKIH_SAD(8480),
-    TZKIH_THINKING(8481)
+    TZKIH_THINKING(8481),
+
+    // Misc
+
+    BOOTH_IMP_CHAT(12417)
 }

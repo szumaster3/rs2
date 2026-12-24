@@ -4,6 +4,7 @@ import core.api.*
 import content.region.asgarnia.falador.dialogue.IconisDialogue
 import core.PlayerAvatarStore
 import core.game.component.Component
+import core.game.dialogue.Chathead
 import java.io.ByteArrayOutputStream
 import java.io.ByteArrayInputStream
 import java.io.DataInputStream
@@ -15,6 +16,7 @@ import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.world.GameWorld
+import core.tools.Log
 import shared.consts.Components
 import shared.consts.NPCs
 import shared.consts.Scenery
@@ -22,7 +24,12 @@ import shared.consts.Scenery
 /**
  * Handles the Photo Booth preview and photo confirmation.
  */
-class PhotoBoothInterface : InterfaceListener, InteractionListener {
+class PhotoBoothInterface : InterfaceListener, InteractionListener, LogoutListener {
+
+    override fun logout(player: Player) {
+        finishUpload(player)
+        removeAttribute(player, CONFIRMING)
+    }
 
     override fun defineListeners() {
         on(Scenery.PHOTO_BOOTH_46396, IntType.SCENERY, "enter") { player, _ ->
@@ -42,7 +49,7 @@ class PhotoBoothInterface : InterfaceListener, InteractionListener {
     override fun defineInterfaceListeners() {
         onOpen(ID) { player, component ->
             component.setUncloseEvent { p, _ ->
-                removeAttribute(p, PENDING)
+                finishUpload(p)
                 removeAttribute(p, CONFIRMING)
                 true
             }
@@ -74,7 +81,7 @@ class PhotoBoothInterface : InterfaceListener, InteractionListener {
                         CLOSE -> closeInterface(player)
                         NO -> { removeAttribute(player, CONFIRMING); setComponentVisibility(player, ID, CONFIRMATION, true) }
                         TAKE_PICTURE -> {
-                            if (getAttribute<Upload?>(player, PENDING, null) == null) {
+                            if (getAttribute<Upload?>(player, PENDING, null) == null && retryAllowed(player)) {
                                 setAttribute(player, CONFIRMING, true)
                                 setComponentVisibility(player, ID, CONFIRMATION, false)
                             }
@@ -121,22 +128,20 @@ class PhotoBoothInterface : InterfaceListener, InteractionListener {
     private fun takePicture(player: Player) {
         if (!getAttribute(player, CONFIRMING, false)) return
         removeAttribute(player, CONFIRMING)
-        if (!canTakePicture(player)) return
+        if (!retryAllowed(player) || !canTakePicture(player)) return
         if (getAttribute<Upload?>(player, PENDING, null) != null) return
 
         val component = player.interfaceManager.opened ?: return
         val upload = Upload(component, System.currentTimeMillis() + 60_000L, snapshot(player))
         setAttribute(player, PENDING, upload)
-        println("[PhotoBooth] Upload session started for ${player.name}")
+        player.locks.lockComponent(PENDING, 100)
         runTask(player, 100) {
             if (getAttribute<Upload?>(player, PENDING, null) === upload) {
-                println("[PhotoBooth] Session timeout: chunks=${upload.sequence}, bytes=${upload.bytes.size()}")
-                removeAttribute(player, PENDING)
+                finishUpload(player)
                 sendMessage(player, "Your picture could not be saved. Please try again.")
             }
         }
         setComponentVisibility(player, ID, CONFIRMATION, true)
-        player.locks.lockComponent(10)
         sendMessage(player, "Taking your picture...")
     }
 
@@ -149,6 +154,21 @@ class PhotoBoothInterface : InterfaceListener, InteractionListener {
         private const val CONFIRMING = "photo-booth:confirming"
         private const val PENDING = "photo-booth:pending"
         private const val MAX_UPLOAD = 524288
+        private const val RETRY = "photo-booth:retry"
+
+        private fun retryAllowed(player: Player): Boolean {
+            if (getAttribute(player, RETRY, 0L) <= System.currentTimeMillis()) return true
+            sendMessage(player, "Please wait a few seconds before trying again.")
+            return false
+        }
+
+        private fun finishUpload(player: Player) {
+            if (getAttribute<Upload?>(player, PENDING, null) != null) {
+                removeAttribute(player, PENDING)
+                setAttribute(player, RETRY, System.currentTimeMillis() + 5000L)
+            }
+            player.locks.unlockComponent(PENDING)
+        }
 
         private fun snapshot(player: Player): String {
             val appearance = player.appearance
@@ -157,57 +177,54 @@ class PhotoBoothInterface : InterfaceListener, InteractionListener {
             return "${appearance.gender.ordinal}|$parts|$equipment"
         }
 
-        private fun readImage(input: DataInputStream): java.awt.image.BufferedImage {
+        private fun readImage(input: DataInputStream, width: Int, height: Int): java.awt.image.BufferedImage {
             val size = input.readInt()
             require(size in 1..MAX_UPLOAD && size <= input.available())
             val bytes = ByteArray(size).also { input.readFully(it) }
-            val stream = ImageIO.createImageInputStream(ByteArrayInputStream(bytes)) ?: error("Invalid image")
+            require(bytes.size >= 33)
+            val header = DataInputStream(ByteArrayInputStream(bytes))
+            require(header.readLong() == -8552249625308161526L) { "Invalid PNG signature" }
+            require(header.readInt() == 13 && header.readInt() == 0x49484452) { "Invalid PNG header" }
+            require(header.readInt() == width && header.readInt() == height) { "Invalid PNG dimensions" }
+            val stream = javax.imageio.stream.MemoryCacheImageInputStream(ByteArrayInputStream(bytes))
             stream.use {
                 val reader = ImageIO.getImageReadersByFormatName("png").next()
                 try {
                     reader.setInput(it, true, true)
-                    require(reader.getWidth(0) in 1..512 && reader.getHeight(0) in 1..512)
+                    require(reader.getWidth(0) == width && reader.getHeight(0) == height)
                     return reader.read(0)
                 } finally { reader.dispose() }
             }
         }
 
         fun receivePhoto(player: Player, bytes: ByteArray) {
-            val upload = getAttribute<Upload?>(player, PENDING, null) ?: run {
-                println("[PhotoBooth] Chunk rejected: no pending session")
-                return
-            }
+            val upload = getAttribute<Upload?>(player, PENDING, null) ?: return
             try {
                 require(player.interfaceManager.opened === upload.component && System.currentTimeMillis() <= upload.expires)
                 require(bytes.size in 4..255)
                 val seq = ((bytes[0].toInt() and 255) shl 8) or (bytes[1].toInt() and 255)
                 require(seq == upload.sequence) { "Unexpected chunk sequence $seq, expected ${upload.sequence}" }
                 upload.sequence++
-                println("[PhotoBooth] Chunk $seq received, bytes=${bytes.size - 3}")
-                if (seq == 0) println("[PhotoBooth] First chunk received")
                 val flag = bytes[2].toInt()
                 require(flag in 0..1 && upload.bytes.size() + bytes.size - 3 <= MAX_UPLOAD)
+                require(flag == 1 || bytes.size == 255) { "Short non-final chunk" }
                 upload.bytes.write(bytes, 3, bytes.size - 3)
                 if (flag == 0) return
-                println("[PhotoBooth] Final chunk: bytes=${upload.bytes.size()}")
-                removeAttribute(player, PENDING)
+                finishUpload(player)
                 require(snapshot(player) == upload.appearance) { "Appearance changed" }
                 if (!PhotoBoothInterface().canTakePicture(player)) return
                 val input = DataInputStream(ByteArrayInputStream(upload.bytes.toByteArray()))
-                val head = readImage(input)
-                val body = readImage(input)
+                val head = readImage(input, 113, 117)
+                val body = readImage(input, 129, 210)
                 require(input.available() == 0)
-                println("[PhotoBooth] Decoded head=${head.width}x${head.height}, body=${body.width}x${body.height}")
                 PlayerAvatarStore.save(player.name, head, body)
-                println("[PhotoBooth] GIF save successful")
                 setAttribute(player, "/save:$PHOTO_SNAPSHOT", upload.appearance)
                 setAttribute(player, "/save:$NEXT_PHOTO", System.currentTimeMillis() + COOLDOWN)
                 closeInterface(player)
-                sendNPCDialogue(player, NPCs.BOOTH_IMP_8881, "There ya go, guv!")
+                sendNPCDialogue(player, NPCs.BOOTH_IMP_8881, "There ya go, guv!", Chathead.BOOTH_IMP_CHAT)
             } catch (e: Exception) {
-                println("[PhotoBooth] Upload failed: ${e.message}")
-                e.printStackTrace()
-                removeAttribute(player, PENDING)
+                log(PhotoBoothInterface::class.java, Log.WARN, "Avatar upload failed: ${e.message}")
+                finishUpload(player)
                 sendMessage(player, "Your picture could not be saved. Please try again.")
             }
         }

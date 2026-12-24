@@ -14,6 +14,7 @@ class ActionLocks {
     private val stationaryAnimationLock = Lock()
     private val teleportLock = Lock()
     private val componentLock = Lock()
+    private val scopedComponentLocks = mutableMapOf<String, Lock>()
     private val interactionLock = Lock()
     var equipmentLock: Lock? = null
     private val customLocks: MutableMap<String, Lock> = HashMap()
@@ -116,7 +117,18 @@ class ActionLocks {
     /**
      * @return `true` if components are currently locked.
      */
-    fun isComponentLocked(): Boolean = componentLock.isLocked()
+    fun isComponentLocked(): Boolean = componentLock.isLocked() || scopedComponentLocks.values.any { it.isLocked() }
+
+    /**
+     * Locks components without replacing another activity's lock.
+     */
+    fun lockComponent(key: String, ticks: Int) {
+        scopedComponentLocks.getOrPut(key) { Lock() }.lock(ticks)
+    }
+
+    fun unlockComponent(key: String) {
+        scopedComponentLocks.remove(key)
+    }
 
     /**
      * Locks general interactions for the given number of ticks.
