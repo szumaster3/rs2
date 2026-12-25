@@ -14,6 +14,7 @@ import core.game.system.command.Privilege
 import core.game.system.config.XteaParser
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
+import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.map.RegionPlane
 import core.plugin.Initializable
@@ -297,21 +298,32 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
         }
 
         /*
-         * Command for dumping region objects.
+         * Command for dumping all region objects directly from the cache.
          */
 
         define(
             name = "dumpregionobjects",
             privilege = Privilege.ADMIN,
             usage = "::dumpregionobjects",
-            description = "Dump all scenery objects and their locations within the current region."
+            description = "Dump all scenery objects, types, rotations and locations within the current region."
         ) { player, _ ->
 
-            val regionId = player.location.regionId
-            val region = RegionManager.regionCache.values.firstOrNull { it.id == regionId }
+            // RegionPlane.objects stores only one object at each coordinate of a given floor.
+            // LandscapeParser filters objects based on available interactions and definition priority.
 
-            if (region == null) {
-                reject(player, "Region $regionId is not loaded.")
+            val regionId = player.location.regionId
+            val regionX = regionId shr 8
+            val regionY = regionId and 0xFF
+
+            val baseX = regionX shl 6
+            val baseY = regionY shl 6
+
+            val archiveName = "l${regionX}_${regionY}"
+            val index = Cache.getIndexes()[5]
+            val archiveId = index!!.getArchiveId(archiveName)
+
+            if (archiveId == -1) {
+                reject(player, "Landscape archive $archiveName does not exist.")
                 return@define
             }
 
@@ -324,27 +336,107 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
             val dump = File(exportDir, "objects_region=${regionId}_$timestamp.txt")
 
             GlobalScope.launch {
-                var found = 0
+                try {
+                    val landscape = index.getFileData(
+                        archiveId,
+                        0,
+                        XteaParser.getRegionXTEA(regionId)
+                    )
 
-                dump.bufferedWriter().use { writer ->
-                    for (z in 0..3) {
-                        val plane = region.planes[z] ?: continue
-                        val grid = plane.objects ?: continue
+                    if (landscape == null || landscape.size < 4) {
+                        player.debug("Failed to unpack landscape $archiveName.")
+                        return@launch
+                    }
 
-                        for (x in 0 until RegionPlane.REGION_SIZE) {
-                            for (y in 0 until RegionPlane.REGION_SIZE) {
-                                val scenery = grid[x][y] ?: continue
-                                val loc = Scenery(scenery)
+                    val buffer = ByteBuffer.wrap(landscape)
 
-                                writer.write("[region=$regionId] | Scenery.${loc.name.uppercase()}_${scenery.id} | Location.create(${loc.location.x},${loc.location.y},${loc.location.z})")
+                    var found = 0
+                    var objectId = -1
+
+                    dump.bufferedWriter().use { writer ->
+
+                        writer.write("Region: $regionId")
+                        writer.newLine()
+
+                        writer.write("Landscape: $archiveName")
+                        writer.newLine()
+
+                        writer.write("Archive ID: $archiveId")
+                        writer.newLine()
+                        writer.newLine()
+
+                        while (true) {
+                            val idOffset = ByteBufferUtils.getBigSmart(buffer)
+                            if (idOffset == 0) break
+
+                            objectId += idOffset
+
+                            var packedLocation = 0
+
+                            while (true) {
+                                val locationOffset = ByteBufferUtils.getSmart(buffer)
+                                if (locationOffset == 0) break
+
+                                packedLocation += locationOffset - 1
+
+                                val localY = packedLocation and 0x3F
+                                val localX = (packedLocation shr 6) and 0x3F
+                                val z = packedLocation shr 12
+
+                                val configuration = buffer.get().toInt() and 0xFF
+                                val type = configuration shr 2
+                                val rotation = configuration and 0x3
+
+                                val location = Location.create(
+                                    baseX + localX,
+                                    baseY + localY,
+                                    z
+                                )
+
+                                val scenery = Scenery(
+                                    objectId,
+                                    location,
+                                    type,
+                                    rotation
+                                )
+
+                                val name = scenery.name.uppercase()
+                                    .replace(Regex("[^A-Z0-9]+"), "_")
+                                    .trim('_')
+
+                                val category = when (type) {
+                                    in 0..3 -> "WALL"
+                                    in 4..8 -> "WALL_DECORATION"
+                                    in 9..21 -> "SCENERY"
+                                    22 -> "GROUND_DECORATION"
+                                    else -> "UNKNOWN"
+                                }
+
+                                writer.write(
+                                    "[region=$regionId] | " +
+                                            "Scenery.${name}_$objectId | " +
+                                            "Type=$type | " +
+                                            "Rotation=$rotation | " +
+                                            "Category=$category | " +
+                                            "Location.create(${location.x},${location.y},${location.z})"
+                                )
+
                                 writer.newLine()
                                 found++
                             }
                         }
-                    }
-                }
 
-                player.debug("Saved $found objects from region $regionId -> ${dump.path}")
+                        writer.newLine()
+                        writer.write("Total objects: $found")
+                        writer.newLine()
+                    }
+
+                    player.debug("Saved $found objects from region $regionId -> ${dump.path}")
+
+                } catch (e: Exception) {
+                    player.debug("Failed to dump region $regionId: ${e.message}")
+                    e.printStackTrace()
+                }
             }
         }
 
