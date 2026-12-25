@@ -1,8 +1,10 @@
 package content.familiar
 
 import TestUtils
+import content.data.Quests
 import content.global.plugins.iface.tab.SummoningTabInterface
 import content.global.skill.summoning.familiar.npc.BloatedLeechNPC
+import content.region.asgarnia.taverley.quest.wolf.WolfWhistle
 import core.api.addItem
 import core.api.amountInInventory
 import core.api.getVarbit
@@ -10,19 +12,27 @@ import core.api.setVarbit
 import core.game.component.Component
 import core.game.interaction.InterfaceListeners
 import core.game.interaction.InterfaceOperation
+import core.game.node.entity.player.link.quest.QuestRepository
 import core.game.node.entity.skill.Skills
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import shared.consts.Items
 
 class SummoningOrbTests {
-    @Test
-    fun leftClickOptionsOnlyPersistOnConfirmation() {
+
+    init {
         TestUtils.preTestSetup()
         SummoningTabInterface().defineInterfaceListeners()
+    }
+
+    @Test
+    fun leftClickOptionsOnlyPersistOnConfirmation() {
         TestUtils.getMockPlayer("summoningorb").use { player ->
             val orb = Component(747)
             val manager = player.interfaceManager
+            val quest = player.questRepository.getQuest(Quests.WOLF_WHISTLE.questName)
+                ?: WolfWhistle().also { QuestRepository.register(it) }
+            player.questRepository.setStage(quest, 100)
             setVarbit(player, 6454, 3, true)
             assertTrue(InterfaceListeners.runNative(player, orb, InterfaceOperation.OP10, 7, -1, -1))
             val options = requireNotNull(manager.singleTab)
@@ -57,14 +67,14 @@ class SummoningOrbTests {
     }
 
     @Test fun followerDetailsRenewConsumesOneMatchingPouch() {
-        TestUtils.preTestSetup()
-        SummoningTabInterface().defineInterfaceListeners()
         TestUtils.getMockPlayer("renewfollower").use { player ->
             val details = Component(662)
             val pouch = Items.BLOATED_LEECH_POUCH_12061
             player.skills.setStaticLevel(Skills.SUMMONING, 99)
             addItem(player, pouch, 2)
-
+            val quest = player.questRepository.getQuest(Quests.WOLF_WHISTLE.questName)
+                ?: WolfWhistle().also { QuestRepository.register(it) }
+            player.questRepository.setStage(quest, 100)
             assertTrue(InterfaceListeners.runNative(player, details, InterfaceOperation.OP1, 69, -1, -1))
             assertEquals(2, amountInInventory(player, pouch))
 

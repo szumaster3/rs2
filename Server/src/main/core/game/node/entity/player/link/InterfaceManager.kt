@@ -7,6 +7,7 @@ import content.global.plugins.iface.tab.NotesInterface
 import content.global.plugins.iface.tab.ObjectiveInterface
 import content.region.other.tutorial_island.plugin.TutorialStage
 import core.api.log
+import core.api.getQuestStage
 import core.cache.Cache
 import core.cache.def.impl.IfaceDefinition
 import core.game.component.Component
@@ -1376,7 +1377,7 @@ class InterfaceManager(val player: Player) {
 
     private fun hasSummoningAccess(): Boolean {
         return settings?.isMembers == true &&
-                player.questRepository.getQuest(Quests.WOLF_WHISTLE.questName)!!.getStage(player) >= 40
+                getQuestStage(player, Quests.WOLF_WHISTLE.questName) >= 40
     }
 
     companion object {

@@ -9,33 +9,39 @@ import core.game.system.timer.TimerFlag
 
 // https://runescape.wiki/w/Prison_Pete?oldid=862724
 class PrisonTimer : PersistTimer(
-    runInterval = 0,
+    runInterval = DURATION,
     identifier = "ame:prison",
     flags = arrayOf(TimerFlag.ClearOnDeath)
 ) {
 
+    private var ticksRemaining = DURATION
+
+    override fun getInitialRunDelay(): Int =
+        ticksRemaining
+
     override fun onRegister(entity: Entity) {
-        if (entity !is Player) return
-        nextExecution = getWorldTicks() + DURATION
+        nextExecution = getWorldTicks() + ticksRemaining
     }
 
     override fun run(entity: Entity): Boolean {
         if (entity !is Player) return false
-
-        if (!inBorders(entity, PrisonPeteUtils.PRISON_ZONE)) {
-            return true
-        }
+        if (!inBorders(entity, PrisonPeteUtils.PRISON_ZONE)) return false
 
         applyPenalty(entity)
-        return true
+        return false
     }
 
     override fun save(root: JsonObject, entity: Entity) {
-        root.addProperty("ticksLeft", nextExecution - getWorldTicks())
+        root.addProperty(
+            "ticksLeft",
+            (nextExecution - getWorldTicks()).coerceIn(0, DURATION)
+        )
     }
 
     override fun parse(root: JsonObject, entity: Entity) {
-        val ticksRemaining = root.get("ticksLeft")?.asInt ?: DURATION
+        ticksRemaining = (root.get("ticksLeft")?.asInt ?: DURATION)
+            .coerceIn(0, DURATION)
+
         nextExecution = getWorldTicks() + ticksRemaining
     }
 
@@ -61,7 +67,8 @@ class PrisonTimer : PersistTimer(
 
         fun getTicksLeft(player: Player): Int {
             val timer = getTimer<PrisonTimer>(player) ?: return 0
-            return timer.nextExecution - getWorldTicks()
+            return (timer.nextExecution - getWorldTicks())
+                .coerceIn(0, DURATION)
         }
     }
 }
