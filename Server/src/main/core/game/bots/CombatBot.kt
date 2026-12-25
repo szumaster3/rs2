@@ -56,7 +56,7 @@ class CombatBot(location: Location) : AIPlayer(location) {
             this.lock(3)
             var consumable: Consumable? = Consumables.getConsumableById(food.id)?.consumable
             if (consumable == null) {
-                consumable = Food(IntArray(food.id), HealingEffect(1))
+                consumable = Food(intArrayOf(food.id), HealingEffect(1))
             }
             consumable.consume(food, this)
             properties.combatPulse.delayNextAttack(3)

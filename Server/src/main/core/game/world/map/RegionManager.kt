@@ -9,6 +9,7 @@ import core.game.node.scenery.Scenery
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.path.bfs.flag.CollisionFlag
 import core.game.world.map.build.RegionFlags.ClipSource
+import core.game.world.map.build.DynamicRegion
 import core.game.world.repository.Repository
 import core.tools.Log
 import core.tools.RandomFunction
@@ -30,14 +31,8 @@ object RegionManager {
     @JvmStatic
     val PROJECTILE_FLAGS = HashMap<Int, IntArray>()
 
-    private class ClippingContribution(
-        val source: ClipSource,
-        var mask: Int,
-        var next: ClippingContribution? = null
-    )
-
-    private val clippingSources = HashMap<Int, Array<ClippingContribution?>>()
-    private val projectileSources = HashMap<Int, Array<ClippingContribution?>>()
+    private val clippingSources = HashMap<Int, ClipMap>()
+    private val projectileSources = HashMap<Int, ClipMap>()
 
     public val LOCK = ReentrantLock()
 
@@ -55,10 +50,24 @@ object RegionManager {
                 REGION_CACHE[regionId] = region
             }
             LOCK.unlock()
-            return REGION_CACHE[regionId]!!
+            return region
         }
         log(this::class.java, Log.ERR, "UNABLE TO OBTAIN LOCK WHEN GETTING REGION BY ID. RETURNING BLANK REGION.")
         return Region(0, 0)
+    }
+
+    /**
+     * Reads an existing region without creating or loading it.
+     */
+    @JvmStatic
+    fun peekRegion(regionX: Int, regionY: Int): Region? {
+        if (regionX !in 0..255 || regionY !in 0..255) return null
+        LOCK.lock()
+        try {
+            return REGION_CACHE[(regionX shl 8) or regionY]
+        } finally {
+            LOCK.unlock()
+        }
     }
 
     /**
@@ -67,14 +76,25 @@ object RegionManager {
     @JvmStatic
     fun pulse() {
         if (LOCK.tryLock() || LOCK.tryLock(10000, TimeUnit.MILLISECONDS)) {
-            for (r in REGION_CACHE.values) {
-                if (r.isActive) {
-                    for (p in r.planes) {
-                        p.pulse()
+            try {
+                for (r in REGION_CACHE.values) {
+                    if (r.isActive) {
+                        for (p in r.planes) {
+                            p.pulse()
+                        }
                     }
                 }
+                val iterator = REGION_CACHE.entries.iterator()
+                while (iterator.hasNext()) {
+                    val entry = iterator.next()
+                    if (entry.value is DynamicRegion && (entry.value as DynamicRegion).isRetired) {
+                        releaseFlags(entry.key)
+                        iterator.remove()
+                    }
+                }
+            } finally {
+                LOCK.unlock()
             }
-            LOCK.unlock()
         }
     }
 
@@ -119,7 +139,7 @@ object RegionManager {
     ): Int {
         val region = (regionX shl 8) or regionY
         val index = (z * Region.SIZE + localX) * Region.SIZE + localY
-        var flag = getFlags(region, projectile)[index]
+        var flag = readFlag(region, projectile, index)
 
         if (flag == -1) {
             val r = forId(region)
@@ -127,7 +147,7 @@ object RegionManager {
                 Region.load(r)
             if (!r.isHasFlags)
                 return -1
-            flag = getFlags(region, projectile)[index]
+            flag = readFlag(region, projectile, index)
         }
 
         return flag
@@ -147,12 +167,31 @@ object RegionManager {
             CLIPPING_FLAGS.getOrPut(regionId) { IntArray(16384) { -1 } }
     }
 
+    /**
+     * Reads the implicit default without materializing a region flag array.
+     */
+    internal fun readFlag(regionId: Int, projectile: Boolean, index: Int): Int {
+        require(index in 0 until 16384)
+        val flags = if (projectile) PROJECTILE_FLAGS[regionId] else CLIPPING_FLAGS[regionId]
+        return flags?.get(index) ?: if (projectile) 0 else -1
+    }
+
+    /**
+     * Writes only non-default values unless a mutable backing array already exists.
+     */
+    internal fun writeFlag(regionId: Int, projectile: Boolean, index: Int, value: Int) {
+        require(index in 0 until 16384)
+        val flags = if (projectile) PROJECTILE_FLAGS[regionId] else CLIPPING_FLAGS[regionId]
+        if (flags != null) flags[index] = value
+        else if (value != (if (projectile) 0 else -1)) getFlags(regionId, projectile)[index] = value
+    }
+
     @JvmStatic
     fun resetFlags(regionId: Int) {
         projectileSources.remove(regionId)
         clippingSources.remove(regionId)
-        PROJECTILE_FLAGS.put(regionId, IntArray(16384))
-        CLIPPING_FLAGS.put(regionId, IntArray(16384) { -1 })
+        PROJECTILE_FLAGS.remove(regionId)
+        CLIPPING_FLAGS.remove(regionId)
     }
 
     private fun scenerySources(projectile: Boolean) =
@@ -166,17 +205,7 @@ object RegionManager {
     @JvmStatic
     fun getSceneryClippingSources(regionId: Int, plane: Int, x: Int, y: Int): List<ClipSource> {
         val index = (plane * Region.SIZE + x) * Region.SIZE + y
-        var entry = clippingSources[regionId]?.get(index)
-        var sources: MutableList<ClipSource>? = null
-        while (entry != null) {
-            val source = entry.source
-            if (source.regionId == regionId && source.plane == plane && source.localX == x && source.localY == y) {
-                if (sources == null) sources = ArrayList()
-                sources.add(source)
-            }
-            entry = entry.next
-        }
-        return sources ?: emptyList()
+        return clippingSources[regionId]?.anchored(index, regionId, plane, x, y) ?: emptyList()
     }
 
     /**
@@ -184,21 +213,12 @@ object RegionManager {
      * The pathfinders continue to read the combined primitive flag arrays.
      */
     internal fun addSceneryClipping(regionId: Int, projectile: Boolean, index: Int, mask: Int, source: ClipSource) {
-        val tiles = scenerySources(projectile).getOrPut(regionId) { arrayOfNulls(16384) }
-        var entry = tiles[index]
-        while (entry != null && entry.source != source) {
-            entry = entry.next
-        }
-        if (entry == null) {
-            tiles[index] = ClippingContribution(source, mask, tiles[index])
-        } else {
-            entry.mask = entry.mask or mask
-        }
-        val flags = getFlags(regionId, projectile)
+        scenerySources(projectile).getOrPut(regionId) { ClipMap() }.add(index, mask, source)
+        val flag = readFlag(regionId, projectile, index)
         // Both layers are invalid only for explicitly absent terrain in a copied chunk.
         // Keep the source, so its mask can be restored when the terrain returns.
-        if (flags[index] != -1 || getFlags(regionId, !projectile)[index] != -1) {
-            flags[index] = flags[index].coerceAtLeast(0) or mask
+        if (flag != -1 || readFlag(regionId, !projectile, index) != -1) {
+            writeFlag(regionId, projectile, index, flag.coerceAtLeast(0) or mask)
         }
     }
 
@@ -206,41 +226,18 @@ object RegionManager {
      * Removes only bits no longer contributed by any scenery on this tile.
      */
     internal fun removeSceneryClipping(regionId: Int, projectile: Boolean, index: Int, mask: Int, source: ClipSource) {
-        val tiles = scenerySources(projectile)[regionId] ?: return
-        var previous: ClippingContribution? = null
-        var entry = tiles[index]
-        while (entry != null && entry.source != source) {
-            previous = entry
-            entry = entry.next
-        }
-        if (entry == null) return
-        val removed = entry.mask and mask
+        val ledger = scenerySources(projectile)[regionId] ?: return
+        val removed = ledger.remove(index, mask, source)
         if (removed == 0) return
-        entry.mask = entry.mask and removed.inv()
-        if (entry.mask == 0) {
-            if (previous == null) tiles[index] = entry.next
-            else previous.next = entry.next
+        val flag = readFlag(regionId, projectile, index)
+        if (flag >= 0) {
+            writeFlag(regionId, projectile, index, flag and (removed and ledger.mask(index).inv()).inv())
         }
-        val flags = getFlags(regionId, projectile)
-        if (flags[index] >= 0) {
-            flags[index] = flags[index] and (removed and contributionMask(tiles[index]).inv()).inv()
-        }
-    }
-
-    private fun contributionMask(first: ClippingContribution?): Int {
-        var mask = 0
-        var entry = first
-        while (entry != null) {
-            mask = mask or entry.mask
-            entry = entry.next
-        }
-        return mask
     }
 
     internal fun restoreCopiedTile(regionId: Int, projectile: Boolean, index: Int) {
-        val flags = getFlags(regionId, projectile)
-        if (flags[index] == -1) {
-            flags[index] = contributionMask(scenerySources(projectile)[regionId]?.get(index))
+        if (readFlag(regionId, projectile, index) == -1) {
+            writeFlag(regionId, projectile, index, scenerySources(projectile)[regionId]?.mask(index) ?: 0)
         }
     }
 
@@ -248,7 +245,7 @@ object RegionManager {
      * Discards scenery contributions when the corresponding tile is reset.
      */
     internal fun clearSceneryClipping(regionId: Int, projectile: Boolean, index: Int) {
-        scenerySources(projectile)[regionId]?.set(index, null)
+        scenerySources(projectile)[regionId]?.clear(index)
     }
 
     /**
@@ -1102,12 +1099,62 @@ object RegionManager {
         }
     }
 
+    /**
+     * Captures a destination slot before dynamic construction resets its flags.
+     * Caller holds LOCK throughout allocation and rollback.
+     */
+    @JvmStatic
+    fun snapshotRegionSlot(id: Int): Runnable {
+        check(LOCK.isHeldByCurrentThread)
+        val region = REGION_CACHE[id]
+        val clipping = CLIPPING_FLAGS[id]
+        val projectile = PROJECTILE_FLAGS[id]
+        val sources = clippingSources[id]
+        val projectileContributions = projectileSources[id]
+        return Runnable {
+            check(LOCK.isHeldByCurrentThread)
+            if (region == null) REGION_CACHE.remove(id) else REGION_CACHE[id] = region
+            if (clipping == null) CLIPPING_FLAGS.remove(id) else CLIPPING_FLAGS[id] = clipping
+            if (projectile == null) PROJECTILE_FLAGS.remove(id) else PROJECTILE_FLAGS[id] = projectile
+            if (sources == null) clippingSources.remove(id) else clippingSources[id] = sources
+            if (projectileContributions == null) projectileSources.remove(id) else projectileSources[id] = projectileContributions
+        }
+    }
+
+    private fun releaseFlags(id: Int) {
+        clippingSources.remove(id)
+        projectileSources.remove(id)
+        CLIPPING_FLAGS.remove(id)
+        PROJECTILE_FLAGS.remove(id)
+    }
+
+    @JvmStatic
+    fun releaseDynamicReservation(region: DynamicRegion) {
+        LOCK.lock()
+        try {
+            if (REGION_CACHE[region.id] !== region) return
+            val border = region.borders ?: return
+            if (REGION_CACHE.values.any { it is DynamicRegion && it.borders === border && !it.isRetired }) return
+            DynamicRegion.releaseReservation(border)
+        } finally {
+            LOCK.unlock()
+        }
+    }
+
     @JvmStatic
     fun removeRegion(id: Int) {
         if (lock.tryLock() || LOCK.tryLock(10000, TimeUnit.MILLISECONDS)) {
-            val r = REGION_CACHE.remove(id)
-            r?.flagInactive(true)
-            LOCK.unlock()
+            try {
+                val r = REGION_CACHE[id] ?: return
+                if (!r.flagInactive(true)) return
+                if (r is DynamicRegion && !r.isRetired) return
+                if (REGION_CACHE[id] === r) {
+                    REGION_CACHE.remove(id)
+                    releaseFlags(id)
+                }
+            } finally {
+                LOCK.unlock()
+            }
         }
     }
 

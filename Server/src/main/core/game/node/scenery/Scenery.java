@@ -63,7 +63,7 @@ public class Scenery extends Node {
     /**
      * The entity's attributes.
      */
-    private final GameAttributes attributes = new GameAttributes();
+    private volatile GameAttributes attributes;
 
     /**
      * The child objects.
@@ -438,7 +438,17 @@ public class Scenery extends Node {
      * @return the attributes.
      */
     public GameAttributes getAttributes() {
-        return attributes;
+        GameAttributes current = attributes;
+        if (current == null) {
+            synchronized (this) {
+                current = attributes;
+                if (current == null) {
+                    current = new GameAttributes();
+                    attributes = current;
+                }
+            }
+        }
+        return current;
     }
 
     /**

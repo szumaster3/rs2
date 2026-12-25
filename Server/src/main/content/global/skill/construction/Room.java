@@ -233,22 +233,30 @@ public final class Room {
         for (int x = 0; x < 8; x++) {
             for (int y = 0; y < 8; y++) {
                 for (Scenery object : chunk.getObjects(x, y)) {
-                    if (object == null || !object.isRenderable() || !object.isPermanent()) continue;
-                    if (BuildingUtils.isDoorHotspot(object) || properties == RoomProperties.MENAGERIE && Menagerie.isPassiveDoor(object.getId())) {
-                        int id = getDoorReplacement(housePlane, house, object);
-                        if (id == -1) {
-                            SceneryBuilder.remove(object);
-                        } else {
-                            SceneryBuilder.replace(object, object.transform(id));
-                        }
-                    } else if (object.getId() == BuildHotspot.WINDOW.getObjectId(house.getStyle())
-                            || object.getId() == BuildHotspot.CHAPEL_WINDOW.getObjectId(house.getStyle())) {
-                        SceneryBuilder.replace(object, object.transform(house.getStyle().getWindow().getObjectId(house.getStyle())));
-                    } else if (object.getDefinition().hasAction("build")) {
-                        SceneryBuilder.remove(object);
-                    }
+                    finishObject(housePlane, house, object);
                 }
             }
+        }
+        // Rotated furniture may be anchored outside the room chunk which owns it.
+        for (Scenery object : chunk.getExternalObjects()) {
+            finishObject(housePlane, house, object);
+        }
+    }
+
+    private void finishObject(int housePlane, HouseManager house, Scenery object) {
+        if (object == null || !object.isRenderable() || !object.isPermanent()) return;
+        if (BuildingUtils.isDoorHotspot(object) || properties == RoomProperties.MENAGERIE && Menagerie.isPassiveDoor(object.getId())) {
+            int id = getDoorReplacement(housePlane, house, object);
+            if (id == -1) {
+                SceneryBuilder.remove(object);
+            } else {
+                SceneryBuilder.replace(object, object.transform(id));
+            }
+        } else if (object.getId() == BuildHotspot.WINDOW.getObjectId(house.getStyle())
+                || object.getId() == BuildHotspot.CHAPEL_WINDOW.getObjectId(house.getStyle())) {
+            SceneryBuilder.replace(object, object.transform(house.getStyle().getWindow().getObjectId(house.getStyle())));
+        } else if (object.getDefinition().hasAction("build")) {
+            SceneryBuilder.remove(object);
         }
     }
 

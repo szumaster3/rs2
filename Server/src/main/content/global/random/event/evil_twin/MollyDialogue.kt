@@ -40,7 +40,7 @@ class MollyDialogue(var type: Int) : DialogueFile() {
                         closeInterface(player!!)
                         EvilTwinUtils.cleanup(player!!)
                         val randomReward = RandomFunction.getRandomElement(EvilTwinUtils.rewards)
-                        val randAmount = RandomFunction.random(randomReward.amount)
+                        val randAmount = RandomFunction.randomInclusive(1, randomReward.amount)
                         addItemOrBank(player!!, randomReward.id, randAmount)
                         sendItemDialogue(player!!, randomReward, "Molly's given you $randAmount ${getItemName(randomReward.id).lowercase()}s.")
                         if (freeSlots(player!!) == 0) {

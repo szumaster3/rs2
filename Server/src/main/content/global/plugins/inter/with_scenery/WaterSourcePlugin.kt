@@ -25,13 +25,6 @@ class WaterSourcePlugin : InteractionListener {
     }
 
     override fun defineListeners() {
-        setDest(IntType.SCENERY, intArrayOf(9695), "use") { player, node ->
-            if (player.location.regionId == 11571){
-                return@setDest Location.create(2934, 3280, 0)
-            }
-            return@setDest node.location
-        }
-
 
         /*
          * Handles filling water vessels from sources.
@@ -47,11 +40,6 @@ class WaterSourcePlugin : InteractionListener {
                 )
                 return@onUseWith true
             }
-
-            if(with.id == 9695 && player.location.regionId != 11571) {
-                return@onUseWith false
-            }
-
 
             val start = player.location
             val first = used.asItem()

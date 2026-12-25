@@ -1,10 +1,10 @@
 package core.game.world.map.build;
 
+import core.cache.Cache;
+import core.cache.CacheFileManager;
 import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
 import core.game.node.entity.player.link.music.MusicZone;
-import core.game.node.item.GroundItem;
-import core.game.node.item.GroundItemManager;
 import core.game.node.scenery.Scenery;
 import core.game.world.map.*;
 import core.game.world.map.zone.RegionZone;
@@ -22,6 +22,12 @@ import java.util.List;
  * @author Emperor
  */
 public final class DynamicRegion extends Region {
+
+    /**
+     * World coordinate limits and instance partition.
+     */
+    public static final int WORLD_SIZE = 1 << 14;
+    public static final int INSTANCE_START_X = 6400;
 
     /**
      * The reserved areas.
@@ -52,6 +58,11 @@ public final class DynamicRegion extends Region {
      * If the region is permanent.
      */
     private boolean permanent;
+
+    /**
+     * True only after successful lifecycle cleanup.
+     */
+    private boolean retired;
 
     /**
      * An array of linked regions.
@@ -123,14 +134,18 @@ public final class DynamicRegion extends Region {
         int baseX = copy.getSouthWestX() >> 6;
         int baseY = copy.getSouthWestY() >> 6;
 
-        ZoneBorders border = findZoneBorders((copy.getNorthEastX() - copy.getSouthWestX()) >> 3, (copy.getNorthEastY() - copy.getSouthWestY()) >> 3);
-        RESERVED_AREAS.add(border);
+        ZoneBorders border = reserveArea((copy.getNorthEastX() - copy.getSouthWestX()) >> 3, (copy.getNorthEastY() - copy.getSouthWestY()) >> 3);
         Location l = Location.create(border.getSouthWestX(), border.getSouthWestY(), 0);
         List<DynamicRegion> regions = new ArrayList<>(20);
+        List<Runnable> rollback = new ArrayList<>();
+        RegionManager.getLock().lock();
+        try {
         for (int x = copy.getSouthWestX() >> 6; x < copy.getNorthEastX() >> 6; x++) {
             for (int y = copy.getSouthWestY() >> 6; y < copy.getNorthEastY() >> 6; y++) {
                 int regionId = x << 8 | y;
                 Location loc = l.transform((x - baseX) << 6, (y - baseY) << 6, 0);
+                int destinationId = loc.getRegionId();
+                rollback.add(RegionManager.snapshotRegionSlot(destinationId));
                 DynamicRegion region = new DynamicRegion(regionId, loc.getX() >> 6, loc.getY() >> 6);
                 region.setBorders(border);
                 Region r = RegionManager.forId(region.getId());
@@ -140,8 +155,8 @@ public final class DynamicRegion extends Region {
                         region.getPlanes()[z].getNpcs().addAll(r.getPlanes()[z].getNpcs());
                     }
                 }
-                RegionManager.addRegion(region.getId(), region);
                 regions.add(region);
+                RegionManager.addRegion(region.getId(), region);
             }
         }
         // Initialize every destination before scenery can clip across region boundaries.
@@ -159,6 +174,27 @@ public final class DynamicRegion extends Region {
             }
         }
         return regions.toArray(new DynamicRegion[regions.size()]);
+        } catch (RuntimeException | Error failure) {
+            boolean cleaned = true;
+            for (DynamicRegion region : regions) {
+                try {
+                    if (RegionManager.peekRegion(region.getId() >> 8, region.getId() & 255) == region) {
+                        RegionManager.removeRegion(region.getId());
+                        cleaned &= region.isRetired();
+                    }
+                } catch (RuntimeException | Error cleanupFailure) {
+                    cleaned = false;
+                    failure.addSuppressed(cleanupFailure);
+                }
+            }
+            if (cleaned) {
+                for (int i = rollback.size() - 1; i >= 0; i--) rollback.get(i).run();
+                releaseReservation(border);
+            }
+            throw failure;
+        } finally {
+            RegionManager.getLock().unlock();
+        }
     }
 
     /**
@@ -168,7 +204,7 @@ public final class DynamicRegion extends Region {
      * @param sizeY The y-size of the region (in chunks).
      * @return The zone borders.
      */
-    public static ZoneBorders reserveArea(int sizeX, int sizeY) {
+    public static synchronized ZoneBorders reserveArea(int sizeX, int sizeY) {
         ZoneBorders borders = findZoneBorders(sizeX, sizeY);
         RESERVED_AREAS.add(borders);
         return borders;
@@ -181,40 +217,47 @@ public final class DynamicRegion extends Region {
      * @param sizeY The y-size of the region (in chunks).
      * @return The zone borders.
      */
-    public static ZoneBorders findZoneBorders(int sizeX, int sizeY) {
-        int x = 0;
-        int y = 0;
-        int count = 0;
-        if (sizeX <= 0 || sizeY <= 0) throw new IllegalArgumentException("Invalid dynamic area size");
+    public static synchronized ZoneBorders findZoneBorders(int sizeX, int sizeY) {
+        if (sizeX <= 0 || sizeY <= 0 || sizeX > (WORLD_SIZE - INSTANCE_START_X) / 8
+                || sizeY > WORLD_SIZE / 8) {
+            throw new IllegalArgumentException("Invalid dynamic area size");
+        }
         int width = ((sizeX + 7) >> 3) << 6;
         int height = ((sizeY + 7) >> 3) << 6;
-        if (width < 64) {
-            width = 64;
-        }
-        if (height < 64) {
-            height = 64;
-        }
-        while (true) {
-            int endX = x + width;
-            int endY = y + height;
-            boolean reserved = false;
-            for (ZoneBorders b : RESERVED_AREAS) {
-                if (x <= b.getNorthEastX() && endX >= b.getSouthWestX()
-                        && y <= b.getNorthEastY() && endY >= b.getSouthWestY()) {
-                    reserved = true;
-                    break;
+        CacheFileManager maps = Cache.getIndexes()[5];
+        if (maps == null) throw new IllegalStateException("Map cache index unavailable");
+        for (int y = 0; y <= WORLD_SIZE - height; y += SIZE) {
+            for (int x = INSTANCE_START_X; x <= WORLD_SIZE - width; x += SIZE) {
+                int endX = x + width;
+                int endY = y + height;
+                boolean reserved = false;
+                for (ZoneBorders b : RESERVED_AREAS) {
+                    // Preserve the existing inclusive-border separation between instances.
+                    if (x <= b.getNorthEastX() && endX >= b.getSouthWestX()
+                            && y <= b.getNorthEastY() && endY >= b.getSouthWestY()) {
+                        reserved = true;
+                        break;
+                    }
+                }
+                if (!reserved && !containsStaticMap(maps, x, y, endX, endY)) {
+                    return new ZoneBorders(x, y, endX, endY);
                 }
             }
-            if (!reserved) {
-                return new ZoneBorders(x, y, endX, endY);
-            }
-            if (++count % 15 == 0) {
-                y += 64;
-                x = 0;
-            } else {
-                x += 64;
+        }
+        throw new IllegalStateException("No free dynamic region area");
+    }
+
+    /**
+     * Do not overwrite cache-backed map squares, even in the instance partition.
+     */
+    private static boolean containsStaticMap(CacheFileManager maps, int x, int y, int endX, int endY) {
+        for (int rx = x >> 6; rx < endX >> 6; rx++) {
+            for (int ry = y >> 6; ry < endY >> 6; ry++) {
+                if (maps.getArchiveId("m" + rx + "_" + ry) >= 0
+                        || maps.getArchiveId("l" + rx + "_" + ry) >= 0) return true;
             }
         }
+        return false;
     }
 
     /**
@@ -333,15 +376,68 @@ public final class DynamicRegion extends Region {
      * @param fromRegion The region the chunk is copied from.
      */
     public void replaceChunk(int z, int x, int y, RegionChunk chunk, Region fromRegion) {
+        if (z < 0 || z >= 4 || x < 0 || x >= 8 || y < 0 || y >= 8) {
+            throw new IllegalArgumentException("Invalid destination chunk coordinates");
+        }
+        if (retired) throw new IllegalStateException("Cannot replace chunks in a retired region");
         Region.load(DynamicRegion.this);
         RegionPlane p = getPlanes()[z];
         RegionChunk previous = p.getChunks()[x][y];
+        if (previous == chunk && chunk != null) return;
+        // One instance cannot occupy two slots: moving it would strand the first slot's clipping.
+        if (chunk != null) {
+            for (RegionChunk[] column : p.getChunks()) {
+                for (RegionChunk installed : column) {
+                    if (installed == chunk) {
+                        throw new IllegalArgumentException("Chunk is already installed");
+                    }
+                }
+            }
+        }
+
+        // Resolve source terrain before removing any destination contributions.
+        RegionPlane source = null;
+        if (chunk != null) {
+            if (chunk.getPlane() != p || fromRegion == null || chunk.getBase() == null) {
+                throw new IllegalArgumentException("Invalid source or destination plane");
+            }
+            Location base = chunk.getBase();
+            if (base.getZ() < 0 || base.getZ() >= 4
+                    || (base.getX() & 7) != 0 || (base.getY() & 7) != 0) {
+                throw new IllegalArgumentException("Invalid source chunk base");
+            }
+            Region terrainRegion = fromRegion;
+            if (fromRegion instanceof DynamicRegion) {
+                Location current = chunk.getCurrentBase();
+                if (current == null || current.getRegionId() != fromRegion.getId()
+                        || current.getZ() < 0 || current.getZ() >= 4
+                        || (current.getX() & 7) != 0 || (current.getY() & 7) != 0) {
+                    throw new IllegalArgumentException("Invalid current source chunk base");
+                }
+                // copyTerrain uses template coordinates and the accumulated rotation.
+                // Reading the installed instance would apply that rotation a second time.
+                terrainRegion = RegionManager.forId(base.getRegionId());
+                if (terrainRegion instanceof DynamicRegion) {
+                    throw new IllegalArgumentException("Invalid dynamic chunk template region");
+                }
+            } else if (base.getRegionId() != fromRegion.getId()) {
+                throw new IllegalArgumentException("Invalid source chunk base");
+            }
+            Region.load(terrainRegion);
+            source = terrainRegion.getPlanes()[base.getZ()];
+            if (!terrainRegion.isLoaded() || p.getFlags().getLandscape() == null) {
+                throw new IllegalStateException("Chunk terrain is not initialized");
+            }
+        }
+        // Everything that can reject the request has run; the destination is modified from here on.
         if (previous instanceof BuildRegionChunk) {
-            ((BuildRegionChunk) previous).removeCopiedClipping();
+            ((BuildRegionChunk) previous).flagExternalChanges(true);
+            ((BuildRegionChunk) previous).removeOwnedClipping();
+            ((BuildRegionChunk) previous).cancelSceneryTimers();
         }
         for (int dx = 0; dx < RegionChunk.SIZE; dx++) {
             for (int dy = 0; dy < RegionChunk.SIZE; dy++) {
-                if (previous != null) {
+                if (previous != null && !(previous instanceof BuildRegionChunk)) {
                     for (Scenery object : previous.getObjects(dx, dy)) {
                         if (object != null && object.isRenderable()) {
                             Location loc = object.getLocation();
@@ -349,71 +445,99 @@ public final class DynamicRegion extends Region {
                         }
                     }
                 }
-                p.getObjects()[(x << 3) + dx][(y << 3) + dy] = null;
+                p.clearStaticObject((x << 3) + dx, (y << 3) + dy);
             }
         }
         setChunk(z, x, y, chunk);
         if (chunk == null) {
             for (int i = x << 3; i < (x + 1) << 3; i++) {
                 for (int j = y << 3; j < (y + 1) << 3; j++) {
+                    // Invalidate terrain, not the retained scenery contribution ledger.
                     p.getFlags().invalidateFlag(i, j);
                     p.getProjectileFlags().invalidateFlag(i, j);
                     p.getFlags().getLandscape()[i][j] = false;
                 }
             }
         } else {
-            Region.load(fromRegion);
-            Location l = chunk.getBase();
-            RegionPlane rp = fromRegion.getPlanes()[l.getZ()];
-            chunk.rebuildFlags(rp);
+            chunk.rebuildFlags(source);
+            if (chunk instanceof BuildRegionChunk) {
+                ((BuildRegionChunk) chunk).flagExternalChanges(false);
+            }
         }
     }
 
     @Override
     public boolean flagInactive(boolean force) {
-        if (!permanent) {
-            if (parentRegion != null && parentRegion.isActive()) {
-                parentRegion.checkInactive();
-                return false;
-            }
-            if (linked != null) {
-                for (DynamicRegion r : linked) {
-                    if (!r.isInactive(false)) {
-                        return false;
-                    }
-                }
-            }
-            if (!super.flagInactive(force)) {
-                return false;
-            }
-            for (RegionPlane plane : getPlanes()) {
-                for (NPC npc : new ArrayList<>(plane.getNpcs())) {
-                    npc.clear();
-                }
-                for (RegionChunk[] chunks : getChunks()[plane.getPlane()]) {
-                    for (RegionChunk chunk : chunks) {
-                        if (chunk != null) {
-                            for (Iterator<GroundItem> it = chunk.getItems().iterator(); it.hasNext(); ) {
-                                GroundItemManager.getItems().remove(it.next());
-                            }
-                        }
-                    }
-                }
-            }
-            RESERVED_AREAS.remove(borders);
-            if (multicombat) {
-                toggleMulticombat();
-            }
-            boolean allLinkedInactive = true;
-            if (linked != null) {
-                for (DynamicRegion r : linked) {
-                    allLinkedInactive &= r.flagInactive(force);
-                }
-            }
-            return allLinkedInactive;
-        } else {
-            return true;
+        if (retired) return true;
+        if (permanent) return true;
+        if (parentRegion != null && !parentRegion.retired) {
+            parentRegion.checkInactive();
+            return false;
         }
+        List<DynamicRegion> group = new ArrayList<>();
+        if (!collectInactiveGroup(group, force)) return false;
+        // Preflight the complete linked tree before unloading any member.
+        RuntimeException failure = null;
+        boolean complete = true;
+        for (DynamicRegion region : group) {
+            try {
+                if (!region.retireSingle(force)) complete = false;
+            } catch (RuntimeException exception) {
+                complete = false;
+                if (failure == null) failure = exception;
+                else if (failure != exception) failure.addSuppressed(exception);
+            }
+        }
+        for (DynamicRegion region : group) {
+            // Failed members remain registered and keep their reservation for retry.
+            if (region.parentRegion != null && region.parentRegion.retired) region.parentRegion = null;
+            if (!region.retired) continue;
+            RegionManager.releaseDynamicReservation(region);
+            region.linked = null;
+            region.parentRegion = null;
+            region.NPCs.clear();
+        }
+        if (failure != null) throw failure;
+        return complete;
+    }
+
+    private boolean collectInactiveGroup(List<DynamicRegion> group, boolean force) {
+        if (retired) return true;
+        for (DynamicRegion member : group) if (member == this) return true;
+        if (permanent || RegionManager.peekRegion(getId() >> 8, getId() & 255) != this
+                || (!force && !isInactive(false))) return false;
+        group.add(this);
+        if (linked != null) {
+            for (DynamicRegion region : linked) {
+                if (!region.collectInactiveGroup(group, false)) return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean retireSingle(boolean force) {
+        if (!super.flagInactive(force)) return false;
+        for (RegionPlane plane : getPlanes()) {
+            for (NPC npc : new ArrayList<>(plane.getNpcs())) npc.clear();
+        }
+        if (multicombat) toggleMulticombat();
+        retired = true;
+        return true;
+    }
+
+    public boolean isRetired() {
+        return retired;
+    }
+
+    public static synchronized void releaseReservation(ZoneBorders border) {
+        if (border != null) {
+            RESERVED_AREAS.removeIf(candidate -> candidate == border);
+        }
+    }
+
+    @Override
+    public void flagActive() {
+        if (!retired) super.flagActive();
     }
 
     @Override
@@ -428,6 +552,18 @@ public final class DynamicRegion extends Region {
      */
     public RegionChunk[][][] getChunks() {
         return chunks;
+    }
+
+    /**
+     * Releases the secondary chunk index after the region planes have been cleared.
+     * The chunks themselves must be cleared by Region.unload before this call.
+     */
+    public void clearChunkReferences() {
+        for (RegionChunk[][] plane : chunks) {
+            for (RegionChunk[] column : plane) {
+                java.util.Arrays.fill(column, null);
+            }
+        }
     }
 
     /**

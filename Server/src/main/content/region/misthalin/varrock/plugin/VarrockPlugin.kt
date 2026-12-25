@@ -83,6 +83,10 @@ class VarrockPlugin : InteractionListener {
          */
 
         on(Scenery.DOOR_1804, IntType.SCENERY, "open") { player, node ->
+            if(player.location.regionId != 12341) {
+                DoorActionHandler.handleDoor(player, node.asScenery())
+                return@on true
+            }
             if (player.location == Location.create(3115, 3449, 0) && !inInventory(player, Items.BRASS_KEY_983)) {
                 sendMessage(player, "This door is locked.")
                 return@on true
@@ -96,6 +100,10 @@ class VarrockPlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, Items.BRASS_KEY_983, Scenery.DOOR_1804) { player, used, with ->
+            if(player.location.regionId != 12341) {
+                DoorActionHandler.handleDoor(player, with.asScenery())
+                return@onUseWith true
+            }
             if (player.location == Location.create(3115, 3449, 0) && used.id != Items.BRASS_KEY_983) {
                 sendMessage(player, "This door is locked.")
                 return@onUseWith false

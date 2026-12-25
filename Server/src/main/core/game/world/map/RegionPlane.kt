@@ -59,8 +59,32 @@ class RegionPlane(
     /**
      * The scenerys.
      */
-    var objects: Array<Array<Scenery?>>?
-        private set
+    private var staticObjects: Array<Array<Scenery?>>? = null
+    private var staticStorageAvailable = true
+
+    /**
+     * Legacy mutable grid access. Explicit access materializes the grid.
+     */
+    val objects: Array<Array<Scenery?>>?
+        get() {
+            if (!staticStorageAvailable) return null
+            return staticObjects ?: Array(REGION_SIZE) { arrayOfNulls<Scenery>(REGION_SIZE) }
+                .also { staticObjects = it }
+        }
+
+    /**
+     * Read the original scenery without allocating an empty grid.
+     */
+    fun getStaticObject(x: Int, y: Int): Scenery? = staticObjects?.get(x)?.get(y)
+
+    fun hasStaticStorage(): Boolean = staticStorageAvailable
+
+    /**
+     * Clearing an empty slot must not materialize the grid.
+     */
+    fun clearStaticObject(x: Int, y: Int) {
+        staticObjects?.get(x)?.set(y, null)
+    }
 
     /**
      * Constructs a new `RegionPlane` `Object`.
@@ -72,7 +96,6 @@ class RegionPlane(
         val base = region.baseLocation
         this.flags = RegionFlags(plane, base.x, base.y, false)
         this.projectileFlags = RegionFlags(plane, base.x, base.y, true)
-        this.objects = Array(REGION_SIZE) { arrayOfNulls(REGION_SIZE) }
         this.chunks = Array(CHUNK_SIZE) { arrayOfNulls(CHUNK_SIZE) }
     }
 
@@ -98,7 +121,11 @@ class RegionPlane(
     fun add(`object`: Scenery?, x: Int, y: Int, landscape: Boolean) {
         setChunkObject(x, y, `object`)
         if (landscape) {
-            objects!![x][y] = `object`
+            val previous = getStaticObject(x, y)
+            if (previous == null || `object` == null || RegionChunk.sceneryLayer(previous.type) == RegionChunk.sceneryLayer(`object`.type)) {
+                if (`object` == null) clearStaticObject(x, y)
+                else objects!![x][y] = `object`
+            }
         }
         if (`object` != null) {
             `object`.isRenderable = true
@@ -143,31 +170,27 @@ class RegionPlane(
      */
     @JvmOverloads
     fun remove(x: Int, y: Int, objectId: Int = -1) {
-        val chunkX = x / CHUNK_SIZE
-        val chunkY = y / CHUNK_SIZE
-        val offsetX = x - chunkX * CHUNK_SIZE
-        val offsetY = y - chunkY * CHUNK_SIZE
-        val chunk = getRegionChunk(chunkX, chunkY)
-
-        val oldObject: Scenery?
-        if (chunk is BuildRegionChunk) {
-            chunk.find(offsetX, offsetY, objectId)?.let(chunk::remove)
+        if (x !in 0 until REGION_SIZE || y !in 0 until REGION_SIZE) return
+        val chunk = chunks[x / CHUNK_SIZE][y / CHUNK_SIZE]
+        val offsetX = x % CHUNK_SIZE
+        val offsetY = y % CHUNK_SIZE
+        if (region.isBuild || chunk is BuildRegionChunk) {
+            val objectToRemove = getChunkObject(x, y, objectId) ?: return
+            val owner = findExternalOwner(objectToRemove) ?: chunk as? BuildRegionChunk
+            owner?.remove(objectToRemove)
             return
         }
-
-        oldObject = chunk.getObjects()[offsetX][offsetY]
+        if (chunk == null) return
+        val oldObject = chunk.findLayered(offsetX, offsetY, objectId) ?: return
         val remove = Scenery(
             0, region.baseLocation.transform(
                 x, y,
                 plane
-            ), 22, 0
+            ), oldObject.type, oldObject.rotation
         )
         remove.isRenderable = false
 
-        if (oldObject != null) {
-        }
-
-        chunk.getObjects()[offsetX][offsetY] = remove
+        chunk.storeLayer(offsetX, offsetY, remove)
     }
 
     /**
@@ -187,43 +210,40 @@ class RegionPlane(
             if (`object` != null) r.store(`object`)
             return
         }
-        r.getObjects()[offsetX][offsetY] = `object`
+        if (`object` != null) r.storeLayer(offsetX, offsetY, `object`)
+        else r.clearLayers(offsetX, offsetY)
     }
 
     val objectList: List<Scenery?>
         get() {
             val list: ArrayList<Scenery?> = ArrayList<Scenery?>()
-            for (x in 0 until REGION_SIZE) {
-                for (y in 0 until REGION_SIZE) {
-                    if (objects!![x][y] != null) list.add(objects!![x][y])
-                }
+            val grid = staticObjects ?: return list
+            for (column in grid) {
+                for (obj in column) if (obj != null) list.add(obj)
             }
             return list
         }
 
     fun resetMap() {
         chunks = Array(CHUNK_SIZE) { arrayOfNulls(CHUNK_SIZE) }
-        objects = Array(REGION_SIZE) { arrayOfNulls(REGION_SIZE) }
+        staticObjects = null
+        staticStorageAvailable = true
     }
 
     /**
      * Clears this region plane.
      */
     fun clear() {
-        if (chunks != null) {
-            for (c in chunks) {
-                for (chunk in c) {
-                    chunk?.clear()
-                }
+        val dynamic = region is DynamicRegion
+        for (column in chunks) {
+            for (y in column.indices) {
+                column[y]?.clear()
+                if (dynamic) column[y] = null
             }
         }
-        if (region is DynamicRegion && objects != null) {
-            for (x in 0 until REGION_SIZE) {
-                for (y in 0 until REGION_SIZE) {
-                    objects!![x][y] = null
-                }
-            }
-            objects = null
+        if (dynamic) {
+            staticObjects = null
+            staticStorageAvailable = false
         }
     }
 
@@ -319,8 +339,8 @@ class RegionPlane(
     val entities: List<Node>
         get() {
             val entities = ArrayList<Node>(npcs)
-            objects?.forEach { row ->
-                row?.filterNotNull()?.let { entities.addAll(it) }
+            staticObjects?.forEach { row ->
+                for (obj in row) if (obj != null) entities.add(obj)
             }
             return entities
         }
@@ -354,23 +374,18 @@ class RegionPlane(
      * @return The scenery.
      */
     fun getChunkObject(x: Int, y: Int, objectId: Int): Scenery? {
-        val chunkX = x / CHUNK_SIZE
-        val chunkY = y / CHUNK_SIZE
-        val offsetX = x - chunkX * CHUNK_SIZE
-        val offsetY = y - chunkY * CHUNK_SIZE
-        val chunk = getRegionChunk(chunkX, chunkY) ?: return null
-
-        if (chunk is BuildRegionChunk) {
-            return chunk.find(offsetX, offsetY, objectId)
+        if (x !in 0 until REGION_SIZE || y !in 0 until REGION_SIZE) return null
+        val chunk = chunks[x / CHUNK_SIZE][y / CHUNK_SIZE]
+        val offsetX = x % CHUNK_SIZE
+        val offsetY = y % CHUNK_SIZE
+        val local = when (chunk) {
+            is BuildRegionChunk -> chunk.find(offsetX, offsetY, objectId)
+            null -> null
+            else -> chunk.findLayered(offsetX, offsetY, objectId)
         }
-
-        val objects = chunk.getObjects() ?: return null
-
-        if (offsetX !in objects.indices || offsetY !in objects[offsetX].indices) {
-            return null
-        }
-
-        return objects[offsetX][offsetY]
+        return local ?: findExternalOwner(x, y, objectId)?.findExternal(
+            region.baseLocation.x + x, region.baseLocation.y + y, objectId
+        )
     }
 
     /**
@@ -408,6 +423,97 @@ class RegionPlane(
             }
         }
         return groundItem
+    }
+
+    /**
+     * Regions created by DynamicRegion.create are instances without the build flag.
+     */
+    private val isInstance: Boolean
+        get() = region is DynamicRegion || region.isBuild
+
+    /**
+     * Visits existing dynamic owner planes, local first, without loading regions.
+     * Rotation only moves anchors west or south of their chunk, so owners of an anchor
+     * can only be in this region or in the ones east and north of it.
+     */
+    private inline fun findOwner(search: (RegionPlane) -> BuildRegionChunk?): BuildRegionChunk? {
+        if (!isInstance) return null
+        search(this)?.let { return it }
+        val base = region.baseLocation
+        for (dx in 0..1) {
+            for (dy in 0..1) {
+                if (dx == 0 && dy == 0) continue
+                val neighbour = RegionManager.peekRegion((base.x shr 6) + dx, (base.y shr 6) + dy)
+                    ?: continue
+                if (!neighbour.isBuild && neighbour !is DynamicRegion) continue
+                search(neighbour.planes[plane])?.let { return it }
+            }
+        }
+        return null
+    }
+
+    /**
+     * Resolves external anchors in the local and adjacent dynamic regions.
+     */
+    fun findExternalOwner(x: Int, y: Int, objectId: Int): BuildRegionChunk? {
+        if (x !in 0 until REGION_SIZE || y !in 0 until REGION_SIZE) return null
+        val worldX = region.baseLocation.x + x
+        val worldY = region.baseLocation.y + y
+        return findOwner { ownerPlane ->
+            ownerPlane.findLocalExternalOwner(worldX, worldY, objectId)
+        }
+    }
+
+    private fun findLocalExternalOwner(worldX: Int, worldY: Int, objectId: Int): BuildRegionChunk? {
+        for (column in chunks) {
+            for (candidate in column) {
+                if (candidate is BuildRegionChunk && candidate.findExternal(worldX, worldY, objectId) != null) return candidate
+            }
+        }
+        return null
+    }
+
+    /**
+     * Resolves ownership by identity, including hidden original scenery.
+     */
+    fun findExternalOwner(objectToFind: Scenery): BuildRegionChunk? {
+        return findOwner { it.findLocalExternalOwner(objectToFind) }
+    }
+
+    /**
+     * Resolves the owner of an external anchor for a caller which may hold an equal copy.
+     * A visible object stored in the destination chunk takes priority over an equal external one.
+     */
+    fun resolveExternalOwner(objectToFind: Scenery): BuildRegionChunk? {
+        findExternalOwner(objectToFind)?.let { return it }
+        if (!isInstance) return null
+        val x = objectToFind.location.localX
+        val y = objectToFind.location.localY
+        val local = chunks[x / CHUNK_SIZE][y / CHUNK_SIZE] as? BuildRegionChunk
+        if (local != null) {
+            for (candidate in local.getObjects(x % CHUNK_SIZE, y % CHUNK_SIZE)) {
+                if (candidate != null && candidate.isRenderable && candidate == objectToFind) return null
+            }
+        }
+        return findOwner { ownerPlane -> ownerPlane.findLocalEquivalentOwner(objectToFind) }
+    }
+
+    private fun findLocalEquivalentOwner(objectToFind: Scenery): BuildRegionChunk? {
+        for (column in chunks) {
+            for (candidate in column) {
+                if (candidate is BuildRegionChunk && candidate.findEquivalentExternal(objectToFind) != null) return candidate
+            }
+        }
+        return null
+    }
+
+    private fun findLocalExternalOwner(objectToFind: Scenery): BuildRegionChunk? {
+        for (column in chunks) {
+            for (candidate in column) {
+                if (candidate is BuildRegionChunk && candidate.ownsExternal(objectToFind)) return candidate
+            }
+        }
+        return null
     }
 
     companion object {

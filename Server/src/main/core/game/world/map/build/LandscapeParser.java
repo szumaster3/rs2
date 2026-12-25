@@ -76,6 +76,22 @@ public final class LandscapeParser {
     }
 
     /**
+     * Adds a replacement, retaining the dynamic owner of an external anchor.
+     *
+     * @param object The object to add.
+     * @param owner  The owner of the replaced external anchor, or null.
+     */
+    public static void addScenery(Scenery object, BuildRegionChunk owner) {
+        if (owner == null) {
+            addScenery(object);
+            return;
+        }
+        if (owner.ownsExternal(object) && object.isActive() && object.isRenderable()) return;
+        owner.store(object);
+        owner.applyOwnedClipping(object);
+    }
+
+    /**
      * Adds a scenery.
      *
      * @param object    The object to add.
@@ -83,7 +99,32 @@ public final class LandscapeParser {
      */
     public static void addScenery(Scenery object, boolean landscape) {
         Location l = object.getLocation();
-        flagScenery(RegionManager.getRegionPlane(l), l.getLocalX(), l.getLocalY(), object, landscape, false);
+        RegionPlane plane = RegionManager.getRegionPlane(l);
+        if (!landscape) {
+            BuildRegionChunk externalOwner = plane.findExternalOwner(object);
+            if (externalOwner != null) {
+                addScenery(object, externalOwner);
+                return;
+            }
+        }
+        Region.load(plane.getRegion());
+        if (!landscape) {
+            RegionChunk chunk = plane.getRegionChunk(l.getLocalX() >> 3, l.getLocalY() >> 3);
+            if (!(chunk instanceof BuildRegionChunk)) {
+                Scenery current = chunk.getLayer(l.getLocalX() & 7, l.getLocalY() & 7,
+                        RegionChunk.sceneryLayer(object.getType()));
+                if (current == object && current.isActive() && current.isRenderable()) return;
+                if (current != null && current.isRenderable()) {
+                    removeClippingFlagsFor(plane, l.getLocalX(), l.getLocalY(), current);
+                    current.setActive(false);
+                    if (current.getRestorePulse() != null) {
+                        current.getRestorePulse().stop();
+                        current.setRestorePulse(null);
+                    }
+                }
+            }
+        }
+        flagScenery(plane, l.getLocalX(), l.getLocalY(), object, landscape, false);
     }
 
     /**
@@ -131,7 +172,9 @@ public final class LandscapeParser {
             sizeY = def.sizeX;
         }
         if (type == 22) { //Tile
-            plane.getFlags().getLandscape()[localX][localY] = true;
+            if (localX >= 0 && localX < 64 && localY >= 0 && localY < 64) {
+                plane.getFlags().getLandscape()[localX][localY] = true;
+            }
             if (def.interactable != 0 || def.clipType == 1 || def.secondBool) {
                 if (def.clipType == 1) {
                     plane.getFlags().flagTileObject(localX, localY, source);
@@ -171,8 +214,8 @@ public final class LandscapeParser {
      */
     private static void addPlaneObject(RegionPlane plane, Scenery object, int localX, int localY, boolean landscape, boolean storeAll) {
         if (landscape && !storeAll) {
-            Scenery current = plane.getObjects()[localX][localY];
-            if (current != null && current.getDefinition().hasMorphOptions(!object.getDefinition().hasMorphOptions(false))) {
+            Scenery current = plane.getStaticObject(localX, localY);
+            if (current != null && RegionChunk.sceneryLayer(current.getType()) == RegionChunk.sceneryLayer(object.getType()) && current.getDefinition().hasMorphOptions(!object.getDefinition().hasMorphOptions(false))) {
                 return;
             }
         }
@@ -190,6 +233,15 @@ public final class LandscapeParser {
             return null;
         }
         RegionPlane plane = RegionManager.getRegionPlane(object.getLocation());
+        BuildRegionChunk externalOwner = plane.resolveExternalOwner(object);
+        if (externalOwner != null) {
+            Scenery owned = externalOwner.findEquivalentExternal(object);
+            if (owned == null || !owned.isRenderable()) return null;
+            externalOwner.removeOwnedClippingOf(owned);
+            externalOwner.remove(owned);
+            object.setActive(false);
+            return owned;
+        }
         Region.load(plane.getRegion());
         int localX = object.getLocation().getLocalX();
         int localY = object.getLocation().getLocalY();
@@ -207,9 +259,13 @@ public final class LandscapeParser {
             if (current == null) return null;
             chunk.remove(current);
         } else {
-            current = plane.getChunkObject(localX, localY, object.getId());
-            if (current == null || current.getId() != object.getId()) return null;
-            plane.remove(localX, localY, object.getId());
+            current = regionChunk.getLayer(localX & 7, localY & 7,
+                    RegionChunk.sceneryLayer(object.getType()));
+            if (current == null || !current.isRenderable() || !current.equals(object)) return null;
+            if (current != object && object instanceof core.game.node.scenery.Constructed) return null;
+            Scenery marker = new Scenery(0, current.getLocation(), current.getType(), current.getRotation());
+            marker.setRenderable(false);
+            regionChunk.storeLayer(localX & 7, localY & 7, marker);
         }
         current.setActive(false);
         object.setActive(false);

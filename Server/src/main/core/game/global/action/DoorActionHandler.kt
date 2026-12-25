@@ -30,20 +30,20 @@ object DoorActionHandler {
     @JvmStatic
     fun handleDoor(player: Player, scenery: Scenery) {
         val second = if ((scenery.id == 1530 || scenery.id == 1531)) null else getSecondDoor(scenery)
-        var o: Scenery? = null
-        if (scenery is Constructed && (scenery.replaced.also { o = it }) != null) {
-            val d = forId(scenery.replaced.id)
+        val original = getClosedDoor(scenery)
+        if (original != null) {
+            val d = forId(original.id)
             if (d != null && d.isMetal) {
                 playAudio(player, Sounds.IRON_DOOR_CLOSE_70)
             } else if (d != null && d.isFence) {
                 playAudio(player, Sounds.GATE_CLOSE_66)
             } else {
-                playAudio(player, 80)
+                playAudio(player, Sounds.NICEDOOR_CLOSE_80)
             }
-            SceneryBuilder.replace(scenery, o)
-            if (second is Constructed && (second.replaced.also { o = it }) != null) {
-                SceneryBuilder.replace(second, o)
-                return
+            val secondOriginal = second?.let { getClosedDoor(it) }
+            SceneryBuilder.replace(scenery, original)
+            if (second != null && secondOriginal != null) {
+                SceneryBuilder.replace(second, secondOriginal)
             }
             return
         }
@@ -93,6 +93,19 @@ object DoorActionHandler {
             return
         }
         open(scenery, null, d.replaceId, -1, true, 500, d.isFence)
+    }
+
+    /**
+     * Handles the closed door without restoring a construction hotspot.
+     */
+    private fun getClosedDoor(scenery: Scenery): Scenery? {
+        if (scenery !is Constructed || !scenery.definition.hasAction("close")) return null
+        val original = scenery.replaced ?: return null
+        val config = forId(original.id)
+        return original.takeIf {
+            it.definition.hasAction("open") &&
+                (config?.replaceId == scenery.id || it.id == scenery.id)
+        }
     }
 
     /**

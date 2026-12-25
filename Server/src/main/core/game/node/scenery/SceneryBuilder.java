@@ -5,6 +5,9 @@ import core.game.node.item.GroundItemManager;
 import core.game.system.task.Pulse;
 import core.game.world.GameWorld;
 import core.game.world.map.Location;
+import core.game.world.map.Region;
+import core.game.world.map.RegionChunk;
+import core.game.world.map.BuildRegionChunk;
 import core.game.world.map.RegionManager;
 import core.game.world.map.build.LandscapeParser;
 import core.game.world.update.flag.chunk.ObjectUpdateFlag;
@@ -18,6 +21,67 @@ import static core.api.ContentAPIKt.log;
  * @author Emperor
  */
 public final class SceneryBuilder {
+
+    /**
+     * Timer validation must not create or load a region after its owner is detached.
+     */
+    private static boolean isCurrentChunk(RegionChunk owner, Location location) {
+        Region region = RegionManager.peekRegion(location.getX() >> 6, location.getY() >> 6);
+        if (region == null || !region.isLoaded() || region != owner.getPlane().getRegion()) return false;
+        return region.getPlanes()[location.getZ()].getChunks()
+                [location.getLocalX() >> 3][location.getLocalY() >> 3] == owner;
+    }
+
+    /**
+	 * A timer may only act on the instance and chunk that scheduled it.
+	 */
+    private static boolean ownsSlot(RegionChunk owner, Scenery object) {
+        Location l = object.getLocation();
+        if (owner instanceof BuildRegionChunk && ((BuildRegionChunk) owner).ownsExternal(object)) {
+            return ((BuildRegionChunk) owner).isInstalled();
+        }
+        if (!isCurrentChunk(owner, l)) return false;
+        int x = l.getLocalX() & 7, y = l.getLocalY() & 7;
+        if (owner instanceof BuildRegionChunk) {
+            for (Scenery candidate : owner.getObjects(x, y)) {
+                if (candidate == object) return true;
+            }
+            return false;
+        }
+        return owner.getLayer(x, y, RegionChunk.sceneryLayer(object.getType())) == object;
+    }
+
+    /**
+	 * A replacement keeps the external owner only while it stays on the same anchor.
+	 */
+    private static BuildRegionChunk ownerFor(BuildRegionChunk owner, Scenery removed, Scenery added) {
+        return owner != null && removed.getLocation().equals(added.getLocation()) ? owner : null;
+    }
+
+    /**
+	 * If something visible has taken the layer of an external anchor awaiting respawn.
+	 */
+    private static boolean isLayerTaken(BuildRegionChunk owner, Location location, int layer) {
+        if (owner.hasVisibleExternal(location, layer)) return true;
+        Region region = RegionManager.peekRegion(location.getX() >> 6, location.getY() >> 6);
+        if (region == null) return false;
+        RegionChunk chunk = region.getPlanes()[location.getZ()].getChunks()
+                [location.getLocalX() >> 3][location.getLocalY() >> 3];
+        if (chunk == null) return false;
+        for (Scenery candidate : chunk.getObjects(location.getLocalX() & 7, location.getLocalY() & 7)) {
+            if (candidate != null && candidate.isRenderable()
+                    && RegionChunk.sceneryLayer(candidate.getType()) == layer) return true;
+        }
+        return false;
+    }
+
+    private static void cancelRestore(Scenery object) {
+        Pulse pulse = object.getRestorePulse();
+        if (pulse != null) {
+            pulse.stop();
+            object.setRestorePulse(null);
+        }
+    }
 
 	/**
 	 * Replaces a scenery.
@@ -43,6 +107,7 @@ public final class SceneryBuilder {
 			return replaceClientSide(remove, construct, -1);
 		}
 		remove = remove.getWrapper();
+        final BuildRegionChunk externalOwner = RegionManager.getRegionPlane(remove.getLocation()).resolveExternalOwner(remove);
 		Scenery current = LandscapeParser.removeScenery(remove);
 		if (current == null) {
 			return false;
@@ -54,7 +119,7 @@ public final class SceneryBuilder {
 		if (current instanceof Constructed) {
 			Scenery previous = ((Constructed) current).getReplaced();
 			if (previous != null && previous.equals(construct)) {
-				LandscapeParser.addScenery(previous);
+				LandscapeParser.addScenery(previous, ownerFor(externalOwner, current, previous));
 				update(current, previous);
 				return true;
 			}
@@ -63,7 +128,7 @@ public final class SceneryBuilder {
 		if (!permanent) {
 			constructed.setReplaced(current);
 		}
-		LandscapeParser.addScenery(constructed);
+		LandscapeParser.addScenery(constructed, ownerFor(externalOwner, current, constructed));
 		update(current, constructed);
 		return true;
 	}
@@ -77,13 +142,19 @@ public final class SceneryBuilder {
 	 * @return {@code True} if successful.
 	 */
 	private static boolean replaceClientSide(final Scenery remove, final Scenery construct, int restoreTicks) {
-		RegionManager.getRegionChunk(remove.getLocation()).flag(new ObjectUpdateFlag(remove, true));
-		RegionManager.getRegionChunk(construct.getLocation()).flag(new ObjectUpdateFlag(construct, false));
+		final RegionChunk removeOwner = RegionManager.getRegionChunk(remove.getLocation());
+        final RegionChunk constructOwner = RegionManager.getRegionChunk(construct.getLocation());
+        removeOwner.flag(new ObjectUpdateFlag(remove, true, true));
+        constructOwner.flag(new ObjectUpdateFlag(construct, false, true));
 		if (restoreTicks > 0) {
 			GameWorld.getPulser().submit(new Pulse(restoreTicks) {
 				@Override
 				public boolean pulse() {
-					return replaceClientSide(construct, remove, -1);
+					if (!isCurrentChunk(removeOwner, remove.getLocation())
+                            || !isCurrentChunk(constructOwner, construct.getLocation())) return true;
+                    constructOwner.flag(new ObjectUpdateFlag(construct, true, true));
+                    removeOwner.flag(new ObjectUpdateFlag(remove, false, true));
+                    return true;
 				}
 			});
 		}
@@ -115,6 +186,7 @@ public final class SceneryBuilder {
 			return replaceClientSide(remove, construct, restoreTicks);
 		}
 		remove = remove.getWrapper();
+        final BuildRegionChunk externalOwner = RegionManager.getRegionPlane(remove.getLocation()).resolveExternalOwner(remove);
 		Scenery current = LandscapeParser.removeScenery(remove);
 		if (current == null) {
 			return false;
@@ -132,15 +204,20 @@ public final class SceneryBuilder {
 		}
 		final Constructed constructed = construct.asConstructed();
 		constructed.setReplaced(current);
-		LandscapeParser.addScenery(constructed);
+		LandscapeParser.addScenery(constructed, ownerFor(externalOwner, current, constructed));
 		update(current, constructed);
 		if (restoreTicks < 0) {
 			return true;
 		}
+		final BuildRegionChunk retained = ownerFor(externalOwner, current, constructed);
+		final RegionChunk owner = retained != null ? retained : RegionManager.getRegionChunk(constructed.getLocation());
 		constructed.setRestorePulse(new Pulse(restoreTicks) {
 			@Override
 			public boolean pulse() {
-				replace(constructed, constructed.getReplaced());
+				if (constructed.getRestorePulse() == this && ownsSlot(owner, constructed)) {
+                    constructed.setRestorePulse(null);
+                    replace(constructed, constructed.getReplaced());
+                }
 				return true;
 			}
 		});
@@ -163,6 +240,7 @@ public final class SceneryBuilder {
 			return replaceClientSide(remove, temporary, restoreTicks);
 		}
 		remove = remove.getWrapper();
+        final BuildRegionChunk externalOwner = RegionManager.getRegionPlane(remove.getLocation()).resolveExternalOwner(remove);
 		Scenery current = LandscapeParser.removeScenery(remove);
 		if (current == null) {
 			return false;
@@ -179,15 +257,20 @@ public final class SceneryBuilder {
 		}
 		final Constructed constructed = temporary.asConstructed();
 		constructed.setReplaced(current);
-		LandscapeParser.addScenery(constructed);
+		LandscapeParser.addScenery(constructed, ownerFor(externalOwner, current, constructed));
 		update(current, constructed);
 		if (restoreTicks < 0) {
 			return true;
 		}
+		final BuildRegionChunk retained = ownerFor(externalOwner, current, constructed);
+		final RegionChunk owner = retained != null ? retained : RegionManager.getRegionChunk(constructed.getLocation());
 		constructed.setRestorePulse(new Pulse(restoreTicks) {
 			@Override
 			public boolean pulse() {
-				replace(constructed, construct);
+				if (constructed.getRestorePulse() == this && ownsSlot(owner, constructed)) {
+                    constructed.setRestorePulse(null);
+                    replace(constructed, construct);
+                }
 				return true;
 			}
 		});
@@ -219,10 +302,13 @@ public final class SceneryBuilder {
 		LandscapeParser.addScenery(constructed);
 		update(constructed);
 		if (ticks > -1) {
-			GameWorld.getPulser().submit(new Pulse(ticks, object) {
+			final RegionChunk owner = RegionManager.getRegionChunk(constructed.getLocation());
+            constructed.setRestorePulse(new Pulse(ticks, object) {
 				@Override
 				public boolean pulse() {
-					remove(constructed);
+					if (constructed.getRestorePulse() != this || !ownsSlot(owner, constructed)) return true;
+                    constructed.setRestorePulse(null);
+                    if (!remove(constructed)) return true;
 					if (items != null) {
 						for (int i = 0; i < items.length; i++) {
 							GroundItemManager.create(items[i]);
@@ -231,6 +317,7 @@ public final class SceneryBuilder {
 					return true;
 				}
 			});
+            GameWorld.getPulser().submit(constructed.getRestorePulse());
 		}
 		return constructed;
 	}
@@ -250,10 +337,13 @@ public final class SceneryBuilder {
 		update(constructed);
 
 		if (ticks > -1) {
-			GameWorld.getPulser().submit(new Pulse(ticks, wrapped) {
+			final RegionChunk owner = RegionManager.getRegionChunk(constructed.getLocation());
+            constructed.setRestorePulse(new Pulse(ticks, wrapped) {
 				@Override
 				public boolean pulse() {
-					remove(constructed);
+					if (constructed.getRestorePulse() != this || !ownsSlot(owner, constructed)) return true;
+                    constructed.setRestorePulse(null);
+                    if (!remove(constructed)) return true;
 					if (onDecay != null) {
 						try {
 							onDecay.run();
@@ -264,18 +354,12 @@ public final class SceneryBuilder {
 					return true;
 				}
 			});
+            GameWorld.getPulser().submit(constructed.getRestorePulse());
 		}
 
 		return constructed;
 	}
 
-	/**
-	 * Removes all objects within a box
-	 * @param objectId - the object id to remove
-	 * @param southWest
-	 * @param northEast
-	 * @return
-	 */
 	public static boolean removeAll(int objectId, Location southWest, Location northEast) {
 		if (southWest.getX() > northEast.getX() || southWest.getY() > northEast.getY())
 			return false;
@@ -307,6 +391,7 @@ public final class SceneryBuilder {
 		if (current == null) {
 			return false;
 		}
+        cancelRestore(current);
 		update(current);
 		return true;
 	}
@@ -319,19 +404,52 @@ public final class SceneryBuilder {
 	 * @return {@code True}if removed.
 	 */
 	public static boolean remove(final Scenery object, int respawnTicks) {
-		if (remove(object)) {
-			GameWorld.getPulser().submit(new Pulse(respawnTicks) {
-
-				@Override
-				public boolean pulse() {
-					add(object);
-					return true;
-				}
-
-			});
-			return true;
-		}
-		return false;
+        if (object == null) return false;
+        final Scenery target = object.getWrapper();
+        // Resolved before removal: a removed Constructed no longer has a discoverable owner.
+        final BuildRegionChunk externalOwner = RegionManager.getRegionPlane(target.getLocation()).resolveExternalOwner(target);
+        Scenery current = LandscapeParser.removeScenery(target);
+        if (current == null) return false;
+        cancelRestore(current);
+        update(current);
+        if (respawnTicks < 0) return true;
+        final Location location = current.getLocation();
+        final RegionChunk owner = externalOwner != null ? externalOwner : RegionManager.getRegionChunk(location);
+        final int x = location.getLocalX() & 7, y = location.getLocalY() & 7;
+        final int layer = RegionChunk.sceneryLayer(current.getType());
+        final boolean dynamic = owner instanceof BuildRegionChunk;
+        final Scenery marker = dynamic ? null : owner.getLayer(x, y, layer);
+        Pulse respawn = new Pulse(respawnTicks) {
+            @Override
+            public boolean pulse() {
+                if (dynamic) ((BuildRegionChunk) owner).untrackDetachedTimer(this);
+                if (externalOwner != null) {
+                    if (!externalOwner.isInstalled()) return true;
+                    if (!(current instanceof Constructed)
+                            && (!externalOwner.ownsExternal(current) || current.isRenderable())) return true;
+                    if (isLayerTaken(externalOwner, location, layer)) return true;
+                    LandscapeParser.addScenery(current, externalOwner);
+                    SceneryBuilder.update(current);
+                    return true;
+                }
+                if (!isCurrentChunk(owner, location)) return true;
+                if (!dynamic) {
+                    if (marker == null || marker.isRenderable() || owner.getLayer(x, y, layer) != marker) return true;
+                } else {
+                    for (Scenery candidate : owner.getObjects(x, y)) {
+                        // Hidden originals stay in the chunk and must not block their own respawn.
+                        if (candidate != null && candidate.isRenderable()
+                                && RegionChunk.sceneryLayer(candidate.getType()) == layer) return true;
+                    }
+                }
+                LandscapeParser.addScenery(current);
+                SceneryBuilder.update(current);
+                return true;
+            }
+        };
+        if (dynamic) ((BuildRegionChunk) owner).trackDetachedTimer(respawn);
+        GameWorld.getPulser().submit(respawn);
+        return true;
 	}
 
 	/**
@@ -344,7 +462,12 @@ public final class SceneryBuilder {
 			if (o == null) {
 				continue;
 			}
-			RegionManager.getRegionChunk(o.getLocation()).flag(new ObjectUpdateFlag(o, !o.isActive()));
+			Location location = o.getLocation();
+            Region region = RegionManager.peekRegion(location.getX() >> 6, location.getY() >> 6);
+            if (region == null || !region.isLoaded()) continue;
+            RegionChunk destination = region.getPlanes()[location.getZ()].getChunks()
+                    [location.getLocalX() >> 3][location.getLocalY() >> 3];
+            if (destination != null) destination.flag(new ObjectUpdateFlag(o, !o.isActive()));
 		}
 	}
 }

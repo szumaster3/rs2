@@ -112,6 +112,7 @@ class RegionFlags(
     @JvmOverloads
     fun flag(x: Int, y: Int, clipdata: Int, source: ClipSource? = null) {
         if (x in 0..63 && y in 0..63) addFlag(x, y, clipdata, source)
+        else if (isInstancePlacement(source)) loadedInstanceFlags(x, y)?.addFlag((baseX + x) and 63, (baseY + y) and 63, clipdata, source)
         else RegionManager.addClippingFlag(plane, baseX + x, baseY + y, projectile, clipdata, source)
     }
 
@@ -121,7 +122,22 @@ class RegionFlags(
     @JvmOverloads
     fun unflag(x: Int, y: Int, clipdata: Int, source: ClipSource? = null) {
         if (x in 0..63 && y in 0..63) removeFlag(x, y, clipdata, source)
+        else if (isInstancePlacement(source)) loadedInstanceFlags(x, y)?.removeFlag((baseX + x) and 63, (baseY + y) and 63, clipdata, source)
         else RegionManager.removeClippingFlag(plane, baseX + x, baseY + y, projectile, clipdata, source)
+    }
+
+    /**
+     * Placements anchored outside an instance must never create or load a region.
+     */
+    private fun isInstancePlacement(source: ClipSource?): Boolean =
+        source != null && (source.localX !in 0..63 || source.localY !in 0..63 ||
+            RegionManager.peekRegion(baseX shr 6, baseY shr 6) is DynamicRegion)
+
+    private fun loadedInstanceFlags(x: Int, y: Int): RegionFlags? {
+        val region = RegionManager.peekRegion((baseX + x) shr 6, (baseY + y) shr 6)
+        if (region !is DynamicRegion || !region.isLoaded) return null
+        val target = region.planes[plane]
+        return if (projectile) target.projectileFlags else target.flags
     }
 
     /**
@@ -132,7 +148,7 @@ class RegionFlags(
     /**
      * Get flag value for a tile.
      */
-    fun getFlag(x: Int, y: Int): Int = RegionManager.getFlags(regionId, projectile)[getFlagIndex(x, y)]
+    fun getFlag(x: Int, y: Int): Int = RegionManager.readFlag(regionId, projectile, getFlagIndex(x, y))
 
     /**
      * Add a flag locally.
@@ -144,8 +160,7 @@ class RegionFlags(
             RegionManager.addSceneryClipping(regionId, projectile, index, clipdata, source)
             return
         }
-        val flags = RegionManager.getFlags(regionId, projectile)
-        flags[index] = max(0, flags[index]) or clipdata
+        RegionManager.writeFlag(regionId, projectile, index, max(0, RegionManager.readFlag(regionId, projectile, index)) or clipdata)
     }
 
     /**
@@ -158,10 +173,9 @@ class RegionFlags(
             RegionManager.removeSceneryClipping(regionId, projectile, index, clipdata, source)
             return
         }
-        val flags = RegionManager.getFlags(regionId, projectile)
-        val current = flags[index]
+        val current = RegionManager.readFlag(regionId, projectile, index)
         if ((current and clipdata) == 0) return
-        flags[index] = max(0, current) and clipdata.inv()
+        RegionManager.writeFlag(regionId, projectile, index, max(0, current) and clipdata.inv())
     }
 
     /**
@@ -170,7 +184,7 @@ class RegionFlags(
     fun clearFlag(x: Int, y: Int) {
         val index = getFlagIndex(x, y)
         RegionManager.clearSceneryClipping(regionId, projectile, index)
-        RegionManager.getFlags(regionId, projectile)[index] = 0
+        RegionManager.writeFlag(regionId, projectile, index, 0)
     }
 
     /**
@@ -178,7 +192,7 @@ class RegionFlags(
      */
     fun invalidateFlag(x: Int, y: Int) {
         val index = getFlagIndex(x, y)
-        RegionManager.getFlags(regionId, projectile)[index] = -1
+        RegionManager.writeFlag(regionId, projectile, index, -1)
     }
 
     fun restoreCopiedTile(x: Int, y: Int) {

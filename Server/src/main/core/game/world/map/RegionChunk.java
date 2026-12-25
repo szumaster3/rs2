@@ -11,6 +11,7 @@ import core.game.world.map.build.RegionFlags;
 import core.game.world.update.flag.UpdateFlag;
 import core.game.world.update.flag.chunk.AnimateObjectUpdateFlag;
 import core.game.world.update.flag.chunk.GraphicUpdateFlag;
+import core.game.world.update.flag.chunk.ObjectUpdateFlag;
 import core.game.world.update.flag.chunk.ProjectileUpdateFlag;
 import core.net.IoSession;
 import core.net.packet.ServerProt;
@@ -64,6 +65,99 @@ public class RegionChunk {
      */
     protected Scenery[][] objects;
 
+    private byte[] secondaryKeys;
+    private Scenery[] secondaryObjects;
+    private int secondaryCount;
+
+    public static int sceneryLayer(int type) {
+        return type < 4 ? 0 : type < 9 ? 1 : type == 22 ? 3 : 2;
+    }
+
+    private static int layerKey(int x, int y, int layer) {
+        return (x << 5) | (y << 2) | layer;
+    }
+
+    private int secondaryIndex(int key) {
+        for (int i = 0; i < secondaryCount; i++) {
+            if ((secondaryKeys[i] & 255) == key) return i;
+        }
+        return -1;
+    }
+
+    private void putSecondary(int key, Scenery object) {
+        int index = secondaryIndex(key);
+        if (index >= 0) {
+            secondaryObjects[index] = object;
+            return;
+        }
+        if (secondaryKeys == null) {
+            secondaryKeys = new byte[4];
+            secondaryObjects = new Scenery[4];
+        } else if (secondaryCount == secondaryKeys.length) {
+            secondaryKeys = java.util.Arrays.copyOf(secondaryKeys, secondaryCount * 2);
+            secondaryObjects = java.util.Arrays.copyOf(secondaryObjects, secondaryCount * 2);
+        }
+        secondaryKeys[secondaryCount] = (byte) key;
+        secondaryObjects[secondaryCount++] = object;
+    }
+
+    private void removeSecondary(int index) {
+        int last = --secondaryCount;
+        secondaryKeys[index] = secondaryKeys[last];
+        secondaryObjects[index] = secondaryObjects[last];
+        secondaryObjects[last] = null;
+        if (secondaryCount == 0) {
+            secondaryKeys = null;
+            secondaryObjects = null;
+        }
+    }
+
+    public void clearLayers(int x, int y) {
+        if (objects != null) objects[x][y] = null;
+        for (int layer = 0; layer < 4; layer++) {
+            int index = secondaryIndex(layerKey(x, y, layer));
+            if (index >= 0) removeSecondary(index);
+        }
+    }
+
+    public void storeLayer(int x, int y, Scenery object) {
+        if (object == null) { clearLayers(x, y); return; }
+        Scenery primary = objects == null ? null : objects[x][y];
+        int layer = sceneryLayer(object.getType());
+        if (primary == null || sceneryLayer(primary.getType()) == layer) {
+            int index = secondaryIndex(layerKey(x, y, layer));
+            if (index >= 0) removeSecondary(index);
+            getObjects()[x][y] = object;
+        } else {
+            putSecondary(layerKey(x, y, layer), object);
+        }
+    }
+
+    /**
+     * Returns the current entry for a tile/layer, including removal markers.
+     */
+    public Scenery getLayer(int x, int y, int layer) {
+        Scenery primary = objects == null ? null : objects[x][y];
+        if (primary != null && sceneryLayer(primary.getType()) == layer) return primary;
+        int index = secondaryIndex(layerKey(x, y, layer));
+        return index < 0 ? null : secondaryObjects[index];
+    }
+
+    public Scenery findLayered(int x, int y, int id) {
+        Scenery primary = objects == null ? null : objects[x][y];
+        if (primary != null && primary.isRenderable() && (id == -1 || primary.getId() == id)) return primary;
+        if (secondaryCount != 0) {
+            for (int layer = 0; layer < 4; layer++) {
+                int index = secondaryIndex(layerKey(x, y, layer));
+                if (index < 0) continue;
+                Scenery candidate = secondaryObjects[index];
+                if (candidate.isRenderable() && (id == -1 || candidate.getId() == id)) return candidate;
+            }
+        }
+        return null;
+    }
+
+
     /**
      * The rotation.
      */
@@ -81,11 +175,15 @@ public class RegionChunk {
      * @param rotation The rotation.
      */
     public RegionChunk(Location base, int rotation, RegionPlane plane) {
+        this(base, rotation, plane, false);
+    }
+
+    protected RegionChunk(Location base, int rotation, RegionPlane plane, boolean allocatePrimary) {
         this.base = base;
         this.currentBase = base;
         this.rotation = rotation;
         this.plane = plane;
-        this.objects = new Scenery[SIZE][SIZE];
+        if (allocatePrimary) this.objects = new Scenery[SIZE][SIZE];
     }
 
     /**
@@ -95,15 +193,22 @@ public class RegionChunk {
      * @return The region chunk.
      */
     public BuildRegionChunk copy(RegionPlane plane) {
-        BuildRegionChunk chunk = new BuildRegionChunk(base, rotation, plane, this.objects);
+        BuildRegionChunk chunk = new BuildRegionChunk(base, rotation, plane, objects);
         int regionId = this.plane.getRegion().getId();
         int sourcePlane = this.plane.getPlane();
         int baseX = currentBase.getLocalX();
         int baseY = currentBase.getLocalY();
         for (int x = 0; x < SIZE; x++) {
             for (int y = 0; y < SIZE; y++) {
-                Scenery object = objects[x][y];
+                Scenery primary = objects == null ? null : objects[x][y];
+                for (int layer = 0; layer < 4; layer++) {
+                    Scenery object = getLayer(x, y, layer);
+                    if (object != null && object != primary && object.getId() != 0) {
+                        chunk.copyPlacement(x, y, object);
+                    }
+                }
                 for (RegionFlags.ClipSource source : RegionManager.getSceneryClippingSources(regionId, sourcePlane, baseX + x, baseY + y)) {
+                    Scenery object = getLayer(x, y, sceneryLayer(source.getType()));
                     if (object != null && object.isRenderable() && object.getId() != 0
                             && object.getId() == source.getObjectId() && object.getType() == source.getType()
                             && object.getRotation() == source.getRotation()) {
@@ -147,16 +252,50 @@ public class RegionChunk {
     public void synchronize(Player player) {
         if (!isInScene(player)) return;
         ZoneBatch batch = new ZoneBatch(player, currentBase);
+        appendExternalUpdates(batch, true);
         appendUpdate(player, batch);
+        appendExternalUpdates(batch, false);
         // Persistent scenery/items are already represented by the snapshot.
         // Only transient updates still need to be replayed on a newly visible chunk.
         for (UpdateFlag<?> flag : flags.toArray(new UpdateFlag<?>[0])) {
             if (flag instanceof ProjectileUpdateFlag || flag instanceof GraphicUpdateFlag
-                    || flag instanceof AnimateObjectUpdateFlag) {
+                    || flag instanceof AnimateObjectUpdateFlag
+                    || (flag instanceof ObjectUpdateFlag && ((ObjectUpdateFlag) flag).getClientSideOnly())) {
                 batch.append(buffer -> flag.writeDynamic(buffer, player));
             }
         }
         batch.flush();
+    }
+
+    /**
+     * Routes external snapshot changes through the destination zone, not their owner.
+     */
+    private void appendExternalUpdates(ZoneBatch batch, boolean removals) {
+        Region region = plane.getRegion();
+        if (!(region instanceof DynamicRegion) && !region.isBuild()) return;
+        appendExternalUpdates(plane, batch, removals);
+        Location base = region.getBaseLocation();
+        // Anchors only move west or south of their owner chunk.
+        for (int dx = 0; dx <= 1; dx++) {
+            for (int dy = 0; dy <= 1; dy++) {
+                if (dx == 0 && dy == 0) continue;
+                Region neighbour = RegionManager.peekRegion((base.getX() >> 6) + dx,
+                        (base.getY() >> 6) + dy);
+                if (neighbour instanceof DynamicRegion || (neighbour != null && neighbour.isBuild())) {
+                    appendExternalUpdates(neighbour.getPlanes()[plane.getPlane()], batch, removals);
+                }
+            }
+        }
+    }
+
+    private void appendExternalUpdates(RegionPlane ownerPlane, ZoneBatch batch, boolean removals) {
+        for (RegionChunk[] column : ownerPlane.getChunks()) {
+            for (RegionChunk owner : column) {
+                if (owner instanceof BuildRegionChunk) {
+                    ((BuildRegionChunk) owner).appendExternalUpdate(currentBase, batch, removals);
+                }
+            }
+        }
     }
 
     /**
@@ -170,18 +309,21 @@ public class RegionChunk {
         int baseY = currentBase.getLocalY();
         for (int x = 0; x < SIZE; x++) {
             for (int y = 0; y < SIZE; y++) {
-                Scenery dyn = objects[x][y];
-                if (dyn == null || plane.getObjects() == null) {
-                    continue;
-                }
-                Scenery stat = plane.getObjects()[baseX + x][baseY + y];
-                if (!dyn.isRenderable() && stat != null) {
-                    batch.append(buffer -> Encoders578.writeSceneryRemoval(buffer, stat));
-                } else if (dyn != stat) {
-                    if (stat != null) {
+                if (!plane.hasStaticStorage()) continue;
+                Scenery stat = plane.getStaticObject(baseX + x, baseY + y);
+                for (int layer = 0; layer < 4; layer++) {
+                    Scenery dyn = getLayer(x, y, layer);
+                    if (dyn == null) continue;
+                    if (!dyn.isRenderable()) {
+                        // The marker retains the removed object's shape and anchor,
+                        // including when the original was not the primary scenery.
+                        batch.append(buffer -> Encoders578.writeSceneryRemoval(buffer, dyn));
+                    } else if (dyn instanceof core.game.node.scenery.Constructed) {
+                        batch.append(buffer -> Encoders578.writeSceneryAddition(buffer, dyn));
+                    } else if (stat != null && sceneryLayer(stat.getType()) == layer && dyn != stat) {
                         batch.append(buffer -> Encoders578.writeSceneryRemoval(buffer, stat));
+                        batch.append(buffer -> Encoders578.writeSceneryAddition(buffer, dyn));
                     }
-                    batch.append(buffer -> Encoders578.writeSceneryAddition(buffer, dyn));
                 }
             }
         }
@@ -273,7 +415,9 @@ public class RegionChunk {
         return currentBase.getZ() == player.getLocation().getZ() && x >= 0 && x <= 96 && y >= 0 && y <= 96;
     }
 
-    /** Writes complete enclosed records, repeating the three-byte zone header per frame. */
+    /**
+     * Writes complete enclosed records, repeating the three-byte zone header per frame.
+     */
     protected static final class ZoneBatch {
         private final Player player;
         private final IoSession session;
@@ -325,6 +469,7 @@ public class RegionChunk {
             log(this.getClass(), Log.ERR, "Region chunk was already rotated!");
             return;
         }
+        getObjects();
         Scenery[][] copy = new Scenery[SIZE][SIZE];
         Scenery[][] staticCopy = new Scenery[SIZE][SIZE];
         int baseX = currentBase.getLocalX();
@@ -420,7 +565,18 @@ public class RegionChunk {
      * @return The objects.
      */
     public Scenery[] getObjects(int chunkX, int chunkY) {
-        return new Scenery[]{objects[chunkX][chunkY]};
+        Scenery primary = objects == null ? null : objects[chunkX][chunkY];
+        Scenery[] layers = null;
+        for (int layer = 0; layer < 4; layer++) {
+            int index = secondaryIndex(layerKey(chunkX, chunkY, layer));
+            if (index < 0) continue;
+            if (layers == null) {
+                layers = new Scenery[4];
+                if (primary != null) layers[sceneryLayer(primary.getType())] = primary;
+            }
+            layers[layer] = secondaryObjects[index];
+        }
+        return layers == null ? new Scenery[]{primary} : layers;
     }
 
     /**
@@ -429,6 +585,7 @@ public class RegionChunk {
      * @return The objects.
      */
     public Scenery[][] getObjects() {
+        if (objects == null) objects = new Scenery[SIZE][SIZE];
         return objects;
     }
 
@@ -439,6 +596,9 @@ public class RegionChunk {
      */
     public void setObjects(Scenery[][] objects) {
         this.objects = objects;
+        this.secondaryKeys = null;
+        this.secondaryObjects = null;
+        this.secondaryCount = 0;
     }
 
     /**
@@ -525,7 +685,7 @@ public class RegionChunk {
         for (int x = 0; x < 8; x++) {
             for (int y = 0; y < 8; y++) {
                 Location loc = currentBase.transform(x, y, 0);
-                Scenery obj = objects[x][y];
+                Scenery obj = objects == null ? null : objects[x][y];
                 if (obj != null)
                     LandscapeParser.applyClippingFlagsFor(plane, loc.getLocalX(), loc.getLocalY(), obj);
             }

@@ -30,7 +30,7 @@ public final class GameAttributes {
     /**
      * A list of attributes that should be saved.
      */
-    private final List<String> savedAttributes = new ArrayList<>(250);
+    private final List<String> savedAttributes = new ArrayList<>();
 
     /**
      * A map that tracks the expiration times of specific attributes.

@@ -1,6 +1,6 @@
 package content.global.skill.thieving.door
 
-import content.global.skill.construction.decoration.DoorPlugin
+import content.global.skill.construction.decoration.DungeonDoorPlugin
 import core.api.getUsedOption
 import core.api.sendMessage
 import core.game.interaction.IntType
@@ -13,7 +13,7 @@ import core.game.node.scenery.Scenery
  * @author 'Vexia
  */
 class DoorListener : InteractionListener {
-    private val houseDoors = DoorPlugin()
+    private val houseDoors = DungeonDoorPlugin()
 
     override fun defineListeners() {
         on(Doors.DOOR_IDS, IntType.SCENERY, "open", "pick-lock") { player, node ->
@@ -43,8 +43,8 @@ class DoorListener : InteractionListener {
             }
         }
 
-        on(DoorPlugin.dungeonDoorIds, IntType.SCENERY, "force") { player, node ->
-            houseDoors.handleDungeonDoor(player, node as Scenery, "force")
+        on(DungeonDoorPlugin.dungeonDoorIds, IntType.SCENERY, "force") { player, node ->
+            houseDoors.handleDungeonDoor(player, node.asScenery(), "force")
         }
     }
 }

@@ -9,7 +9,7 @@ import core.net.packet.out.Encoders578
  * The object update flag.
  * @author Emperor
  */
-class ObjectUpdateFlag(private val scenery: Scenery?, private val remove: Boolean) : UpdateFlag<Scenery?>(scenery) {
+class ObjectUpdateFlag @JvmOverloads constructor(private val scenery: Scenery?, private val remove: Boolean, val clientSideOnly: Boolean = false) : UpdateFlag<Scenery?>(scenery) {
 
     override fun write(buffer: IoBuffer) {
         if (remove) {

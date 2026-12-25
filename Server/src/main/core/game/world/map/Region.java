@@ -401,6 +401,9 @@ public class Region {
                 }
             }
         }
+        if (r instanceof DynamicRegion) {
+            ((DynamicRegion) r).clearChunkReferences();
+        }
         if (r.isBuild()) {
             r.setLoaded(false);
             r.objectCount = 0;
