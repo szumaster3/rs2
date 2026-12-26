@@ -20,10 +20,7 @@ import core.game.world.map.zone.ZoneBorders
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
 import core.tools.StringUtils
-import shared.consts.Animations
-import shared.consts.Items
-import shared.consts.NPCs
-import shared.consts.Sounds
+import shared.consts.*
 
 private const val SACRED_CLAY_KNIFE = Items.SACRED_CLAY_FLETCHING_KNIFE_14111
 
@@ -94,7 +91,14 @@ class BowFletchingPlugin : InteractionListener {
 
             override fun getAll(index: Int): Int = options.getOrNull(index)?.available(player) ?: 0
         }
-        if (options.size == 1) handler.create(handler.getAll(0), 0) else handler.open()
+        if (options.size == 1) {
+            handler.create(handler.getAll(0), 0)
+        } else {
+            handler.open()
+            if (options.first() === ARROW_SHAFTS) {
+                sendString(player, "15 Arrow shafts", Components.SKILL_DIALOGUE_513, 15)
+            }
+        }
     }
 
     private fun offerAssembly(player: Player, step: BowStep) {
