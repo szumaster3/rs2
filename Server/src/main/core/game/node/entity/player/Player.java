@@ -414,6 +414,7 @@ public class Player extends Entity {
         if (!logoutListeners.isEmpty()) {
             logoutListeners.forEach((key, method) -> method.invoke(this));
         }
+        core.game.system.adventure.AdventurerLog.leaveWorld(this);
 
         if (familiarManager.hasFamiliar()) {
             familiarManager.getFamiliar().clear();
@@ -509,6 +510,7 @@ public class Player extends Entity {
     @Override
     public void tick() {
         super.tick();
+        core.game.system.adventure.AdventurerLog.tick(this);
         settings.updateRest();
         musicPlayer.tick();
         if (getAttribute("fire:immune", 0) > 0) {

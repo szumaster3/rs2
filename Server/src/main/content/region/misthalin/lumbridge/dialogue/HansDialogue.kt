@@ -6,6 +6,7 @@ import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.PlayerPlayTime
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
@@ -62,7 +63,7 @@ class HansDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             2 -> {
-                val timePlayed = player.details.timePlayed
+                val timePlayed = PlayerPlayTime.elapsedMillis(player)
                 val lastLogin = player.details.lastLogin
 
                 val totalPlayTime = formatPlayTime(timePlayed)

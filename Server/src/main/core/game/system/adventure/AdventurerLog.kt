@@ -7,8 +7,10 @@ import com.sun.net.httpserver.HttpServer
 import com.sun.net.httpserver.HttpExchange
 import core.ServerConstants
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.PlayerPlayTime
 import core.game.node.entity.skill.Skills
 import core.game.node.entity.player.link.quest.QuestRepository
+import core.tools.SystemLogger.logAdventureLog
 import java.net.InetSocketAddress
 import java.net.URLDecoder
 import java.nio.file.*
@@ -18,9 +20,12 @@ import java.util.UUID
 import java.util.concurrent.Executors
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 object AdventurerLog {
     private val gson = Gson()
+    private val jsonFileLock = Any()
+    private val savedProfiles = AtomicInteger()
     private var server: HttpServer? = null
     private var httpPool: ExecutorService? = null
 
@@ -43,7 +48,8 @@ object AdventurerLog {
             require(port in 1..65535)
             server = HttpServer.create(InetSocketAddress("127.0.0.1", port), 0)
             httpPool = Executors.newFixedThreadPool(2)
-            writer = Executors.newSingleThreadExecutor()
+            val logWriter = Executors.newSingleThreadScheduledExecutor()
+            writer = logWriter
             server!!.executor = httpPool
             server!!.createContext("/") { exchange ->
                 try {
@@ -55,7 +61,11 @@ object AdventurerLog {
                 }
             }
             server!!.start()
-            println("Adventurer's Log: http://127.0.0.1:$port")
+            savedProfiles.set(0)
+            logAdventureLog("Started at http://127.0.0.1:$port")
+            logWriter.scheduleAtFixedRate({
+                logAdventureLog("Profile saves in the last 30 seconds: ${savedProfiles.getAndSet(0)}")
+            }, 30, 30, TimeUnit.SECONDS)
         } catch (e: Exception) {
             stop()
             System.err.println("Adventurer's Log unavailable: ${e.message}")
@@ -71,8 +81,24 @@ object AdventurerLog {
         pending?.awaitTermination(5, TimeUnit.SECONDS)
     }
 
+    @JvmStatic
+    fun enterWorld(player: Player) {
+        if (player.isArtificial) return
+        PlayerPlayTime.enterWorld(player)
+        refreshProfile(player)
+    }
+
+    @JvmStatic
+    fun tick(player: Player) {
+        if (PlayerPlayTime.update(player)) refreshProfile(player)
+    }
+
+    @JvmStatic
+    fun leaveWorld(player: Player) {
+        if (PlayerPlayTime.leaveWorld(player)) refreshProfile(player)
+    }
+
     fun record(player: Player, category: String, title: String, description: String) {
-        if (!ServerConstants.ADVENTURERS_LOG) return
         val queue = writer ?: return
         if (player.isArtificial) return
         val name = key(player.name) ?: return
@@ -83,29 +109,48 @@ object AdventurerLog {
             "description" to description,
             "created" to Instant.now().toString()
         )
+        refreshProfile(player)
+        enqueue(queue) {
+            val path = store.resolve("adventurers_log").resolve("$name.json")
+            val events =
+                if (Files.exists(path)) JsonParser.parseString(Files.readString(path)).asJsonArray else JsonArray()
+            val updated = JsonArray()
+            updated.add(gson.toJsonTree(event))
+            for (i in 0 until minOf(events.size(), 199)) updated.add(events[i])
+            atomic(path, gson.toJson(updated))
+        }
+    }
+
+    private fun refreshProfile(player: Player) {
+        val queue = writer ?: return
+        val name = key(player.name) ?: return
         val skills = Skills.SKILL_NAME.mapIndexed { i, skill -> skill to player.skills.getStaticLevel(i) }.toMap()
-        val quests = QuestRepository.getQuests().values.groupBy {
+        val questsByStage = QuestRepository.getQuests().values.groupBy {
             val stage = player.questRepository.getStage(it)
             if (stage >= 100) "completed" else if (stage > 0) "started" else "notStarted"
         }.mapValues { (_, entries) -> entries.map { it.name } }
+        val quests = listOf("completed", "started", "notStarted").associateWith { questsByStage[it].orEmpty() }
+        val hours = TimeUnit.MILLISECONDS.toHours(PlayerPlayTime.elapsedMillis(player))
         val profile = mapOf(
+            "gender" to if (player.isMale) "Male" else "Female",
+            "timePlayed" to "${hours / 24} days ${hours % 24} hours",
             "skills" to skills,
             "totalLevel" to skills.values.sum(),
             "totalXp" to Skills.SKILL_NAME.indices.sumOf { player.skills.getExperience(it) }.toLong(),
             "questPoints" to player.questRepository.points,
             "quests" to quests
         )
+        enqueue(queue) {
+            atomic(store.resolve("adventurers_log").resolve("$name.profile.json"), gson.toJson(profile))
+            savedProfiles.incrementAndGet()
+        }
+    }
+
+    private fun enqueue(queue: ExecutorService, save: () -> Unit) {
         runCatching {
             queue.execute {
                 try {
-                    val dir = store.resolve("adventurers_log")
-                    val path = dir.resolve("$name.json")
-                    val events =
-                        if (Files.exists(path)) JsonParser.parseString(Files.readString(path)).asJsonArray else JsonArray()
-                    val updated = JsonArray(); updated.add(gson.toJsonTree(event))
-                    for (i in 0 until minOf(events.size(), 199)) updated.add(events[i])
-                    atomic(path, gson.toJson(updated))
-                    atomic(dir.resolve("$name.profile.json"), gson.toJson(profile))
+                    save()
                 } catch (e: Exception) {
                     System.err.println("Adventurer's Log save failed: ${e.message}")
                 }
@@ -117,7 +162,10 @@ object AdventurerLog {
         val temp = Files.createTempFile(path.parent, "log-", ".tmp")
         try {
             Files.writeString(temp, data)
-            Files.move(temp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            // On Windows an HTTP read can keep the destination open during the rename.
+            synchronized(jsonFileLock) {
+                Files.move(temp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            }
         } finally {
             Files.deleteIfExists(temp)
         }
@@ -160,7 +208,9 @@ object AdventurerLog {
         x,
         200,
         "application/json; charset=utf-8",
-        if (Files.isRegularFile(path)) Files.readAllBytes(path) else fallback.toByteArray()
+        synchronized(jsonFileLock) {
+            if (Files.isRegularFile(path)) Files.readAllBytes(path) else fallback.toByteArray()
+        }
     )
 
     private fun file(x: HttpExchange, root: Path, relative: String) {
@@ -170,7 +220,8 @@ object AdventurerLog {
         }
         val type = when (path.fileName.toString().substringAfterLast('.').lowercase()) {
             "html" -> "text/html; charset=utf-8"; "css" -> "text/css"; "js" -> "application/javascript"
-            "gif" -> "image/gif"; "png" -> "image/png"; "jpg", "jpeg" -> "image/jpeg"; else -> "application/octet-stream"
+            "gif" -> "image/gif"; "png" -> "image/png"; "jpg", "jpeg" -> "image/jpeg"
+            "ico" -> "image/vnd.microsoft.icon"; else -> "application/octet-stream"
         }
         respond(x, 200, type, Files.readAllBytes(path))
     }

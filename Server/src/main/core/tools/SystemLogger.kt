@@ -18,6 +18,7 @@ object SystemLogger {
     val errT = t.forStdErr()
     val formatter = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXX")//
 
+    @Synchronized
     private fun getTime(): String = "[" + formatter.format(Date(System.currentTimeMillis())) + "]"
 
     @JvmStatic
@@ -79,26 +80,15 @@ object SystemLogger {
         log(this::class.java, Log.FINE, "[SHUTDOWN] $message")
     }
 
+    @JvmStatic
+    fun logAdventureLog(message: String) {
+        val label = TextColors.brightBlue("[ADVENTURE LOG]")
+        t.println("${getTime()}: $label $message")
+    }
+
     fun logMS(s: String) {
         log(this::class.java, Log.FINE, "[  MS] $s")
     }
-
-    @JvmStatic
-    fun logCache(message: String) {
-        val msg = TextColors.gray("${getTime()}: [Cache] $message")
-        if (message.isNotBlank()) {
-            t.println(msg)
-        }
-    }
-
-    // class CreateProgressListener : ProgressListener {
-    //     override fun notify(
-    //         progress: Double,
-    //         message: String?,
-    //     ) {
-    //         logCache(message.toString())
-    //     }
-    // }
 }
 
 enum class LogLevel {
