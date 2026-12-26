@@ -2,10 +2,8 @@ package content.region.asgarnia.falador.diary.dialogue
 
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.Chathead
-import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.link.diary.Diary
 import core.game.node.entity.player.link.diary.DiaryType
-import shared.consts.NPCs
 
 /**
  * Represents the Chemist Diary dialogue.
@@ -18,7 +16,6 @@ class ChemistDiaryDialogue : DialogueFile() {
     private val level = 1
 
     override fun handle(componentID: Int, buttonID: Int) {
-        npc = NPC(NPCs.CHEMIST_367)
         when (stage) {
             0 -> if (Diary.canReplaceReward(player!!, DiaryType.FALADOR, level)) {
                 player("I seem to have lost my Falador shield...").also { stage = 80 }

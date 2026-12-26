@@ -5,7 +5,6 @@ import core.api.openDialogue
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
-import core.game.node.entity.npc.NPC
 import shared.consts.NPCs
 
 /**
@@ -16,8 +15,6 @@ import shared.consts.NPCs
  */
 class HighPriestDialogue : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
-        npc = NPC(NPCs.HIGH_PRIEST_OF_ENTRANA_216)
-
         when (stage) {
             0 -> npcl(Chathead.NEUTRAL, "Many greetings. Welcome to our fair island.").also { stage++ }
             1 -> showTopics(

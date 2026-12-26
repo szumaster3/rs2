@@ -40,7 +40,7 @@ class ChemistDialogue(player: Player? = null) : Dialogue(player) {
                 3 -> player("I have a slightly odd question.").also { stage = 30 }
                 4 -> {
                     end()
-                    openDialogue(player, ChemistDiaryDialogue())
+                    openDialogue(player, ChemistDiaryDialogue(), npc)
                 }
             }
 
@@ -48,7 +48,7 @@ class ChemistDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> player("Hi, I need fuel for a lamp.").also { stage = 10 }
                 2 -> {
                     end()
-                    openDialogue(player, ChemistBiohazardQuestDialogue())
+                    openDialogue(player, ChemistBiohazardQuestDialogue(), npc)
                 }
                 3 -> player("I have a slightly odd question.").also { stage = 30 }
                 4 -> {

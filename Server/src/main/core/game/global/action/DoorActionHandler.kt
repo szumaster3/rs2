@@ -10,7 +10,10 @@ import core.game.node.scenery.SceneryBuilder
 import core.game.system.config.DoorConfigLoader.Companion.forId
 import core.game.world.map.Direction
 import core.game.world.map.Location
+import core.game.world.map.Region
+import core.game.world.map.RegionChunk
 import core.game.world.map.RegionManager.getObject
+import core.game.world.map.RegionManager.getRegionPlane
 import core.game.world.map.path.Pathfinder
 import shared.consts.Sounds
 import java.awt.Point
@@ -30,45 +33,48 @@ object DoorActionHandler {
     @JvmStatic
     fun handleDoor(player: Player, scenery: Scenery) {
         val second = if ((scenery.id == 1530 || scenery.id == 1531)) null else getSecondDoor(scenery)
-        val original = getClosedDoor(scenery)
+        val closing = scenery.definition.hasAction("close")
+        val original = getPreviousDoor(scenery)
         if (original != null) {
-            val d = forId(original.id)
-            if (d != null && d.isMetal) {
-                playAudio(player, Sounds.IRON_DOOR_CLOSE_70)
-            } else if (d != null && d.isFence) {
-                playAudio(player, Sounds.GATE_CLOSE_66)
-            } else {
-                playAudio(player, Sounds.NICEDOOR_CLOSE_80)
+            val d = forId(scenery.id) ?: forId(original.id)
+            if (!closing && d != null && d.questRequirement.isNotEmpty() && !hasRequirement(player, d.questRequirement)) {
+                return
             }
-            val secondOriginal = second?.let { getClosedDoor(it) }
+            val sound = when {
+                d?.isMetal == true -> if (closing) Sounds.IRON_DOOR_CLOSE_70 else Sounds.IRON_DOOR_OPEN_71
+                d?.isFence == true -> if (closing) Sounds.GATE_CLOSE_66 else Sounds.GATE_OPEN_67
+                else -> if (closing) Sounds.NICEDOOR_CLOSE_80 else Sounds.NICEDOOR_OPEN_81
+            }
+            playAudio(player, sound)
+            val secondOriginal = second?.let { getPreviousDoor(it) }
             SceneryBuilder.replace(scenery, original)
             if (second != null && secondOriginal != null) {
                 SceneryBuilder.replace(second, secondOriginal)
             }
             return
         }
-        if (scenery.definition.hasAction("close")) {
+        if (closing) {
             if (second != null) {
                 sendMessage(player, "The doors appear to be stuck.")
                 playAudio(player, Sounds.DOOR_CREAK_61)
                 return
             }
             val d = forId(scenery.id)
-            if (d != null && d.isMetal) {
-                playAudio(player, Sounds.IRON_DOOR_OPEN_71)
-            } else if (d != null && d.isFence) {
-                playAudio(player, Sounds.GATE_OPEN_67)
-            } else {
-                playAudio(player, Sounds.NICEDOOR_OPEN_81)
-            }
             if (d == null) {
                 sendMessage(player, "The door appears to be stuck.")
                 playAudio(player, Sounds.DOOR_CREAK_61)
                 return
             }
-            val firstDir = (scenery.rotation + 3) % 4
-            val p = getCloseRotation(scenery)
-            val firstLoc = scenery.location.transform(p.x, p.y, 0)
+            val sound = when {
+                d.isMetal -> Sounds.IRON_DOOR_CLOSE_70
+                d.isFence -> Sounds.GATE_CLOSE_66
+                else -> Sounds.NICEDOOR_CLOSE_80
+            }
+            playAudio(player, sound)
+            val step = if (scenery.type == 9) -1 else 1
+            val firstDir = (scenery.rotation - step + 4) % 4
+            val p = getRotationPoint(firstDir)!!
+            val firstLoc = scenery.location.transform(-p.x * step, -p.y * step, 0)
             SceneryBuilder.replace(scenery, scenery.transform(d.replaceId, firstDir, firstLoc))
             return
         }
@@ -96,15 +102,16 @@ object DoorActionHandler {
     }
 
     /**
-     * Handles the closed door without restoring a construction hotspot.
+     * Finds the opposite door state without treating a construction hotspot as a door.
      */
-    private fun getClosedDoor(scenery: Scenery): Scenery? {
-        if (scenery !is Constructed || !scenery.definition.hasAction("close")) return null
-        val original = scenery.replaced ?: return null
-        val config = forId(original.id)
-        return original.takeIf {
-            it.definition.hasAction("open") &&
-                (config?.replaceId == scenery.id || it.id == scenery.id)
+    private fun getPreviousDoor(scenery: Scenery): Scenery? {
+        val previous = (scenery as? Constructed)?.replaced ?: return null
+        val closing = scenery.definition.hasAction("close")
+        if (!closing && !scenery.definition.hasAction("open")) return null
+        if (!previous.definition.hasAction(if (closing) "open" else "close")) return null
+        return previous.takeIf {
+            previous.id == scenery.id || forId(previous.id)?.replaceId == scenery.id ||
+                forId(scenery.id)?.replaceId == previous.id
         }
     }
 
@@ -368,29 +375,21 @@ object DoorActionHandler {
      */
     @JvmStatic
     private fun openFence(scenery: Scenery, second: Scenery, replaceId: Int, secondReplaceId: Int, clip: Boolean, restoreTicks: Int) {
-        var replaceId = replaceId
-        var secondReplaceId = secondReplaceId
         val offset =
             Direction.getDirection(second.location.x - scenery.location.x, second.location.y - scenery.location.y)
-        var firstDir = (scenery.rotation + 3) % 4
-        val p = getRotationPoint(scenery.rotation)
-        var firstLoc: Location? = null
-        var secondDir = (second.rotation + 3) % 4
-        if (offset == Direction.WEST || offset == Direction.SOUTH) {
-            firstLoc = second.location.transform(p!!.x, p.y, 0)
-            val s = replaceId
-            replaceId = secondReplaceId
-            secondReplaceId = s
-        } else {
-            firstLoc = scenery.location.transform(p!!.x, p.y, 0)
-        }
-        if (scenery.rotation == 3 || scenery.rotation == 2) {
-            firstDir = (firstDir + 2) % 4
-            secondDir = (secondDir + 2) % 4
-        }
+        val reverseOrder = offset == Direction.WEST || offset == Direction.SOUTH
+        val firstGate = if (reverseOrder) second else scenery
+        val secondGate = if (reverseOrder) scenery else second
+        val firstOpenId = if (reverseOrder) secondReplaceId else replaceId
+        val secondOpenId = if (reverseOrder) replaceId else secondReplaceId
+        val p = getRotationPoint(firstGate.rotation)!!
+        val firstLoc = firstGate.location.transform(p.x, p.y, 0)
         val secondLoc = firstLoc.transform(p.x, p.y, 0)
-        SceneryBuilder.replace(scenery, scenery.transform(replaceId, firstDir, firstLoc), restoreTicks, clip)
-        SceneryBuilder.replace(second, second.transform(secondReplaceId, secondDir, secondLoc), restoreTicks, clip)
+        val turn = if (firstGate.rotation >= 2) 1 else 3
+        val firstDir = (firstGate.rotation + turn) % 4
+        val secondDir = (secondGate.rotation + turn) % 4
+        SceneryBuilder.replace(firstGate, firstGate.transform(firstOpenId, firstDir, firstLoc), restoreTicks, clip)
+        SceneryBuilder.replace(secondGate, secondGate.transform(secondOpenId, secondDir, secondLoc), restoreTicks, clip)
     }
 
     /**
@@ -443,23 +442,6 @@ object DoorActionHandler {
     }
 
     /**
-     * Gets the point offset used to calculate the "close" rotation for doors.
-     *
-     * @param scenery The door object.
-     * @return The point offset for close rotation.
-     */
-    @JvmStatic
-    private fun getCloseRotation(scenery: Scenery): Point {
-        when (scenery.rotation) {
-            0 -> return Point(0, 1)
-            1 -> return Point(1, 0)
-            2 -> return Point(0, -1)
-            3 -> return Point(-1, 0)
-        }
-        return Point(0, 0)
-    }
-
-    /**
      * Gets the point offset based on door rotation.
      *
      * @param rotation The door rotation.
@@ -492,11 +474,25 @@ object DoorActionHandler {
             location.transform(0, 1, 0),
         )
 
-        for (dir in directions) {
-            val foundObject = getObject(dir)
-            if (foundObject != null && foundObject.name == scenery.name) {
-                return foundObject
+        val fence = forId(scenery.id)?.isFence == true
+        val layer = RegionChunk.sceneryLayer(scenery.type)
+        val closing = scenery.definition.hasAction("close")
+        for (position in directions) {
+            if (!fence) {
+                val second = getObject(position)
+                if (second?.name == scenery.name) return second
+                continue
             }
+            val plane = getRegionPlane(position)
+            Region.load(plane.region)
+            val x = position.localX
+            val y = position.localY
+            val chunk = plane.getRegionChunk(x / RegionChunk.SIZE, y / RegionChunk.SIZE)
+            val second = chunk.getObjects(x % RegionChunk.SIZE, y % RegionChunk.SIZE).firstOrNull {
+                it != null && it.isRenderable && it.name == scenery.name &&
+                    RegionChunk.sceneryLayer(it.type) == layer && it.definition.hasAction("close") == closing
+            }
+            if (second != null) return second
         }
         return null
     }

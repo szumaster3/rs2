@@ -4,11 +4,9 @@ import core.api.sendMessage
 import core.api.setVarbit
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.Chathead
-import core.game.node.entity.npc.NPC
 import core.game.shops.Shops
 import core.game.world.GameWorld
 import core.tools.END_DIALOGUE
-import shared.consts.NPCs
 import shared.consts.Vars
 
 /**
@@ -17,7 +15,6 @@ import shared.consts.Vars
 class AliMorrisaneTheFeudDialogue : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {
-        npc = NPC(NPCs.FEUD_ALI_M_1862)
         when(stage) {
             0 -> npc(Chathead.FRIENDLY, "Well one can only do and sell so much. If I had more", "staff I'd be able to sell more, rather than waste my", "time on menial things I could get on with selling sand", "to the Bedabin and useless tourist trinkets to everyone.").also { stage++ }
             1 -> options("I'm far too busy - adventuring is a full time job you know.", "I'd like to help you but.....").also { stage++ }

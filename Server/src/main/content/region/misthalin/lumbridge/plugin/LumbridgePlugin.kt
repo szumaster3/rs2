@@ -49,8 +49,8 @@ class LumbridgePlugin : InteractionListener {
          * Handles bank guide dialogue.
          */
 
-        on(NPCs.BANK_TUTOR_7961, IntType.NPC, "talk-to") { player, _ ->
-            openDialogue(player, BankTutorDialogue())
+        on(NPCs.BANK_TUTOR_7961, IntType.NPC, "talk-to") { player, node ->
+            openDialogue(player, BankTutorDialogue(), node.asNpc())
             return@on true
         }
 
@@ -58,8 +58,8 @@ class LumbridgePlugin : InteractionListener {
          * Handles hank dialogue (Lumbridge Fishing Supplies)
          */
 
-        on(NPCs.HANK_8864, IntType.NPC, "talk-to") { player, _ ->
-            openDialogue(player, HankDialogue())
+        on(NPCs.HANK_8864, IntType.NPC, "talk-to") { player, node ->
+            openDialogue(player, HankDialogue(), node.asNpc())
             return@on true
         }
 

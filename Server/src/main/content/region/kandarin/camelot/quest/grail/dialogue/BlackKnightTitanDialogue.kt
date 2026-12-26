@@ -17,8 +17,6 @@ import shared.consts.NPCs
  */
 class BlackKnightTitanDialogue(val forced: Boolean) : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
-        npc = NPC(NPCs.BLACK_KNIGHT_TITAN_221)
-
         if (!forced) {
             when (stage) {
                 0 -> npc(Chathead.OLD_HAPPY, "<col=ff0000>I am the Black Knight Titan! <col=ff0000>You must pass through", "<col=ff0000>me before you can <col=ff0000>continue in this realm!").also { stage++ }

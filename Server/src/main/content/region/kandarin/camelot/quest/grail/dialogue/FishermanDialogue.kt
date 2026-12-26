@@ -3,13 +3,11 @@ package content.region.kandarin.camelot.quest.grail.dialogue
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
-import core.game.node.entity.npc.NPC
 import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import core.game.world.map.Location
 import core.tools.END_DIALOGUE
 import shared.consts.Items
-import shared.consts.NPCs
 
 /**
  * Represents the Fisherman dialogue.
@@ -20,8 +18,6 @@ import shared.consts.NPCs
 class FishermanDialogue : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {
-        npc = NPC(NPCs.GRAIL_FISHERMAN_219)
-
         when (stage) {
             0 -> npcl(Chathead.NEUTRAL, "Hi! I don't get many visitors here!").also { stage++ }
             1 -> showTopics(

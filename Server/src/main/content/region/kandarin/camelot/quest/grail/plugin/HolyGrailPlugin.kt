@@ -35,8 +35,8 @@ class HolyGrailPlugin : InteractionListener {
          * Handles dialogue with the Black Knight Titan.
          */
 
-        on(NPCs.BLACK_KNIGHT_TITAN_221, IntType.NPC, "talk-to") { player, _ ->
-            openDialogue(player, BlackKnightTitanDialogue(false), NPCs.BLACK_KNIGHT_TITAN_221)
+        on(NPCs.BLACK_KNIGHT_TITAN_221, IntType.NPC, "talk-to") { player, node ->
+            openDialogue(player, BlackKnightTitanDialogue(false), node.asNpc())
             return@on true
         }
 
@@ -44,8 +44,8 @@ class HolyGrailPlugin : InteractionListener {
          * Handles dialogue with the High Priest in Entrana.
          */
 
-        on(NPCs.HIGH_PRIEST_OF_ENTRANA_216, IntType.NPC, "talk-to") { player, _ ->
-            openDialogue(player, HighPriestDialogue(), NPCs.HIGH_PRIEST_OF_ENTRANA_216)
+        on(NPCs.HIGH_PRIEST_OF_ENTRANA_216, IntType.NPC, "talk-to") { player, node ->
+            openDialogue(player, HighPriestDialogue(), node.asNpc())
             return@on true
         }
 
@@ -53,8 +53,8 @@ class HolyGrailPlugin : InteractionListener {
          * Handles dialogue with the Fisherman NPC.
          */
 
-        on(NPCs.GRAIL_FISHERMAN_219, IntType.NPC, "talk-to") { player, _ ->
-            openDialogue(player, FishermanDialogue(), NPCs.GRAIL_FISHERMAN_219)
+        on(NPCs.GRAIL_FISHERMAN_219, IntType.NPC, "talk-to") { player, node ->
+            openDialogue(player, FishermanDialogue(), node.asNpc())
             return@on true
         }
 

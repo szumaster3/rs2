@@ -41,7 +41,7 @@ class AliMorrisaneDialogue : DialogueFile() {
             }
             5 -> {
                 end()
-                openDialogue(player!!, AliMorrisaneTheFeudDialogue())
+                openDialogue(player!!, AliMorrisaneTheFeudDialogue(), npc!!)
             }
         }
     }

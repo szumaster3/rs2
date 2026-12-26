@@ -243,8 +243,8 @@ class TutorialPlugin : InteractionListener {
          * Handles bank guide dialogue.
          */
 
-        on(NPCs.NOOBBANKER_953, IntType.NPC, "talk-to") { player, _ ->
-            openDialogue(player, BankerGuideDialogue())
+        on(NPCs.NOOBBANKER_953, IntType.NPC, "talk-to") { player, node ->
+            openDialogue(player, BankerGuideDialogue(), node.asNpc())
             return@on true
         }
 
@@ -252,8 +252,8 @@ class TutorialPlugin : InteractionListener {
          * Handles use the bank booth.
          */
 
-        on(Scenery.BANK_BOOTH_3045, IntType.SCENERY, "use") { player, _ ->
-            openDialogue(player, BankerGuideDialogue())
+        on(Scenery.BANK_BOOTH_3045, IntType.SCENERY, "use") { player, node ->
+            openDialogue(player, BankerGuideDialogue(), node.asNpc())
             return@on true
         }
 
