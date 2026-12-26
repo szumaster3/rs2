@@ -42,6 +42,7 @@ class SystemTermination {
                     e.printStackTrace()
                 }
             }
+            core.game.system.adventure.AdventurerLog.stop()
             // Shutdown listeners
             shutdownListeners.forEach { it.shutdown() }
             flushRemainingEventsImmediately()

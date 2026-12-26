@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Adventurer's Log</title>
+    <link rel="stylesheet" href="css/global-34.css">
+    <link rel="stylesheet" href="css/player_log-4.css">
+    <style>
+        *{box-sizing:border-box}body{margin:0;background:#171611;color:#ddd9cc;font:15px Georgia,serif}main{max-width:950px;margin:12px auto;border:3px ridge #8b7850;background:#201e1a;padding:9px;box-shadow:0 0 30px #000}nav{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(#55544d,#292927);border:3px ridge #77736a;margin-bottom:12px;padding:3px}h1{font-variant:small-caps;font-size:23px;margin:0;background:linear-gradient(#e2d29a,#a18a4d);color:#40351b;padding:5px 16px;border:3px ridge #a89862;text-shadow:0 1px #e3d3a0}nav span{font-variant:small-caps;color:#aaa}form{display:flex;gap:4px}input{width:145px;background:#eee;color:#222;border:1px solid #777;padding:4px}button,select{cursor:pointer;color:#ddd9cc;background:linear-gradient(#565651,#292927);border:2px ridge #77736a;font:inherit;padding:3px 8px}button:hover{color:#e9ce83} .layout{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stone{background:repeating-linear-gradient(123deg,#ffffff03 0 2px,transparent 2px 11px),radial-gradient(ellipse at top,#50504b,#30302e);border:4px ridge #77746a;box-shadow:inset 0 0 12px #111;padding:6px;min-width:0}h2{font-size:21px;font-variant:small-caps;text-align:center;margin:0 0 6px;border-bottom:1px solid #77736a;text-shadow:1px 2px #222}h2:before,h2:after{content:'◇❖◇';color:#88877c;font-size:14px;margin:0 12px}.name{background:linear-gradient(#d5c58b,#897644);color:#332a17;text-align:center;font-size:22px;font-variant:small-caps;border:3px ridge #b3a16a;padding:4px;margin-bottom:6px}.profile{display:grid;grid-template-columns:90px 65px 1fr;gap:5px}.portrait,.figure{display:grid;place-items:center;background:radial-gradient(#534725,#282317);border:2px ridge #8b8064;min-height:112px;color:#b8aa7b;font-size:12px;text-align:center}.portrait img{width:100%;height:100%;object-fit:contain}.stats{text-align:center;font-variant:small-caps;line-height:1.6}.skills{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}.skill{border:1px solid #6c6b62;background:#2225;display:flex;align-items:center;justify-content:center;gap:3px;min-height:24px;font:12px Arial}.skill b{color:#c6bb92;font-size:14px}.paper{position:relative;background:radial-gradient(ellipse at center,#dbc17b 45%,#c5a35d 85%,#80502b 100%);color:#3d2c17;border:5px ridge #695137;box-shadow:inset 0 0 22px #75421f;padding:9px;min-height:350px}.paper h2{color:#5d3b20;text-shadow:0 1px #e9cd87;border-bottom:1px solid #8e6d3d}.paper h2:before,.paper h2:after{content:'◆';color:#65492d}.paper select{font:12px Arial;color:#4a301b;background:#d3b16c;border:1px solid #967343}.events{margin-top:5px;max-height:300px;overflow:auto}details{border:1px solid #9a763e;margin-bottom:2px;font:13px Arial}summary{cursor:pointer;padding:5px;background:linear-gradient(#cda968,#b68c50);font-weight:bold}details p{margin:0;padding:8px;line-height:1.4;background:#e0c782}time{display:block;font-size:11px;margin-top:5px}.tabs{display:flex}.tabs button{flex:1;font-size:13px;font-variant:small-caps}.tabs .active{color:#e5cc84}.list{min-height:150px;max-height:180px;overflow:auto;padding:7px;line-height:1.5}.muted{opacity:.75;font-size:13px}.bottom{display:flex;justify-content:space-between;border-top:1px solid #777;padding:4px;font-size:12px}footer{text-align:center;font-size:12px;color:#a49c88;padding:9px}@media(max-width:650px){.layout{grid-template-columns:1fr}nav{flex-wrap:wrap}nav span{display:none}}
+
+        body{background:#171611;color:#ddd9cc}main{width:754px;max-width:none;padding:0;border:4px solid #363636;background:#1c1c1c}nav{width:746px;height:35px;padding:0 4px;margin:0 auto 9px;border:0;background:url(img/playerlog/log_header_widec81e.jpg) center no-repeat}nav h1{background:none;border:0;font-size:18px;padding:0;white-space:nowrap}nav span{width:185px;font-size:14px}nav form{width:185px}nav input{width:145px;height:18px;padding:0 3px}nav button{padding:0 3px;font-size:13px}.layout{grid-template-columns:367px 367px;gap:0;justify-content:center}.layout>section{border:0;box-shadow:none;padding:0;margin:0 auto;overflow:hidden}.layout>section:nth-child(1){width:361px;height:159px;background:url(img/playerlog/avatar_back_otherc81e.jpg)}.layout>section:nth-child(2){width:361px;height:159px;background:url(img/playerlog/score_backc81e.jpg)}.layout>section:nth-child(3),.layout>section:nth-child(4){width:367px;height:372px;min-height:0;background:url(img/playerlog/parchment_leftc81e.jpg)}.layout>section:nth-child(4){background-image:url(img/playerlog/parchment_rightc81e.jpg)}.layout>section:nth-child(5),.layout>section:nth-child(6){width:361px;height:237px;background:url(img/playerlog/quests_backc81e.jpg)}.layout>section:nth-child(6){background-image:url(img/playerlog/friends_backc81e.jpg)}h2{border:0;text-shadow:none;font-size:18px;margin:0;height:33px;line-height:32px}h2:before,h2:after{content:none!important}.name{background:none;border:0;margin:8px 8px 0;padding:0;height:34px;line-height:31px;font-size:18px}.profile{margin:8px;grid-template-columns:100px 60px 1fr;gap:8px}.portrait,.figure{min-height:100px;height:100px;border:1px solid #707070;background:#302819}.stats{font-size:14px;line-height:1.2}.skills{margin:4px 4px;grid-template-columns:repeat(8,43px);gap:1px}.skill{height:25px;min-height:25px;border:0;background:url(img/playerlog/buttons/score_buttonc81e.jpg);font-weight:bold}.skill img{width:16px;height:16px}.paper h2{height:44px;line-height:42px;border:0;font-size:19px}.paper select{display:none}.events{width:347px;margin:0 auto;max-height:307px;text-align:left}details{border:0;margin:0;font:11px Arial}summary{height:24px;padding:5px 8px 0 22px;background:url(img/playerlog/barc81e.gif);list-style:none}details[open] summary{background-image:url(img/playerlog/bar_selectedc81e.gif)}details p{background:transparent url(img/playerlog/brown_pixelc81e.gif) repeat-x bottom;border:1px solid #292926;padding:5px;min-height:59px}.tabs{margin:9px 12px 0;height:17px}.tabs button{padding:0;border:0;background:transparent;font-size:12px}.list{margin:8px 12px 0;padding:0;text-align:left;height:140px;min-height:0;max-height:140px;font-size:13px}.bottom{margin:0 12px;border:0}.layout>section:nth-child(6) .list{height:176px;max-height:176px;margin-top:0}footer{padding:4px}
+    </style>
+</head>
+<body>
+<main>
+    <nav><span>Local player profile</span>
+        <h1>Adventurer's Log</h1>
+        <form id="search"><input id="player" placeholder="Search other users..." maxlength="32" required>
+            <button>GO</button>
+        </form>
+    </nav>
+    <div class="layout">
+        <section class="stone">
+            <div class="name" id="name">Adventurer</div>
+            <div class="profile">
+                <div class="portrait" id="portrait">No portrait</div>
+                <div class="figure">Character<br>preview<br>unavailable</div>
+                <div class="stats">Gender: <span id="gender">—</span><br>Time Played:<br><span
+                        id="played">—</span><br><span class="muted">Local profile</span></div>
+            </div>
+        </section>
+        <section class="stone"><h2>Total Level</h2>
+            <div class="stats">Level: <span id="total">—</span> · XP: <span id="xp">—</span></div>
+            <div class="skills" id="skills"></div>
+        </section>
+        <section class="paper"><h2>My Recent Events</h2><select id="filter">
+            <option value="">All events</option>
+        </select>
+            <div id="events" class="events"></div>
+        </section>
+        <section class="paper"><h2>Friends' Recent Events</h2>
+            <div class="events" id="friendEvents">No friend activity available.</div>
+        </section>
+        <section class="stone"><h2>Quests</h2>
+            <div class="tabs" id="tabs">
+                <button data-tab="completed" class="active">Completed</button>
+                <button data-tab="started">Started</button>
+                <button data-tab="notStarted">Not Started</button>
+            </div>
+            <div class="list" id="quests"></div>
+            <div class="bottom"><span>Quest progress</span><span id="qp">QP: —</span></div>
+        </section>
+        <section class="stone"><h2>Friends List</h2>
+            <div class="list" id="friends">No friends data available.</div>
+            <div class="bottom">Local world</div>
+        </section>
+    </div>
+    <footer id="status">Enter a player name to view their adventures.</footer>
+</main>
+<script>
+    const $=id=>document.getElementById(id), names=['Attack','Defence','Strength','Hitpoints','Ranged','Prayer','Magic','Cooking','Woodcutting','Fletching','Fishing','Firemaking','Crafting','Smithing','Mining','Herblore','Agility','Thieving','Slayer','Farming','Runecrafting','Hunter','Construction','Summoning'], symbols=['⚔','⛨','✊','♥','➶','✦','✧','♨','♣','➶','♓','♨','◇','⚒','⛏','⚗','↗','☗','☠','♧','◈','⌖','⌂','✦'],cats={quest:'Quests',skill:'Skills',drop:'Rare drops',boss:'Boss kills',minigame:'Minigames',clue:'Treasure Trails',music:'Music',pvp:'PvP',milestone:'Milestones'};let player='',rows=[],profile={},tab='completed',seq=0;function node(tag,text){let e=document.createElement(tag);e.textContent=text;return e}for(const [k,v] of Object.entries(cats))$('filter').add(new Option(v,k));function renderEvents(root,items,empty){const opened=new Set([...root.querySelectorAll('details[open]')].map(e=>e.dataset.id));root.replaceChildren();if(!items.length){root.append(node('p',empty));return}items.forEach((r,i)=>{let d=node('details','');d.dataset.id=r.id;d.open=opened.has(r.id)||(!opened.size&&i===0);let p=node('p',r.description||r.title);p.append(node('time',new Date(r.created).toLocaleString('en-GB')));d.append(node('summary',r.title),p);root.append(d)})}function render(){renderEvents($('events'),rows.filter(r=>!$('filter').value||r.category===$('filter').value),"I don't have any recent events yet. I need to do more adventuring.");$('skills').replaceChildren();names.forEach((n,i)=>{let s=node('div','');s.className='skill';s.title=n;let icon=document.createElement('img');icon.src='img/hiscores/skill_icon_'+(n==='Runecrafting'?'runecraft':n.toLowerCase())+'1eccb.gif';icon.alt=n;s.append(icon,node('span',profile.skills?.[n]??'—'));$('skills').append(s)});for(const [id,key] of [['gender','gender'],['played','timePlayed'],['total','totalLevel'],['xp','totalXp']])$(id).textContent=profile[key]??'—';$('qp').textContent='QP: '+(profile.questPoints??'—');$('quests').replaceChildren();let q=profile.quests?.[tab]??(tab==='completed'?[...new Set(rows.filter(r=>r.category==='quest').map(r=>r.title.replace(/^Quest complete: /,'')))]:[]);for(const v of q)$('quests').append(node('div',v));if(!q.length)$('quests').append(node('div','No quest data available.'));$('friends').replaceChildren();for(const f of profile.friends??[])$('friends').append(node('div',f));if(!profile.friends?.length)$('friends').append(node('div','No friends data available.'));renderEvents($('friendEvents'),profile.friendEvents??[],'No friend activity available.');}async function refresh(){if(!player)return;let s=++seq;try{let [a,b]=await Promise.all([fetch('/api/events?player='+encodeURIComponent(player)),fetch('/api/profile?player='+encodeURIComponent(player))]);if(!a.ok)throw Error();let data=await a.json(),p=b.ok?await b.json():{};if(s!==seq)return;rows=data;profile=p;let img=document.createElement('img');img.alt='Player portrait';img.onerror=()=>{$('portrait').textContent='No portrait'};img.src='/api/avatar?player='+encodeURIComponent(player)+'&v='+Math.floor(Date.now()/30000);$('portrait').replaceChildren(img);render();$('status').textContent='Local log service · Updated '+new Date().toLocaleTimeString()}catch(e){if(s===seq)$('status').textContent='Local log service unavailable. Retrying…'}}$('search').onsubmit=e=>{e.preventDefault();player=$('player').value.trim();$('name').textContent=player;rows=[];profile={};render();refresh()};$('filter').onchange=render;$('tabs').onclick=e=>{if(!e.target.dataset.tab)return;tab=e.target.dataset.tab;for(const b of $('tabs').children)b.classList.toggle('active',b===e.target);render()};render();setInterval(refresh,5000);
+</script>
+</body>
+</html>

@@ -67,6 +67,7 @@ abstract class Quest(
 
         setQuestStage(player, this.name, 100)
         player.questRepository.incrementPoints(questPoints)
+        core.game.system.adventure.AdventurerLog.record(player, "quest", "Quest complete: $name", "I completed $name.")
         updateQuestTab(player)
         player.interfaceManager.open(Component(REWARD_COMPONENT).setUncloseEvent { p, c ->
             questCloseEvent(p, c)

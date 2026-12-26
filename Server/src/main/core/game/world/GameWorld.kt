@@ -185,6 +185,7 @@ object GameWorld {
         configParser.postPlugin()
         startupListeners.forEach { it.startup() }
         if (run) {
+            core.game.system.adventure.AdventurerLog.start()
             SystemManager.flag(if (settings?.isDevMode == true) SystemState.PRIVATE else SystemState.ACTIVE)
         }
         SceneryDefinition.getDefinitions().values.forEach(Consumer { obj: SceneryDefinition -> obj.examine })

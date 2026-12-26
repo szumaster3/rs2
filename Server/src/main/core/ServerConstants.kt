@@ -14,6 +14,12 @@ import java.util.*
  */
 class ServerConstants {
     companion object {
+        var ADVENTURERS_LOG = false
+
+        var ADVENTURERS_LOG_PATH = ""
+
+        var ADVENTURERS_LOG_PORT = 8080
+
         var NOAUTH_DEFAULT_ADMIN: Boolean = true
 
         @JvmField

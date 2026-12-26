@@ -235,6 +235,7 @@ class Skills(
                 player!!.updateAppearance()
                 updateCombatLevel()
                 levelup(player, slot, amount, previousCombatLevel)
+                core.game.system.adventure.AdventurerLog.record(player, "skill", "Levelled up ${SKILL_NAME[slot]}.", "I levelled my ${SKILL_NAME[slot]} skill, I am now level $newLevel.")
             }
         }
         if (entity is Player) {
