@@ -3,12 +3,10 @@ package core.game.world.map.path
 import core.game.node.Node
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
-import core.game.node.item.GroundItem
-import core.game.node.scenery.Scenery
+import core.game.world.map.path.target.TargetStrategy
+import core.game.node.entity.player.Player
+import core.game.world.map.Direction
 import core.game.world.map.Location
-import core.game.world.map.RegionManager
-import core.game.world.map.path.bfs.StepValidator
-import core.game.world.map.path.bfs.flag.AccessBitFlag
 
 /**
  * Selects routing and clipping rules for movement towards a tile, entity or scenery.
@@ -17,17 +15,65 @@ abstract class Pathfinder {
     /**
      * Finds a route using the supplied footprint, target geometry and collision flags.
      */
-    abstract fun find(
+    fun find(
         start: Location, size: Int, end: Location, sizeX: Int, sizeY: Int,
         rotation: Int, type: Int, walkingFlag: Int, near: Boolean, clipMaskSupplier: ClipMaskSupplier
+    ): Path = route(start, size, end, TargetStrategy.fromParameters(sizeX, sizeY, rotation, type, walkingFlag),
+        near, clipMaskSupplier)
+
+    internal abstract fun route(
+        start: Location, size: Int, end: Location, target: TargetStrategy,
+        near: Boolean, clipMaskSupplier: ClipMaskSupplier
     ): Path
 
-    companion object {
-        internal const val ENTITY_TARGET_TYPE = -1
+    /**
+     * A pulse keeps the original destination while walking successive local segments.
+     */
+    internal class MovementRoute(val path: Path, val truncated: Boolean)
 
-        @JvmField val SMART = BfsPathfinder()
+    internal fun planMovement(mover: Entity, destination: Node, avoidEntities: Boolean): MovementRoute {
+        val segment = PathRange.truncate(mover.location, destination.location, PathRange.limit(mover.size(), mover is NPC))
+        val next = segment ?: destination
+        val path = if (avoidEntities) findAvoidingEntities(mover, next, true, this)
+            else find(mover, next, true, this)
+        return MovementRoute(path, segment != null)
+    }
+
+    /**
+     * Only replace an existing queue when a usable route was found.
+     */
+    fun walkTo(mover: Entity, destination: Node, near: Boolean): Boolean {
+        if (mover.location == null || destination.location == null || !destination.isActive ||
+            mover.locks.isMovementLocked() || mover.updateMasks.isForceMoveActive()) return false
+        val path = find(mover, destination, near, this)
+        if (!path.isSuccessful || (!near && path.isMoveNear)) return false
+        path.walkValidated(mover)
+        return true
+    }
+
+    companion object {
+
+        @JvmField val SMART = SmartPathfinder()
         @JvmField val DIRECT: Pathfinder = DirectPathfinder(false)
         @JvmField val PROJECTILE_MOVEMENT: Pathfinder = DirectPathfinder(true)
+
+        internal fun forMover(mover: Entity): Pathfinder = when (mover) {
+            is Player -> SMART
+            is NPC -> mover.behavior?.getPathfinderOverride(mover) ?: DIRECT
+            else -> DIRECT
+        }
+
+        internal fun canStep(entity: Entity, direction: Direction): Boolean {
+            val origin = entity.location ?: return false
+            val flags = clippingSupplier(entity)
+            val validator = LiveStepValidator(flags, CollisionStrategyProvider.movement(flags, smart = true))
+            if (!validator.canTravel(origin.z, origin.x, origin.y, direction.stepX, direction.stepY, entity.size(), 0)) return false
+            val x = origin.x + direction.stepX
+            val y = origin.y + direction.stepY
+            if (EntityCollision.blocksMovement(entity, origin.z, origin.x, origin.y, x, y)) return false
+            return !EntityCollision.hasStackingRestrictions(entity) ||
+                !EntityCollision.blocksStacking(entity, Location.create(x, y, origin.z))
+        }
 
         @JvmStatic
         fun find(mover: Entity, destination: Node): Path = find(mover, destination, true, SMART)
@@ -40,27 +86,28 @@ abstract class Pathfinder {
          * Resolves the collision provider used by an entity's routing and reach checks.
          */
         internal fun clippingSupplier(mover: Entity): ClipMaskSupplier =
-            (if (mover is NPC) mover.behavior?.getClippingSupplier(mover) else null) ?: WorldClipMaskSupplier
+            CollisionStrategyProvider.source(mover)
 
         /**
-         * Finds a replacement BFS route around blocking NPCs using a temporary collision snapshot.
+         * Finds a replacement RSMod route around blocking NPCs using a temporary collision snapshot.
          */
         @JvmStatic
         fun findAvoidingEntities(mover: Entity, destination: Node, near: Boolean, finder: Pathfinder): Path {
             val supplier = clippingSupplier(mover)
-            if (finder !is BfsPathfinder) return find(mover, destination, near, finder, supplier)
+            if (finder !is SmartPathfinder) return find(mover, destination, near, finder, supplier)
             val start = mover.location
             val detour = EntityCollision.movementDetourSupplier(mover, supplier)
             val path = find(start, mover.size(), destination, near, finder, detour)
             if (detour !== supplier && path.getStepValidation() != null) {
-                path.setStepValidation(start.z, StepValidator(supplier), supplier.routeMovementStrategy())
+                val strategy = CollisionStrategyProvider.movement(supplier, smart = true)
+                path.setStepValidation(start.z, LiveStepValidator(supplier, strategy))
             }
             return path
         }
 
         @JvmStatic
         fun findWater(mover: Entity, destination: Node, near: Boolean, finder: Pathfinder): Path =
-            find(mover, destination, near, finder, ClipMaskSupplier { z, x, y -> RegionManager.getWaterClipFlag(z, x, y) })
+            find(mover, destination, near, finder, CollisionStrategyProvider.water)
 
         @JvmStatic
         fun find(mover: Entity, destination: Node, near: Boolean, finder: Pathfinder, clipMaskSupplier: ClipMaskSupplier): Path =
@@ -82,25 +129,8 @@ abstract class Pathfinder {
          */
         @JvmStatic
         fun find(start: Location, moverSize: Int, destination: Node, near: Boolean, finder: Pathfinder, clipMaskSupplier: ClipMaskSupplier): Path {
-            if (destination is Scenery) {
-                val type = destination.type
-                val rotation = destination.rotation
-                if (type == 10 || type == 11 || type == 22) {
-                    val definition = destination.definition
-                    val sizeX = if (rotation % 2 == 0) definition.sizeX else definition.sizeY
-                    val sizeY = if (rotation % 2 == 0) definition.sizeY else definition.sizeX
-                    val walkingFlag = AccessBitFlag.rotate(definition.walkingFlag, rotation)
-                    return finder.find(start, moverSize, destination.location, sizeX, sizeY, 0, 0, walkingFlag, near, clipMaskSupplier)
-                }
-                return finder.find(start, moverSize, destination.location, 0, 0, rotation, 1 + type, 0, near, clipMaskSupplier)
-            }
-            val size = when {
-                destination is Entity -> destination.size()
-                destination is GroundItem && !RegionManager.isTeleportPermitted(destination.location) -> 1
-                else -> 0
-            }
-            val type = if (destination is Entity && finder is BfsPathfinder) ENTITY_TARGET_TYPE else 0
-            return finder.find(start, moverSize, destination.location, size, size, 0, type, 0, near, clipMaskSupplier)
+            val target = TargetStrategy.forNode(destination, exclusiveEntity = finder is SmartPathfinder)
+            return finder.route(start, moverSize, destination.location, target, near, clipMaskSupplier)
         }
     }
 }

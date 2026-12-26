@@ -16,8 +16,8 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
-import core.game.world.map.path.bfs.LineValidator
-import core.game.world.map.path.bfs.bound.RectangleBoundaryUtils
+import core.game.world.map.path.ProjectileClipping
+import org.rsmod.game.pathfinder.reach.RectangleBoundaryUtils
 import core.tools.RandomFunction
 import kotlin.math.floor
 import shared.consts.Items
@@ -40,7 +40,7 @@ open class MeleeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
             distance += if (entity.walkingQueue.isRunningBoth) 2 else 1
             goodRange = canMelee(entity, victim, distance)
         }
-        if (!allowsTerrainMelee(entity, victim) && !LineValidator.hasLineOfSight(entity, victim, !usingHalberd(entity))) {
+        if (!allowsTerrainMelee(entity, victim) && !ProjectileClipping.hasLineOfSight(entity, victim, !usingHalberd(entity))) {
             return InteractionType.NO_INTERACT
         }
         val isRunning = entity.walkingQueue.runDir != -1

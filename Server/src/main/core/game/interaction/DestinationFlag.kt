@@ -8,8 +8,9 @@ import core.game.node.scenery.Scenery
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
-import core.game.world.map.path.BfsPathfinder
+import core.game.world.map.path.SmartPathfinder
 import core.game.world.map.path.Pathfinder
+import core.game.world.map.path.target.TargetStrategy
 import kotlin.math.abs
 
 /**
@@ -21,13 +22,13 @@ open class DestinationFlag {
     open fun getDestination(mover: Entity, node: Node): Location? = node.location
 
     /**
-     * Leaves ground items, wall decorations with side checks, and rectangular scenery as nodes for BFS.
-     * Explicit approaches, doors and non-BFS movement retain their destination rules.
+     * Leaves ground items, wall decorations with side checks, and rectangular scenery as nodes for RSMod.
+     * Explicit approaches, doors and non-RSMod movement retain their destination rules.
      */
     fun getRoutingDestination(mover: Entity, node: Node, finder: Pathfinder): Location? {
-        if (this === ITEM && finder is BfsPathfinder && node is GroundItem) return null
-        if (this === OBJECT && finder is BfsPathfinder && node is Scenery &&
-            (node.type in 6..8 || node.type == 10 || node.type == 11 || node.type == 22)) return null
+        if (this === ITEM && finder is SmartPathfinder && node is GroundItem) return null
+        if (this === OBJECT && finder is SmartPathfinder && node is Scenery &&
+            TargetStrategy.usesSceneryShape(node)) return null
         return getDestination(mover, node)
     }
 

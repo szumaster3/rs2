@@ -4,9 +4,6 @@ import core.game.interaction.MovementPulse
 import core.game.node.entity.Entity
 import core.game.node.entity.impl.WalkingQueue
 import core.game.world.map.Point
-import core.game.world.map.path.bfs.StepValidator
-import core.game.world.map.path.bfs.collision.CollisionStrategies
-import core.game.world.map.path.bfs.collision.CollisionStrategy
 import java.util.ArrayDeque
 import java.util.Deque
 import kotlin.math.abs
@@ -36,10 +33,12 @@ class Path @JvmOverloads constructor(points: Deque<Point> = ArrayDeque()) {
             var x = startX
             var y = startY
             for (turn in turns) {
-                while (x != turn.x || y != turn.y) {
-                    x += turn.x.compareTo(x)
-                    y += turn.y.compareTo(y)
-                    expanded.add(if (x == turn.x && y == turn.y) turn else Point(x, y))
+                forEachLeg(turn.x - x, turn.y - y) { dx, dy, length ->
+                    repeat(length) {
+                        x += dx
+                        y += dy
+                        expanded.add(if (x == turn.x && y == turn.y) turn else Point(x, y))
+                    }
                 }
             }
             originMarker?.let { expanded.add(it) }
@@ -80,9 +79,8 @@ class Path @JvmOverloads constructor(points: Deque<Point> = ArrayDeque()) {
             return count
         }
 
-    @JvmOverloads
-    fun setStepValidation(plane: Int, validator: StepValidator, collision: CollisionStrategy = CollisionStrategies.Normal) {
-        stepValidation = StepValidation(plane, validator, collision)
+    fun setStepValidation(plane: Int, validator: LiveStepValidator) {
+        stepValidation = StepValidation(plane, validator)
     }
 
     fun getStepValidation(): StepValidation? = stepValidation
@@ -92,8 +90,7 @@ class Path @JvmOverloads constructor(points: Deque<Point> = ArrayDeque()) {
      */
     class StepValidation internal constructor(
         private val plane: Int,
-        private val validator: StepValidator,
-        private val collision: CollisionStrategy
+        private val validator: LiveStepValidator
     ) {
         private var movement: MovementPulse? = null
 
@@ -110,19 +107,19 @@ class Path @JvmOverloads constructor(points: Deque<Point> = ArrayDeque()) {
             val dy = step.diffY
             return level == plane && size > 0 && dx in -1..1 && dy in -1..1 &&
                 (dx != 0 || dy != 0) && x + dx == step.x && y + dy == step.y &&
-                validator.canTravel(plane, x, y, dx, dy, size, 0, collision)
+                validator.canTravel(plane, x, y, dx, dy, size, 0)
         }
     }
 
-    fun walk(entity: Entity) = walk(entity, null)
+    /**
+     * Scripted walks deliberately bypass live blocking, e.g. cutscene choreography.
+     */
+    fun walk(entity: Entity) {
+        if (!entity.locks.isMovementLocked()) entity.walkingQueue.replaceRoute(this, validate = false)
+    }
 
-    fun walkValidated(entity: Entity) = walk(entity, stepValidation)
-
-    private fun walk(entity: Entity, validation: StepValidation?) {
-        if (entity.locks.isMovementLocked()) return
-        val queue = entity.walkingQueue
-        queue.reset()
-        appendTo(queue, validation, entity.getAttribute("routedraw", false))
+    fun walkValidated(entity: Entity) {
+        if (!entity.locks.isMovementLocked()) entity.walkingQueue.replaceRoute(this)
     }
 
     /**
@@ -144,4 +141,18 @@ class Path @JvmOverloads constructor(points: Deque<Point> = ArrayDeque()) {
             if (turns.isEmpty()) originMarker = Point(x, y)
         }
     }
+}
+
+/**
+ * A segment walks diagonally first, then finishes on its longer axis.
+ */
+internal inline fun forEachLeg(dx: Int, dy: Int, visit: (Int, Int, Int) -> Unit) {
+    val width = abs(dx)
+    val height = abs(dy)
+    val diagonal = minOf(width, height)
+    val stepX = dx.compareTo(0)
+    val stepY = dy.compareTo(0)
+    if (diagonal > 0) visit(stepX, stepY, diagonal)
+    if (width > height) visit(stepX, 0, width - height)
+    if (height > width) visit(0, stepY, height - width)
 }

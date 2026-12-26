@@ -2,13 +2,10 @@ package core.game.interaction
 
 import core.game.node.Node
 import core.game.node.entity.Entity
-import core.game.node.item.GroundItem
 import core.game.node.scenery.Scenery
-import core.game.world.map.RegionManager
 import core.game.world.map.path.Pathfinder
-import core.game.world.map.path.bfs.flag.AccessBitFlag
-import core.game.world.map.path.bfs.LineValidator
-import core.game.world.map.path.bfs.reach.DefaultReachStrategy
+import core.game.world.map.path.ProjectileClipping
+import core.game.world.map.path.target.TargetStrategy
 
 /**
  * Resolves approach visibility and operable reach against live collision and target geometry.
@@ -21,7 +18,7 @@ internal object InteractionReach {
         if (range !in 0..10 || !target.isActive) return false
         val width = if (target is Scenery) target.sizeX else target.size()
         val height = if (target is Scenery) target.sizeY else target.size()
-        return LineValidator.hasLineOfSightWithin(source, target, width.coerceAtLeast(1), height.coerceAtLeast(1), range)
+        return ProjectileClipping.hasLineOfSightWithin(source, target, width.coerceAtLeast(1), height.coerceAtLeast(1), range)
     }
 
     fun operable(source: Entity, target: Node): Boolean {
@@ -31,34 +28,6 @@ internal object InteractionReach {
         if (from.z != to.z || source.size() < 1) return false
         if (source === target) return true
         val flags = Pathfinder.clippingSupplier(source)
-        var width = 0
-        var height = 0
-        var shape = -1
-        var rotation = 0
-        var access = 0
-        when (target) {
-            is Entity -> {
-                width = target.size()
-                height = width
-                if (width < 1) return false
-                shape = -2
-            }
-            is Scenery -> {
-                shape = target.type
-                if (shape == 10 || shape == 11 || shape == 22) {
-                    width = target.sizeX
-                    height = target.sizeY
-                    access = AccessBitFlag.rotate(target.definition.walkingFlag, target.rotation)
-                    shape = 10
-                } else rotation = target.rotation
-            }
-            is GroundItem -> if (!RegionManager.isTeleportPermitted(to)) {
-                width = 1
-                height = 1
-                shape = 10
-            }
-        }
-        return DefaultReachStrategy.reached(flags, from.x, from.y, from.z, to.x, to.y,
-            width, height, source.size(), rotation, shape, access)
+        return TargetStrategy.forNode(target).reached(flags, from.x, from.y, from.z, to.x, to.y, source.size())
     }
 }

@@ -294,7 +294,7 @@ public class AIPlayer extends Player {
      * @param loc the loc
      */
     public void walkToPosSmart(Location loc) {
-        Pathfinder.find(this, loc, true, Pathfinder.SMART).walkValidated(this);
+        Pathfinder.SMART.walkTo(this, loc, true);
     }
 
     /**
@@ -304,7 +304,7 @@ public class AIPlayer extends Player {
      * @param y the y
      */
     public void walkPos(int x, int y) {
-        Pathfinder.find(this, new Location(x, y));
+        walkToPosSmart(new Location(x, y, getLocation().getZ()));
     }
 
     /**

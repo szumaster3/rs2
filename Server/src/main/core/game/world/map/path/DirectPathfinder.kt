@@ -3,33 +3,30 @@ package core.game.world.map.path
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.Point
-import core.game.world.map.path.bfs.LineValidator
-import core.game.world.map.path.bfs.StepValidator
-import core.game.world.map.path.bfs.reach.DefaultReachStrategy
+import core.game.world.map.path.target.TargetStrategy
 
 /**
- * Direct pursuit and projectile movement without a BFS detour.
+ * Direct pursuit and projectile movement without detours.
  */
 class DirectPathfinder(private val projectile: Boolean) : Pathfinder() {
-    override fun find(
-        start: Location, size: Int, end: Location, sizeX: Int, sizeY: Int,
-        rotation: Int, type: Int, walkingFlag: Int, near: Boolean, clipMaskSupplier: ClipMaskSupplier
+    internal override fun route(
+        start: Location, size: Int, end: Location, target: TargetStrategy,
+        near: Boolean, clipMaskSupplier: ClipMaskSupplier
     ): Path {
         val path = Path()
         if (start.z != end.z || size < 1) return path
         if (projectile) {
-            path.isSuccessful = LineValidator.traceProjectilePath(start.x, start.y, start.z, end.x, end.y, size, path)
+            path.isSuccessful = ProjectileClipping.traceProjectilePath(start.x, start.y, start.z, end.x, end.y, size, path)
             path.isMoveNear = !path.isSuccessful && path.points.isNotEmpty()
             return path
         }
 
-        val validator = StepValidator(clipMaskSupplier)
+        val validator = LiveStepValidator(clipMaskSupplier)
         path.setStepValidation(start.z, validator)
-        val shape = routeShape(type, sizeX, sizeY)
         var x = start.x
         var y = start.y
-        if (type == 0 && sizeX == 0 && sizeY == 0) {
-            if (LineValidator.traceWalkingPath(x, y, start.z, end.x, end.y, validator, size, path)) {
+        if (target.shape == -1 && target.width == 0 && target.height == 0) {
+            if (ProjectileClipping.traceWalkingPath(x, y, start.z, end.x, end.y, validator, size, path)) {
                 path.isSuccessful = true
                 return path
             }
@@ -39,11 +36,7 @@ class DirectPathfinder(private val projectile: Boolean) : Pathfinder() {
                 y = last.y
             }
         }
-        while (!DefaultReachStrategy.reached(
-                clipMaskSupplier, x, y, start.z, end.x, end.y,
-                sizeX, sizeY, size, rotation, shape, walkingFlag
-            )
-        ) {
+        while (!target.reached(clipMaskSupplier, x, y, start.z, end.x, end.y, size)) {
             val dx = end.x.compareTo(x)
             val dy = end.y.compareTo(y)
             if (dx == 0 && dy == 0) {
@@ -51,7 +44,7 @@ class DirectPathfinder(private val projectile: Boolean) : Pathfinder() {
                 return path
             }
             // Prefer a cardinal approach to rectangular targets.
-            val cardinalFirst = sizeX != 0 && sizeY != 0 && x + dx == end.x && y + dy == end.y
+            val cardinalFirst = target.width != 0 && target.height != 0 && x + dx == end.x && y + dy == end.y
             val diagonal = dx != 0 && dy != 0
             var direction: Direction? = null
             val choices = if (diagonal) 3 else 1

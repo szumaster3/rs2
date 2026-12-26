@@ -2,13 +2,12 @@ package core.game.world.map.path
 
 import core.ServerConstants
 import core.game.world.map.Location
-import core.game.world.map.path.bfs.DEFAULT_SEARCH_MAP_SIZE
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.sqrt
 
 /**
- * Server movement distance policy within the local BFS search window.
+ * Server movement distance policy within the local RSMod search window.
  */
 internal object PathRange {
     private const val NPC_LIMIT = 14

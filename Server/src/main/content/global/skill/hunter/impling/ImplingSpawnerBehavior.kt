@@ -4,6 +4,7 @@ import core.api.*
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
 import core.game.world.map.path.ClipMaskSupplier
+import core.game.world.map.path.CollisionStrategyProvider
 import core.tools.Log
 import core.tools.secondsToTicks
 
@@ -43,7 +44,8 @@ class ImplingSpawnerBehavior : NPCBehavior(*ImplingSpawner.getIds()) {
         return true
     }
 
-    override fun getClippingSupplier(self: NPC): ClipMaskSupplier = ImplingClipper
+    override fun getClippingSupplier(self: NPC): ClipMaskSupplier =
+        CollisionStrategyProvider.Impling
 
     private fun isPuroSpawner(self: NPC): Boolean = self.id > 6000
 }

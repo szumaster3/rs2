@@ -6,12 +6,15 @@ import core.game.interaction.MovementPulse
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
 import core.game.world.map.Location
+import core.game.world.map.Point
+import core.game.world.map.path.Path
 import core.game.world.map.path.ClipMaskSupplier
 import core.game.world.map.path.EntityCollision
 import core.game.world.map.path.Pathfinder
-import core.game.world.map.path.bfs.flag.CollisionFlag
+import org.rsmod.game.pathfinder.flag.CollisionFlag
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import java.util.ArrayDeque
 
 class MovementReplanTests {
     companion object {
@@ -34,6 +37,78 @@ class MovementReplanTests {
         object : MovementPulse(mover, destination, Pathfinder.SMART) {
             override fun pulse(): Boolean = true
         }
+
+    @Test
+    fun stationaryEntityKeepsItsRouteUntilTheFootprintChanges() {
+        val flags = ClipMaskSupplier { _, _, _ -> 0 }
+        val mover = mover(start, flags)
+        val target = NPC(0, start.transform(6, 0, 0)).apply {
+            setSize(1)
+            isActive = true
+        }
+        val pulse = object : MovementPulse(mover, target, Pathfinder.SMART) {
+            override fun pulse() = false
+        }
+        try {
+            val queue = mover.walkingQueue
+            pulse.updatePath()
+            val first = queue.queue.first { it.direction != null }
+            pulse.updatePath()
+            assertSame(first, queue.queue.first { it.direction != null })
+            target.setSize(2)
+            pulse.updatePath()
+            assertNotSame(first, queue.queue.first { it.direction != null })
+            pulse.setDestination(start.transform(0, 3, 0))
+            target.isActive = false
+            assertFalse(pulse.hasInactiveNode())
+            assertFalse(queue.hasSteps())
+            pulse.updatePath()
+            assertEquals(start.y + 3, queue.queue.last.y)
+        } finally {
+            pulse.stop()
+            EntityCollision.unregister(target)
+            EntityCollision.unregister(mover)
+        }
+    }
+
+    @Test
+    fun waypointsAndWalkingQueueExpandMixedSegmentsIdentically() {
+        val mover = mover(start, ClipMaskSupplier { _, _, _ -> 0 })
+        try {
+            val queue = mover.walkingQueue
+            queue.reset()
+            queue.addPath(start.x + 3, start.y - 2, true)
+            val steps = queue.queue.filter { it.direction != null }
+            assertEquals(listOf(1 to -1, 1 to -1, 1 to 0), steps.map { it.diffX to it.diffY })
+            assertTrue(steps.all { it.isRunDisabled })
+            val turns = ArrayDeque<Point>()
+            turns.add(Point(start.x + 3, start.y - 2))
+            val path = Path.fromWaypoints(start.x, start.y, turns)
+            assertEquals(steps.map { it.x to it.y }, path.points.map { it.x to it.y })
+        } finally {
+            EntityCollision.unregister(mover)
+        }
+    }
+
+    @Test
+    fun walkToPreservesQueuedRouteOnFailureAndChecksLiveFlags() {
+        var closed = false
+        val mover = mover(start, ClipMaskSupplier { _, _, _ -> if (closed) CollisionFlag.OBJECT else 0 })
+        try {
+            val queue = mover.walkingQueue
+            assertTrue(core.api.walkTo(mover, start.transform(3, 0, 0)))
+            val first = queue.queue.first { it.direction != null }
+            assertNotNull(first.getStepValidation())
+            closed = true
+            assertFalse(core.api.walkTo(mover, start.transform(0, 3, 0)))
+            assertSame(first, queue.queue.first { it.direction != null })
+            queue.update()
+            assertEquals(start, mover.location)
+            assertFalse(queue.hasPath())
+        } finally {
+            EntityCollision.unregister(mover)
+        }
+    }
 
     @Test
     fun blockedEntityRouteUsesOneDetourThenStopsUntilTargetChanges() {

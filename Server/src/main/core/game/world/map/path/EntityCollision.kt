@@ -8,8 +8,8 @@ import core.game.world.repository.Repository
 import core.game.world.map.Location
 import core.game.world.map.MapDistance
 import core.game.world.map.RegionManager
-import core.game.world.map.path.bfs.bound.RectangleBoundaryUtils
-import core.game.world.map.path.bfs.flag.CollisionFlag
+import org.rsmod.game.pathfinder.reach.RectangleBoundaryUtils
+import org.rsmod.game.pathfinder.flag.CollisionFlag
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
@@ -17,7 +17,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * Locations and sizes are read from live NPCs, so overlapping occupants cannot clear one another.
  *
  * Movement blocking is selective: NPCs may block players, other NPCs, or both.
- * Normal BFS searches remain independent of entity collision; live steps and replacement routes
+ * Normal RSMod searches remain independent of entity collision; live steps and replacement routes
  * use the same mover-specific rules. Projectile blocking is configured separately.
  *
  * Source: [osrs-docs.com](https://osrs-docs.com/docs/mechanics/entity-collision/)
@@ -42,7 +42,21 @@ object EntityCollision {
         blockers.remove(npc)
     }
 
-    internal fun hasProjectileBlockers(): Boolean = blockers.any { it.blocksLineOfSight() }
+    /**
+     * Only an NPC overlapping the sight rectangle needs a local collision overlay.
+     */
+    internal fun hasProjectileBlockers(
+        source: Node?, target: Node?, plane: Int, minX: Int, minY: Int, maxX: Int, maxY: Int
+    ): Boolean {
+        for (npc in blockers) {
+            if (npc === source || npc === target || !npc.blocksLineOfSight()) continue
+            val loc = npc.location ?: continue
+            if (loc.z != plane || loc.x > maxX || loc.y > maxY) continue
+            val size = npc.size()
+            if (loc.x + size > minX && loc.y + size > minY && isPresent(npc)) return true
+        }
+        return false
+    }
 
     /**
      * Checks newly entered tiles of a normal movement step against blocking entities.
@@ -121,10 +135,13 @@ object EntityCollision {
         val startY = origin.y
         val moverSize = mover.size()
         val occupied = ArrayList<Footprint>()
+        val radius = DEFAULT_SEARCH_MAP_SIZE / 2 + 1
         fun addOccupant(occupant: Entity, requirePresence: Boolean = true) {
             val loc = occupant.location ?: return
             if (loc.z != plane || (requirePresence && !isPresent(occupant))) return
             val size = occupant.size()
+            if (loc.x >= startX + radius || loc.y >= startY + radius ||
+                loc.x + size <= startX - radius || loc.y + size <= startY - radius) return
             occupied.add(Footprint(loc.x, loc.y, loc.x + size, loc.y + size))
         }
         if (mover !is NPC || mover.isBlockedByNpcs) {
@@ -140,10 +157,9 @@ object EntityCollision {
         }
         if (occupied.isEmpty()) return delegate
         val occupancy = DetourOccupancy(occupied)
-        return object : RouteClipMaskSupplier {
-            override val usesRouteBlockers = delegate.usesRouteBlockers()
+        return object : CollisionStrategyProvider.Detour(delegate) {
             private val detourBlocker = CollisionFlag.OBJECT or
-                (if (usesRouteBlockers) CollisionFlag.OBJECT_ROUTE_BLOCKER else 0)
+                (if (delegate === WorldClipMaskSupplier) CollisionFlag.OBJECT_ROUTE_BLOCKER else 0)
             private fun alreadyOccupied(x: Int, y: Int): Boolean =
                 x >= startX && x < startX + moverSize && y >= startY && y < startY + moverSize
 

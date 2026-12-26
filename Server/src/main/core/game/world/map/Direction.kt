@@ -1,7 +1,8 @@
 package core.game.world.map
 
-import core.game.world.map.path.bfs.flag.AccessBitFlag
-import core.game.world.map.path.bfs.flag.CollisionFlag
+import core.game.world.map.path.target.rotateAccessMask
+import org.rsmod.game.pathfinder.flag.BlockAccessFlag
+import org.rsmod.game.pathfinder.flag.CollisionFlag
 import kotlin.math.abs
 
 /**
@@ -27,10 +28,10 @@ enum class Direction(val stepX: Int, val stepY: Int, private val value: Int, pri
      * Converts a scenery direction to its two-bit client rotation.
      */
     fun toSceneryRotation(): Int = when (this) {
-        NORTH_WEST, EAST -> 0
+        NORTH_WEST, EAST  -> 0
         NORTH, SOUTH_WEST -> 1
         NORTH_EAST, SOUTH -> 2
-        WEST, SOUTH_EAST -> 3
+        WEST, SOUTH_EAST  -> 3
     }
 
     /**
@@ -74,13 +75,13 @@ enum class Direction(val stepX: Int, val stepY: Int, private val value: Int, pri
          */
         @JvmStatic
         fun forWalkFlag(walkingFlag: Int, rotation: Int): Direction? {
-            val flag = AccessBitFlag.rotate(walkingFlag, rotation)
+            val flag = rotateAccessMask(rotation, walkingFlag)
             if (flag <= 0) return null
             return when {
-                flag and AccessBitFlag.BLOCK_WEST == 0 -> WEST
-                flag and AccessBitFlag.BLOCK_EAST == 0 -> EAST
-                flag and AccessBitFlag.BLOCK_SOUTH == 0 -> SOUTH
-                flag and AccessBitFlag.BLOCK_NORTH == 0 -> NORTH
+                flag and BlockAccessFlag.BLOCK_WEST  == 0 -> WEST
+                flag and BlockAccessFlag.BLOCK_EAST  == 0 -> EAST
+                flag and BlockAccessFlag.BLOCK_SOUTH == 0 -> SOUTH
+                flag and BlockAccessFlag.BLOCK_NORTH == 0 -> NORTH
                 else -> null
             }
         }

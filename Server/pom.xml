@@ -23,6 +23,12 @@
     </properties>
 
     <dependencies>
+        <!-- https://mvnrepository.com/artifact/org.rsmod/rsmod-pathfinder/4.2.1 -->
+        <dependency>
+            <groupId>org.rsmod</groupId>
+            <artifactId>rsmod-pathfinder</artifactId>
+            <version>4.2.1</version>
+        </dependency>
         <!-- https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-stdlib -->
         <dependency>
             <groupId>org.jetbrains.kotlin</groupId>
@@ -158,6 +164,22 @@
                             <groupId>org.rsps</groupId>
                             <artifactId>Constants</artifactId>
                             <version>1.0.0</version>
+                            <packaging>jar</packaging>
+                            <generatePom>true</generatePom>
+                        </configuration>
+                        <goals>
+                            <goal>install-file</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>install-pathfinder</id>
+                        <phase>clean</phase>
+                        <configuration>
+                            <file>${project.basedir}/libs/rsmod-pathfinder-4.2.1.jar</file>
+                            <repositoryLayout>default</repositoryLayout>
+                            <groupId>org.rsmod</groupId>
+                            <artifactId>rsmod-pathfinder</artifactId>
+                            <version>4.2.1</version>
                             <packaging>jar</packaging>
                             <generatePom>true</generatePom>
                         </configuration>

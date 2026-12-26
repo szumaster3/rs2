@@ -12,6 +12,7 @@ import core.game.node.entity.player.link.SpellBookManager
 import core.game.node.entity.player.link.audio.Audio
 import core.game.node.item.Item
 import core.game.world.map.path.ClipMaskSupplier
+import core.game.world.map.path.CollisionStrategyProvider
 import core.tools.Log
 import core.tools.RandomFunction
 import shared.consts.Graphics
@@ -83,7 +84,8 @@ class ImplingNPC : NPCBehavior(*Implings.getIds()) {
         drops.clear()
     }
 
-    override fun getClippingSupplier(self: NPC): ClipMaskSupplier = ImplingClipper
+    override fun getClippingSupplier(self: NPC): ClipMaskSupplier =
+        CollisionStrategyProvider.Impling
 
     private fun isPuroImpling(self: NPC): Boolean =
         self.id in intArrayOf(

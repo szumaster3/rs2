@@ -9,7 +9,6 @@ import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.world.map.path.WorldClipMaskSupplier
 import core.game.world.map.path.ClipMaskSupplier
-import core.game.world.map.path.RouteClipMaskSupplier
 import core.game.world.map.path.Pathfinder
 
 /**
@@ -53,11 +52,6 @@ open class NPCBehavior(vararg val ids: Int = intArrayOf()) : ContentInterface {
             ids.forEach { idMap[it] = behavior }
         }
     }
-
-    /**
-     * Supplies standard world collision flags for NPC pathfinding.
-     */
-    object StandardClipMaskSupplier : RouteClipMaskSupplier by WorldClipMaskSupplier
 
     /**
      * Enables blocking of movement by players and NPCs through this NPC's footprint.
@@ -267,7 +261,7 @@ open class NPCBehavior(vararg val ids: Int = intArrayOf()) : ContentInterface {
      * @param self The NPC.
      * @return The collision mask supplier.
      */
-    open fun getClippingSupplier(self: NPC): ClipMaskSupplier? = StandardClipMaskSupplier
+    open fun getClippingSupplier(self: NPC): ClipMaskSupplier? = WorldClipMaskSupplier
 
     /**
      * Gets the experience multiplier applied when attacking this NPC.

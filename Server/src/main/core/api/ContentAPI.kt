@@ -71,12 +71,9 @@ import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.map.RegionManager.getRegionChunk
-import core.game.world.map.path.EntityCollision
 import core.game.world.map.path.Pathfinder
 import core.game.world.map.path.PathRange
-import core.game.world.map.path.bfs.LineValidator
-import core.game.world.map.path.bfs.StepValidator
-import core.game.world.map.path.routeMovementStrategy
+import core.game.world.map.path.ProjectileClipping
 import core.game.world.map.zone.MapZone
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.zone.ZoneBuilder
@@ -2148,7 +2145,7 @@ fun reinitVarps(player: Player) {
  *
  * @param entity The entity to move.
  * @param dest The destination location.
- * @param type Use "smart" for BFS; otherwise use direct clipped movement.
+ * @param type Use "smart" for RSMod; otherwise use direct clipped movement.
  */
 fun forceWalk(
     entity: Entity,
@@ -2169,7 +2166,26 @@ fun forceWalk(
 }
 
 /**
- * Queues a normal BFS route with live map and entity collision checks.
+ * Forces an entity to walk towards the specified destination using the selected pathfinder.
+ *
+ * The route is planned with map clipping but is not revalidated during movement.
+ * Use [walkTo] for ordinary movement with live collision checks.
+ *
+ * @param entity The entity to move.
+ * @param dest The destination location.
+ * @param pathfinder The pathfinder used to calculate the route. Defaults to [Pathfinder.DIRECT].
+ * Use [Pathfinder.SMART] to find a route around obstacles.
+ */
+fun forceWalk(
+    entity: Entity,
+    dest: Location,
+    pathfinder: Pathfinder = Pathfinder.DIRECT,
+) {
+    Pathfinder.find(entity, dest, true, pathfinder).walk(entity)
+}
+
+/**
+ * Queues a normal RSMod route with live map and entity collision checks.
  * Does not replace the walking queue if no acceptable route can be found.
  *
  * @param entity The entity to move.
@@ -2179,14 +2195,8 @@ fun forceWalk(
  *
  * Example: `walkTo(npc, location(3200, 3200, 0))`.
  */
-fun walkTo(entity: Entity, destination: Node, near: Boolean = false): Boolean {
-    if (entity.location == null || destination.location == null || !destination.isActive ||
-        entity.locks.isMovementLocked() || entity.updateMasks.isForceMoveActive()) return false
-    val path = Pathfinder.find(entity, destination, near, Pathfinder.SMART)
-    if (!path.isSuccessful || (!near && path.isMoveNear)) return false
-    path.walkValidated(entity)
-    return true
-}
+fun walkTo(entity: Entity, destination: Node, near: Boolean = false): Boolean =
+    Pathfinder.SMART.walkTo(entity, destination, near)
 
 /**
  * Forces the player to move from one location to another with specific arrival times and optional animation.
@@ -4065,7 +4075,7 @@ fun Player.getCutsceneStage(): Int = getAttribute(this, Cutscene.ATTRIBUTE_CUTSC
 fun getServerConfig(): Toml = ServerConfigParser.tomlData ?: Toml()
 
 /**
- * Checks whether a complete BFS route to a tile or interaction target exists.
+ * Checks whether a complete RSMod route to a tile or interaction target exists.
  * Uses the entity's footprint and clipping rules, without changing its walking queue.
  * Temporary entity occupancy and movement locks are not considered by this search.
  *
@@ -4106,19 +4116,7 @@ fun isWithinReach(entity: Entity, target: Node): Boolean = InteractionReach.oper
  *
  * Example: `canStep(npc, Direction.NORTH)`.
  */
-fun canStep(entity: Entity, direction: Direction): Boolean {
-    val origin = entity.location ?: return false
-    val size = entity.size()
-    if (size < 1) return false
-    val flags = Pathfinder.clippingSupplier(entity)
-    if (!StepValidator(flags).canTravel(origin.z, origin.x, origin.y,
-            direction.stepX, direction.stepY, size, 0, flags.routeMovementStrategy())) return false
-    val destX = origin.x + direction.stepX
-    val destY = origin.y + direction.stepY
-    if (EntityCollision.blocksMovement(entity, origin.z, origin.x, origin.y, destX, destY)) return false
-    return !EntityCollision.hasStackingRestrictions(entity) ||
-        !EntityCollision.blocksStacking(entity, Location.create(destX, destY, origin.z))
-}
+fun canStep(entity: Entity, direction: Direction): Boolean = Pathfinder.canStep(entity, direction)
 
 /**
  * Attempts to find a pathable random location within a specified radius around a given center location.
@@ -4414,7 +4412,7 @@ fun interactWith(
 fun hasLineOfSight(
     entity: Entity,
     target: Node,
-): Boolean = LineValidator.hasLineOfSight(entity, target, false)
+): Boolean = ProjectileClipping.hasLineOfSight(entity, target, false)
 
 /**
  * Checks if the animation for an entity has finished.

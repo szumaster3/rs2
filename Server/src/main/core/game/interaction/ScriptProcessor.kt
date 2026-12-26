@@ -380,7 +380,7 @@ class ScriptProcessor(val entity: Entity) {
     }
 
     /**
-     * Checks operable reach using the same target geometry as BFS.
+     * Checks operable reach using the same target geometry as RSMod.
      */
     fun inOperableDistance(): Boolean = interactTarget?.let { InteractionReach.operable(entity, it) } ?: false
 

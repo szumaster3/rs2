@@ -4,9 +4,9 @@ import core.game.world.map.build.RegionFlags.ClipSource
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
-class ClipMapTests {
+class SceneryClippingTests {
     @Test fun overlappingAndExtendedSourcesRemainIndependent() {
-        val ledger = ClipMap()
+        val ledger = SceneryClipping()
         val a = ClipSource(1, 0, 0, 0, 1, 10, 0)
         val b = a.copy(objectId = 2)
         val c = a.copy(rotation = 16)

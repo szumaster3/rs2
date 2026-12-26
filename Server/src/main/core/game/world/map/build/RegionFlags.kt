@@ -1,7 +1,7 @@
 package core.game.world.map.build
 
 import core.game.world.map.RegionManager
-import core.game.world.map.path.bfs.flag.CollisionFlag
+import org.rsmod.game.pathfinder.flag.CollisionFlag
 import kotlin.math.max
 
 /**

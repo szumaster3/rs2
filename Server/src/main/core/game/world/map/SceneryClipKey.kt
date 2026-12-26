@@ -5,7 +5,7 @@ import core.game.world.map.build.RegionFlags.ClipSource
 /**
  * Lossless packed identity for ordinary scenery clipping placements.
  */
-internal object PackedClipSource {
+internal object SceneryClipKey {
     const val UNPACKED = -1L
 
     // 16 region, 2 plane, 9 signed X, 9 signed Y, 16 object, 5 type, 2 rotation.

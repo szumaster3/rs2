@@ -3,7 +3,7 @@ package core
 import core.game.world.map.RegionManager
 import core.game.world.map.build.RegionFlags
 import core.game.world.map.path.WorldClipMaskSupplier
-import core.game.world.map.path.bfs.flag.CollisionFlag
+import org.rsmod.game.pathfinder.flag.CollisionFlag
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 

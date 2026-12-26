@@ -1,13 +1,14 @@
 package core.game.world.map
 
 import core.api.log
+import core.game.world.map.path.RegionClipping
 import core.game.node.Node
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.game.world.map.zone.ZoneBorders
-import core.game.world.map.path.bfs.flag.CollisionFlag
+import org.rsmod.game.pathfinder.flag.CollisionFlag
 import core.game.world.map.build.RegionFlags.ClipSource
 import core.game.world.map.build.DynamicRegion
 import core.game.world.repository.Repository
@@ -16,6 +17,7 @@ import core.tools.RandomFunction
 import java.util.*
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * Manages the regions.
@@ -26,13 +28,9 @@ object RegionManager {
      * The region cache mapping.
      */
     private val REGION_CACHE: MutableMap<Int, Region> = HashMap()
-    @JvmStatic
-    val CLIPPING_FLAGS = HashMap<Int, IntArray>()
-    @JvmStatic
-    val PROJECTILE_FLAGS = HashMap<Int, IntArray>()
 
-    private val clippingSources = HashMap<Int, ClipMap>()
-    private val projectileSources = HashMap<Int, ClipMap>()
+    private val clippingSources = HashMap<Int, SceneryClipping>()
+    private val projectileSources = HashMap<Int, SceneryClipping>()
 
     public val LOCK = ReentrantLock()
 
@@ -88,7 +86,7 @@ object RegionManager {
                 while (iterator.hasNext()) {
                     val entry = iterator.next()
                     if (entry.value is DynamicRegion && (entry.value as DynamicRegion).isRetired) {
-                        releaseFlags(entry.key)
+                        resetFlags(entry.key)
                         iterator.remove()
                     }
                 }
@@ -160,38 +158,24 @@ object RegionManager {
     }
 
     @JvmStatic
-    fun getFlags(regionId: Int, projectile: Boolean): IntArray {
-        return if (projectile)
-            PROJECTILE_FLAGS.getOrPut(regionId) { IntArray(16384) }
-        else
-            CLIPPING_FLAGS.getOrPut(regionId) { IntArray(16384) { -1 } }
+    fun getFlags(regionId: Int, projectile: Boolean): IntArray = LOCK.withLock {
+        RegionClipping.writable(regionId, projectile)
     }
 
-    /**
-     * Reads the implicit default without materializing a region flag array.
-     */
-    internal fun readFlag(regionId: Int, projectile: Boolean, index: Int): Int {
-        require(index in 0 until 16384)
-        val flags = if (projectile) PROJECTILE_FLAGS[regionId] else CLIPPING_FLAGS[regionId]
-        return flags?.get(index) ?: if (projectile) 0 else -1
+    internal fun readFlag(regionId: Int, projectile: Boolean, index: Int): Int = LOCK.withLock {
+        RegionClipping.read(regionId, projectile, index)
     }
 
-    /**
-     * Writes only non-default values unless a mutable backing array already exists.
-     */
-    internal fun writeFlag(regionId: Int, projectile: Boolean, index: Int, value: Int) {
-        require(index in 0 until 16384)
-        val flags = if (projectile) PROJECTILE_FLAGS[regionId] else CLIPPING_FLAGS[regionId]
-        if (flags != null) flags[index] = value
-        else if (value != (if (projectile) 0 else -1)) getFlags(regionId, projectile)[index] = value
+    internal fun writeFlag(regionId: Int, projectile: Boolean, index: Int, value: Int) = LOCK.withLock {
+        RegionClipping.write(regionId, projectile, index, value)
     }
 
     @JvmStatic
-    fun resetFlags(regionId: Int) {
+    fun resetFlags(regionId: Int): Unit = LOCK.withLock {
+        RegionClipping.invalidate(regionId)
         projectileSources.remove(regionId)
         clippingSources.remove(regionId)
-        PROJECTILE_FLAGS.remove(regionId)
-        CLIPPING_FLAGS.remove(regionId)
+        Unit
     }
 
     private fun scenerySources(projectile: Boolean) =
@@ -210,10 +194,10 @@ object RegionManager {
 
     /**
      * Records the masks contributed by each scenery placement independently.
-     * The pathfinders continue to read the combined primitive flag arrays.
+     * RegionClipping receives the combined mask through writeFlag.
      */
     internal fun addSceneryClipping(regionId: Int, projectile: Boolean, index: Int, mask: Int, source: ClipSource) {
-        scenerySources(projectile).getOrPut(regionId) { ClipMap() }.add(index, mask, source)
+        scenerySources(projectile).getOrPut(regionId) { SceneryClipping() }.add(index, mask, source)
         val flag = readFlag(regionId, projectile, index)
         // Both layers are invalid only for explicitly absent terrain in a copied chunk.
         // Keep the source, so its mask can be restored when the terrain returns.
@@ -1107,25 +1091,16 @@ object RegionManager {
     fun snapshotRegionSlot(id: Int): Runnable {
         check(LOCK.isHeldByCurrentThread)
         val region = REGION_CACHE[id]
-        val clipping = CLIPPING_FLAGS[id]
-        val projectile = PROJECTILE_FLAGS[id]
+        val restoreFlags = RegionClipping.snapshot(id)
         val sources = clippingSources[id]
         val projectileContributions = projectileSources[id]
         return Runnable {
             check(LOCK.isHeldByCurrentThread)
+            restoreFlags.run()
             if (region == null) REGION_CACHE.remove(id) else REGION_CACHE[id] = region
-            if (clipping == null) CLIPPING_FLAGS.remove(id) else CLIPPING_FLAGS[id] = clipping
-            if (projectile == null) PROJECTILE_FLAGS.remove(id) else PROJECTILE_FLAGS[id] = projectile
             if (sources == null) clippingSources.remove(id) else clippingSources[id] = sources
             if (projectileContributions == null) projectileSources.remove(id) else projectileSources[id] = projectileContributions
         }
-    }
-
-    private fun releaseFlags(id: Int) {
-        clippingSources.remove(id)
-        projectileSources.remove(id)
-        CLIPPING_FLAGS.remove(id)
-        PROJECTILE_FLAGS.remove(id)
     }
 
     @JvmStatic
@@ -1150,7 +1125,7 @@ object RegionManager {
                 if (r is DynamicRegion && !r.isRetired) return
                 if (REGION_CACHE[id] === r) {
                     REGION_CACHE.remove(id)
-                    releaseFlags(id)
+                    resetFlags(id)
                 }
             } finally {
                 LOCK.unlock()

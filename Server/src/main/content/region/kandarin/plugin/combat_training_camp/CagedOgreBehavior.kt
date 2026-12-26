@@ -11,8 +11,9 @@ import core.game.node.entity.npc.NpcCollision
 import core.game.node.entity.player.Player
 import core.game.world.map.RegionManager
 import core.game.world.map.path.ClipMaskSupplier
+import core.game.world.map.path.WorldClipMaskSupplier
 import core.game.world.map.path.Pathfinder
-import core.game.world.map.path.bfs.flag.CollisionFlag
+import org.rsmod.game.pathfinder.flag.CollisionFlag
 import shared.consts.Items
 import shared.consts.NPCs
 
@@ -62,9 +63,9 @@ class CagedOgreBehavior : NPCBehavior(NPCs.LATHASTRAININGOGRE_2801) {
                 Pathfinder.findAvoidingEntities(self, player, false, Pathfinder.SMART).isSuccessful
 
     override fun getClippingSupplier(self: NPC): ClipMaskSupplier {
-        if (!isCaged(self)) return StandardClipMaskSupplier
+        if (!isCaged(self)) return WorldClipMaskSupplier
         return ClipMaskSupplier { z, x, y ->
-            val flag = StandardClipMaskSupplier.getClippingFlag(z, x, y)
+            val flag = WorldClipMaskSupplier.getClippingFlag(z, x, y)
             if (CombatTrainingCamp.CAGE_AREA.insideBorder(x, y, z)) flag
             else flag or CollisionFlag.OBJECT or CollisionFlag.OBJECT_ROUTE_BLOCKER
         }

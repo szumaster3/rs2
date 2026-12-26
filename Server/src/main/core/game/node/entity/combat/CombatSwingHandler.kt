@@ -18,8 +18,8 @@ import core.game.node.entity.skill.Skills
 import core.game.system.config.ItemConfigParser
 import core.game.world.map.Direction
 import core.game.world.map.path.WorldClipMaskSupplier
-import core.game.world.map.path.bfs.StepValidator
-import core.game.world.map.path.bfs.LineValidator
+import core.game.world.map.path.LiveStepValidator
+import core.game.world.map.path.ProjectileClipping
 import core.game.world.update.flag.context.Animation
 import core.tools.Log
 import core.tools.RandomFunction
@@ -259,7 +259,7 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
             entity.location.z == victim.location.z &&
             entity.location != victim.location &&
             MeleeSwingHandler.canMelee(entity, victim, victim.behavior.terrainMeleeReach(victim, entity)) &&
-            LineValidator.hasLineOfSight(entity, victim, false)
+            ProjectileClipping.hasLineOfSight(entity, victim, false)
 
     protected fun canStepTowards(entity: Entity, victim: Entity): InteractionType {
         if (allowsTerrainMelee(entity, victim)) return InteractionType.STILL_INTERACT
@@ -627,7 +627,7 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
         /**
          * Validates individual steps between the closest occupied tiles during melee reach checks.
          */
-        private val meleeSteps = StepValidator(WorldClipMaskSupplier)
+        private val meleeSteps = LiveStepValidator(WorldClipMaskSupplier)
 
         /**
          * The amount of experience to get per hit.

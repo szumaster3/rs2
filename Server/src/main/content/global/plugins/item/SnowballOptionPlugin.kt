@@ -10,7 +10,7 @@ import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.system.task.Pulse
-import core.game.world.map.path.bfs.LineValidator
+import core.game.world.map.path.ProjectileClipping
 import core.game.world.update.flag.context.Graphics
 import shared.consts.Items
 
@@ -44,7 +44,7 @@ class SnowballOptionPlugin : InteractionListener {
         val other = node.asPlayer()
         val name = getItemName(peltable.id).lowercase()
 
-        if (!LineValidator.hasLineOfSight(player, other)) {
+        if (!ProjectileClipping.hasLineOfSight(player, other)) {
             sendDialogue(player, "You can't reach them!")
             return true
         }

@@ -3,9 +3,9 @@ package core.game.world.map
 import core.game.world.map.build.RegionFlags.ClipSource
 
 /**
- * Region-local primitive contribution pool. Index zero is the null link.
+ * Tracks each scenery placement so removing it preserves overlapping blockers.
  */
-internal class ClipMap {
+internal class SceneryClipping {
     private val heads = arrayOfNulls<IntArray>(256)
 
     private fun zone(index: Int): Int = (index ushr 12) * 64 + ((index ushr 9) and 7) * 8 + ((index ushr 3) and 7)
@@ -47,10 +47,10 @@ internal class ClipMap {
     }
 
     private fun matches(slot: Int, key: Long, source: ClipSource): Boolean =
-        keys[slot] == key && (key != PackedClipSource.UNPACKED || extended?.get(slot) == source)
+        keys[slot] == key && (key != SceneryClipKey.UNPACKED || extended?.get(slot) == source)
 
     fun add(index: Int, mask: Int, source: ClipSource) {
-        val key = PackedClipSource.pack(source)
+        val key = SceneryClipKey.pack(source)
         var slot = head(index)
         while (slot != 0) {
             if (matches(slot, key, source)) {
@@ -62,7 +62,7 @@ internal class ClipMap {
         slot = allocate()
         keys[slot] = key
         masks[slot] = mask
-        if (key == PackedClipSource.UNPACKED) {
+        if (key == SceneryClipKey.UNPACKED) {
             val map = extended ?: HashMap<Int, ClipSource>().also { extended = it }
             map[slot] = source
         }
@@ -71,7 +71,7 @@ internal class ClipMap {
     }
 
     fun remove(index: Int, mask: Int, source: ClipSource): Int {
-        val key = PackedClipSource.pack(source)
+        val key = SceneryClipKey.pack(source)
         var previous = 0
         var slot = head(index)
         while (slot != 0 && !matches(slot, key, source)) {
@@ -114,9 +114,9 @@ internal class ClipMap {
         var slot = head(index)
         while (slot != 0) {
             val key = keys[slot]
-            val source = if (key == PackedClipSource.UNPACKED) {
+            val source = if (key == SceneryClipKey.UNPACKED) {
                 extended?.get(slot)?.takeIf { it.regionId == regionId && it.plane == plane && it.localX == x && it.localY == y }
-            } else if (PackedClipSource.anchoredAt(key, regionId, plane, x, y)) PackedClipSource.unpack(key) else null
+            } else if (SceneryClipKey.anchoredAt(key, regionId, plane, x, y)) SceneryClipKey.unpack(key) else null
             if (source != null) {
                 if (result == null) result = ArrayList()
                 result.add(source)

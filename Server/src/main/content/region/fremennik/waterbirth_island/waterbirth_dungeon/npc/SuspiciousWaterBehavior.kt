@@ -9,6 +9,7 @@ import core.game.node.entity.skill.Skills
 import core.game.world.GameWorld
 import core.game.world.map.RegionManager
 import core.game.world.map.path.ClipMaskSupplier
+import core.game.world.map.path.CollisionStrategyProvider
 import shared.consts.Graphics
 import shared.consts.NPCs
 import shared.consts.Sounds
@@ -31,7 +32,7 @@ class SuspiciousWaterBehavior : NPCBehavior(NPCs.DAGANNOTH_WATER_CREATURE_1X1_IN
     }
 
     override fun getClippingSupplier(self: NPC): ClipMaskSupplier =
-        ClipMaskSupplier { z, x, y -> RegionManager.getWaterClipFlag(z, x, y) }
+        CollisionStrategyProvider.water
 
     override fun tick(self: NPC): Boolean {
         if (self.attributes[ATTR_TRIGGERED] == true) {

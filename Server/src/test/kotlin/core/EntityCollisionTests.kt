@@ -16,8 +16,8 @@ import core.game.world.map.path.ClipMaskSupplier
 import core.game.world.map.path.EntityCollision
 import core.game.world.map.path.Path
 import core.game.world.map.path.Pathfinder
-import core.game.world.map.path.bfs.LineValidator
-import core.game.world.map.path.bfs.flag.CollisionFlag
+import core.game.world.map.path.ProjectileClipping
+import org.rsmod.game.pathfinder.flag.CollisionFlag
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
@@ -117,7 +117,7 @@ class EntityCollisionTests {
     }
 
     @Test
-    fun entityBlockersAreIgnoredByBfsButCheckedWhenWalking() {
+    fun entityBlockersAreIgnoredByRsmodButCheckedWhenWalking() {
         val mover = npc(start)
         val blocker = npc(start.transform(1, 0, 0), full = true)
         try {
@@ -228,17 +228,17 @@ class EntityCollisionTests {
         val savedProjectiles = indices.map { projectiles[it] }
         try {
             indices.forEach { walking[it] = 0; projectiles[it] = 0 }
-            assertFalse(LineValidator.hasLineOfSight(start.x, start.y, 0, dest.x, dest.y))
+            assertFalse(ProjectileClipping.hasLineOfSight(start.x, start.y, 0, dest.x, dest.y))
             assertFalse(hasLineOfSight(mover, target))
             assertTrue(hasLineOfSight(mover, blocker))
-            assertTrue(LineValidator.hasLineOfSight(start.x, start.y, 0, blocker.location.x, blocker.location.y, target = blocker))
+            assertTrue(ProjectileClipping.hasLineOfSight(start.x, start.y, 0, blocker.location.x, blocker.location.y, target = blocker))
             assertTrue(Pathfinder.PROJECTILE_MOVEMENT.find(start, 1, dest, 0, 0, 0, 0, 0, false, clearFlags).isSuccessful)
             assertFalse(EntityCollision.blocksMovement(mover, 0, start.x + 1, start.y, start.x + 2, start.y))
             EntityCollision.unregister(blocker)
-            assertTrue(LineValidator.hasLineOfSight(start.x, start.y, 0, dest.x, dest.y))
+            assertTrue(ProjectileClipping.hasLineOfSight(start.x, start.y, 0, dest.x, dest.y))
             assertTrue(hasLineOfSight(mover, target))
             walking[indices[2]] = CollisionFlag.OBJECT_PROJECTILE_BLOCKER
-            assertFalse(LineValidator.hasLineOfSight(start.x, start.y, 0, dest.x, dest.y))
+            assertFalse(ProjectileClipping.hasLineOfSight(start.x, start.y, 0, dest.x, dest.y))
         } finally {
             indices.forEachIndexed { i, index ->
                 walking[index] = savedWalking[i]

@@ -2,9 +2,6 @@ package content.global.skill.hunter.impling
 
 import core.api.utils.WeightedTable
 import core.game.world.map.Location
-import core.game.world.map.RegionManager
-import core.game.world.map.build.RegionFlags
-import core.game.world.map.path.ClipMaskSupplier
 import shared.consts.NPCs
 
 /**
@@ -212,14 +209,4 @@ enum class ImplingSpawnLocations(val type: ImplingSpawnTypes, vararg val locatio
         Location.create(3281, 3427, 0),
         Location.create(3278, 3160, 0),
     ),
-}
-
-/**
- * Supplies clipping flags for impling spawns, ignoring solid tiles and objects.
- */
-object ImplingClipper : ClipMaskSupplier {
-    override fun getClippingFlag(z: Int, x: Int, y: Int): Int {
-        var flag = RegionManager.getClippingFlag(z, x, y)
-        return flag and (RegionFlags.SOLID_TILE.inv()) and (RegionFlags.TILE_OBJECT.inv())
-    }
 }

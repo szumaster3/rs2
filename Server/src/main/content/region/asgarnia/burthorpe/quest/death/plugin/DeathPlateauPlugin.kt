@@ -37,7 +37,7 @@ class DeathPlateauPlugin : InteractionListener, MapArea {
             if (pLoc > 3542) {
                 openDialogue(player, DoorPlateauDialogueFile(1))
             } else {
-                DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
+                DoorActionHandler.handleDoor(player, node.asScenery())
             }
             return@on true
         }

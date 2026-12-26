@@ -2,6 +2,7 @@ package core.game.node.entity.impl
 
 import core.api.hasTimerActive
 import core.api.log
+import core.game.interaction.MovementPulse
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -14,6 +15,7 @@ import core.game.world.map.RegionManager
 import core.game.world.map.build.DynamicRegion
 import core.game.world.map.path.EntityCollision
 import core.game.world.map.path.Path
+import core.game.world.map.path.forEachLeg
 import core.tools.Log
 import shared.consts.Items
 import java.util.ArrayDeque
@@ -91,14 +93,8 @@ class WalkingQueue(private val entity: Entity) {
             updateRunEnergy(false)
             return
         }
-        val next = queue.peekFirst()
-        var runPoint = if (isRunningBoth && !point.isRunDisabled && next != null &&
-            !next.isRunDisabled && next.direction != null) queue.pollFirst() else null
-        if (runPoint != null && discardIfBlocked(start.z, start.x + point.diffX, start.y + point.diffY, runPoint)) {
-            runPoint = null
-        }
-
         val walk = start.transform(point.diffX, point.diffY, 0)
+        var runPoint = pollRunStep(point, walk)
         // Capture the active dialogue before zone hooks can open a replacement.
         val interruptDialogue = player != null && !entity.locks.isMovementLocked() &&
             player.interfaceManager.hasMovementInterruptibleChatbox()
@@ -137,6 +133,17 @@ class WalkingQueue(private val entity: Entity) {
         }
         walkDir = walkDirection.ordinal
         runDir = runPoint?.direction?.ordinal ?: -1
+    }
+
+    /**
+     * A blocked second step cancels the run without discarding the first step.
+     */
+    private fun pollRunStep(first: Point, from: Location): Point? {
+        if (!isRunningBoth || first.isRunDisabled) return null
+        val next = queue.peekFirst() ?: return null
+        if (next.isRunDisabled || next.direction == null) return null
+        queue.removeFirst()
+        return if (discardIfBlocked(from.z, from.x, from.y, next)) null else next
     }
 
     /**
@@ -239,6 +246,19 @@ class WalkingQueue(private val entity: Entity) {
         addPath(footPrint.x, footPrint.y)
     }
 
+    /**
+     * Install one route and associate its live checks with the pulse that can replan it.
+     */
+    internal fun replaceRoute(
+        path: Path, forceRun: Boolean = false, validate: Boolean = true, movement: MovementPulse? = null
+    ): Path.StepValidation? {
+        val validation = if (validate) path.getStepValidation() else null
+        if (movement != null) validation?.bindMovement(movement)
+        reset(forceRun || isRunning)
+        path.appendTo(this, validation, entity.getAttribute("routedraw", false))
+        return validation
+    }
+
     fun addPath(x: Int, y: Int) = addPath(x, y, isRunDisabled, null)
 
     fun addPath(x: Int, y: Int, runDisabled: Boolean) = addPath(x, y, runDisabled, null)
@@ -255,58 +275,29 @@ class WalkingQueue(private val entity: Entity) {
             routeItems.add(item)
             RegionManager.getRegionPlane(item.location).add(item)
         }
-        var previous = queue.peekLast() ?: return
-        var dx = x - point.x
-        var dy = y - point.y
-        // Route drawing can invoke world hooks before the queue tail is read again.
-        if (previous !== point || dx == Int.MIN_VALUE || dy == Int.MIN_VALUE) {
-            repeat(maxOf(abs(dx), abs(dy))) {
-                dx -= dx.compareTo(0)
-                dy -= dy.compareTo(0)
-                previous = appendPoint(previous, x - dx, y - dy, runDisabled, validation)
-            }
-            return
-        }
-        val distanceX = abs(dx)
-        val distanceY = abs(dy)
-        val diagonalSteps = minOf(distanceX, distanceY)
-        val stepX = dx.compareTo(0)
-        val stepY = dy.compareTo(0)
-        var currentX = point.x
-        var currentY = point.y
-        if (diagonalSteps > 0) {
-            val direction = Direction.getDirection(stepX, stepY)
-            repeat(diagonalSteps) {
-                currentX += stepX
-                currentY += stepY
-                queue.add(Point(currentX, currentY, direction, stepX, stepY, runDisabled, validation))
-            }
-        }
-        val straightSteps = maxOf(distanceX, distanceY) - diagonalSteps
-        if (straightSteps > 0) {
-            val straightX = if (distanceX > distanceY) stepX else 0
-            val straightY = if (distanceY > distanceX) stepY else 0
-            val direction = Direction.getDirection(straightX, straightY)
-            repeat(straightSteps) {
-                currentX += straightX
-                currentY += straightY
-                queue.add(Point(currentX, currentY, direction, straightX, straightY, runDisabled, validation))
+        // Drawing the marker may have triggered a world hook that replaced this route.
+        if (queue.peekLast() !== point) return
+        var tileX = point.x
+        var tileY = point.y
+        forEachLeg(x - tileX, y - tileY) { dx, dy, length ->
+            val direction = Direction.getDirection(dx, dy)
+            repeat(length) {
+                tileX += dx
+                tileY += dy
+                queue.add(Point(tileX, tileY, direction, dx, dy, runDisabled, validation))
             }
         }
     }
 
+    /**
+     * Explicit single steps supplied by scripts do not carry a route validator.
+     */
     fun addPoint(x: Int, y: Int, runDisabled: Boolean) {
         val previous = queue.peekLast() ?: return
-        appendPoint(previous, x, y, runDisabled, null)
-    }
-
-    private fun appendPoint(previous: Point, x: Int, y: Int, runDisabled: Boolean, validation: Path.StepValidation?): Point {
         val dx = x - previous.x
         val dy = y - previous.y
-        if (dx == 0 && dy == 0) return previous
-        val point = Point(x, y, Direction.getDirection(dx, dy), dx, dy, runDisabled, validation)
-        queue.add(point)
-        return point
+        if (dx == 0 && dy == 0) return
+        queue.add(Point(x, y, Direction.getDirection(dx, dy), dx, dy, runDisabled, null))
     }
 
     val isRunningBoth: Boolean
@@ -320,6 +311,16 @@ class WalkingQueue(private val entity: Entity) {
     fun hasSteps(): Boolean {
         val first = queue.peekFirst() ?: return false
         return first.direction != null || queue.size > 1
+    }
+
+    /**
+     * Ignore the current-tile marker when checking who owns the next step.
+     */
+    internal fun ownsRoute(validation: Path.StepValidation?): Boolean {
+        if (validation == null) return false
+        val first = queue.peekFirst() ?: return false
+        if (first.direction != null) return first.stepValidation === validation
+        return queue.firstOrNull { it.direction != null }?.stepValidation === validation
     }
 
     /**
