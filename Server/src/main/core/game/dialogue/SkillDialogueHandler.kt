@@ -19,15 +19,17 @@ open class SkillDialogueHandler(val player: Player, val type: SkillDialogue?, va
 
     open fun getAll(index: Int): Int = player.inventory.getAmount(data[index] as Item)
 
-    protected open fun getName(item: Item): String = StringUtils.formatDisplayName(item.name.replace("Unfired", ""))
+    protected open fun getName(item: Item): String = when (type) {
+        SkillDialogue.TWO_OPTION,
+        SkillDialogue.WIDE_TWO_OPTION,
+        SkillDialogue.FIVE_OPTION ->
+            StringUtils.formatDisplayName(item.name.replace("Unfired", ""))
 
-    internal fun productNames(): List<String> = data.map { value ->
-        val item = value as Item
-        when (type) {
-            SkillDialogue.TWO_OPTION, SkillDialogue.WIDE_TWO_OPTION, SkillDialogue.FIVE_OPTION -> getName(item)
-            else -> item.name
-        }
+        else -> item.name
     }
+
+    internal fun productNames(): List<String> =
+        data.map { getName(it as Item) }
 
     /**
      * @author 'Vexia

@@ -80,7 +80,8 @@ class WoodcuttingPlugin : InteractionListener {
                 sendDialogue(player, "I don't think I should use the Inferno Adze in here, since there is a chance I might set the logs on fire.")
                 return clearScripts(player)
             }
-            sendMessage(player, "You swing your axe at the tree.")
+            // https://youtu.be/NTTKgeBTek0?si=HLfAzfZPFlXSS3-K&t=136
+            sendMessage(player, "You swing your hatchet at the tree.")
         }
 
         if (clockReady(player, Clocks.SKILLING)) {

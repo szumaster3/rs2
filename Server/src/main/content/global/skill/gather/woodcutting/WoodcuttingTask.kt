@@ -54,7 +54,7 @@ class WoodcuttingTask(player: Player, private val tree: Scenery) : SkillingTask<
     }
 
     override fun onStart() {
-        sendMessage(player, "You swing your axe at the tree.")
+        sendMessage(player, "You swing your hatchet at the tree.")
     }
 
     override fun canContinue(): Boolean {

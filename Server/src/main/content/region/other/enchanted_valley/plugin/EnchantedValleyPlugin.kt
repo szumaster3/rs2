@@ -102,7 +102,7 @@ class EnchantedValleyPlugin : InteractionListener {
                 return@on true
             }
 
-            sendMessage(player, "You swing your axe at the tree.")
+            sendMessage(player, "You swing your hatchet at the tree.")
             player.animate(Animation(tool.animation))
 
             if (player.getAttribute<Boolean>("enchanted_valley_npc") == true) {

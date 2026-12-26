@@ -76,16 +76,11 @@ private enum class ArrowRecipe(val tipsId: Int?, val productId: Int, val level: 
 
     val baseId = if (tipsId == null) ARROW_SHAFT else HEADLESS_ARROW
 
+
+    // https://youtu.be/oEaNmK4qYw0?si=pdYPA7tuB0zv4R--&t=157
     fun availablePairs(player: Player): Int {
         val attachments = if (tipsId == null) getFeatherAmount(player) else amountInInventory(player, tipsId)
         return minOf(amountInInventory(player, baseId), attachments)
-    }
-
-    fun successMessage(amount: Int): String = when {
-        this == HEADLESS && amount == 1 -> "You attach a feather to a shaft."
-        this == HEADLESS -> "You attach feathers to $amount arrow shafts."
-        amount == 1 -> "You attach an arrowhead to a headless arrow."
-        else -> "You attach arrowheads to $amount headless arrows."
     }
 }
 
@@ -143,7 +138,6 @@ private class ArrowTask(
         playAudio(player, if (recipe == ArrowRecipe.HEADLESS) Sounds.FLIGHT_FEATHERS_2923 else Sounds.TIPPING_2925)
 
         rewardXP(player, Skills.FLETCHING, recipe.xp * batch)
-        sendMessage(player, recipe.successMessage(batch))
         remaining -= batch
         return remaining == 0
     }

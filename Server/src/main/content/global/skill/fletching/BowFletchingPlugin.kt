@@ -82,6 +82,7 @@ class BowFletchingPlugin : InteractionListener {
             3 -> SkillDialogue.THREE_OPTION
             else -> SkillDialogue.FOUR_OPTION
         }
+
         val products = options.map { Item(it.product) }.toTypedArray()
         val handler = object : SkillDialogueHandler(player, type, *products) {
             override fun create(amount: Int, index: Int) {
@@ -89,15 +90,28 @@ class BowFletchingPlugin : InteractionListener {
                 if (amount > 0) BowTask(player, step, amount, tool).start()
             }
 
-            override fun getAll(index: Int): Int = options.getOrNull(index)?.available(player) ?: 0
+            override fun getAll(index: Int): Int =
+                options.getOrNull(index)?.available(player) ?: 0
+
+            override fun getName(item: Item): String {
+                val name = item.name
+
+                return when {// https://youtu.be/oEaNmK4qYw0?si=YuePq6y84iFbU11H&t=82
+                    item.id == Items.ARROW_SHAFT_52 -> "15 Arrow shafts"
+                    name.endsWith("stock", true) -> "Crossbow Stock"
+                    name.endsWith("shortbow (u)", true) ->
+                        name.replace("shortbow (u)", "Short Bow", true)
+                    name.endsWith("longbow (u)", true) ->
+                        name.replace("longbow (u)", "Long Bow", true)
+                    else -> super.getName(item)
+                }
+            }
         }
+
         if (options.size == 1) {
             handler.create(handler.getAll(0), 0)
         } else {
             handler.open()
-            if (options.first() === ARROW_SHAFTS) {
-                sendString(player, "15 Arrow shafts", Components.SKILL_DIALOGUE_513, 15)
-            }
         }
     }
 
@@ -193,9 +207,11 @@ private class BowStep(
         if (extra == Items.BOW_STRING_1777) return "You add a string to the bow."
         if (extra == Items.CROSSBOW_STRING_9438) return "You add a string to the crossbow."
         if (extra != null && extra != Items.WOLF_BONES_2859) return "You attach the metal limbs to the stock."
-        if (quantity > 1) return "You carefully cut the logs into $quantity arrow shafts."
+        // https://youtu.be/nIcAqkjDWNg?si=OWSArEyqw-94DHQ1&t=126
+        if (quantity > 1) return "You carefully cut the wood into $quantity arrow shafts."
         val name = getItemName(product).replace("(u)", "").trim().lowercase()
         val article = if (StringUtils.isPlusN(name)) "an" else "a"
+
         return "You carefully cut the logs into $article $name."
     }
 }
