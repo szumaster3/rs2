@@ -2,7 +2,6 @@ package content.region.other.tutorial_island.plugin
 
 import core.api.*
 import core.game.node.entity.player.Player
-import core.game.node.item.Item
 
 /**
  * Restores missing tutorial supplies without duplicating existing items.
@@ -35,11 +34,11 @@ internal object TutorialSupplies {
             var remaining = missing(player, supply)
             val emptyContainerId = supply.emptyContainerId
             if (emptyContainerId != null) {
-                val emptyContainer = Item(emptyContainerId)
+                val emptyContainer = emptyContainerId.asItem()
                 while (remaining > 0) {
                     val slot = player.inventory.getSlot(emptyContainer)
                     if (slot == -1) break
-                    player.inventory.replace(Item(supply.id), slot)
+                    replaceSlot(player, slot, supply.id.asItem())
                     remaining--
                 }
             }
