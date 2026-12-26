@@ -13,8 +13,8 @@ import shared.consts.NPCs
 
 /**
  * Represents the Hickton dialogue.
- * @author 'Vexia
- */
+ * @author Vexia
+ *///https://youtu.be/UHhW16gb734?si=x9r2jpszQoPifAKL
 @Initializable
 class HicktonDialogue(player: Player? = null) : Dialogue(player) {
 

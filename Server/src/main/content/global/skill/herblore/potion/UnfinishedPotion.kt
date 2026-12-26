@@ -17,6 +17,7 @@ enum class UnfinishedPotion(val base: Int, val ingredient: Int, val product: Int
     RANARR(PotionMakingTask.VIAL_OF_WATER, HerbItem.RANARR.product.id, Items.RANARR_POTION_UNF_99, 30),
     TOADFLAX(PotionMakingTask.VIAL_OF_WATER, HerbItem.TOADFLAX.product.id, Items.TOADFLAX_POTION_UNF_3002, 34),
     SPIRIT_WEED(PotionMakingTask.VIAL_OF_WATER, HerbItem.SPIRIT_WEED.product.id, Items.SPIRIT_WEED_POTION_UNF_12181, 40),
+    WERGALI(PotionMakingTask.VIAL_OF_WATER, HerbItem.WERGALI.product.id, Items.WERGALI_POTION_UNF_14856, 41),
     IRIT(PotionMakingTask.VIAL_OF_WATER, HerbItem.IRIT.product.id, Items.IRIT_POTION_UNF_101, 45),
     AVANTOE(PotionMakingTask.VIAL_OF_WATER, HerbItem.AVANTOE.product.id, Items.AVANTOE_POTION_UNF_103, 50),
     KWUARM(PotionMakingTask.VIAL_OF_WATER, HerbItem.KWUARM.product.id, Items.KWUARM_POTION_UNF_105, 55),

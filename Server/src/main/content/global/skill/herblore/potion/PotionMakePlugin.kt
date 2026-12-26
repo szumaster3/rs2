@@ -32,18 +32,18 @@ class PotionMakePlugin : InteractionListener {
             val base = potion.base
             val product = potion.product ?: return@onUseWith false
 
-            val amount = amountInInventory(player, base)
+            fun available() = minOf(amountInInventory(player, base), amountInInventory(player, potion.ingredient))
 
             val handler = object : SkillDialogueHandler(player, SkillDialogue.ONE_OPTION, Item(product)) {
                 override fun create(amount: Int, index: Int) {
                     PotionMakingTask(player, base.asItem(), amount, potion).start()
                 }
 
-                override fun getAll(index: Int): Int = amountInInventory(player, base)
+                override fun getAll(index: Int): Int = available()
             }
 
-            if (amount == 1) {
-                handler.create(0, 1)
+            if (available() == 1) {
+                handler.create(1, 0)
             } else {
                 handler.open()
             }
@@ -64,18 +64,18 @@ class PotionMakePlugin : InteractionListener {
             val base = potion.base
             val product = potion.product ?: return@onUseWith false
 
-            val amount = amountInInventory(player, base)
+            fun available() = minOf(amountInInventory(player, base), amountInInventory(player, potion.ingredient))
 
             val handler = object : SkillDialogueHandler(player, SkillDialogue.ONE_OPTION, Item(product)) {
                 override fun create(amount: Int, index: Int) {
                     PotionMakingTask(player, base.asItem(), amount, potion).start()
                 }
 
-                override fun getAll(index: Int): Int = amountInInventory(player, base)
+                override fun getAll(index: Int): Int = available()
             }
 
-            if (amount == 1) {
-                handler.create(0, 1)
+            if (available() == 1) {
+                handler.create(1, 0)
             } else {
                 handler.open()
             }

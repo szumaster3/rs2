@@ -1,8 +1,25 @@
 package content.region.kandarin.feldip.quest.zogre.plugin
 
+import content.data.Quests
+import content.global.skill.fletching.brutalArrowIds
+import core.api.getAttribute
+import core.api.isQuestComplete
+import core.game.node.entity.combat.BattleState
+import core.game.node.entity.player.Player
 import shared.consts.Items
 
 object ZogreUtils {
+    const val LEARNED_COMP_OGRE_BOW = "/save:zfe:learned-comp-ogre-bow"
+
+    fun knowsCompositeBow(player: Player): Boolean =
+        getAttribute(player, LEARNED_COMP_OGRE_BOW, false) ||
+            isQuestComplete(player, Quests.ZOGRE_FLESH_EATERS.questName)
+
+    fun isBrutalArrowShot(state: BattleState): Boolean {
+        val ammoId = state.ammunition?.itemId ?: return false
+        return state.weapon?.id == Items.COMP_OGRE_BOW_4827 && ammoId in brutalArrowIds
+    }
+
     const val UNREALIST_PORTRAIT = Items.SITHIK_PORTRAIT_4814
     const val REALIST_PORTRAIT = Items.SITHIK_PORTRAIT_4815
     const val SIGNED_PORTRAIT = Items.SIGNED_PORTRAIT_4816

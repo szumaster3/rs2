@@ -41,10 +41,11 @@ class SlashBashNPC(id: Int = 0, location: Location? = null, private val owner: P
 
     override fun checkImpact(state: BattleState) {
         super.checkImpact(state)
-        val player = state.attacker as? Player ?: return
+        if (state.attacker !is Player) return
 
         val modifier = when {
-            (state.spell?.book == SpellBook.MODERN && state.spell?.spellId == ModernSpells.CRUMBLE_UNDEAD) || inEquipment(player, Items.COMP_OGRE_BOW_4827) -> 0.5
+            ZogreUtils.isBrutalArrowShot(state) -> 0.5
+            state.spell?.book == SpellBook.MODERN && state.spell?.spellId == ModernSpells.CRUMBLE_UNDEAD -> 0.5
             else -> 0.25
         }
 

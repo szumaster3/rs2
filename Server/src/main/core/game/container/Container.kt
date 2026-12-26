@@ -204,6 +204,40 @@ open class Container @JvmOverloads constructor(
         return old
     }
 
+    /** Publish one validated game-thread edit. No listener runs during preparation. */
+    internal fun publishSlots(next: Array<Item?>) {
+        require(next.size == capacity)
+        val replacement = next.copyOf()
+        val changes = ContainerEvent(capacity)
+        if (event.isClear || event.changeCount > 0) changes.flagEmpty()
+        for (slot in replacement.indices) {
+            val item = replacement[slot]
+            if (item === items[slot]) continue
+            if (item == null) {
+                changes.flagNull(slot)
+            } else {
+                item.index = slot
+                changes.flag(slot, item)
+            }
+        }
+        if (!changes.isClear && changes.changeCount == 0) return
+        val observers = listeners.toList()
+        val pending = ContainerEvent(capacity)
+        items = replacement
+        event = pending
+        // A notification failure cannot undo an edit already observed by another listener.
+        for (listener in observers) {
+            try {
+                listener.update(this, changes)
+            } catch (failure: Exception) {
+                event.flagEmpty()
+                java.util.logging.Logger.getLogger(Container::class.java.name).log(
+                    java.util.logging.Level.WARNING, "Container update failed; full refresh pending", failure
+                )
+            }
+        }
+    }
+
     fun update() {
         if (event.changeCount < 1 && !event.isClear) return
         for (listener in listeners) listener.update(this, event)

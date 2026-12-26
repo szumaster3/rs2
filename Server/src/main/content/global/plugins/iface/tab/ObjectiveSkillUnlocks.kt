@@ -370,6 +370,7 @@ internal object ObjectiveSkillUnlocks {
             56|1|Super energy mix
             57|1|Magic essence potion Starflower & ground gorak claw
             58|1|Hunter mix
+            58|1|Fletching potion Wergali & wimpy feather
             59|1|Snapdragon
             60|1|Avantoe gloves
             61|1|Magic essence mix

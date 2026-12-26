@@ -325,6 +325,7 @@ enum class Consumables {
     COMBAT(PotionConsumables.COMBAT),
     ENERGY(PotionConsumables.ENERGY),
     FISHING(PotionConsumables.FISHING),
+    FLETCHING(PotionConsumables.FLETCHING),
     PRAYER(PotionConsumables.PRAYER),
     SUPER_RESTO(PotionConsumables.SUPER_RESTO),
     ZAMMY_BREW(PotionConsumables.ZAMMY_BREW),

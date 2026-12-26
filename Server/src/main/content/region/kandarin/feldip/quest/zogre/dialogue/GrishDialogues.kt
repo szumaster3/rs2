@@ -125,10 +125,14 @@ class GrishFinishDialogue : DialogueFile() {
             13 -> playerl("I know how to make large arrows...you know, 'big stabbers', to kill the zogres...they're bigger and apparently do a lot of damage, only thing is, the normal ogre bow I need to fire it is quite slow.").also { stage++ }
             14 -> npc(Chathead.OLD_DEFAULT, "Why you's not say so creature...me's shows you how to", "make da bigger stabber chucker...", "~ ${BLUE}Grish gets a couple of items out of his back pack.</col>~").also { stage++ }
             15 -> sendDoubleItemDialogue(player!!, Items.ACHEY_TREE_LOGS_2862, Items.WOLF_BONES_2859, "Grish shows you he has Achey tree logs and wolf bones, he starts to whittle away at them both with a knife.").also { stage++ }
-            16 -> sendItemDialogue(player!!, Items.COMP_OGRE_BOW_4827, "Grish shows you his achievement, a rather powerful looking composite bow frame...").also { stage++ }
+            16 -> sendItemDialogue(player!!, Items.UNSTRUNG_COMP_BOW_4825, "Grish shows you his achievement, a rather powerful looking composite bow frame...").also { stage++ }
             17 -> sendDoubleItemDialogue(player!!, Items.UNSTRUNG_COMP_BOW_4825, Items.BOW_STRING_1777, "He shows you the bow frame and the string and after some time and a great deal of effort, he strings the composite ogre bow.").also { stage++ }
             18 -> sendItemDialogue(player!!, Items.COMP_OGRE_BOW_4827, "Grish shows you his proud achievement...").also { stage++ }
-            19 -> npc(Chathead.OLD_DEFAULT, "De're creature...now yous is makin' da bigga stabber", "chucker...").also { stage++ }
+            19 -> {
+                setAttribute(player!!, ZogreUtils.LEARNED_COMP_OGRE_BOW, true)
+                npc(Chathead.OLD_DEFAULT, "De're creature...now yous is makin' da bigga stabber", "chucker...")
+                stage++
+            }
             20 -> player("Thanks! I think....").also { stage = 1 }
             21 -> npcl(Chathead.OLD_DEFAULT, "Did yous creature makes da sickies glug glug and putin some wiv Uglug for bright pretties? He's goodun for makin' da glug glugs...yous maken da glug-glug, den sellin' one for Uglug, he's makin' more of da sickies glug glug and sellin' for bright pretties to yous creature...").also { stage = 1 }
             22 -> npc(Chathead.OLD_DEFAULT, "Dat is da goodly fing yous creature, now's we's can", "make da new Jiggig place away from zogries! Yous", "been da big helpy fing yous creature, Grish wishin' yous", "good stuff for da next fings for creature.").also { stage++ }

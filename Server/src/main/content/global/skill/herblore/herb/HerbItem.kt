@@ -17,6 +17,7 @@ enum class HerbItem(val herb: Item, val product: Item, val experience: Double, p
     TOADFLAX(Item(Items.GRIMY_TOADFLAX_3049), Item(Items.CLEAN_TOADFLAX_2998), 8.0),
     SPIRIT_WEED(Item(Items.GRIMY_SPIRIT_WEED_12174), Item(Items.CLEAN_SPIRIT_WEED_12172), 7.8),
     IRIT(Item(Items.GRIMY_IRIT_209), Item(Items.CLEAN_IRIT_259), 8.8),
+    WERGALI(Item(Items.GRIMY_WERGALI_14836), Item(Items.CLEAN_WERGALI_14854), 9.5, 41),
     AVANTOE(Item(Items.GRIMY_AVANTOE_211), Item(Items.CLEAN_AVANTOE_261), 10.0),
     KWUARM(Item(Items.GRIMY_KWUARM_213), Item(Items.CLEAN_KWUARM_263), 11.3),
     SNAPDRAGON(Item(Items.GRIMY_SNAPDRAGON_3051), Item(Items.CLEAN_SNAPDRAGON_3000), 11.8),

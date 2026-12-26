@@ -1,7 +1,7 @@
 package content.region.kandarin.feldip.quest.zogre.npc
 
 import core.api.getOrStartTimer
-import core.api.inEquipment
+import content.region.kandarin.feldip.quest.zogre.plugin.ZogreUtils
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.spell.SpellType
@@ -9,7 +9,6 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
 import core.game.node.entity.player.Player
 import core.game.system.timer.impl.Disease
-import shared.consts.Items
 import shared.consts.NPCs
 
 class ZogreNPC : NPCBehavior(*IDS) {
@@ -23,7 +22,7 @@ class ZogreNPC : NPCBehavior(*IDS) {
 
     override fun beforeDamageReceived(self: NPC, attacker: Entity, state: BattleState) {
         if (attacker is Player) {
-            if (inEquipment(attacker, Items.COMP_OGRE_BOW_4827)) {
+            if (ZogreUtils.isBrutalArrowShot(state)) {
                 return
             }
             if (state.spell != null && state.spell.type == SpellType.CRUMBLE_UNDEAD) {
