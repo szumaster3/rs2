@@ -42,7 +42,7 @@ class LunarIsleMineListener : InteractionListener {
         animate(player, CRAWL_START)
         openInterface(player, Components.EADGAR_FADE_TO_BLACK_115)
         setMinimapState(player, 2)
-        queueScript(player, 2, QueueStrength.NORMAL) { stage: Int ->
+        queueScript(player, 2, QueueStrength.SOFT) { stage: Int ->
             when (stage) {
                 0 -> {
                     AgilityHandler.forceWalk(

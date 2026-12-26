@@ -10,6 +10,7 @@ import core.game.interaction.QueuedScript
 import core.game.interaction.QueuedUseWith
 import core.game.node.entity.impl.PulseType
 import core.game.node.entity.player.Player
+import core.game.node.entity.skill.SkillingTask
 import core.game.node.item.Item
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
@@ -48,125 +49,177 @@ class ScriptQueueTests {
     }
 
     @Test
-    fun nonSoftStrengthsRespectEntityDelayAndReadyScriptsRunInQueueOrder() = withPlayer { player ->
+    fun softClosesModalDuringDelayAndOtherScriptsResumeInOrder() = withPlayer { player ->
         for (useWith in listOf(false, true)) {
             val executed = mutableListOf<QueueStrength>()
-            val modal = Component(49)
-            player.interfaceManager.opened = modal
+            player.interfaceManager.opened = Component(49)
             player.scripts.delay = GameWorld.ticks + 3
-            enqueue(player, QueueStrength.WEAK, useWith = useWith) { executed.add(QueueStrength.WEAK); true }
-            val observedModals = mutableListOf<Component?>()
-            enqueue(player, QueueStrength.NORMAL, useWith = useWith) {
-                observedModals.add(player.interfaceManager.opened)
-                executed.add(QueueStrength.NORMAL)
-                true
+            for (strength in listOf(QueueStrength.NORMAL, QueueStrength.STRONG, QueueStrength.SOFT)) {
+                enqueue(player, strength, useWith = useWith) {
+                    assertFalse(player.hasModalOpen())
+                    executed.add(strength)
+                    true
+                }
             }
-            enqueue(player, QueueStrength.STRONG, useWith = useWith) {
-                observedModals.add(player.interfaceManager.opened)
-                executed.add(QueueStrength.STRONG)
-                true
-            }
-            enqueue(player, QueueStrength.SOFT, useWith = useWith) {
-                observedModals.add(player.interfaceManager.opened)
-                executed.add(QueueStrength.SOFT)
-                true
-            }
-            assertFalse(player.scripts.hasTypeInQueue(QueueStrength.WEAK))
-            assertSame(modal, player.interfaceManager.opened)
             tick(player)
             assertEquals(listOf(QueueStrength.SOFT), executed)
-            assertSame(modal, player.interfaceManager.opened)
             tick(player)
-            assertSame(modal, player.interfaceManager.opened)
+            assertEquals(listOf(QueueStrength.SOFT), executed)
             tick(player)
             assertEquals(listOf(QueueStrength.SOFT, QueueStrength.NORMAL, QueueStrength.STRONG), executed)
-            assertEquals(3, observedModals.size)
-            assertSame(modal, observedModals[0])
-            assertSame(modal, observedModals[1])
-            assertNull(observedModals[2])
-            assertNull(player.interfaceManager.opened)
         }
     }
 
     @Test
-    fun weakNormalAndSoftRunWithModalForBothQueueTypes() = withPlayer { player ->
+    fun normalSurvivesInterruptionAndWaitsForModalToClose() = withPlayer { player ->
         for (useWith in listOf(false, true)) {
-            val executed = mutableListOf<QueueStrength>()
-            val modal = Component(49)
-            player.interfaceManager.opened = modal
-            for (strength in listOf(QueueStrength.NORMAL, QueueStrength.WEAK, QueueStrength.SOFT)) {
-                enqueue(player, strength, useWith = useWith) { executed.add(strength); true }
+            var calls = 0
+            player.interfaceManager.opened = Component(49)
+            enqueue(player, QueueStrength.NORMAL, useWith = useWith) {
+                calls++
+                true
             }
+            player.scripts.interruptQueuedActions()
             tick(player)
-            assertEquals(listOf(QueueStrength.NORMAL, QueueStrength.WEAK, QueueStrength.SOFT), executed)
-            assertSame(modal, player.interfaceManager.opened)
-            player.interfaceManager.opened = null
+            assertEquals(0, calls)
+            assertTrue(player.scripts.hasTypeInQueue(QueueStrength.NORMAL))
+            player.interfaceManager.close()
             tick(player)
-            assertEquals(3, executed.size)
+            assertEquals(1, calls)
+            assertFalse(player.scripts.hasTypeInQueue(QueueStrength.NORMAL))
         }
     }
 
     @Test
-    fun normalScriptsRespectDelaysAndKeepTheDialogueOpen() = withPlayer { player ->
-        val dialogue = player.dialogueInterpreter.sendDialogue("Please continue.")
-        val stages = mutableListOf<Int>()
-        queueScript(player, 1, QueueStrength.NORMAL) { stage ->
-            stages.add(stage)
-            stage == 1
-        }
-        player.scripts.delay = GameWorld.ticks + 2
-        tick(player)
-        assertTrue(stages.isEmpty())
-        tick(player)
-        assertEquals(listOf(0), stages)
-        tick(player)
-        assertEquals(listOf(0, 1), stages)
-        assertSame(dialogue, player.interfaceManager.chatbox)
-        assertFalse(player.scripts.hasTypeInQueue(QueueStrength.NORMAL))
-    }
-
-    @Test
-    fun normalScriptsRemainInterruptible() = withPlayer { player ->
+    fun normalWaitsForDialogueAndDelaySetByEarlierScript() = withPlayer { player ->
+        val executed = mutableListOf<String>()
         player.dialogueInterpreter.sendDialogue("Please continue.")
         queueScript(player, 1, QueueStrength.NORMAL) {
-            fail<Boolean>("Interrupted script must not execute")
+            executed.add("first")
+            player.scripts.delay = GameWorld.ticks + 2
+            true
         }
+        queueScript(player, 1, QueueStrength.NORMAL) {
+            executed.add("second")
+            true
+        }
+        tick(player)
+        assertTrue(executed.isEmpty())
+        player.dialogueInterpreter.close()
+        player.interfaceManager.closeChatbox()
+        tick(player)
+        assertEquals(listOf("first"), executed)
+        tick(player)
+        assertEquals(listOf("first"), executed)
+        tick(player)
+        assertEquals(listOf("first", "second"), executed)
+    }
+
+    @Test
+    fun pendingStrongClosesModalBeforeNormalAndCancelsWeakInEitherOrder() = withPlayer { player ->
+        val executed = mutableListOf<String>()
+        player.interfaceManager.opened = Component(49)
+        enqueue(player, QueueStrength.NORMAL) {
+            assertFalse(player.hasModalOpen())
+            executed.add("normal")
+            true
+        }
+        enqueue(player, QueueStrength.WEAK) { throw AssertionError("Weak script survived") }
+        enqueue(player, QueueStrength.STRONG, delay = 3) {
+            executed.add("strong")
+            true
+        }
+        enqueue(player, QueueStrength.WEAK) { throw AssertionError("Weak script admitted") }
+        assertFalse(player.scripts.hasTypeInQueue(QueueStrength.WEAK))
+        tick(player)
+        assertEquals(listOf("normal"), executed)
+        tick(player)
+        assertEquals(listOf("normal"), executed)
+        tick(player)
+        assertEquals(listOf("normal", "strong"), executed)
+    }
+
+    @Test
+    fun weakSkillingTaskLosesPendingRewardWhenStrongIsQueued() = withPlayer { player ->
+        var rewards = 0
+        val stops = mutableListOf<Boolean>()
+        val task = object : SkillingTask<Item>(
+            player, cycleTicks = 3, strength = QueueStrength.WEAK, persist = true, processDelay = 2,
+        ) {
+            override fun process(): Boolean {
+                rewards++
+                return false
+            }
+
+            override fun onStop(cancelled: Boolean) {
+                stops.add(cancelled)
+            }
+        }
+        task.start()
+        tick(player)
+        assertTrue(player.scripts.hasTypeInQueue(QueueStrength.WEAK))
+        enqueue(player, QueueStrength.STRONG, delay = 4) { true }
+        assertEquals(listOf(true), stops)
+        repeat(4) { tick(player) }
+        assertEquals(0, rewards)
+        assertEquals(listOf(true), stops)
+    }
+
+    @Test
+    fun normalSkillingTaskResumesAfterModalAndFinishesOnce() = withPlayer { player ->
+        var rewards = 0
+        val stops = mutableListOf<Boolean>()
+        val task = object : SkillingTask<Item>(player, cycleTicks = 3, processDelay = 2) {
+            override fun process(): Boolean {
+                rewards++
+                return true
+            }
+
+            override fun onStop(cancelled: Boolean) {
+                stops.add(cancelled)
+            }
+        }
+        task.start()
+        tick(player)
+        player.interfaceManager.opened = Component(49)
         player.scripts.interruptQueuedActions()
+        repeat(3) { tick(player) }
+        assertEquals(0, rewards)
+        assertTrue(stops.isEmpty())
+        player.interfaceManager.close()
+        repeat(2) { tick(player) }
+        assertEquals(1, rewards)
+        assertEquals(listOf(false), stops)
+    }
+
+    @Test
+    fun openingModalInterruptsWeakButRetainsNormal() = withPlayer { player ->
+        enqueue(player, QueueStrength.WEAK) { throw AssertionError("Weak script survived opening a modal") }
+        enqueue(player, QueueStrength.NORMAL) { true }
+        player.interfaceManager.open(Component(49))
+        assertTrue(player.hasModalOpen())
+        assertFalse(player.scripts.hasTypeInQueue(QueueStrength.WEAK))
+        tick(player)
+        assertTrue(player.scripts.hasTypeInQueue(QueueStrength.NORMAL))
+        player.interfaceManager.close()
         tick(player)
         assertFalse(player.scripts.hasTypeInQueue(QueueStrength.NORMAL))
     }
 
     @Test
-    fun pendingStrongCancelsWeakImmediatelyWithoutClosingInterfacesEarly() = withPlayer { player ->
-        val modal = Component(49)
-        player.interfaceManager.opened = modal
-        enqueue(player, QueueStrength.WEAK) { throw AssertionError("WEAK was not cancelled") }
-        enqueue(player, QueueStrength.STRONG, delay = 3) { true }
-        enqueue(player, QueueStrength.WEAK) { throw AssertionError("WEAK was accepted alongside STRONG") }
-        assertFalse(player.scripts.hasTypeInQueue(QueueStrength.WEAK))
-        tick(player)
-        tick(player)
-        assertSame(modal, player.interfaceManager.opened)
-        tick(player)
-        assertNull(player.interfaceManager.opened)
-        enqueue(player, QueueStrength.WEAK) { true }
-        assertTrue(player.scripts.hasTypeInQueue(QueueStrength.WEAK))
-    }
-
-    @Test
-    fun actionCancellationPreservesStrongAndSoftForBothQueueTypes() = withPlayer { player ->
+    fun actionCancellationPreservesNormalStrongAndSoftForBothQueueTypes() = withPlayer { player ->
         for (useWith in listOf(false, true)) {
             enqueue(player, QueueStrength.WEAK, useWith = useWith) { true }
             enqueue(player, QueueStrength.NORMAL, useWith = useWith) { true }
             enqueue(player, QueueStrength.SOFT, useWith = useWith) { true }
             player.scripts.interruptAction()
             assertFalse(player.scripts.hasTypeInQueue(QueueStrength.WEAK))
-            assertFalse(player.scripts.hasTypeInQueue(QueueStrength.NORMAL))
+            assertTrue(player.scripts.hasTypeInQueue(QueueStrength.NORMAL))
             assertTrue(player.scripts.hasTypeInQueue(QueueStrength.SOFT))
             enqueue(player, QueueStrength.STRONG, useWith = useWith) { true }
             enqueue(player, QueueStrength.NORMAL, useWith = useWith) { true }
             player.pulseManager.clear()
-            assertFalse(player.scripts.hasTypeInQueue(QueueStrength.NORMAL))
+            assertTrue(player.scripts.hasTypeInQueue(QueueStrength.NORMAL))
             assertTrue(player.scripts.hasTypeInQueue(QueueStrength.STRONG))
             assertTrue(player.scripts.hasTypeInQueue(QueueStrength.SOFT))
             tick(player)
@@ -185,12 +238,12 @@ class ScriptQueueTests {
             true
         }
         enqueue(player, QueueStrength.WEAK) { executed.add("cancelled-weak"); true }
-        enqueue(player, QueueStrength.NORMAL) { executed.add("cancelled-normal"); true }
+        enqueue(player, QueueStrength.NORMAL) { executed.add("normal"); true }
         enqueue(player, QueueStrength.SOFT) { executed.add("soft"); true }
         tick(player)
-        assertEquals(listOf("first", "soft"), executed)
+        assertEquals(listOf("first", "normal", "soft"), executed)
         tick(player)
-        assertEquals(listOf("first", "soft", "strong"), executed)
+        assertEquals(listOf("first", "normal", "soft", "strong"), executed)
     }
 
     @Test

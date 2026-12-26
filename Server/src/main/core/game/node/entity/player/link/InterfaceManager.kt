@@ -88,6 +88,8 @@ class InterfaceManager(val player: Player) {
             opened = component
         }
         if (opened !== component) return null
+        if (player.hasModalOpen()) player.scripts.removeWeakScripts()
+        if (opened !== component) return null
         val afterOpen = component.afterOpen
         component.afterOpen = null
         afterOpen?.invoke()
@@ -715,6 +717,7 @@ class InterfaceManager(val player: Player) {
                 }
             }
             component.open(player)
+            if (chatbox === component && player.hasModalOpen()) player.scripts.removeWeakScripts()
         }
     }
 

@@ -782,9 +782,8 @@ object PacketProcessor {
             return
         }
         val manager = player.interfaceManager
-        val hadMain = manager.isOpened()
-        val wasModal = manager.isModalPaneOpen
-        if (manager.closeFromClient() && hadMain && !wasModal && !manager.isOpened()) {
+        val hadModal = player.hasModalOpen()
+        if (manager.closeFromClient() && hadModal && !player.hasModalOpen()) {
             player.scripts.removeWeakScripts()
         }
     }

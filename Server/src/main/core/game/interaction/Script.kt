@@ -13,7 +13,6 @@ typealias VoidExecutor = (Int) -> Boolean
 /**
  * Cancellation and execution rules for server scripts.
  * WEAK, NORMAL and STRONG wait while the entity is delayed.
- * Unlike the modern OSRS queue, SOFT does not close interfaces in this revision.
  * Reference: https://osrs-docs.com/docs/mechanics/queues/
  */
 enum class QueueStrength {
@@ -23,7 +22,7 @@ enum class QueueStrength {
     WEAK,
 
     /**
-     * Cancelled by another action; survives STRONG and does not wait for modal interfaces.
+     * Waits for player modals to close and survives ordinary player interactions.
      */
     NORMAL,
 
@@ -34,7 +33,7 @@ enum class QueueStrength {
     STRONG,
 
     /**
-     * Executes even during entity delays, without closing interfaces or cancelling scripts.
+     * Closes player modals before execution and bypasses entity delays.
      * Ordinary action cancellation cannot remove it.
      */
     SOFT

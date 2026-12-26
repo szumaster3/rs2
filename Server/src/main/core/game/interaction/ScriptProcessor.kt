@@ -147,13 +147,19 @@ class ScriptProcessor(val entity: Entity) {
 
     /**
      * Executes any ready scripts in the queue.
-     * Modal interfaces do not delay queued scripts; entity delays still apply.
+     * Normal scripts wait for modal interfaces. Only soft scripts bypass entity delays.
      *
      * @return `true` if all scripts were skipped.
      */
     fun processQueue(): Boolean {
         if (queue.isEmpty()) return true
-        if (hasTypeInQueue(QueueStrength.STRONG)) removeWeakScripts()
+        val player = entity as? Player
+        if (hasTypeInQueue(QueueStrength.STRONG)) {
+            removeWeakScripts()
+            if (player != null && !player.delayed() && player.hasModalOpen()) {
+                closeAllInterfaces(player)
+            }
+        }
         var anyExecuted = false
 
         // Callbacks can add or cancel scripts. Only process entries still in the queue.
@@ -172,12 +178,14 @@ class ScriptProcessor(val entity: Entity) {
                 continue
             }
             if (script.nextExecution > GameWorld.ticks) continue
-            if (entity is Player) {
-                if (strength == QueueStrength.STRONG) {
-                    closeAllInterfaces(entity)
-                    // Closing an interface may run callbacks which change the queue or delay.
-                    if (script !in queue || entity.delayed()) continue
+            if (player != null && player.hasModalOpen()) {
+                when (strength) {
+                    QueueStrength.WEAK, QueueStrength.NORMAL -> continue
+                    QueueStrength.STRONG, QueueStrength.SOFT -> closeAllInterfaces(player)
                 }
+                // Closing a modal can replace it, cancel this script or delay the player.
+                if (script !in queue || player.hasModalOpen()) continue
+                if (strength != QueueStrength.SOFT && player.delayed()) continue
             }
             script.nextExecution = GameWorld.ticks + 1
             val finished = executeScript(script)
@@ -280,19 +288,12 @@ class ScriptProcessor(val entity: Entity) {
     }
 
     /**
-     * Removes normal priority scripts from the queue.
-     */
-    fun removeNormalScripts() {
-        removeQueuedScripts { queueStrength(it) == QueueStrength.NORMAL }
-    }
-
-    /**
-     * Cancels scripts interrupted by a new action without affecting STRONG or SOFT.
+     * A new player action interrupts weak scripts. NPC actions keep their own cancellation rules.
      */
     fun interruptQueuedActions() {
         removeQueuedScripts {
             val strength = queueStrength(it)
-            strength == QueueStrength.WEAK || strength == QueueStrength.NORMAL
+            strength == QueueStrength.WEAK || (entity !is Player && strength == QueueStrength.NORMAL)
         }
     }
 
