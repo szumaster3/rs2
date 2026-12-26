@@ -254,7 +254,7 @@ public final class DialogueInterpreter {
      * Used by Tutorial Island, where instruction text must not be closed by normal dialogue flow.
      */
     public void detachTutorialDialogue() {
-        if (!player.getInterfaceManager().isProtectedTutorialInstruction()) return;
+        if (!player.getInterfaceManager().isLockedTutorialChatbox()) return;
         Dialogue previous = dialogue;
         setDialogue(null);
         actions.clear();
@@ -278,7 +278,7 @@ public final class DialogueInterpreter {
     public boolean close() {
         Dialogue closing = dialogue;
         if (closing != null) {
-            if (player.getInterfaceManager().isProtectedTutorialInstruction()) {
+            if (player.getInterfaceManager().isLockedTutorialChatbox()) {
                 detachTutorialDialogue();
                 return dialogue == null;
             }

@@ -40,7 +40,7 @@ class ModalInterfaceRegressionTests {
                 assertFalse(manager.acceptsModalInput(Components.INVENTORY_149))
                 modal.setUncloseEvent { _, _ -> false }
                 assertFalse(manager.close(modal))
-                assertFalse(manager.closeFromClient())
+                assertFalse(manager.closeModal())
                 assertSame(modal, manager.opened)
                 assertEquals(0, closed)
                 modal.setUncloseEvent { _, _ -> true }
@@ -62,15 +62,15 @@ class ModalInterfaceRegressionTests {
             val manager = player.interfaceManager
             val modal = requireNotNull(manager.openModalPane(Component(Components.SNAPSHOT_MAIN_V2_594)))
             val root = manager.windowPaneId
-            manager.recordInterfaceAttachment(root, manager.defaultChildId, 11, false)
-            manager.recordInterfaceAttachment(11, 0, 94, true)
-            manager.recordActiveProperties(11 shl 16, 55, 55, 2, false)
-            manager.recordActiveProperties(94 shl 16, 55, 55, 2, false)
-            assertEquals(2, manager.activeProperties(94 shl 16, 55).events)
-            assertTrue(manager.closeFromClient())
+            manager.addSubInterface(root, manager.defaultChildId, 11, false)
+            manager.addSubInterface(11, 0, 94, true)
+            manager.setActiveProperties(11 shl 16, 55, 55, 2, false)
+            manager.setActiveProperties(94 shl 16, 55, 55, 2, false)
+            assertEquals(2, manager.getActiveProperties(94 shl 16, 55).events)
+            assertTrue(manager.closeModal())
             assertNull(manager.opened)
-            assertEquals(0, manager.activeProperties(11 shl 16, 55).events)
-            assertEquals(0, manager.activeProperties(94 shl 16, 55).events)
+            assertEquals(0, manager.getActiveProperties(11 shl 16, 55).events)
+            assertEquals(0, manager.getActiveProperties(94 shl 16, 55).events)
             assertNull(modal.afterClose)
         }
     }
@@ -81,13 +81,13 @@ class ModalInterfaceRegressionTests {
             val modal = requireNotNull(manager.openModalPane(Component(Components.SNAPSHOT_MAIN_V2_594)))
             val root = manager.windowPaneId
             val child = manager.defaultChildId
-            manager.recordInterfaceAttachment(root, child, 11, false)
+            manager.addSubInterface(root, child, 11, false)
             modal.afterClose = {
-                manager.recordInterfaceAttachment(root, child, 11, false)
-                manager.recordActiveProperties(11 shl 16, 55, 55, 4, false)
+                manager.addSubInterface(root, child, 11, false)
+                manager.setActiveProperties(11 shl 16, 55, 55, 4, false)
             }
-            assertTrue(manager.closeFromClient())
-            assertEquals(4, manager.activeProperties(11 shl 16, 55).events)
+            assertTrue(manager.closeModal())
+            assertEquals(4, manager.getActiveProperties(11 shl 16, 55).events)
         }
     }
 
@@ -100,7 +100,7 @@ class ModalInterfaceRegressionTests {
             val instruction = requireNotNull(manager.chatbox)
             Component.setUnclosable(player, instruction)
             assertNotNull(manager.openModalPane(Component(Components.SNAPSHOT_MAIN_V2_594)))
-            assertTrue(manager.closeFromClient())
+            assertTrue(manager.closeModal())
             assertSame(instruction, manager.chatbox)
             assertTrue(player.getAttribute("close_c_", false))
             assertEquals(13, player.getAttribute(GameAttributes.TUTORIAL_STAGE, -1))
@@ -117,7 +117,7 @@ class ModalInterfaceRegressionTests {
             assertSame(dialogue, player.dialogueInterpreter.dialogue)
             assertEquals(16, dialogue.stage)
             assertTrue(manager.isModalPaneOpen)
-            assertTrue(manager.closeFromClient())
+            assertTrue(manager.closeModal())
             assertSame(dialogue, player.dialogueInterpreter.dialogue)
             assertEquals(17, dialogue.stage)
             assertTrue(manager.hasChatbox())

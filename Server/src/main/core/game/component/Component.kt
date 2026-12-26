@@ -137,7 +137,7 @@ open class Component {
             }
             // A standalone tutorial instruction replaces the old dialogue's UI,
             // but must itself remain open and protected.
-            if (player.interfaceManager.chatbox === component && player.interfaceManager.isProtectedTutorialInstruction()) {
+            if (player.interfaceManager.chatbox === component && player.interfaceManager.isLockedTutorialChatbox()) {
                 player.dialogueInterpreter.detachTutorialDialogue()
             }
         }

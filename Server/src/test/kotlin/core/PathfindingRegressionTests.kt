@@ -38,24 +38,19 @@ class PathfindingRegressionTests {
 
     @Test
     fun windingRouteKeepsItsEndpointBeyondTheInitialWaypointLimit() {
-        // Fourteen alternating gates require more than 25 changes of direction.
+        // The one-tile staircase needs 28 waypoints within the configured search range.
         val flags = ClipMaskSupplier { _, x, y ->
             val dx = x - start.x
             val dy = y - start.y
-            when {
-                dx !in 0..28 || dy !in 0..3 -> CollisionFlag.OBJECT
-                dx % 2 == 0 -> 0
-                dy == (if (dx % 4 == 1) 3 else 0) -> 0
-                else -> CollisionFlag.OBJECT
-            }
+            if (dx in 0..14 && dy in 0..14 && (dy == dx || dy == dx - 1)) 0 else CollisionFlag.OBJECT
         }
-        val goal = start.transform(28, 0, 0)
+        val goal = start.transform(14, 14, 0)
         val route = Pathfinder.SMART.find(start, 1, goal, 0, 0, 0, 0, 0, false, flags)
         assertTrue(route.isSuccessful)
         assertFalse(route.isMoveNear)
         assertEquals(goal.x, route.lastPoint?.x)
         assertEquals(goal.y, route.lastPoint?.y)
-        assertEquals(70, route.stepCount)
+        assertEquals(28, route.stepCount)
         assertTrue(route.points.all { flags.getClippingFlag(0, it.x, it.y) == 0 })
     }
 

@@ -147,7 +147,7 @@ class ScriptProcessor(val entity: Entity) {
 
     /**
      * Executes any ready scripts in the queue.
-     * Normal scripts wait for modal interfaces. Only soft scripts bypass entity delays.
+     * Only soft scripts bypass entity delays.
      *
      * @return `true` if all scripts were skipped.
      */
@@ -167,12 +167,12 @@ class ScriptProcessor(val entity: Entity) {
             if (script !in queue) continue
             val strength = queueStrength(script) ?: continue
             if (script is QueuedUseWith && script.targetContext?.isValid == false) {
-                if (entity is Player) sendMessage(entity, "You can't do that right now.")
+               if (entity is Player) sendMessage(entity, "You can't do that right now.")
                 cancelQueuedScript(script)
                 continue
             }
             if (entity.delayed() && strength != QueueStrength.SOFT) continue
-            if (script is QueuedUseWith && entity !is Player) {
+             if (script is QueuedUseWith && entity !is Player) {
                 cancelQueuedScript(script)
                 log(this::class.java, Log.ERR, "Tried to queue an item UseWith interaction for a non-player!")
                 continue
@@ -181,11 +181,13 @@ class ScriptProcessor(val entity: Entity) {
             if (player != null && player.hasModalOpen()) {
                 when (strength) {
                     QueueStrength.WEAK, QueueStrength.NORMAL -> continue
-                    QueueStrength.STRONG, QueueStrength.SOFT -> closeAllInterfaces(player)
+                    QueueStrength.STRONG, QueueStrength.SOFT -> {
+                        closeAllInterfaces(player)
+                        // Closing a modal can replace it, cancel this script or delay the player.
+                        if (script !in queue || player.hasModalOpen()) continue
+                        if (strength != QueueStrength.SOFT && player.delayed()) continue
+                    }
                 }
-                // Closing a modal can replace it, cancel this script or delay the player.
-                if (script !in queue || player.hasModalOpen()) continue
-                if (strength != QueueStrength.SOFT && player.delayed()) continue
             }
             script.nextExecution = GameWorld.ticks + 1
             val finished = executeScript(script)

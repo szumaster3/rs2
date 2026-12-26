@@ -222,7 +222,7 @@ class VisualCommand : CommandPlugin() {
             }
 
             "oib" -> {
-                player!!.interfaceManager.openInfoBars()
+                player!!.interfaceManager.openInfoBars(refresh = true)
                 return true
             }
 

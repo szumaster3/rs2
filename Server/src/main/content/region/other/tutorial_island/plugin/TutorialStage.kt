@@ -8,7 +8,6 @@ import core.game.interaction.QueueStrength
 import core.game.node.Node
 import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.info.Rights
 import core.game.node.entity.player.link.HintIconManager
 import core.game.node.item.Item
 import core.game.world.GameWorld.settings
@@ -22,7 +21,6 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery
 import shared.consts.Vars
-import java.util.*
 
 /**
  * @author Ceikry
@@ -55,6 +53,73 @@ object TutorialStage {
         Item(Items.EARTH_RUNE_557, 4),
         Item(Items.BODY_RUNE_559, 2)
     )
+
+    /**
+     * Records tutorial completion.
+     */
+    @JvmStatic
+    fun complete(player: Player) {
+        if (getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)) return
+
+        setAttribute(player, GameAttributes.TUTORIAL_COMPLETE, true)
+        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 73)
+        setVarbit(player, FLASHING_ICON, 0)
+        setVarp(player, Vars.VARP_TUTORIAL_ISLAND_PROGRESS_281, 1000, true)
+        setVarbit(player, Vars.VARBIT_TUTORIAL_ISLAND_LOCK_COMPONENTS_4895, 0, true)
+        removeHintIcon(player)
+
+        player.unhook(TutorialCastReceiver)
+        player.unhook(TutorialKillReceiver)
+        player.unhook(TutorialFireReceiver)
+        player.unhook(TutorialResourceReceiver)
+        player.unhook(TutorialUseWithReceiver)
+        player.unhook(TutorialInteractionReceiver)
+        player.unhook(TutorialEquipReceiver)
+        player.unhook(TutorialInterfaceReceiver)
+        player.unhook(TutorialDialogueCloseReceiver)
+        player.unhook(TutorialButtonReceiver)
+
+        if (settings?.enable_default_clan == true) {
+            val clanName = ServerConstants.SERVER_NAME
+            player.communication.currentClan = clanName
+            val request = JoinClanRequest.newBuilder()
+                .setClanName(clanName)
+                .setUsername(player.name)
+                .build()
+            ManagementEvents.publish(request)
+        }
+
+        closeOverlay(player)
+        player.inventory.clear()
+        player.bank.clear()
+        player.equipment.clear()
+        player.inventory.add(*STARTER_PACK)
+        player.bank.add(STARTER_BANK)
+
+        val interfaces = player.interfaceManager
+        interfaces.openDefaultTabs()
+        interfaces.setViewedTab(3)
+        removeAttribute(player, "close_c_")
+        closeChatBox(player)
+
+        sendChatboxMessage(player,
+            "Welcome to Lumbridge! To get more help, simply click on the"+
+            "Lumbridge Guide or one of the Tutors - these can be found by"+
+            "looking for the question mark icon on your minimap. If you find you"+
+            "are lost at any time, look for a signpost or use the Lumbridge Home"+
+            "Teleport spell."
+        )
+        /*
+        sendDialogueLines(
+            player,
+            "Welcome to Lumbridge! To get more help, simply click on the",
+            "Lumbridge Guide or one of the Tutors - these can be found by",
+            "looking for the question mark icon on your minimap. If you find you",
+            "are lost at any time, look for a signpost or use the Lumbridge Home",
+            "Teleport spell.",
+        )
+        */
+    }
 
     @JvmStatic
     fun load(player: Player, stage: Int, login: Boolean = false) {
@@ -96,7 +161,7 @@ object TutorialStage {
             }
 
             39 -> {
-                player.interfaceManager.removeTutorialTabs()
+                player.interfaceManager.removeAllTabs()
                 removeHintIcon(player)
                 setMinimapState(player, 0)
                 Repository.findNPC(NPCs.RUNESCAPE_GUIDE_945)?.let { registerHintIcon(player, it) }
@@ -1238,7 +1303,7 @@ object TutorialStage {
     fun hideTabs(player: Player, login: Boolean) {
         val stage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
         val manager = player.interfaceManager
-        if (login || stage == 0 || stage == 39) manager.removeTutorialTabs()
+        if (login || stage == 0 || stage == 39) manager.removeAllTabs()
         if (stage == 0 || stage == 39 || !login) return
         if (stage >= 1) manager.openTab(11, Component(Components.OPTIONS_261))
         if (stage >= 5) manager.openTab(3, Component(Components.INVENTORY_149))
@@ -1287,91 +1352,6 @@ object TutorialStage {
         val slot = HintIconManager.registerHintIcon(player, location, arrowId = 1, modelId = -1, slot = player.hintIconManager.freeSlot(), height = height, targetType = 3)
         if (slot >= 0) {
             setAttribute(player, "tutorial:hinticon", slot)
-        }
-    }
-
-    fun completeTutorial(player: Player) {
-        if (player.rights != Rights.ADMINISTRATOR) {
-            queueScript(player, 1, QueueStrength.SOFT) {
-                setAttribute(player, GameAttributes.TUTORIAL_STAGE, 71)
-                removeAttribute(player, "close_c_")
-                closeChatBox(player)
-                closeDialogue(player)
-                if (!player.interfaceManager.hasChatbox()) load(player, 71)
-                player.teleporter.send(Location.create(3141, 3089, 0))
-                return@queueScript stopExecuting(player)
-            }
-        } else {
-            setAttribute(player, GameAttributes.TUTORIAL_STAGE, 73)
-            setAttribute(player, GameAttributes.TUTORIAL_COMPLETE, true)
-            removeAttribute(player, "close_c_")
-            closeChatBox(player)
-            closeDialogue(player)
-            removeHintIcon(player)
-            setVarbit(player, FLASHING_ICON, 0)
-            setVarp(player, Vars.VARP_TUTORIAL_ISLAND_PROGRESS_281, 1000, true)
-            setVarbit(player, Vars.VARBIT_TUTORIAL_ISLAND_LOCK_COMPONENTS_4895, 0, true)
-            closeOverlay(player)
-
-            player.inventory.clear()
-            player.bank.clear()
-            player.equipment.clear()
-
-            player.interfaceManager.restoreTabs()
-            player.interfaceManager.setViewedTab(3)
-            player.interfaceManager.openDefaultTabs()
-
-            player.inventory.add(*STARTER_PACK)
-            player.bank.add(STARTER_BANK)
-
-            player.unhook(TutorialCastReceiver)
-            player.unhook(TutorialKillReceiver)
-            player.unhook(TutorialFireReceiver)
-            player.unhook(TutorialResourceReceiver)
-            player.unhook(TutorialUseWithReceiver)
-            player.unhook(TutorialInteractionReceiver)
-            player.unhook(TutorialEquipReceiver)
-            player.unhook(TutorialInterfaceReceiver)
-            player.unhook(TutorialDialogueCloseReceiver)
-            player.unhook(TutorialButtonReceiver)
-
-            if (settings!!.enable_default_clan) {
-                player.communication.currentClan = ServerConstants.SERVER_NAME.lowercase(Locale.getDefault())
-
-                val clanJoin = JoinClanRequest.newBuilder()
-                    .setClanName(ServerConstants.SERVER_NAME.lowercase(Locale.getDefault()))
-                    .setUsername(player.name)
-                    .build()
-
-                ManagementEvents.publish(clanJoin)
-
-            }
-
-            val destination = Location.create(3233, 3230, 0)
-            if (player.teleporter.send(destination)) {
-                showWelcomeAfterArrival(player, destination)
-            }
-        }
-    }
-
-    /**
-     * Displays the tutorial completion message after the destination has been applied.
-     */
-    @JvmStatic
-    fun showWelcomeAfterArrival(player: Player, destination: Location) {
-        queueScript(player, 1, QueueStrength.NORMAL) { stage ->
-            if (player.location != destination || player.properties.teleportLocation != null) {
-                return@queueScript stage >= 20
-            }
-            sendDialogueLines(
-                player,
-                "Welcome to Lumbridge! To get more help, simply click on the",
-                "Lumbridge Guide or one of the Tutors - these can be found by",
-                "looking for the question mark icon on your minimap. If you find you",
-                "are lost at any time, look for a signpost or use the Lumbridge Home",
-                "Teleport spell.",
-            )
-            return@queueScript stopExecuting(player)
         }
     }
 }

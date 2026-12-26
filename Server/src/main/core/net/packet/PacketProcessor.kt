@@ -175,7 +175,7 @@ object PacketProcessor {
             is Packet.ComponentTileAction -> {
                 val player = pkt.player
                 if (player.locks.isInteractionLocked() || player.locks.isComponentLocked() || !activeWidget(player, pkt.source)) return
-                val properties = player.interfaceManager.activeProperties(pkt.source, pkt.slot)
+                val properties = player.interfaceManager.getActiveProperties(pkt.source, pkt.slot)
                 if (((properties.events ushr 11) and 0x40) == 0) return
                 val location = sceneLocation(player, pkt.x, pkt.z) ?: return
                 player.dispatch(ComponentTileEvent(pkt.source, pkt.slot, pkt.item, location))
@@ -515,7 +515,7 @@ object PacketProcessor {
         }
         // Component.method4106 / ServerActiveProperties.getTargetMask; menu builders
         // Static327, Static241, Static184 and Static6 distinguish these target types.
-        val properties = player.interfaceManager.activeProperties(selection.source, -1)
+        val properties = player.interfaceManager.getActiveProperties(selection.source, -1)
         return ((properties.events ushr 11) and mask) != 0 &&
             allowsTargetParam(player, properties.targetParam, target)
     }
@@ -539,7 +539,7 @@ object PacketProcessor {
         if (NotesInterface.acceptsDrop(pkt.source, pkt.target)) {
             // interface_34 declares static candrop targets; notes_build creates text rows.
             if (pkt.sourceItem == 65535 && pkt.targetItem == 65535 && pkt.targetSlot == 65535 &&
-                (player.interfaceManager.activeProperties(pkt.target, -1).events and (1 shl 21)) != 0) {
+                (player.interfaceManager.getActiveProperties(pkt.target, -1).events and (1 shl 21)) != 0) {
                 NotesInterface.handleDrop(player, pkt.sourceSlot, pkt.target)
             }
             return
@@ -552,8 +552,8 @@ object PacketProcessor {
                 (pkt.target and 65535) in FishingTrawlerContainer.BANK_MODEL_CHILD..FishingTrawlerContainer.BANK_TEXT_CHILD &&
                 pkt.targetSlot == 65535 && pkt.targetItem == 65535 &&
                 pkt.sourceSlot in 0 until container.capacity() &&
-                (player.interfaceManager.activeProperties(pkt.source, pkt.sourceSlot).events ushr 18 and 7) == 1 &&
-                (player.interfaceManager.activeProperties(pkt.target, -1).events and (1 shl 21)) != 0) {
+                (player.interfaceManager.getActiveProperties(pkt.source, pkt.sourceSlot).events ushr 18 and 7) == 1 &&
+                (player.interfaceManager.getActiveProperties(pkt.target, -1).events and (1 shl 21)) != 0) {
                 container.depositToBank(pkt.sourceSlot, pkt.sourceItem)
             }
             return
@@ -567,7 +567,7 @@ object PacketProcessor {
         if (pkt.source == pkt.target) {
             if (container !== player.inventory && container !== player.bank) return
             // Static45: the actual drop child must allow drag targeting (bit 21).
-            if ((player.interfaceManager.activeProperties(pkt.target, pkt.targetSlot).events and (1 shl 21)) == 0) return
+            if ((player.interfaceManager.getActiveProperties(pkt.target, pkt.targetSlot).events and (1 shl 21)) == 0) return
             // inventory_init creates graphic children 0..27 and rectangle children 28..55.
             // inventory_drag maps the latter back to inv_93 slots; rectangles have no objId.
             val rectangleTarget = pkt.source == (Components.INVENTORY_149 shl 16) && pkt.targetSlot in 28..55
@@ -648,7 +648,7 @@ object PacketProcessor {
             if (pkt.nativeSelection != null) {
                 val hash = pkt.nativeSelection?.target ?: return
                 if (hash != (Components.INVENTORY_149 shl 16) ||
-                    (player.interfaceManager.activeProperties(hash, pkt.slot).events and (1 shl 22)) == 0) return
+                    (player.interfaceManager.getActiveProperties(hash, pkt.slot).events and (1 shl 22)) == 0) return
             }
             target = container[pkt.slot] ?: return
             targetId = pkt.itemId
@@ -756,7 +756,7 @@ object PacketProcessor {
 
         val manager = player.interfaceManager
         val canInterrupt = when {
-            manager.hasMovementInterruptibleChatbox() -> manager.interruptChatbox()
+            manager.shouldInterruptChatbox() -> manager.interruptChatbox()
             !manager.hasChatbox() -> player.dialogueInterpreter.close()
             else -> true
         }
@@ -783,7 +783,7 @@ object PacketProcessor {
         }
         val manager = player.interfaceManager
         val hadModal = player.hasModalOpen()
-        if (manager.closeFromClient() && hadModal && !player.hasModalOpen()) {
+        if (manager.closeModal() && hadModal && !player.hasModalOpen()) {
             player.scripts.removeWeakScripts()
         }
     }
@@ -796,7 +796,7 @@ object PacketProcessor {
         val definition = IfaceDefinition.forId(iface, child) ?: return false
         if (definition.type == null || definition.version != 3) return false
         val hash = (iface shl 16) or child
-        return (player.interfaceManager.activeProperties(hash, slot).events and (1 shl bit)) != 0
+        return (player.interfaceManager.getActiveProperties(hash, slot).events and (1 shl bit)) != 0
     }
 
     // Only apply server-container identity checks to cache/CS2-confirmed item widgets.
@@ -940,7 +940,7 @@ object PacketProcessor {
         // Native inventory selections carry the created source slot, not static slot -1.
         // Check the actual per-slot target settings before running any content listener.
         pkt.nativeSelection?.let { selection ->
-            val properties = player.interfaceManager.activeProperties(selection.source, selection.sourceSlot)
+            val properties = player.interfaceManager.getActiveProperties(selection.source, selection.sourceSlot)
             val mask = when (type) {
                 IntType.GROUND_ITEM -> 0x1
                 IntType.NPC -> 0x2
@@ -952,7 +952,7 @@ object PacketProcessor {
                 !allowsTargetParam(player, properties.targetParam, node)) return sendClearMinimap(player)
             if (pkt is Packet.UseWithItem) {
                 val hash = selection.target ?: return
-                if ((player.interfaceManager.activeProperties(hash, pkt.usedWithSlot).events and (1 shl 22)) == 0) return
+                if ((player.interfaceManager.getActiveProperties(hash, pkt.usedWithSlot).events and (1 shl 22)) == 0) return
             }
         }
         if (item.id != itemId)
@@ -1158,7 +1158,7 @@ object PacketProcessor {
      */
     private fun interruptWorldDialogue(player: Player): Boolean {
         val manager = player.interfaceManager
-        return !manager.hasMovementInterruptibleChatbox() || manager.interruptChatbox()
+        return !manager.shouldInterruptChatbox() || manager.interruptChatbox()
     }
 
     private fun sendClearMinimap(player: Player) {

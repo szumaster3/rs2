@@ -3,21 +3,18 @@ package core.game.node.entity.player.link;
 import content.data.GameAttributes;
 import content.global.plugins.item.ForinthryBraceletPlugin;
 import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin;
-import content.region.other.tutorial_island.plugin.*;
 import core.ServerConstants;
 import core.game.interaction.QueueStrength;
 import core.game.node.entity.Entity;
 import core.game.node.entity.impl.Animator.Priority;
 import core.game.node.entity.player.Player;
-import core.game.world.GameWorld;
 import core.game.world.map.Location;
 import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
-import core.worker.ManagementEvents;
-import proto.management.JoinClanRequest;
 import shared.consts.Animations;
 import shared.consts.Sounds;
-import shared.consts.Vars;
+
+import static content.region.other.tutorial_island.plugin.TutorialStage.complete;
 import static core.api.ContentAPIKt.*;
 
 /**
@@ -141,18 +138,15 @@ public class TeleportManager {
                 return false;
             }
         }
-        if (entity instanceof Player) {
-            closeAllInterfaces((Player) entity);
-        }
         if (entity.getAttribute("tablet-spell", false)) {
             type = TeleportType.TELETABS;
         }
         this.teleportType = teleportType;
-        stopWalk(entity);
+        entity.getWalkingQueue().reset();
+        type.teleport(entity, location);
+        entity.getPulseManager().clear();
         entity.lock(12);
-        entity.getLocks().lockComponent(12);
         entity.getImpactHandler().setDisabledTicks(teleportType == -1 ? 5 : 12);
-        type.queue(entity, location);
         return true;
     }
 
@@ -171,7 +165,7 @@ public class TeleportManager {
     /**
      * Get the home teleport audio based on tick count.
      *
-     * @param count
+     * @param count The ticks.
      */
     private static int getAudio(int count) {
         switch (count) {
@@ -202,14 +196,9 @@ public class TeleportManager {
      * @author SonicForce41
      */
     public enum TeleportType {
-        NORMAL(new TeleportSettings(
-                Animations.DEFAULT_TELEPORT_REWORK_8939,
-                Animations.DEFAULT_TELEPORT_REWORK_ARRIVE_8941,
-                shared.consts.Graphics.DEFAULT_TELEPORT_REWORK_SPOTANIM_1_1576,
-                shared.consts.Graphics.DEFAULT_TELEPORT_REWORK_SPOTANIM_ARRIVE_1_1577
-        )) {
+        NORMAL(new TeleportSettings(Animations.DEFAULT_TELEPORT_REWORK_8939, Animations.DEFAULT_TELEPORT_REWORK_ARRIVE_8941, shared.consts.Graphics.DEFAULT_TELEPORT_REWORK_SPOTANIM_1_1576, shared.consts.Graphics.DEFAULT_TELEPORT_REWORK_SPOTANIM_ARRIVE_1_1577)) {
             @Override
-            public void queue(Entity entity, Location location) {
+            public void teleport(Entity entity, Location location) {
                 queueScript(entity, 0, QueueStrength.NORMAL, false, stage -> {
                     switch (stage) {
                         case 0:
@@ -239,14 +228,9 @@ public class TeleportManager {
             }
         },
 
-        ANCIENT(new TeleportSettings(
-                Animations.ZAROS_VERTICAL_CASTING_1979,
-                -1,
-                shared.consts.Graphics.HUMAN_UPDATE_RUN_CYCLE_MUD_PIE_392,
-                -1
-        )) {
+        ANCIENT(new TeleportSettings(Animations.ZAROS_VERTICAL_CASTING_1979, -1, shared.consts.Graphics.HUMAN_UPDATE_RUN_CYCLE_MUD_PIE_392, -1)) {
             @Override
-            public void queue(Entity entity, Location location) {
+            public void teleport(Entity entity, Location location) {
                 queueScript(entity, 0, QueueStrength.NORMAL, false, stage -> {
                     switch (stage) {
                         case 0:
@@ -271,14 +255,9 @@ public class TeleportManager {
             }
         },
 
-        LUNAR(new TeleportSettings(
-                Animations.HUMAN_TELEPORT_OTHER_IMPACT_1816,
-                -1,
-                shared.consts.Graphics.LUNAR_TELEPORT_747,
-                -1
-        )) {
+        LUNAR(new TeleportSettings(Animations.HUMAN_TELEPORT_OTHER_IMPACT_1816, -1, shared.consts.Graphics.LUNAR_TELEPORT_747, -1)) {
             @Override
-            public void queue(Entity entity, Location location) {
+            public void teleport(Entity entity, Location location) {
                 queueScript(entity, 0, QueueStrength.NORMAL, false, stage -> {
                     switch (stage) {
                         case 0:
@@ -300,11 +279,9 @@ public class TeleportManager {
             }
         },
 
-        TELETABS(new TeleportSettings(
-                Animations.MYQ3_PLAYER_TELEPORT_SPELL_4731, -1,
-                shared.consts.Graphics.POH_ABSORB_MAGIC_SPELL_678, -1)) {
+        TELETABS(new TeleportSettings(Animations.MYQ3_PLAYER_TELEPORT_SPELL_4731, -1, shared.consts.Graphics.POH_ABSORB_MAGIC_SPELL_678, -1)) {
             @Override
-            public void queue(Entity entity, Location location) {
+            public void teleport(Entity entity, Location location) {
                 queueScript(entity, 0, QueueStrength.NORMAL, false, stage -> {
                     switch (stage) {
                         case 0:
@@ -321,31 +298,21 @@ public class TeleportManager {
                             entity.getAnimator().forceAnimation(new Animation(getSettings().getEndEmote()));
                             entity.graphics(new Graphics(getSettings().getEndGfx()));
                             entity.unlock();
-                            entity.lock(2);
                             return true;
                     }
                     return false;
                 });
             }
         },
-
-        /**
-         * TODO: Complete this teleport with delay 30 min.
-         */
-        HOME(new TeleportSettings(
-                Animations.AIDE_PLAYER_TELEPORT_SECTION_12_4847,
-                Animations.FAI_LUMBRIDGE_GUIDE_READY_4857,
-                shared.consts.Graphics.AIDE_SPOT_TELEPORT_SECTION_2_800,
-                shared.consts.Graphics.AIDE_SPOT_TELEPORT_SECTION_6_804
-        )) {
+        HOME(new TeleportSettings(Animations.AIDE_PLAYER_TELEPORT_SECTION_12_4847, Animations.FAI_LUMBRIDGE_GUIDE_READY_4857, shared.consts.Graphics.AIDE_SPOT_TELEPORT_SECTION_2_800, shared.consts.Graphics.AIDE_SPOT_TELEPORT_SECTION_6_804)) {
             @Override
-            public void queue(Entity entity, Location location) {
+            public void teleport(Entity entity, Location location) {
                 Player player = (Player) entity;
                 queueScript(entity, 0, QueueStrength.WEAK, false, stage -> {
                     if (stage == 18) {
                         player.getProperties().setTeleportLocation(location);
                         if (player.getAttribute(GameAttributes.TUTORIAL_STAGE, -1) == 72) {
-                            completeTutorial(player, location);
+                            complete(player);
                         }
                         return true;
                     }
@@ -357,13 +324,10 @@ public class TeleportManager {
             }
         },
 
-        OBELISK(new TeleportSettings(
-                Animations.DEFAULT_TELEPORT_REWORK_8939,
-                Animations.DEFAULT_TELEPORT_REWORK_ARRIVE_8941,
-                shared.consts.Graphics.WILDERNESS_PORTAL_ANIM_661, -1)) {
+        OBELISK(new TeleportSettings(Animations.DEFAULT_TELEPORT_REWORK_8939, Animations.DEFAULT_TELEPORT_REWORK_ARRIVE_8941, shared.consts.Graphics.WILDERNESS_PORTAL_ANIM_661, -1)) {
             @Override
-            public void queue(Entity entity, Location location) {
-                queueScript(entity, 0, QueueStrength.STRONG, false, stage -> {
+            public void teleport(Entity entity, Location location) {
+                queueScript(entity, 0, QueueStrength.NORMAL, false, stage -> {
                     switch (stage) {
                         case 0:
                             entity.lock();
@@ -384,8 +348,8 @@ public class TeleportManager {
 
         TELE_OTHER(new TeleportSettings(Animations.HUMAN_TELEPORT_OTHER_IMPACT_1816, -1, shared.consts.Graphics.TELEPORT_OTHER_IMPACT_342, -1)) {
             @Override
-            public void queue(Entity entity, Location location) {
-                queueScript(entity, 0, QueueStrength.STRONG, false, stage -> {
+            public void teleport(Entity entity, Location location) {
+                queueScript(entity, 0, QueueStrength.NORMAL, false, stage -> {
                     switch (stage) {
                         case 0:
                             playGlobalAudio(entity.getLocation(), Sounds.TELE_OTHER_CAST_199);
@@ -407,9 +371,9 @@ public class TeleportManager {
 
         FAIRY_RING(new TeleportSettings(-1, -1, -1, -1)) {
             @Override
-            public void queue(Entity entity, Location location) {
+            public void teleport(Entity entity, Location location) {
                 entity.graphics(Graphics.create(shared.consts.Graphics.FAIRY_FLOWER_ENCHANT_2_569));
-                queueScript(entity, 0, QueueStrength.STRONG, false, stage -> {
+                queueScript(entity, 0, QueueStrength.NORMAL, false, stage -> {
                     switch (stage) {
                         case 2:
                             entity.animate(Animation.create(Animations.HUMAN_FAIRY_VANISH_3265));
@@ -421,7 +385,6 @@ public class TeleportManager {
                             entity.animate(Animation.create(Animations.HUMAN_FAIRY_APPEAR_3266));
                             entity.getProperties().setTeleportLocation(location);
                             entity.unlock();
-                            entity.lock(2);
                             return true;
                     }
                     return false;
@@ -431,8 +394,8 @@ public class TeleportManager {
 
         PURO_PURO(new TeleportSettings(Animations.II_HUMAN_TELEPORT_6601, Animations.AGILITYARENA_HANDHOLDS_MIDDLE_1118, -1, -1)) {
             @Override
-            public void queue(Entity entity, Location location) {
-                queueScript(entity, 0, QueueStrength.STRONG, false, stage -> {
+            public void teleport(Entity entity, Location location) {
+                queueScript(entity, 0, QueueStrength.NORMAL, false, stage -> {
                     switch (stage) {
                         case 0:
                             entity.getAnimator().forceAnimation(new Animation(getSettings().getStartEmote()));
@@ -449,15 +412,10 @@ public class TeleportManager {
             }
         },
 
-        ECTOPHIAL(new TeleportSettings(
-                Animations.DEFAULT_TELEPORT_REWORK_8939,
-                Animations.DEFAULT_TELEPORT_REWORK_ARRIVE_8941,
-                1587,
-                1588
-        )) {
+        ECTOPHIAL(new TeleportSettings(Animations.DEFAULT_TELEPORT_REWORK_8939, Animations.DEFAULT_TELEPORT_REWORK_ARRIVE_8941, shared.consts.Graphics.DEFAULT_TELEPORT_REWORK_SPOTANIM_2_1587, shared.consts.Graphics.DEFAULT_TELEPORT_REWORK_SPOTANIM_ARRIVE_2_1588)) {
             @Override
-            public void queue(Entity entity, Location location) {
-                queueScript(entity, 0, QueueStrength.STRONG, false, stage -> {
+            public void teleport(Entity entity, Location location) {
+                queueScript(entity, 0, QueueStrength.NORMAL, false, stage -> {
                     switch (stage) {
                         case 0:
                             playGlobalAudio(entity.getLocation(), Sounds.TP_ALL_200);
@@ -479,9 +437,9 @@ public class TeleportManager {
             }
         },
 
-        CHRISTMAS(new TeleportSettings(7534, -1, shared.consts.Graphics.XMAS_07_PLAYER_TELE_TO_SNOWSCAPE_SPOT_1292, -1)) {
+        CHRISTMAS(new TeleportSettings(Animations.XMAS_07_PLAYER_TELE_TO_SNOWSCAPE_7534, Animations.XMAS_07_PLAYER_TELE_TO_SNOWSCAPE_SPOT_7572, shared.consts.Graphics.XMAS_07_PLAYER_TELE_TO_SNOWSCAPE_SPOT_1292, -1)) {
             @Override
-            public void queue(Entity entity, Location location) {
+            public void teleport(Entity entity, Location location) {
                 queueScript(entity, 0, QueueStrength.NORMAL, false, stage -> {
                     switch (stage) {
                         case 0:
@@ -506,7 +464,7 @@ public class TeleportManager {
 
         CABBAGE(new TeleportSettings(9984, 9986, 1731, 1732)) {
             @Override
-            public void queue(Entity entity, Location location) {
+            public void teleport(Entity entity, Location location) {
                 queueScript(entity, 0, QueueStrength.STRONG, false, stage -> {
                     switch (stage) {
                         case 0:
@@ -519,7 +477,6 @@ public class TeleportManager {
                         case 5:
                             entity.getProperties().setTeleportLocation(Location.create(location));
                             fireRandom(entity, location);
-
                             if (entity instanceof Player) {
                                 playAudio(entity.asPlayer(), 5034);
                             }
@@ -532,9 +489,9 @@ public class TeleportManager {
             }
         },
 
-        ENTRANA_MAGIC_DOOR(new TeleportSettings(10100, 9013, 1745, 1747)) {
+        ENTRANA_MAGIC_DOOR(new TeleportSettings(Animations.HIST_PLAYER_TELEPORT_10100, Animations.HVH_ORB_TELEPORT_ARRIVE_9013, shared.consts.Graphics.HIST_TELEPORT_1745, shared.consts.Graphics.HIST_TELEPORT_REV_1747)) {
             @Override
-            public void queue(Entity entity, Location location) {
+            public void teleport(Entity entity, Location location) {
                 queueScript(entity, 0, QueueStrength.STRONG, false, stage -> {
                     switch (stage) {
                         case 0:
@@ -559,7 +516,7 @@ public class TeleportManager {
 
         RANDOM_EVENT_OLD(new TeleportSettings(714, -1, -1, -1)) {
             @Override
-            public void queue(Entity entity, Location location) {
+            public void teleport(Entity entity, Location location) {
                 queueScript(entity, 0, QueueStrength.NORMAL, false, stage -> {
                     switch (stage) {
                         case 0:
@@ -584,7 +541,7 @@ public class TeleportManager {
 
         MINIGAME(new TeleportSettings(6601, 1118, -1, -1)) {
             @Override
-            public void queue(Entity entity, Location location) {
+            public void teleport(Entity entity, Location location) {
                 queueScript(entity, 0, QueueStrength.STRONG, false, stage -> {
                     switch (stage) {
                         case 0:
@@ -604,7 +561,7 @@ public class TeleportManager {
 
         PHARAOH_SCEPTRE(new TeleportSettings(714, 715, -1, -1)) {
             @Override
-            public void queue(Entity entity, Location location) {
+            public void teleport(Entity entity, Location location) {
                 queueScript(entity, 0, QueueStrength.STRONG, false, stage -> {
                     switch (stage) {
                         case 0:
@@ -624,7 +581,7 @@ public class TeleportManager {
 
         INSTANT(new TeleportSettings(-1, -1, -1, -1)) {
             @Override
-            public void queue(Entity entity, Location location) {
+            public void teleport(Entity entity, Location location) {
                 queueScript(entity, 0, QueueStrength.STRONG, false, stage -> {
                     switch (stage) {
                         case 0:
@@ -649,7 +606,7 @@ public class TeleportManager {
             this.settings = settings;
         }
 
-        public abstract void queue(Entity entity, Location location);
+        public abstract void teleport(Entity entity, Location location);
 
         public TeleportSettings getSettings() {
             return settings;
@@ -671,50 +628,6 @@ public class TeleportManager {
             default:
                 return TeleportType.NORMAL;
         }
-    }
-
-    /**
-     * Completes the tutorial.
-     *
-     * @param player the player for whom the tutorial complete.
-     */
-    public static void completeTutorial(Player player, Location destination) {
-        setVarbit(player, TutorialStage.FLASHING_ICON, 0);
-        setVarp(player, Vars.VARP_TUTORIAL_ISLAND_PROGRESS_281, 1000, true);
-        setVarbit(player, Vars.VARBIT_TUTORIAL_ISLAND_LOCK_COMPONENTS_4895, 0, true);
-        setAttribute(player, GameAttributes.TUTORIAL_COMPLETE, true);
-        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 73);
-
-        player.unhook(TutorialCastReceiver.INSTANCE);
-        player.unhook(TutorialKillReceiver.INSTANCE);
-        player.unhook(TutorialFireReceiver.INSTANCE);
-        player.unhook(TutorialResourceReceiver.INSTANCE);
-        player.unhook(TutorialUseWithReceiver.INSTANCE);
-        player.unhook(TutorialInteractionReceiver.INSTANCE);
-        player.unhook(TutorialEquipReceiver.INSTANCE);
-        player.unhook(TutorialDialogueCloseReceiver.INSTANCE);
-        player.unhook(TutorialButtonReceiver.INSTANCE);
-
-        if (GameWorld.getSettings() != null && GameWorld.getSettings().getEnable_default_clan()) {
-            player.getCommunication().setCurrentClan(ServerConstants.SERVER_NAME);
-            JoinClanRequest.Builder clanJoin = JoinClanRequest.newBuilder();
-            clanJoin.setClanName(ServerConstants.SERVER_NAME);
-            clanJoin.setUsername(player.getName());
-            ManagementEvents.publish(clanJoin.build());
-        }
-
-        closeOverlay(player);
-        player.getInventory().clear();
-        player.getBank().clear();
-        player.getEquipment().clear();
-        player.getInventory().add(TutorialStage.STARTER_PACK);
-        player.getBank().add(TutorialStage.STARTER_BANK);
-        player.getInterfaceManager().restoreTabs();
-        player.getInterfaceManager().setViewedTab(3);
-        player.getInterfaceManager().openDefaultTabs();
-        removeAttribute(player, "close_c_");
-        player.getInterfaceManager().closeChatbox();
-        TutorialStage.showWelcomeAfterArrival(player, destination);
     }
 
     /**

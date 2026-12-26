@@ -30,7 +30,7 @@ class InterfaceRegressionTests {
             player.inventory.replace(Item(second, 50), 1)
             player.bank.open()
             assertTrue(player.bank.isOpen)
-            assertTrue(player.interfaceManager.activeProperties(side, 0).events and (1 shl 21) != 0)
+            assertTrue(player.interfaceManager.getActiveProperties(side, 0).events and (1 shl 21) != 0)
 
             fun drag(source: Int, sourceItem: Int, target: Int, targetItem: Int) {
                 PacketProcessor.enqueue(player, player.session,

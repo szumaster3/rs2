@@ -1,13 +1,12 @@
 package core.game.node.entity.player.link
 
-import content.data.Quests
-
 import content.data.GameAttributes
+import content.data.Quests
 import content.global.plugins.iface.tab.NotesInterface
 import content.global.plugins.iface.tab.ObjectiveInterface
 import content.region.other.tutorial_island.plugin.TutorialStage
-import core.api.log
 import core.api.getQuestStage
+import core.api.log
 import core.cache.Cache
 import core.cache.def.impl.IfaceDefinition
 import core.game.component.Component
@@ -21,8 +20,8 @@ import core.game.node.entity.player.Player
 import core.game.world.GameWorld.settings
 import core.net.IoSession
 import core.net.packet.PacketRepository
-import core.net.packet.out.PacketContext.AccessMaskContext
 import core.net.packet.out.Encoders578
+import core.net.packet.out.PacketContext.AccessMaskContext
 import core.net.packet.out.PacketContext.InterfaceContext
 import core.net.packet.out.PacketContext.WindowsPaneContext
 import core.tools.Log
@@ -32,49 +31,21 @@ import shared.consts.Vars
 /**
  * Manages player interface lifecycles, gameframe attachments and widget state for revision 578.
  *
- * @property player The interface owner.
  * @author Emperor
  */
 class InterfaceManager(val player: Player) {
-    /**
-     * Running interface packet counter.
-     */
     private var packetCount = 0
-    /**
-     * Group ID of the temporary full-canvas root, if active.
-     */
     private var modalPane: Int? = null
-    /**
-     * Session owning the tracked interface tree.
-     */
     private var attachmentSession: IoSession? = null
-    /**
-     * Explicit logout-button visibility override.
-     */
     private var logoutButtonHidden = false
-    /**
-     * Logical tab slots explicitly removed from the gameframe.
-     */
     private val removedTabSlots = BooleanArray(DEFAULT_TABS.size)
-    /**
-     * Whether the native follower tab has been explicitly removed.
-     */
     private var followerTabRemoved = false
-    /**
-     * Whether a positive gravestone countdown was last sent.
-     */
     private var gravestoneTimerSent = false
 
-    /**
-     * Opens a temporary full-canvas root while retaining the underlying gameframe.
-     *
-     * @param component The modal root component.
-     * @return The modal if it remains active after open callbacks, or null.
-     */
     fun openModalPane(component: Component): Component? = openMain(component, modal = true)
 
     private fun openMain(component: Component, modal: Boolean): Component? {
-        prepareAttachmentSession()
+        checkSession()
         if (!close()) return null
         if (modal) {
             modalPane = component.id
@@ -98,18 +69,9 @@ class InterfaceManager(val player: Player) {
         return component.takeIf { opened === it }
     }
 
-    /**
-     * Whether a temporary root opened through IF_OPENTOP is active.
-     */
     val isModalPaneOpen: Boolean
         get() = modalPane != null
 
-    /**
-     * Checks whether a widget group may receive input under the active modal root.
-     *
-     * @param id The interface group id.
-     * @return True if no modal is active or the group belongs to its attachment tree.
-     */
     fun acceptsModalInput(id: Int): Boolean {
         val root = modalPane ?: return true
         val visited = mutableSetOf<Int>()
@@ -121,123 +83,52 @@ class InterfaceManager(val player: Player) {
         return belongs(id)
     }
 
-    /**
-     * Underlying window pane, retained while a temporary modal root is active.
-     */
     var windowsPane: Component? = null
         private set
 
-    /**
-     * Currently managed main interface component, if any.
-     */
     var opened: Component? = null
 
-    /**
-     * Managed components indexed by logical server tab slot.
-     */
     @JvmField
-    var tabs: Array<Component?> = arrayOfNulls(15)
+    var tabs: Array<Component?> = arrayOfNulls(DEFAULT_TABS.size)
 
-    /**
-     * Currently managed chatbox component, including the default chatbox.
-     */
     @JvmField
     var chatbox: Component? = null
 
-
-    /**
-     * Currently managed single-tab interface.
-     */
     var singleTab: Component? = null
         private set
 
-    /**
-     * Currently managed overlay component.
-     */
     @JvmField
     var overlay: Component? = null
 
-    /**
-     * Selected logical tab slot, or -1 when no tab is selected.
-     */
     @JvmField
     var currentTabIndex: Int = 3
 
-    /**
-     * Opens a window pane, initializes its component and refreshes the gravestone timer.
-     *
-     * @param windowsPane The root component.
-     * @param overlap Whether to send IF_OPENTOP with mode 1 instead of 0.
-     * @return The supplied root component.
-     */
-    @JvmOverloads
-    fun openWindowsPane(windowsPane: Component, overlap: Boolean = false): Component {
-        openWindowsPane(windowsPane, if (overlap) 1 else 0)
-        return windowsPane
-    }
-
-    /**
-     * Opens a window pane using an explicit IF_OPENTOP mode.
-     *
-     * @param windowsPane The root component.
-     * @param type The protocol mode for the root transition.
-     */
-    fun openWindowsPane(windowsPane: Component, type: Int) {
-        prepareAttachmentSession()
+    fun openWindowsPane(windowsPane: Component) {
+        checkSession()
         this.windowsPane = windowsPane
         if (windowsPane.definition!!.type != InterfaceType.WINDOW_PANE) {
-            log(
-                this.javaClass,
-                Log.WARN,
-                "Set interface type to WINDOW_PANE for component " + windowsPane.id + ", definition requires updating!"
-            )
+            log(this.javaClass, Log.WARN, "Set interface type to WINDOW_PANE for component " + windowsPane.id + ", definition requires updating!")
             windowsPane.definition.type = InterfaceType.WINDOW_PANE
         }
 
-        PacketRepository.send(Encoders578.IF_OPENTOP, WindowsPaneContext(player, windowsPane.id, type))
+        PacketRepository.send(Encoders578.IF_OPENTOP, WindowsPaneContext(player, windowsPane.id, 0))
         windowsPane.open(player)
         refreshGravestoneTimer()
 
         player.dispatch(InterfaceOpenEvent(windowsPane))
     }
 
-    /**
-     * Opens a main interface by group id.
-     *
-     * @param componentId The interface group id.
-     * @return The active main component after opening, or null.
-     */
-    fun openComponent(componentId: Int): Component? {
-        return open(Component(componentId))
-    }
+    fun openComponent(componentId: Int): Component? = open(Component(componentId))
 
-    /**
-     * Replaces the main interface after closing the previous component and runs open callbacks.
-     *
-     * @param component The component to open.
-     * @return The main component remaining after callbacks, or null.
-     */
     fun open(component: Component): Component? = openMain(component, modal = false)
 
-    /**
-     * Returns whether a main interface component is active.
-     */
-    fun isOpened(): Boolean {
-        return opened != null
-    }
+    fun isOpened(): Boolean = opened != null
+
+    fun hasChatbox(): Boolean = chatbox?.let { it.id != DEFAULT_CHATBOX } == true
 
     /**
-     * Returns whether a non-default chatbox component is active.
-     */
-    fun hasChatbox(): Boolean {
-        return chatbox != null && chatbox!!.id != DEFAULT_CHATBOX
-    }
-
-    /**
-     * Closes the main interface, restores the gameframe after a modal and reconciles tutorial or input state.
-     *
-     * @return True if no main component was open or none remains; false otherwise.
-     */
+     * Runs close callbacks and restores the gameframe when a temporary root closes.
+     * */
     fun close(): Boolean {
         val closing = opened
         if (overlay?.id == Components.TOTAL_BLACKNESS_333) closeOverlay()
@@ -246,23 +137,23 @@ class InterfaceManager(val player: Player) {
 
         opened = null
         if (modalPane == closing.id) {
-            closeModalAttachments(closing.id)
+            closeModalChildren(closing.id)
             modalPane = null
             val newRoot = Gameframe.root(player.session?.clientInfo?.isResizable == true)
             val restoreType = if (closing.id == Components.WORLDMAP_755) 2 else 0
-            relocateGameframe(windowPaneId, newRoot, restoreType)
+            moveGameframe(windowPaneId, newRoot, restoreType)
         } else {
-            closeAttachment(closing)
+            closeSubInterface(closing)
         }
         val afterClose = closing.afterClose
         closing.afterClose = null
         player.dispatch(InterfaceCloseEvent(closing))
         afterClose?.invoke()
-        if (opened == null) restoreInputAfterClose(closing)
+        if (opened == null) restoreInput(closing)
         return opened == null
     }
 
-    private fun restoreInputAfterClose(closing: Component) {
+    private fun restoreInput(closing: Component) {
         val stage = player.getAttribute(GameAttributes.TUTORIAL_STAGE, -1)
         if (!player.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false) && stage in 0..72) {
             val acceptedDesign = stage == 0 && closing.id == 900 && player.getAttribute("char-design:accepted", false)
@@ -278,48 +169,30 @@ class InterfaceManager(val player: Player) {
         player.packetDispatch.sendRunScript(101, "")
     }
 
-    /**
-     * Whether movement is permitted by the active main interface; defaults to true when none is open.
-     */
     val isWalkable: Boolean
         get() {
             val component = opened ?: return true
             return modalPane == null && component.id != 389 && component.definition?.isWalkable == true
         }
 
-    /**
-     * Closes a component and detaches its client interface if closure is accepted.
-     *
-     * @param component The component to close.
-     * @return True if the close succeeds; false if it is vetoed or a main interface remains.
-     */
     fun close(component: Component): Boolean {
         if (opened === component) return close()
-        if (component.close(player)) {
-            if (component.id == DEFAULT_CHATBOX) {
-                return true
-            }
-            closeAttachment(component)
-            return true
-        }
-        return false
+        if (!component.close(player)) return false
+        if (component.id != DEFAULT_CHATBOX) closeSubInterface(component)
+        return true
     }
 
-    /**
-     * Closes the active non-default chatbox if permitted, restores the default frame and dismisses meslayer input.
-     */
     fun closeChatbox() {
         val closing = chatbox ?: return
         if (closing.id == DEFAULT_CHATBOX || !closing.close(player) || chatbox !== closing) return
-        closeAttachment(closing)
         openChatbox(DEFAULT_CHATBOX)
         player.packetDispatch.sendRunScript(101, "")
     }
 
     /**
-     * Returns whether the active chatbox is a locked standalone instruction during tutorial stages 1-72.
+     * Locked tutorial instructions do not react to ordinary interaction or movement.
      */
-    fun isProtectedTutorialInstruction(): Boolean {
+    fun isLockedTutorialChatbox(): Boolean {
         val component = chatbox ?: return false
         return (component.id == Components.TUTORIAL_TEXT_372 || component.id == Components.TUTORIAL_TEXT2_421 ||
             component.id in Components.MESSAGE1_210..Components.MESSAGE5_214) &&
@@ -328,11 +201,8 @@ class InterfaceManager(val player: Player) {
             player.getAttribute(GameAttributes.TUTORIAL_STAGE, -1) in 1..72
     }
 
-    /**
-     * Returns whether movement should interrupt the current dialogue or non-walkable chatbox, excluding protected tutorial instructions.
-     */
-    fun hasMovementInterruptibleChatbox(): Boolean {
-        if (isProtectedTutorialInstruction()) return false
+    fun shouldInterruptChatbox(): Boolean {
+        if (isLockedTutorialChatbox()) return false
         val interpreter = player.dialogueInterpreter
         if (interpreter.dialogue != null || interpreter.actions.isNotEmpty() || interpreter.activeTopics.isNotEmpty()) return true
         val component = chatbox ?: return false
@@ -342,12 +212,10 @@ class InterfaceManager(val player: Player) {
     }
 
     /**
-     * Interrupts the active chatbox and dialogue without closing a replacement created during callbacks.
-     *
-     * @return True if interruption succeeds or the tutorial instruction is protected; false if a chatbox or dialogue prevents completion.
+     * Interrupts the active dialogue without closing a replacement opened by its callbacks.
      */
     fun interruptChatbox(): Boolean {
-        if (isProtectedTutorialInstruction()) return true
+        if (isLockedTutorialChatbox() || chatbox?.id == Components.GAME_INTERFACE_740) return true
         val interpreter = player.dialogueInterpreter
         val dialogue = interpreter.dialogue
         closeChatbox()
@@ -358,30 +226,15 @@ class InterfaceManager(val player: Player) {
         return !hasChatbox() && interpreter.dialogue == null
     }
 
-    /**
-     * Opens and tracks a single-tab interface, installing a default close event if absent.
-     *
-     * @param component The single-tab component.
-     * @return The supplied component.
-     */
     fun openSingleTab(component: Component): Component {
         if (component.definition!!.type != InterfaceType.SINGLE_TAB) {
-            log(
-                this.javaClass,
-                Log.WARN,
-                "Set interface type to SINGLE_TAB for component " + component.id + ", definition requires updating!"
-            )
+            log(this.javaClass, Log.WARN, "Set interface type to SINGLE_TAB for component " + component.id + ", definition requires updating!")
             component.definition.type = InterfaceType.SINGLE_TAB
         }
         component.open(player)
         return component.also { singleTab = it }
     }
 
-    /**
-     * Attempts to close the active single-tab interface and clears its reference on success.
-     *
-     * @return Always true, including when closure is vetoed.
-     */
     fun closeSingleTab(): Boolean {
         val tab = singleTab ?: return true
         if (!close(tab)) return false
@@ -389,46 +242,24 @@ class InterfaceManager(val player: Player) {
         return true
     }
 
-    /**
-     * Removes logical gameplay tabs, preserving logout unless explicitly requested.
-     *
-     * @param includeLogout Whether to remove the logout tab as well.
-     */
     @JvmOverloads
     fun removeAllTabs(includeLogout: Boolean = false) {
         val count = if (includeLogout) tabs.size else tabs.lastIndex
         removeTabs(*IntArray(count) { it })
     }
 
-    /**
-     * Removes gameplay tabs before the tutorial unlocks them individually.
-     */
-    fun removeTutorialTabs() = removeAllTabs()
-
-    /**
-     * Checks whether a logical tab slot has been explicitly removed in the current session.
-     *
-     * @param slot The logical tab index.
-     * @return True if the slot is marked as removed.
-     */
     fun isTabRemoved(slot: Int): Boolean {
-        prepareAttachmentSession()
+        checkSession()
         return removedTabSlots[slot]
     }
 
-    /**
-     * Removes logical tabs and their client attachments, including dependent journal and follower tabs.
-     *
-     * @param tabs The logical tab indices to remove.
-     * @throws IllegalArgumentException If a slot is outside the logical tab range.
-     */
     fun removeTabs(vararg tabs: Int) {
-        prepareAttachmentSession()
+        checkSession()
         require(tabs.all { it in this.tabs.indices })
         // The legacy quest slot also covers the new journal-related tabs.
         val slots = if (2 in tabs && 7 !in tabs) tabs + 7 else tabs
         var changeViewedTab = false
-        for (slot in slots) {
+        for (slot in slots.distinct()) {
             val tab = this.tabs[slot]
             if (tab != null && !close(tab)) continue
             // Direct attachments can outlive a logical component reference.
@@ -461,16 +292,15 @@ class InterfaceManager(val player: Player) {
         if (logoutButtonHidden || removedTabSlots[14]) applyLogoutButtonVisibility()
     }
 
-    /**
-     * Restores missing or hidden gameplay tabs, extra tabs and eligible follower details.
-     */
     fun restoreTabs() {
         rebuildTabs(restore = true)
         if (currentTabIndex == -1) setViewedTab(3)
     }
 
-    fun openDefaultTabs() {
+    @JvmOverloads
+    fun openDefaultTabs(restoreSelection: Boolean = false) {
         rebuildTabs(restore = false)
+        if (restoreSelection && currentTabIndex == -1) setViewedTab(3)
         if (player.properties.autocastSpell != null) AutocastManager.restore(player)
     }
 
@@ -482,7 +312,7 @@ class InterfaceManager(val player: Player) {
     }
 
     private fun rebuildTabs(restore: Boolean) {
-        prepareAttachmentSession()
+        checkSession()
         val restoreLogout = removedTabSlots[14]
         removedTabSlots.fill(false)
         followerTabRemoved = false
@@ -508,46 +338,26 @@ class InterfaceManager(val player: Player) {
         if (restoreLogout || logoutButtonHidden) applyLogoutButtonVisibility()
     }
 
-    /** Attach status orbs to the active gameframe. */
-    fun openInfoBars() {
-        //Hp orb
-        PacketRepository.send(
-            Encoders578.IF_OPENSUB,
-            InterfaceContext(player, windowPaneId, if (isResizable) 169 else 134, Components.TOPSTAT_HITPOINTS_748, true)
-        )
-        //Prayer orb
-        PacketRepository.send(
-            Encoders578.IF_OPENSUB,
-            InterfaceContext(player, windowPaneId, if (isResizable) 170 else 136, Components.TOPSTAT_PRAYER_749, true)
-        )
-        //Energy orb
-        PacketRepository.send(
-            Encoders578.IF_OPENSUB,
-            InterfaceContext(player, windowPaneId, if (isResizable) 171 else 137, Components.TOPSTAT_RUN_750, true)
-        )
-        //Summoning bar
+    @JvmOverloads
+    fun openInfoBars(refresh: Boolean = false) {
+        checkSession()
+        val root = windowPaneId
+        openWalkableInterface(root, if (isResizable) 169 else 134, Components.TOPSTAT_HITPOINTS_748, refresh)
+        openWalkableInterface(root, if (isResizable) 170 else 136, Components.TOPSTAT_PRAYER_749, refresh)
+        openWalkableInterface(root, if (isResizable) 171 else 137, Components.TOPSTAT_RUN_750, refresh)
         if (hasSummoningAccess()) {
             // subchanged and script810 read varbit 4280 when attaching the orb.
             if (core.api.getVarbit(player, Vars.VARBIT_SUMMONING_ORB_ENABLED_4280) != 1) core.api.setVarbit(player, Vars.VARBIT_SUMMONING_ORB_ENABLED_4280, 1)
-            prepareAttachmentSession()
-            val orbChild = if (isResizable) 172 else 139
-            if (!isAttached(windowPaneId, orbChild, Components.TOPSTAT_LORE_747)) {
-                PacketRepository.send(Encoders578.IF_OPENSUB,
-                    InterfaceContext(player, windowPaneId, orbChild, Components.TOPSTAT_LORE_747, true))
-            }
+            openWalkableInterface(root, if (isResizable) 172 else 139, Components.TOPSTAT_LORE_747)
             restoreFollowerDetails()
             if (!player.familiarManager.hasFamiliar()) closeFollowerDetails()
         }
         setMultiwayIndicator(player.properties.isMultiZone)
         if (logoutButtonHidden || removedTabSlots[14]) applyLogoutButtonVisibility()
-        // Split PM parent is not verified for revision 578.
     }
 
-    /**
-     * Selects the attached native follower tab when the player has an active familiar.
-     */
     fun showFollowerDetails() {
-        prepareAttachmentSession()
+        checkSession()
         if (!Gameframe.isGameframe(windowPaneId)) return
         if (!player.familiarManager.hasFamiliar()) return
         if (isAttached(windowPaneId, Gameframe.tabChild(windowPaneId, FOLLOWER_TAB), Components.LORE_STATS_SIDE_662)) {
@@ -555,11 +365,8 @@ class InterfaceManager(val player: Player) {
         }
     }
 
-    /**
-     * Detaches the follower tab and clears the summoning orb's follower state when applicable.
-     */
     fun closeFollowerDetails() {
-        prepareAttachmentSession()
+        checkSession()
         if (!Gameframe.isGameframe(windowPaneId)) return
         val child = Gameframe.tabChild(windowPaneId, FOLLOWER_TAB)
         val attached = isAttached(windowPaneId, child, Components.LORE_STATS_SIDE_662)
@@ -571,46 +378,21 @@ class InterfaceManager(val player: Player) {
         if (attached) closeGameframeTab(FOLLOWER_TAB)
     }
 
-    /**
-     * Removes gameplay tabs while preserving the logout slot.
-     */
-    fun closeDefaultTabs() = removeAllTabs()
-
-    /**
-     * Closes the tracked attachment at a native gameframe tab slot.
-     *
-     * @param index The native tab index.
-     */
     private fun closeGameframeTab(index: Int) {
         if (!Gameframe.isGameframe(windowPaneId)) return
-        val child = Gameframe.tabChild(windowPaneId, index)
-        val attachment = attachments[attachmentKey(windowPaneId, child)] ?: return
-        PacketRepository.send(Encoders578.IF_CLOSESUB, InterfaceContext(player, windowPaneId,
-            child, attachment.id, attachment.walkable))
+        closeSubInterface(getComponentHash(windowPaneId, Gameframe.tabChild(windowPaneId, index)))
     }
 
-    /**
-     * Reattaches the follower tab when summoning access, orb attachment and familiar state permit it.
-     */
     private fun restoreFollowerDetails() {
         if (followerTabRemoved || !Gameframe.isGameframe(windowPaneId)) return
         if (!hasSummoningAccess()) return
         if (!player.familiarManager.hasFamiliar()) return
         if (!isAttached(windowPaneId, if (isResizable) 172 else 139, Components.TOPSTAT_LORE_747)) return
-        val child = Gameframe.tabChild(windowPaneId, FOLLOWER_TAB)
-        if (!isAttached(windowPaneId, child, Components.LORE_STATS_SIDE_662)) {
-            PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, windowPaneId, child, Components.LORE_STATS_SIDE_662, true))
-        }
+        openWalkableInterface(windowPaneId, Gameframe.tabChild(windowPaneId, FOLLOWER_TAB), Components.LORE_STATS_SIDE_662)
     }
 
-    /**
-     * Opens a logical tab and synchronizes its interface settings, scripts and client button.
-     *
-     * @param slot The logical server tab index.
-     * @param component The tab component; must not be null.
-     */
     fun openTab(slot: Int, component: Component?) {
-        prepareAttachmentSession()
+        checkSession()
         check(!(component!!.id == 884 && component !is WeaponInterface)) { "Attack tab can only be instanced as " + WeaponInterface::class.java.canonicalName + "!" }
         if (component.definition!!.tabIndex != slot) {
             log(this.javaClass, Log.WARN, "Set tab index to " + slot + " for component " + component.id + ", definition requires updating!")
@@ -661,11 +443,6 @@ class InterfaceManager(val player: Player) {
         if (slot == 14) core.api.sendIfaceSettings(player, 2, 6, Components.LOGOUT_182, -1, -1)
     }
 
-    /**
-     * Opens a tab at the logical index defined by its component metadata.
-     *
-     * @param component The tab component with a configured tab index.
-     */
     fun openTab(component: Component) {
         if (component.definition!!.tabIndex < 0) {
             log(this.javaClass, Log.WARN, "No component definitions found for tab " + component.id + "!")
@@ -674,20 +451,10 @@ class InterfaceManager(val player: Player) {
         openTab(component.definition.tabIndex, component)
     }
 
-    /**
-     * Opens a chatbox interface by group id.
-     *
-     * @param componentId The interface group id.
-     */
     fun openChatbox(componentId: Int) {
         openChatbox(Component(componentId))
     }
 
-    /**
-     * Replaces the chatbox, clears stale dialogue continuations and selects the required chatbox layout.
-     *
-     * @param component The chatbox component to open.
-     */
     fun openChatbox(component: Component) {
         val previous = chatbox
         if (previous !== component) {
@@ -697,7 +464,7 @@ class InterfaceManager(val player: Player) {
             previous?.let { ItemDialogue.cancel(player, it) }
         }
         if (previous != null && previous.id != DEFAULT_CHATBOX && previous.id != component.id) {
-            closeAttachment(previous)
+            closeSubInterface(previous)
         }
         if (component.id == DEFAULT_CHATBOX) {
             openDefaultChatFrame()
@@ -721,55 +488,22 @@ class InterfaceManager(val player: Player) {
         }
     }
 
-    // Track queued server subinterfaces, including direct packet callers. A reconnect
-    // creates a different client interface tree even when the Player object is reused.
-    /**
-     * Tracks an attached interface group and its protocol walkability flag.
-     *
-     * @property id The attached group id.
-     * @property walkable Whether the attachment uses the walkable subinterface type.
-     */
-    // A replacement in the same slot is a new attachment even if its group and type match.
+    // Keep identity equality so that a replacement is distinct from the attachment it displaced.
     private class Attachment(val id: Int, val walkable: Boolean)
-    /**
-     * Subinterface attachments keyed by packed parent and child IDs.
-     */
+
+    // Includes attachments from direct packet callers and is reset when the session changes.
     private val attachments = linkedMapOf<Int, Attachment>()
 
-    /**
-     * Effective widget interaction settings for a static component or dynamic child.
-     *
-     * @property events The interface event bitmask.
-     * @property targetParam The widget target parameter.
-     */
     data class ActiveProperties(val events: Int, val targetParam: Int)
-    /**
-     * Inclusive child-slot range carrying a single widget property override.
-     */
     private data class PropertyRange(val first: Int, val last: Int, val value: Int)
-    /**
-     * Event-mask overrides indexed by packed widget id.
-     */
     private val eventOverrides = mutableMapOf<Int, List<PropertyRange>>()
-    /**
-     * Target-parameter overrides indexed by packed widget id.
-     */
     private val paramOverrides = mutableMapOf<Int, List<PropertyRange>>()
 
     // Replace only the covered interval, preserving the other ranges and the other field.
     // Static components use slot -1; created children use non-negative slot indices.
-    /**
-     * Records a widget property override without discarding unaffected slot ranges.
-     *
-     * @param hash The packed interface and component IDs.
-     * @param first The first child slot, or -1 for the static component.
-     * @param last The last child slot, inclusive.
-     * @param value The property value to record.
-     * @param targetParam Whether to update target parameters instead of event masks.
-     */
     @Synchronized
-    fun recordActiveProperties(hash: Int, first: Int, last: Int, value: Int, targetParam: Boolean) {
-        prepareAttachmentSession()
+    fun setActiveProperties(hash: Int, first: Int, last: Int, value: Int, targetParam: Boolean) {
+        checkSession()
         require(first in -1..65534 && last in first..65534)
         val overrides = if (targetParam) paramOverrides else eventOverrides
         val updated = mutableListOf<PropertyRange>()
@@ -785,16 +519,9 @@ class InterfaceManager(val player: Player) {
         overrides[hash] = updated
     }
 
-    /**
-     * Resolves effective widget settings from session overrides and cache defaults.
-     *
-     * @param hash The packed interface and component IDs.
-     * @param slot The child slot, or -1 for the static component.
-     * @return Effective event mask and target parameter; invalid slots use empty defaults.
-     */
     @Synchronized
-    fun activeProperties(hash: Int, slot: Int): ActiveProperties {
-        prepareAttachmentSession()
+    fun getActiveProperties(hash: Int, slot: Int): ActiveProperties {
+        checkSession()
         if (slot !in -1..65534) return ActiveProperties(0, -1)
         // Protocol SET_INTERFACE_SETTINGS / WIDGETSTRUCT_SETTING: a new created child
         // starts at (events=0, targetParam=-1); static components inherit cache defaults.
@@ -806,19 +533,13 @@ class InterfaceManager(val player: Player) {
         return ActiveProperties(events, param)
     }
 
-    /**
-     * Removes all recorded widget property overrides belonging to an interface group.
-     */
     private fun clearActiveProperties(group: Int) {
         eventOverrides.keys.removeAll { it ushr 16 == group }
         paramOverrides.keys.removeAll { it ushr 16 == group }
     }
 
-    /**
-     * Resets tracked attachments, widget overrides and session-specific UI flags when the session changes.
-     */
     @Synchronized
-    private fun prepareAttachmentSession() {
+    private fun checkSession() {
         val session = player.session
         if (attachmentSession !== session) {
             attachments.clear()
@@ -833,21 +554,13 @@ class InterfaceManager(val player: Player) {
         }
     }
 
-    /**
-     * Packs a parent interface ID and child component ID into an attachment key.
-     */
-    private fun attachmentKey(parent: Int, child: Int): Int = (parent shl 16) or child
+    private fun getComponentHash(parent: Int, child: Int): Int = (parent shl 16) or child
 
-    /**
-     * Reopens an active root or subinterface to reset client animations and replays subinterface property overrides.
-     *
-     * @param id The interface group id.
-     * @return True if reopened; false if unavailable, invalid or reopening would discard nested walkable attachments.
-     */
+    /** Reopens an attachment and replays its widget settings if no nested panels would be lost. */
     @Synchronized
     fun resetInterfaceAnimations(id: Int): Boolean {
         if (id !in 0..65535 || player.session?.isActive != true || player.isArtificial) return false
-        prepareAttachmentSession()
+        checkSession()
         if (id == (modalPane ?: windowsPane?.id)) {
             PacketRepository.send(Encoders578.IF_OPENTOP, WindowsPaneContext(player, id, 0))
             refreshGravestoneTimer()
@@ -865,11 +578,11 @@ class InterfaceManager(val player: Player) {
         val eventRanges = eventOverrides.filterKeys { it ushr 16 == id }
         val paramRanges = paramOverrides.filterKeys { it ushr 16 == id }
         PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, parent, child, id, attachment.walkable))
-        replayProperties(eventRanges, paramRanges)
+        sendActiveProperties(eventRanges, paramRanges)
         return true
     }
 
-    private fun replayProperties(events: Map<Int, List<PropertyRange>>, params: Map<Int, List<PropertyRange>>) {
+    private fun sendActiveProperties(events: Map<Int, List<PropertyRange>>, params: Map<Int, List<PropertyRange>>) {
         for ((encoder, properties) in listOf(
             Encoders578.SET_INTERFACE_SETTINGS to events,
             Encoders578.WIDGETSTRUCT_SETTING to params,
@@ -883,101 +596,68 @@ class InterfaceManager(val player: Player) {
         }
     }
 
-    /**
-     * Records an IF_OPENSUB attachment, removing any previous attachment at the destination.
-     *
-     * @param parent The parent interface group id.
-     * @param child The parent component id.
-     * @param id The attached interface group id.
-     * @param walkable The protocol walkability flag.
-     */
     @Synchronized
-    fun recordInterfaceAttachment(parent: Int, child: Int, id: Int, walkable: Boolean) {
-        prepareAttachmentSession()
-        val key = attachmentKey(parent, child)
-        if (attachments.containsKey(key)) removeInterfaceAttachment(parent, child)
+    fun addSubInterface(parent: Int, child: Int, id: Int, walkable: Boolean) {
+        checkSession()
+        val key = getComponentHash(parent, child)
+        removeSubInterface(key)
         attachments[key] = Attachment(id, walkable)
     }
 
-    /**
-     * Removes a tracked subinterface and its dependent state.
-     *
-     * @param parent The parent interface group id.
-     * @param child The parent component id.
-     */
     @Synchronized
-    fun removeInterfaceAttachment(parent: Int, child: Int) {
-        prepareAttachmentSession()
-        removeAttachment(attachmentKey(parent, child))
+    fun removeSubInterface(parent: Int, child: Int) {
+        checkSession()
+        removeSubInterface(getComponentHash(parent, child))
     }
 
-    /**
-     * Removes an attachment, its group property overrides and nested walkable subinterfaces.
-     */
-    private fun removeAttachment(key: Int) {
+    private fun removeSubInterface(key: Int) {
         val old = attachments.remove(key) ?: return
         // Static276.method4655 -> Static138.method2580 removes group property overrides,
         // even when IF_OPENSUB replaces a subinterface with the same group id.
         clearActiveProperties(old.id)
         // Static276.method4655 closes nested type-3 subinterfaces of the removed group.
         attachments.filter { (hash, value) -> hash ushr 16 == old.id && value.walkable }
-            .keys.toList().forEach { removeAttachment(it) }
+            .keys.toList().forEach { removeSubInterface(it) }
     }
 
-    /**
-     * Mirrors an IF_MOVESUB relocation while preserving the moved attachment's state.
-     *
-     * @param source The packed source attachment key.
-     * @param destination The packed destination attachment key.
-     */
     @Synchronized
-    fun recordInterfaceMove(source: Int, destination: Int) {
-        prepareAttachmentSession()
+    fun moveSubInterface(source: Int, destination: Int) {
+        checkSession()
         if (source == destination) return
         val moving = attachments[source]
-        removeAttachment(destination)
+        removeSubInterface(destination)
         if (moving != null) {
             attachments.remove(source)
             attachments[destination] = moving
         }
     }
 
-    /**
-     * Recursively closes attachments under a departing full-canvas root, children before parents.
-     */
-    private fun closeModalAttachments(root: Int) {
+    private fun closeModalChildren(root: Int) {
         val visited = mutableSetOf<Int>()
         fun closeChildren(parent: Int) {
             if (!visited.add(parent)) return
-            for ((key, attachment) in attachments.filterKeys { it ushr 16 == parent }.toList()) {
+            for ((key, attachment) in attachments.filterKeys { it ushr 16 == parent }) {
                 closeChildren(attachment.id)
-                PacketRepository.send(Encoders578.IF_CLOSESUB, InterfaceContext(player,
-                    key ushr 16, key and 65535, attachment.id, attachment.walkable))
+                closeSubInterface(key)
             }
         }
         closeChildren(root)
     }
 
-    /**
-     * Reconciles CLOSE_MODAL after the client removes type-0 attachments and their type-3 descendants.
-     * Preserves callback-created replacements and restores surviving attachments and widget overrides.
-     *
-     * @return True if the main close succeeds and no managed close is vetoed.
-     */
-    fun closeFromClient(): Boolean {
-        prepareAttachmentSession()
-        val dismissed = dismissedAttachments()
-        val previous = managedComponents()
+    fun closeModal(): Boolean {
+        checkSession()
+        val dismissed = getModalInterfaces()
+        val previous = getOpenComponents()
         val accepted = close()
-        val finished = accepted && finishDismissedComponents(previous, dismissed)
-        reconcileAttachments(dismissed, accepted)
+        val finished = accepted && closeModalComponents(previous, dismissed)
+        restoreModalInterfaces(dismissed, accepted)
         return finished
     }
 
-    private fun managedComponents() =
+    private fun getOpenComponents() =
         listOfNotNull(opened, chatbox, singleTab, overlay) + tabs.filterNotNull()
 
-    private fun dismissedAttachments(): Set<Attachment> {
+    private fun getModalInterfaces(): Set<Attachment> {
         val dismissed = mutableSetOf<Attachment>()
         fun collect(parent: Attachment) {
             if (!dismissed.add(parent)) return
@@ -989,14 +669,14 @@ class InterfaceManager(val player: Player) {
         return dismissed
     }
 
-    private fun finishDismissedComponents(previous: List<Component>, dismissed: Set<Attachment>): Boolean {
+    private fun closeModalComponents(previous: List<Component>, dismissed: Set<Attachment>): Boolean {
         // A close callback can replace a component or attach its group elsewhere.
         fun needsClose(component: Component?): Boolean = component != null &&
             previous.any { it === component } && dismissed.any { it.id == component.id } &&
             attachments.values.none { it.id == component.id && it !in dismissed }
 
         var finished = true
-        if (needsClose(chatbox) && !isProtectedTutorialInstruction() && !interruptChatbox()) finished = false
+        if (needsClose(chatbox) && !interruptChatbox()) finished = false
         if (needsClose(singleTab) && !closeSingleTab()) finished = false
         val closingOverlay = overlay
         if (needsClose(closingOverlay)) {
@@ -1012,12 +692,12 @@ class InterfaceManager(val player: Player) {
         return finished
     }
 
-    private fun reconcileAttachments(dismissed: Set<Attachment>, accepted: Boolean) {
+    private fun restoreModalInterfaces(dismissed: Set<Attachment>, accepted: Boolean) {
         val survivors = attachments.filterValues { it in dismissed }
         if (survivors.isEmpty()) return
 
         // Restore a retained component with its dismissed ancestors and nested panels.
-        val managedIds = managedComponents().map { it.id }.toSet()
+        val managedIds = getOpenComponents().map { it.id }.toSet()
         val replay = linkedMapOf<Int, Attachment>()
         fun retain(key: Int, panel: Attachment) {
             if (key in replay) return
@@ -1037,7 +717,7 @@ class InterfaceManager(val player: Player) {
         val groups = replay.values.map { it.id }.toSet()
         val events = eventOverrides.filterKeys { it ushr 16 in groups }
         val params = paramOverrides.filterKeys { it ushr 16 in groups }
-        survivors.keys.forEach(::removeAttachment)
+        survivors.keys.forEach(::removeSubInterface)
 
         // IF_OPENSUB clears nested type-3 panels, so send parents first and masks last.
         while (replay.isNotEmpty()) {
@@ -1047,39 +727,39 @@ class InterfaceManager(val player: Player) {
             PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player,
                 key ushr 16, key and 65535, panel.id, panel.walkable))
         }
-        replayProperties(events, params)
+        sendActiveProperties(events, params)
     }
 
-    /**
-     * Returns whether the specified interface group is attached at the given parent component.
-     */
     private fun isAttached(parent: Int, child: Int, id: Int): Boolean =
-        attachments[attachmentKey(parent, child)]?.id == id
+        attachments[getComponentHash(parent, child)]?.id == id
 
-    /**
-     * Closes the actual tracked attachment for a component, falling back from stale placement metadata.
-     */
-    private fun closeAttachment(component: Component) {
-        prepareAttachmentSession()
-        val definition = component.definition ?: return
-        val parent = definition.getWindowPaneId(isResizable)
-        val child = definition.getChildId(isResizable) +
-            if (definition.type == InterfaceType.TAB) protocolTabIndex(definition.tabIndex) else 0
-        val preferred = attachmentKey(parent, child)
-        // Close the actual parent, not a stale definition or another interface that
-        // has since replaced this one. This also handles an unmapped parked attachment.
-        val key = if (attachments[preferred]?.id == component.id) preferred else
-            attachments.entries.firstOrNull { it.value.id == component.id }?.key ?: return
+    private fun openWalkableInterface(parent: Int, child: Int, id: Int, refresh: Boolean = false) {
+        val current = attachments[getComponentHash(parent, child)]
+        if (refresh || current == null || current.id != id || !current.walkable) {
+            PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, parent, child, id, true))
+        }
+    }
+
+    private fun closeSubInterface(key: Int) {
         val attachment = attachments[key] ?: return
         PacketRepository.send(Encoders578.IF_CLOSESUB, InterfaceContext(player,
             key ushr 16, key and 65535, attachment.id, attachment.walkable))
     }
 
-    /**
-     * Applies a client WINDOW_STATUS update and relocates the gameframe when its root changes.
-     *
-     * @param windowMode The client window mode (1-3).
-     */
+    private fun closeSubInterface(component: Component) {
+        checkSession()
+        val definition = component.definition ?: return
+        val parent = definition.getWindowPaneId(isResizable)
+        val child = definition.getChildId(isResizable) +
+            if (definition.type == InterfaceType.TAB) protocolTabIndex(definition.tabIndex) else 0
+        val preferred = getComponentHash(parent, child)
+        // Close the actual parent, not a stale definition or another interface that
+        // has since replaced this one. This also handles an unmapped parked attachment.
+        val key = if (attachments[preferred]?.id == component.id) preferred else
+            attachments.entries.firstOrNull { it.value.id == component.id }?.key ?: return
+        closeSubInterface(key)
+    }
+
     fun switchWindowMode(windowMode: Int) {
         if (windowMode !in 1..3) return
         val info = player.session.clientInfo ?: return
@@ -1089,18 +769,11 @@ class InterfaceManager(val player: Player) {
         val newRoot = Gameframe.root(info.isResizable)
         // Resizable and fullscreen use the same root; changes in canvas size are
         // handled by the client's onresize hook, not by reopening the gameframe.
-        if (oldRoot != newRoot && Gameframe.isGameframe(oldRoot)) relocateGameframe(oldRoot, newRoot)
+        if (oldRoot != newRoot && Gameframe.isGameframe(oldRoot)) moveGameframe(oldRoot, newRoot)
     }
 
-    /**
-     * Switches gameframe roots and migrates mapped subinterfaces through IF_MOVESUB without reopening their components.
-     *
-     * @param oldRoot The source gameframe group id.
-     * @param newRoot The destination gameframe group id.
-     * @param restoreType The IF_OPENTOP transition mode.
-     */
-    private fun relocateGameframe(oldRoot: Int, newRoot: Int, restoreType: Int = 0) {
-        prepareAttachmentSession()
+    private fun moveGameframe(oldRoot: Int, newRoot: Int, restoreType: Int = 0) {
+        checkSession()
         val moves = if (oldRoot == newRoot) emptyList() else attachments.keys
             .filter { it ushr 16 == oldRoot }.map { source ->
                 source to Gameframe.destination(oldRoot, source and 65535)
@@ -1115,11 +788,11 @@ class InterfaceManager(val player: Player) {
                 continue
             }
             PacketRepository.send(Encoders578.IF_MOVESUB, core.net.packet.out.PacketContext.MoveInterfaceContext(
-                player, source, attachmentKey(newRoot, child)))
+                player, source, getComponentHash(newRoot, child)))
         }
         // Include extra tabs (diaries and notes), not just the historical 15 server slots.
         for (index in (0..15).toList() + 99) {
-            if (!attachments.containsKey(attachmentKey(newRoot, Gameframe.tabChild(newRoot, index)))) continue
+            if (!attachments.containsKey(getComponentHash(newRoot, Gameframe.tabChild(newRoot, index)))) continue
             val button = Gameframe.tabButton(newRoot, index) ?: continue
             core.api.sendIfaceSettings(player, 2, button, newRoot, -1, -1)
         }
@@ -1130,9 +803,6 @@ class InterfaceManager(val player: Player) {
         refreshGravestoneTimer()
     }
 
-    /**
-     * Synchronizes the native gravestone countdown through CS2 2434 using remaining server ticks.
-     */
     fun refreshGravestoneTimer() {
         if (player.isArtificial || player.session?.isActive != true || modalPane != null) return
         val root = windowsPane?.id ?: return
@@ -1145,48 +815,27 @@ class InterfaceManager(val player: Player) {
         gravestoneTimerSent = ticks > 0
     }
 
-    /**
-     * Updates the explicit logout-button visibility override and applies it to the active gameframe.
-     *
-     * @param hidden Whether to hide the logout button.
-     */
     fun setLogoutButtonHidden(hidden: Boolean) {
         logoutButtonHidden = hidden
         applyLogoutButtonVisibility()
     }
 
-    /**
-     * Applies logout-button visibility from the explicit override and logical slot removal state.
-     */
     private fun applyLogoutButtonVisibility() {
         if (!Gameframe.isGameframe(windowPaneId)) return
         val button = Gameframe.tabButton(windowPaneId, LOGOUT_TAB) ?: return
         player.packetDispatch.sendInterfaceConfig(windowPaneId, button, logoutButtonHidden || removedTabSlots[14])
     }
 
-    /**
-     * Ensures the status-icons interface is attached and updates the multiway-combat indicator.
-     *
-     * @param active Whether multiway combat is active.
-     */
     fun setMultiwayIndicator(active: Boolean) {
         if (!Gameframe.isGameframe(windowPaneId)) return
         val child = Gameframe.statusIcons(windowPaneId)
-        if (!isAttached(windowPaneId, child, 745)) {
-            PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, windowPaneId, child, 745, true))
-        }
+        openWalkableInterface(windowPaneId, child, 745)
         // CS2 script1951 reads Varc 616 on load and on varc transmit.
         player.packetDispatch.sendVarcUpdate(616, if (active) 1 else 0)
     }
 
-    /**
-     * Resolves a managed component or synthesizes one for a supported, directly attached widget.
-     *
-     * @param componentId The interface group id.
-     * @return The matching component, or null if unavailable.
-     */
     fun getComponent(componentId: Int): Component? {
-        prepareAttachmentSession()
+        checkSession()
         opened?.takeIf { it.id == componentId }?.let { return it }
         chatbox?.takeIf { it.id == componentId }?.let { return it }
         singleTab?.takeIf { it.id == componentId }?.let { return it }
@@ -1215,32 +864,14 @@ class InterfaceManager(val player: Player) {
         return null
     }
 
-    /**
-     * Selects an available logical tab and sends its native index to the client.
-     *
-     * @param tabIndex The logical server tab index.
-     */
     fun setViewedTab(tabIndex: Int) {
         if (tabIndex !in tabs.indices || tabs[tabIndex] == null) return
         currentTabIndex = tabIndex
         player.packetDispatch.sendRunScript(115, "i", if (tabIndex == 14) LOGOUT_TAB else protocolTabIndex(tabIndex))
     }
 
-    /**
-     * Checks whether the active main interface matches a group id.
-     *
-     * @param id The interface group id.
-     * @return True if the active main component has the specified id.
-     */
-    fun hasMainComponent(id: Int): Boolean {
-        return opened != null && opened!!.id == id
-    }
+    fun hasMainComponent(id: Int): Boolean = opened?.id == id
 
-    /**
-     * Replaces the managed overlay if closure is accepted, excluding tutorial progress during character design.
-     *
-     * @param component The overlay component to open.
-     */
     fun openOverlay(component: Component) {
         if (component.id == Components.TUTORIAL_PROGRESS_371 &&
             (modalPane == 900 || (!player.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false) &&
@@ -1261,41 +892,20 @@ class InterfaceManager(val player: Player) {
         overlay!!.open(player)
     }
 
-    /**
-     * Closes the managed overlay and clears its reference if closure is accepted.
-     */
     fun closeOverlay() {
         val closing = overlay ?: return
         if (close(closing) && overlay === closing) overlay = null
     }
 
-    /**
-     * Weapon interface stored in the player's extensions.
-     */
     val weaponTab: WeaponInterface
         get() = player.getExtension(WeaponInterface::class.java)
 
-    /**
-     * Tracked window pane group ID, falling back to the gameframe for the client window mode.
-     */
     val windowPaneId: Int
-        get() {
-            if (windowsPane == null) {
-                return Gameframe.root(player.session?.clientInfo?.isResizable == true)
-            }
-            return windowsPane!!.id
-        }
+        get() = windowsPane?.id ?: Gameframe.root(player.session?.clientInfo?.isResizable == true)
 
-
-    /**
-     * Default interface attachment child for the effective gameframe mode.
-     */
     val defaultChildId: Int
         get() = InterfaceType.DEFAULT.let { if (isResizable) it.resizableChildId else it.fixedChildId }
 
-    /**
-     * Whether the effective gameframe is resizable, preferring the attached root over the requested client mode.
-     */
     val isResizable: Boolean
         get() {
             val info = player.session?.clientInfo ?: return false
@@ -1305,43 +915,26 @@ class InterfaceManager(val player: Player) {
                 else info.isResizable
         }
 
-    /**
-     * Returns the current packet counter before advancing it.
-     *
-     * @param increment The amount to add to the counter.
-     * @return The counter value before the increment.
-     */
+    /** Returns the current interface verify ID and advances the counter. */
     fun getPacketCount(increment: Int): Int {
         val count = packetCount
         packetCount += increment
         return count
     }
 
-    /**
-     * Attaches the Area Tasks tab unless the logical journal slot has been removed.
-     */
     fun openDiaryTab() {
-        prepareAttachmentSession()
+        checkSession()
         if (removedTabSlots[2]) return
         openExtraTab(AREA_TASKS_TAB, Components.AREA_TASK_259)
     }
 
-    /**
-     * Runs the Area Tasks layout refresh script when its interface is attached.
-     */
     fun refreshAreaTasksLayout() {
-        prepareAttachmentSession()
+        checkSession()
         if (isAttached(windowPaneId, Gameframe.tabChild(windowPaneId, AREA_TASKS_TAB), Components.AREA_TASK_259)) {
             player.packetDispatch.sendRunScript(1393, "")
         }
     }
 
-    /**
-     * Attaches a native extra tab, enables its gameframe button and synchronizes supported tab content.
-     *
-     * @param index The native tab index.
-     * @param id The interface group id.
-     */
     private fun openExtraTab(index: Int, id: Int) {
         PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, windowPaneId,
             Gameframe.tabChild(windowPaneId, index), id, true))
@@ -1362,21 +955,13 @@ class InterfaceManager(val player: Player) {
         }
     }
 
-    /**
-     * Restores missing chat filters, chatbox frame and default chatbox attachments.
-     */
     private fun openDefaultChatFrame() {
-        prepareAttachmentSession()
-        val filtersChild = if (isResizable) 15 else 20
-        val chatChild = if (isResizable) 18 else 142
-        if (!isAttached(windowPaneId, filtersChild, 751))
-            PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, windowPaneId, filtersChild, 751, true))
-        if (!isAttached(windowPaneId, chatChild, 752))
-            PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, windowPaneId, chatChild, 752, true))
-        if (!isAttached(752, 9, 137))
-            PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, 752, 9, 137, true))
+        checkSession()
+        val root = windowPaneId
+        openWalkableInterface(root, if (isResizable) 15 else 20, Components.FILTERBUTTONS_751)
+        openWalkableInterface(root, if (isResizable) 18 else 142, 752)
+        openWalkableInterface(752, 9, DEFAULT_CHATBOX)
     }
-
 
     private fun hasSummoningAccess(): Boolean {
         return settings?.isMembers == true &&
@@ -1384,44 +969,18 @@ class InterfaceManager(val player: Player) {
     }
 
     companion object {
-        /**
-         * Client script that displays the gravestone countdown in server ticks.
-         */
         private const val GRAVESTONE_TIMER_SCRIPT = 2434
-        /**
-         * Native Area Tasks tab index.
-         */
-        private const val AREA_TASKS_TAB = 3
-        /**
-         * Client script that refreshes emote availability.
-         */
         private const val EMOTE_REFRESH_SCRIPT = 1750
-        /**
-         * Native Notes tab index.
-         */
+
+        private const val AREA_TASKS_TAB = 3
         private const val NOTES_TAB = 15
-        /**
-         * Native follower details tab index.
-         */
         private const val FOLLOWER_TAB = 95
-        /**
-         * Native logout tab index.
-         */
         private const val LOGOUT_TAB = 99
 
-        /**
-         * Supported interface types for chatbox placement.
-         */
         private val CHATBOX_TYPES = setOf(InterfaceType.DIALOGUE, InterfaceType.CHATBOX,
             InterfaceType.CS_CHATBOX, InterfaceType.FULL_CHATBOX)
 
         // Preserve logical server slots used by existing content.
-        /**
-         * Maps a legacy logical server tab index to its protocol index.
-         *
-         * @param slot The logical server tab index.
-         * @return The corresponding protocol index, or the unchanged slot if unmapped.
-         */
         @JvmStatic
         fun protocolTabIndex(slot: Int): Int = when (slot) {
             in 0..2 -> slot
@@ -1430,24 +989,13 @@ class InterfaceManager(val player: Player) {
             else -> slot
         }
 
-        /**
-         * Default fixed-mode gameframe group id.
-         */
-        val WINDOWS_PANE: Int = Components.TOPLEVEL_548
-
-        /**
-         * Default chatbox interface group id.
-         */
         @JvmField
         val DEFAULT_CHATBOX: Int = Components.CHATDEFAULT_137
 
-        /**
-         * Default interface group IDs in logical server tab order.
-         */
         val DEFAULT_TABS: IntArray = intArrayOf(
             884,
             Components.STATS_320,
-            190,
+            Components.QUESTLIST_V4_190,
             Components.INVENTORY_149,
             Components.WORNITEMS_387,
             Components.PRAYER_271,

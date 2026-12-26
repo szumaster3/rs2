@@ -22,7 +22,7 @@ enum class QueueStrength {
     WEAK,
 
     /**
-     * Waits for player modals to close and survives ordinary player interactions.
+     * Survives ordinary player interactions and waits for player modals to close.
      */
     NORMAL,
 
@@ -58,7 +58,7 @@ class UseWithInteraction(execution: UseWithExecutor, val distance: Int, persist:
             (player.inventory[item.slot] === item || player.equipment[item.slot] === item)
     }
 }
-class QueuedScript(
+class QueuedScript @JvmOverloads constructor(
     executor: VoidExecutor,
     val strength: QueueStrength,
     persist: Boolean,

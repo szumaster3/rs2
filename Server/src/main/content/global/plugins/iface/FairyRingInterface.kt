@@ -1,8 +1,9 @@
-package content.global.travel.fairyring
+package content.global.plugins.iface
 
 import content.data.Quests
 
 import core.api.*
+import core.game.dialogue.Chathead
 import core.game.event.FairyRingDialEvent
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
@@ -46,7 +47,7 @@ class FairyRingInterface : InterfaceListener {
             // script957 refreshes the log after the interface and destination text have arrived.
             val log = LOG_IFACE_ID shl 16
             player.packetDispatch.sendRunScript(957, "III", log or 12, log or 79, log or 13)
-            true
+            return@onOpen true
         }
 
         onClose(RINGS_IFACE) { player, _ ->
@@ -87,7 +88,7 @@ class FairyRingInterface : InterfaceListener {
             setVarbit(player, VB_RING_1, first, true)
             setVarbit(player, VB_RING_2, second, true)
             setVarbit(player, VB_RING_3, third, true)
-            true
+            return@onNative true
         }
     }
 
@@ -169,6 +170,7 @@ class FairyRingInterface : InterfaceListener {
 
         var tile = ring?.tile
         if (ring?.checkAccess(player) != true) {
+            sendMessage(player, "You don't have permission to access this location.")
             tile = null
         }
         if (ring == null || tile == null) {
@@ -188,7 +190,7 @@ class FairyRingInterface : InterfaceListener {
                         sendPlayerDialogue(
                             player,
                             "Wow, fairy magic sure is useful, I hardly moved at all!",
-                            core.game.dialogue.Chathead.AMAZED,
+                            Chathead.AMAZED,
                         )
                         return true
                     }

@@ -9,20 +9,16 @@ import content.minigame.morttonquest.ChestTier
 import content.minigame.morttonquest.KeyLoop
 import content.minigame.morttonquest.LogType
 import content.minigame.morttonquest.ShadeChestRewards
-import content.global.activity.phoenix.PhoenixSpawnCutscene
 import content.global.bots.PvpVariant
 import content.global.bots.WildernessPvpBot
 import content.global.skill.summoning.SummoningPouch
 import content.region.kandarin.baxtorian.BarbarianTraining
-import content.region.kandarin.piscatoris.quest.phoenix.custcene.FuneralPyreCutscene
-import content.region.kandarin.piscatoris.quest.phoenix.custcene.WoundedPhoenixCutscene
-import content.region.kandarin.witchaven.quest.seaslug.cutscene.KennithCutscene
 import content.region.other.tutorial_island.plugin.TutorialStage
 import core.api.*
 import core.cache.def.impl.NPCDefinition
 import core.cache.def.impl.ConfigFileDefinition
+import core.game.interaction.QueueStrength
 import core.game.node.Node
-import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.Rights
@@ -335,7 +331,26 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
          */
 
         define(name = "exit", Privilege.ADMIN) { p, _ ->
-            TutorialStage.completeTutorial(p)
+            if (p.rights != Rights.ADMINISTRATOR) {
+                queueScript(p, 1, QueueStrength.SOFT) {
+                    val departureStage = 71
+                    setAttribute(p, GameAttributes.TUTORIAL_STAGE, departureStage)
+                    removeAttribute(p, "close_c_")
+                    closeChatBox(p)
+                    closeDialogue(p)
+                    if (!p.interfaceManager.hasChatbox()) {
+                        TutorialStage.load(p, departureStage)
+                    }
+                    p.teleporter.send(Location.create(3141, 3089, 0))
+                    stopExecuting(p)
+                }
+                return@define
+            }
+
+            p.hintIconManager.clear()
+            TutorialStage.complete(p, showWelcome = false)
+            closeDialogue(p)
+            p.teleporter.send(Location.create(3233, 3230, 0))
         }
 
         /*

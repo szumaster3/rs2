@@ -1,9 +1,8 @@
 package core.game.system.command.sets
 
-import content.data.GameAttributes
 import content.global.skill.construction.BuildHotspot
+import content.region.other.tutorial_island.plugin.TutorialStage
 import core.ServerConstants
-import core.api.getAttribute
 import core.game.node.entity.player.link.TeleportManager
 import core.game.system.command.Privilege
 import core.game.world.map.Location
@@ -238,11 +237,7 @@ class TeleportCommandSet : CommandSet(Privilege.ADMIN) {
         ) { player, _ ->
             val destination = player.getRespawnLocation()
             player.hintIconManager.clear()
-
-            if (!getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)) {
-                TeleportManager.completeTutorial(player, destination)
-            }
-
+            TutorialStage.complete(player)
             player.properties.teleportLocation = destination
         }
 

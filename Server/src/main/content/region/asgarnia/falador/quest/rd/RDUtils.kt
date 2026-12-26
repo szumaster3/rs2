@@ -282,8 +282,7 @@ object RDUtils {
                     findLocalNPC(player, NPCs.SIR_TIFFY_CASHIEN_2290)?.let { face(player, it) }
                     player.unlock()
                     showMinimap(player)
-                    player.interfaceManager.restoreTabs()
-                    player.interfaceManager.openDefaultTabs()
+                    player.interfaceManager.openDefaultTabs(restoreSelection = true)
                     openDialogue(
                         player,
                         SirTiffyCashienDialogue.SirTiffyCashienFailedDialogueFile(),

@@ -214,8 +214,7 @@ class GnomeCopterActivity : ActivityPlugin("Gnome copters", false, false, true) 
 
                 } else if (stage == tick + 15) {
                     player.unlock()
-                    player.interfaceManager.restoreTabs()
-                    player.interfaceManager.openDefaultTabs()
+                    player.interfaceManager.openDefaultTabs(restoreSelection = true)
 
                     usedLandingPads[pad] = false
                     removeAttribute(player, "gc:flying")

@@ -2,7 +2,7 @@ package content.region.kandarin.seers_village.diary
 
 import content.global.skill.magic.spells.ModernSpells
 import content.data.GameAttributes
-import content.global.travel.fairyring.FairyRing
+import content.global.plugins.iface.FairyRing
 import content.region.kandarin.camelot.quest.grail.dialogue.GalahadDialogue
 import content.region.kandarin.guild.ranging.npc.TowerArcherNPC
 import core.api.*

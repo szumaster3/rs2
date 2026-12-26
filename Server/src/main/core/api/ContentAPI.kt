@@ -4512,7 +4512,7 @@ fun queueScript(
     persist: Boolean = false,
     script: (stage: Int) -> Boolean,
 ) {
-    queueScript(entity, delay, strength, persist, null, script)
+    queueScript(entity, delay, strength, persist, onEnd = null, script = script)
 }
 
 internal fun queueScript(

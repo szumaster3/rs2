@@ -2,7 +2,10 @@ package core
 
 import TestUtils
 import core.api.*
+import core.game.event.EventHook
+import core.game.event.SelfDeathEvent
 import core.game.node.entity.Entity
+import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.system.timer.RSTimer
@@ -160,11 +163,31 @@ class TimerTests {
         }
     }
 
+    private fun killAndWaitForRespawn(player: Player) {
+        var deathFinalized = false
+        val hook = object : EventHook<SelfDeathEvent> {
+            override fun process(entity: Entity, event: SelfDeathEvent) {
+                deathFinalized = true
+            }
+        }
+        player.hook(SelfDeathEvent::class.java, hook)
+        try {
+            impact(player, player.skills.lifepoints)
+            repeat(50) {
+                TestUtils.advanceTicks(1, false)
+                if (deathFinalized) return
+            }
+            Assertions.fail<Unit>("Player death did not finalize")
+        } finally {
+            player.unhook(hook)
+        }
+    }
+
     @Test fun timerWithNoFlagsShouldNotBeClearedOnDeath() {
         TestUtils.getMockPlayer("noflagnoclear").use { p ->
             var incrementer = 0
             val timer =
-                object : RSTimer(1) {
+                object : RSTimer(1, "death-test") {
                     override fun run(entity: Entity): Boolean {
                         incrementer++
                         return true
@@ -172,12 +195,13 @@ class TimerTests {
                 }
 
             registerTimer(p, timer)
-            impact(p, p.skills.lifepoints)
-            TestUtils.advanceTicks(TestUtils.PLAYER_DEATH_TICKS, false)
-            closeInterface(p) // close the interface that opens after death - as it would pause the timer
+            killAndWaitForRespawn(p)
+            Assertions.assertSame(timer, p.timers.getTimer(timer.identifier))
+            closeInterface(p)
 
+            val runsAtRespawn = incrementer
             TestUtils.advanceTicks(18, false)
-            Assertions.assertEquals(20, incrementer)
+            Assertions.assertEquals(18, incrementer - runsAtRespawn)
         }
     }
 
@@ -185,7 +209,7 @@ class TimerTests {
         TestUtils.getMockPlayer("clearflagtimer").use { p ->
             var incrementer = 0
             val timer =
-                object : RSTimer(1, flags = arrayOf(TimerFlag.ClearOnDeath)) {
+                object : RSTimer(1, "death-test", flags = arrayOf(TimerFlag.ClearOnDeath)) {
                     override fun run(entity: Entity): Boolean {
                         incrementer++
                         return true
@@ -193,12 +217,13 @@ class TimerTests {
                 }
 
             registerTimer(p, timer)
-            impact(p, p.skills.lifepoints)
-            TestUtils.advanceTicks(TestUtils.PLAYER_DEATH_TICKS, false)
-            closeInterface(p) // close the interface that opens after death - as it would pause the timer
+            killAndWaitForRespawn(p)
+            Assertions.assertNull(p.timers.getTimer(timer.identifier))
+            closeInterface(p)
 
+            val runsAtRespawn = incrementer
             TestUtils.advanceTicks(18, false)
-            Assertions.assertEquals(2, incrementer)
+            Assertions.assertEquals(runsAtRespawn, incrementer)
         }
     }
 

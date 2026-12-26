@@ -32,9 +32,9 @@ object PacketRepository {
                     return
                 }
                 if (encoder == Encoders578.IF_OPENSUB)
-                    player.interfaceManager.recordInterfaceAttachment(context.windowId, context.componentId, context.interfaceId, context.isWalkable)
+                    player.interfaceManager.addSubInterface(context.windowId, context.componentId, context.interfaceId, context.isWalkable)
                 else
-                    player.interfaceManager.removeInterfaceAttachment(context.windowId, context.componentId)
+                    player.interfaceManager.removeSubInterface(context.windowId, context.componentId)
             }
             if (encoder == Encoders578.IF_MOVESUB && context is PacketContext.MoveInterfaceContext) {
                 if (context.source == context.destination) return
@@ -44,7 +44,7 @@ object PacketRepository {
                     log(PacketRepository::class.java, Log.WARN, "Rejected IF_MOVESUB for missing source/destination component")
                     return
                 }
-                player.interfaceManager.recordInterfaceMove(context.source, context.destination)
+                player.interfaceManager.moveSubInterface(context.source, context.destination)
             }
             if (context is PacketContext.AccessMaskContext &&
                 (encoder == Encoders578.SET_INTERFACE_SETTINGS || encoder == Encoders578.WIDGETSTRUCT_SETTING)) {
@@ -58,7 +58,7 @@ object PacketRepository {
                 }
                 // Preserve queue order with IF_OPENSUB / IF_CLOSESUB / IF_MOVESUB.
                 // WIDGETSTRUCT_SETTING reads an unsigned param (no 65535 -> -1 conversion).
-                player.interfaceManager.recordActiveProperties(
+                player.interfaceManager.setActiveProperties(
                     (context.interfaceId shl 16) or context.childId, context.offset, context.length, context.id, isParam)
             }
             PacketWriteQueue.handle(encoder, context)

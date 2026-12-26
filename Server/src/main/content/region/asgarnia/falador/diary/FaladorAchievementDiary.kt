@@ -2,7 +2,7 @@ package content.region.asgarnia.falador.diary
 
 import content.data.LightSources
 import content.global.skill.farming.patch.FarmingPatch
-import content.global.travel.fairyring.FairyRing
+import content.global.plugins.iface.FairyRing
 import content.region.asgarnia.falador.dialogue.PartyPeteDialogue
 import content.region.asgarnia.falador.dialogue.RisingSunInnBartenderDialogue
 import core.api.*
