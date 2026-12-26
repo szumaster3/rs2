@@ -2,6 +2,7 @@ package core.game.shops
 
 import core.ServerConstants
 import core.api.*
+import core.cache.def.impl.DataMap
 import core.game.component.Component
 import core.game.container.Container
 import core.game.container.ContainerEvent
@@ -10,6 +11,7 @@ import core.game.event.ItemShopPurchaseEvent
 import core.game.event.ItemShopSellEvent
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
+import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.shops.Shops.Companion.logShop
 import core.game.system.config.ItemConfigParser
@@ -17,6 +19,7 @@ import core.game.world.GameWorld
 import core.net.packet.PacketRepository
 import core.net.packet.out.Encoders578
 import core.net.packet.out.PacketContext.ContainerContext
+import core.tools.colorize
 import shared.consts.Components
 import shared.consts.Items
 import shared.consts.Vars
@@ -155,7 +158,10 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         logShop("Opening shop [Title: $title, Player: ${player.username}]")
     }
 
-    /** Free samples replenish independently of paid stock and are saved per character and shop. */
+    /**
+     * Free samples replenish independently of paid stock
+     * and are saved per character and shop.
+     */
     private fun sampleKey(item: ShopItem): String = "shop-sample:$shopId:${item.itemId}"
 
     private fun sampleAmount(player: Player, item: ShopItem, now: Long): Int {
@@ -251,7 +257,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
             player.interfaceManager.closeSingleTab()
             player.interfaceManager.openSingleTab(Component(ITEM_INFO_INTERFACE))
         }
-        refreshItemInfo(player)
+        refreshItemInfo(player, announcePrice = true)
     }
 
     internal fun closeItemInfo(player: Player) {
@@ -260,7 +266,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         openInventoryPanel(player)
     }
 
-    private fun refreshItemInfo(player: Player) {
+    private fun refreshItemInfo(player: Player, announcePrice: Boolean = false) {
         val selection = getAttribute<ShopSelection?>(player, "shop-selection", null) ?: return
         val item = getSelectedItem(player, selection)
         if (item == null) {
@@ -268,7 +274,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
             return
         }
         val price = if (selection.sample) Item(currency, 0) else getBuyPrice(player, selection.slot, selection.main)
-        // objreq_draw (916) uses these varcs for the item, currency and server price.
+        // objreq_draw 916 uses these varcs for the item, currency and server price.
         setVarc(player, Vars.VARC_SHOP_INFO_ITEM_741, item.id)
         setVarc(player, Vars.VARC_SHOP_INFO_CURRENCY_ITEM_743, if (price.amount >= 0) price.id else -1)
         // objreq_buy_pane uses -1 for a free sample and 0 for no available stock.
@@ -278,12 +284,59 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
             else -> price.amount
         }
         setVarc(player, Vars.VARC_SHOP_INFO_PRICE_744, displayPrice)
-        // objreq_info_draw renders unset client strings as "null".
-        player.packetDispatch.sendVarcString(25, item.definition.examine.orEmpty())
-        for (id in intArrayOf(26, 34, 35, 36, 52)) {
-            player.packetDispatch.sendVarcString(id, "")
+        sendItemInfoText(player, item)
+        if (announcePrice && !selection.sample && price.amount >= 0) {
+            val stockLabel = if (selection.main) "main stock" else "player stock"
+            // https://youtu.be/NTTKgeBTek0?si=z3xNQxnj6KZXmPkz&t=232
+            sendMessage(player, "${item.name}: Best price ($stockLabel) is ${price.amount} ${price.name.lowercase()}.")
         }
         player.packetDispatch.sendRunScript(916, "")
+    }
+
+    private fun sendItemInfoText(player: Player, item: Item) {
+        val definition = item.definition
+        val slot = equipSlot(item.id)
+        val requirements = buildString {
+            if (slot == null) return@buildString
+            val levels = Skills.SKILL_NAME.indices.filter { definition.getRequirement(it) > 0 }
+            val slotText = DataMap.get(if (levels.isEmpty()) WORN_SLOT_ENUM else REQUIRED_WORN_SLOT_ENUM)
+                .getString(slot.ordinal)
+            if (slotText.isNullOrEmpty() || slotText == "null") return@buildString
+            append("<br>", slotText)
+            for (skill in levels) {
+                val level = definition.getRequirement(skill)
+                val colour = if (hasLevelStat(player, skill, level)) "00ff00" else "ff0000"
+                append("<br><col=", colour, ">", Skills.SKILL_NAME[skill], " ", level, "</col>")
+            }
+        }
+
+        val bonuses = definition.getConfiguration<IntArray>(ItemConfigParser.BONUS)
+        fun yellow(text: String): String = colorize(text, "ffff00")
+        fun bonus(index: Int, suffix: String = ""): String {
+            val value = bonuses?.getOrNull(index) ?: 0
+            val sign = if (value > 0) "+" else ""
+            return yellow("$sign$value$suffix")
+        }
+
+        // objreq_info_draw reads + script 923 aligns bonus columns.
+        val equipment = slot != null
+        val left = if (equipment) {
+            "<br>Attack<br>" + (0..4).joinToString("<br>") { bonus(it) } +
+                    //https://imgur.com/a/2r2rUBA
+                "<br>${yellow("---")}<br>Strength<br>Ranged Strength<br>Prayer<br>Magic Damage"
+        } else ""
+        val centre = if (equipment) "<br><br>Stab<br>Slash<br>Crush<br>Magic<br>Ranged<br>Summoning" else ""
+        val right = if (equipment) {
+            "<br>Defence<br>" + (5..10).joinToString("<br>") { bonus(it) } +
+                "<br>${bonus(11)}<br>${bonus(14)}<br>${bonus(12)}<br>${bonus(13, "%")}"
+        } else ""
+
+        sendVarcString(player, 25, definition.examine)
+        sendVarcString(player, 26, requirements)
+        sendVarcString(player, 34, "") // Additional item info.
+        sendVarcString(player, 35, left)
+        sendVarcString(player, 36, centre)
+        sendVarcString(player, 52, right)
     }
 
     private val mainStockSlots: Int get() = minOf(stock.size, BASE_STOCK_CAPACITY)
@@ -324,7 +377,6 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
 
     /**
      * Generates a new container based on the initial stock defined in the shop.
-     *
      * @return A newly populated stock container.
      */
     private fun generateStockContainer(): Container {
@@ -473,7 +525,10 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         return max(price, 1)
     }
 
-    /** Sum the existing per-unit formula by its 30 percentage bands, rather than iterating a potentially huge quantity. */
+    /**
+     * Sum the existing per-unit formula by its 30 percentage bands,
+     * rather than iterating a potentially huge quantity.
+     */
     private fun bulkGpBuyCost(item: Item, baseline: Int, current: Int, amount: Int): Long {
         if (baseline <= 0) return getGPCost(item, baseline, current).toLong() * amount
         val low = current.toLong() - amount + 1
@@ -695,6 +750,8 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
             .enableOptions(InterfaceOperation.OP1..InterfaceOperation.OP5)
             .enableOption(InterfaceOperation.OP10).build()
         internal const val ITEM_INFO_INTERFACE = Components.OBJ_INFO_449
+        private const val WORN_SLOT_ENUM = 1434
+        private const val REQUIRED_WORN_SLOT_ENUM = 1435
         // Cache InvTypes with 40 and 100 slots for regular and combined stock views.
         private const val MAIN_STOCK_VIEW_INV = 228
         private const val GENERAL_STOCK_VIEW_INV = 510

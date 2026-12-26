@@ -1,6 +1,7 @@
 package content.region.misthalin.lumbridge.plugin
 
 import content.data.GameAttributes
+import content.region.misthalin.lumbridge.dialogue.HankDialogue
 import content.region.misthalin.lumbridge.dialogue.tutors.BankTutorDialogue
 import content.region.misthalin.lumbridge.plugin.cellar.CulinaromancerChestPlugin
 import core.GlobalStatistics
@@ -48,8 +49,17 @@ class LumbridgePlugin : InteractionListener {
          * Handles bank guide dialogue.
          */
 
-        on(NPCs.BANK_TUTOR_7961, IntType.NPC, "talk-to") { player, node ->
+        on(NPCs.BANK_TUTOR_7961, IntType.NPC, "talk-to") { player, _ ->
             openDialogue(player, BankTutorDialogue())
+            return@on true
+        }
+
+        /*
+         * Handles hank dialogue (Lumbridge Fishing Supplies)
+         */
+
+        on(NPCs.HANK_8864, IntType.NPC, "talk-to") { player, _ ->
+            openDialogue(player, HankDialogue())
             return@on true
         }
 

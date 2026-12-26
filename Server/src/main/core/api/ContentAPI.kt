@@ -2124,6 +2124,21 @@ fun setVarc(
 }
 
 /**
+ * Sets the value of a varc string for the player.
+ *
+ * @param player The player whose varc string value is to be set.
+ * @param varc The varc string to set.
+ * @param value The string value to set.
+ */
+fun sendVarcString(
+    player: Player,
+    varc: Int,
+    value: String,
+) {
+    player.packetDispatch.sendVarcString(varc, value)
+}
+
+/**
  * Reinitializes the varps for the player, applying any saved values.
  *
  * @param player The player whose varps are to be reinitialized.
