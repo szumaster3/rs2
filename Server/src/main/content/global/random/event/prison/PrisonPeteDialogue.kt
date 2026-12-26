@@ -12,6 +12,7 @@ import shared.consts.Animations
 import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Vars
 
 /**
  * Represents the Prison Pete random event dialogue.
@@ -21,7 +22,7 @@ class PrisonPeteDialogue(val dialOpt: Int) : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int)
     {
-        val energyBarrier = getVarbit(player!!, 1547)
+        val padLock = getVarbit(player!!, Vars.VARBIT_PRISON_PETE_KEYS_FOUND_1547)
         npc = NPC(NPCs.PRISONPETE_BALLOON_L_3118)
 
         val ticks = PrisonTimer.getTicksLeft(player!!)
@@ -45,10 +46,10 @@ class PrisonPeteDialogue(val dialOpt: Int) : DialogueFile() {
                             face(it, player!!)
                             if (removeItem(player!!, Items.PRISON_KEY_6966)) {
                                 npc(Chathead.NOD_YES, "Ooh, thanks! I'll see if it's the right one...")
-                                if (energyBarrier == 3) {
+                                if (padLock == 3) {
                                     npc(Chathead.FRIENDLY, "You did it, you got all the keys right!", "Thank you! You're my friend FOREVER!")
                                     stage = 1
-                                } else if (energyBarrier in 1..2) {
+                                } else if (padLock in 1..2) {
                                     npc?.faceLocation(Location.create(2095, 4466, 0))
                                     animate(npc!!, Animations.ALUFT_PLAYER_HANDING_OVER_4540)
                                     npc(Chathead.HAPPY, "Hooray, you got the right one! Now pull the lever again", "and let's get the next lock unlocked.")
@@ -64,17 +65,6 @@ class PrisonPeteDialogue(val dialOpt: Int) : DialogueFile() {
                     }
                     1 -> player(Chathead.NOD_YES, "Let's get out of here before that cat notices.").also { stage = 3 }
                     2 -> end()
-                    3 -> {
-                        openOverlay(player!!, Components.EADGAR_FADE_TO_BLACK_115)
-                        PrisonPeteUtils.cleanup(player!!)
-                        queueScript(player!!, 5, QueueStrength.SOFT) {
-                            sendMessage(player!!, " ")
-                            sendMessage(player!!, "You quickly escape the prison with Pete.")
-                            openOverlay(player!!, Components.FADE_FROM_BLACK_170)
-                            openDialogue(player!!, PrisonPeteDialogue(3))
-                            return@queueScript stopExecuting(player!!)
-                        }
-                    }
                 }
             }
 

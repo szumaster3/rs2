@@ -62,6 +62,10 @@ object WorldClipMaskSupplier : RouteClipMaskSupplier {
     override fun getClippingFlag(z: Int, x: Int, y: Int): Int = RegionManager.getClippingFlag(z, x, y)
 
     override fun readColumn(z: Int, x: Int, y: Int, length: Int, dest: IntArray, offset: Int) {
+        if (z !in 0..3 || x !in 0..16383) {
+            dest.fill(-1, offset, offset + length)
+            return
+        }
         val regionX = x shr 6
         val column = (z * Region.SIZE + (x and (Region.SIZE - 1))) * Region.SIZE
         var copied = 0
@@ -70,6 +74,11 @@ object WorldClipMaskSupplier : RouteClipMaskSupplier {
             val regionY = worldY shr 6
             val localY = worldY and (Region.SIZE - 1)
             val count = minOf(length - copied, Region.SIZE - localY)
+            if (regionY !in 0..255) {
+                dest.fill(-1, offset + copied, offset + copied + count)
+                copied += count
+                continue
+            }
             val start = column + localY
             val end = start + count
             var flags = RegionManager.getFlags(regionX, regionY, false)

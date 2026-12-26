@@ -44,8 +44,8 @@ object PrisonPeteUtils {
         queueScript(player, 1, QueueStrength.WEAK) { stage: Int ->
             when (stage) {
                 0 -> {
-                    forceWalk(player, Location.create(2091, 4466, 0), "smart")
-                    return@queueScript keepRunning(player)
+                    forceWalk(player, Location.create(2084, 4461, 0), "smart")
+                    return@queueScript delayScript(player, 6)
                 }
                 1 -> {
                     face(player, findNPC(NPCs.PRISONPETE_BALLOON_L_3118)!!.location)

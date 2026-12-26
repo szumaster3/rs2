@@ -6,6 +6,7 @@ import core.cache.def.impl.DataMap
 import core.game.global.Skillcape
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.emote.Emotes
+import core.game.node.entity.skill.getSkillJingle
 import core.game.world.GameWorld
 import core.game.world.update.flag.context.Graphics
 import core.tools.DARK_RED
@@ -16,13 +17,6 @@ import shared.consts.Graphics as Graphic
 
 /**
  * Handles skill level-up logic for players.
- *
- * Manages:
- *  - Displaying level-up messages and graphics
- *  - Playing jingles and sounds for level-ups
- *  - Handling skill, combat, and total level milestones
- *  - Flashing skill icons in the stats tab
- *  - Awarding skillcapes and emotes
  * @author Emperor
  */
 object LevelUp {
@@ -66,11 +60,6 @@ object LevelUp {
 
     /**
      * Called when a player levels up a skill.
-     *
-     * @param player The player who leveled up.
-     * @param slot The skill id that leveled up.
-     * @param amount The number of levels gained.
-     * @param previousCombatLevel The combat level before the skill advancement.
      */
     @JvmStatic
     @JvmOverloads
@@ -78,7 +67,7 @@ object LevelUp {
         val tutorialComplete = getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)
         if (!tutorialComplete && player.getSkills().getStaticLevel(slot) >= 3 && !player.isArtificial) {
 
-            sendMessage(
+            sendChatboxMessage(
                 player,
                 "<col=000080>You've now reached the highest skill level that you can achieve during the tutorial. " +
                         "Once you finish the tutorial, you can advance this skill even further!"
@@ -120,12 +109,10 @@ object LevelUp {
             sendMessage(player, DARK_RED + "Congratulations! You've reached the maximum Total level possible!")
         }
 
+        sendString(player, "<col=00008B>Congratulations, ${title.replaceFirstChar { it.lowercase() }}", Components.GAME_INTERFACE_740, 0)
+        sendString(player, "Your $skillName level is now $level.", Components.GAME_INTERFACE_740, 1)
         setAttribute(player, "/save:levelup:$slot", true)
         sendFlashingIcons(player, slot)
-        if (player.interfaceManager.chatbox?.id == Components.GAME_INTERFACE_740) {
-            sendString(player, "<col=00008B>Congratulations, ${title.replaceFirstChar { it.lowercase() }}", Components.GAME_INTERFACE_740, 0)
-            sendString(player, "Your $skillName level is now $level.", Components.GAME_INTERFACE_740, 1)
-        }
     }
 
     /**
@@ -139,17 +126,13 @@ object LevelUp {
 
     /**
      * Encodes milestone notifications for the native advancement interface.
-     *
-     * The client builds the unlock list from its skill definitions and current
-     * base levels. The server supplies only the skill and milestone flags.
-     * Pending milestones are retained independently for each flashing skill.
      */
     private fun handleMilestones(player: Player, slot: Int, amount: Int, previousCombatLevel: Int, guideId: Int): Int {
         var value = getAttribute(player, "levelup:advance:$slot", guideId shl GUIDE_SHIFT)
         val combatLevel = player.properties.combatLevel
         val combatSkill = slot == Skills.ATTACK || slot == Skills.STRENGTH || slot == Skills.DEFENCE ||
-            slot == Skills.RANGE || slot == Skills.MAGIC || slot == Skills.HITPOINTS ||
-            slot == Skills.PRAYER || slot == Skills.SUMMONING
+                slot == Skills.RANGE || slot == Skills.MAGIC || slot == Skills.HITPOINTS ||
+                slot == Skills.PRAYER || slot == Skills.SUMMONING
 
         if (combatSkill && combatLevel > previousCombatLevel) {
             value = value or COMBAT_UNLOCK
@@ -184,10 +167,6 @@ object LevelUp {
 
     /**
      * Opens interface 741 using the saved advancement state for the selected skill.
-     *
-     * Script 973 populates the heading, icon, milestones and skill unlocks from
-     * varp 1230 and the client's native cache data. Legacy flashing icons without
-     * a saved advancement state still open the current skill's unlock list.
      */
     fun openAdvancement(player: Player, slot: Int) {
         val guideId = skillGuideIds[slot] ?: return
@@ -199,10 +178,7 @@ object LevelUp {
     }
 
     /**
-     * Sends flashing icons in the stats tab and opens the level-up interface when the chatbox is free.
-     *
-     * @param player The player.
-     * @param slot The skill slot that was leveled.
+     * Sends flashing icons in the stats tab and opens the level-up interface for a valid skill.
      */
     @JvmStatic
     fun sendFlashingIcons(player: Player, slot: Int) {
@@ -213,16 +189,14 @@ object LevelUp {
             }
         }
 
-        val guideId = skillGuideIds[slot] ?: 0
-        value = value or (guideId shl 26)
+        if (slot >= 0) {
+            val guideId = skillGuideIds[slot]
+            if (guideId != null) {
+                value = value or (guideId shl 26)
+                openChatbox(player, Components.GAME_INTERFACE_740)
+            }
+        }
 
         setVarp(player, Vars.VARP_IFACE_SKILL_FLASH_ICONS_1179, value)
-
-        if (guideId > 0 &&
-            !player.interfaceManager.hasChatbox() &&
-            player.dialogueInterpreter.dialogue == null
-        ) {
-            openChatbox(player, Components.GAME_INTERFACE_740)
-        }
     }
 }

@@ -7,6 +7,7 @@ import core.game.node.entity.player.link.diary.DiaryType
 import core.game.system.task.Pulse
 import core.game.node.item.Item
 import core.game.world.map.Location
+import core.game.world.map.RegionManager
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
@@ -50,12 +51,14 @@ class WaterSourcePlugin : InteractionListener {
                     private var initial = true
 
                     override fun pulse(): Boolean {
-                        if (player.location != start || !with.isActive || getScenery(with.location) !== with) return true
+                        if (player.location != start || !with.isActive ||
+                            RegionManager.getObject(with.location.z, with.location.x, with.location.y, with.id) !== with
+                        ) return true
                         if (initial) {
                             if (!isInInventorySlot(player, first)) return true
                             replaceSlot(player, first.slot, Item(vessel.output))
                             sendMessage(player, buildMessage(used.name, with.name, "You fill the @ from the #."))
-                            if (vessel == WaterVessel.BUCKET && with.id == 11661) {
+                            if (vessel == WaterVessel.BUCKET && with.id == Scenery.WATERPUMP_11661) {
                                 finishDiaryTask(player, DiaryType.FALADOR, 0, 7)
                             }
                             initial = false

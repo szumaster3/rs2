@@ -147,7 +147,8 @@ public final class StaircasePlugin extends OptionHandler {
         int plane = l.getZ() + z;
         int roomX = l.getChunkX();
         int roomY = l.getChunkY();
-        Room current = house.getRooms()[l.getZ()][roomX][roomY];
+        int currentPlane = HouseManager.isInDungeon(player) ? 3 : l.getZ();
+        Room current = house.getRooms()[currentPlane][roomX][roomY];
         if (plane < 0) { //Dungeon
             plane = 3;
         } else if (player.getViewport().getRegion() == house.getDungeonRegion() && plane == 1) {//going up
@@ -391,7 +392,7 @@ public final class StaircasePlugin extends OptionHandler {
                         return handle(interfaceId, 1);
                     }
                     RoomProperties props = buttonId == 2 ? RoomProperties.QUEST_HALL_2 : RoomProperties.SKILL_HALL_2;
-                    if (plane == 3) {
+                    if (plane == 0 || plane == 3) {
                         props = buttonId == 2 ? RoomProperties.QUEST_HALL : RoomProperties.SKILL_HALL;
                     }
                     Room r = Room.create(player, props);
