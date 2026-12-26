@@ -1,0 +1,51 @@
+# RS2 Interface Editor 578
+# Relative paths are resolved from this file's directory. Use / in Windows paths.
+# Empty paths inherit the defaults below. Output directories are created on demand.
+
+[cache]
+interface_index = 3
+# Cache directory. Default: data/cache
+path = "../Server/data/cache/"
+# Copy to another cache. Default: data
+copy_target = ""
+
+[dumps]
+# Default dump directory. Default: dump
+root = ""
+# Item definitions (TXT). Default: dump/definitions
+items = ""
+# Model definitions (TXT). Default: dump/definitions
+models = ""
+# Sprite definitions (TXT). Default: dump/definitions
+sprites = ""
+# Interface definitions (TXT). Default: dump/definitions
+interfaces = ""
+# Client scripts (TXT). Default: dump/definitions
+scripts = ""
+# Font metrics (TXT). Default: dump/definitions
+font_metrics = ""
+
+[exports]
+# Interface / component print (TXT). Default: dump/exports/components
+components = ""
+# Model Library export (DAT). Default: dump/exports/models
+models = ""
+# Sprite Library export (PNG). Default: dump/exports/sprites
+sprites = ""
+# Interface export (DAT). Default: dump/exports/interfaces
+interfaces = ""
+# Interface screenshots (PNG). Default: dump/screenshots
+screenshots = ""
+# Session logs (TXT). Default: dump/logs
+logs = ""
+# Manual cache backups (ZIP). Default: dump/backups
+backups = ""
+
+[imports]
+# Model import. Default: data/imports/models
+models = ""
+# Sprite / frame import. Default: data/imports/sprites
+sprites = ""
+# Interface import. Default: data/imports/interfaces
+interfaces = ""
+
