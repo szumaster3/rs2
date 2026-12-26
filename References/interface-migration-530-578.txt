@@ -479,8 +479,8 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 475 | interface_475.if                      | not implemented
  [ ] - 476 | interface_476.if                      | not implemented
  [X] - 477 | hunting_customfurs                    | FurClothingInterface
- [ ] - 478 | bank_deposit_imp                      | TODO ImpBoxPlugin
- [ ] - 479 | qip_watchtower_skavid_map             | TODO WatchTowerPlugin
+ [x] - 478 | bank_deposit_imp                      | ImpBoxPlugin
+ [x] - 479 | qip_watchtower_skavid_map             | WatchTowerPlugin
  [X] - 480 | anma_rgb                              | complete AnimalMagnetismPlugin
  [X] - 481 | interface_481                         | complete SnowZone
  [X] - 482 | interface_482                         | complete SnowZone
@@ -506,7 +506,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 502 | quest_fever_repair_locker             | not implemented
  [ ] - 503 | peng_clockwork_book_interface         | not implemented
  [X] - 504 | interface_504                         | complete
- [ ] - 505 | peng_ship_journey                     | TODO RellekkaUtils
+ [x] - 505 | peng_ship_journey                     | RellekkaUtils
  [ ] - 506 | frisd_jestertask                      | not implemented
  [ ] - 507 | poh_hangman_german                    | not implemented
  [ ] - 508 | tol_homonculus_overlay                | not implemented

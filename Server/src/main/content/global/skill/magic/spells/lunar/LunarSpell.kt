@@ -561,7 +561,12 @@ class LunarSpell : SpellListener("lunar") {
 
             setDelay(player, false)
             faceLocation(player, npc.location)
-            visualizeSpell(player, Animations.DREAM_PLAYER_MONSTEREXAM_STATSPY_6293, Gfx.DREAM_SPELL_MONSTEREXAM_STATSPY_SPOTANIM_2_1060, Sounds.LUNAR_STAT_SPY_3620)
+            visualizeSpell(
+                player,
+                Animations.DREAM_PLAYER_MONSTEREXAM_STATSPY_6293,
+                Gfx.DREAM_SPELL_MONSTEREXAM_STATSPY_SPOTANIM_2_1060,
+                soundID = Sounds.LUNAR_STAT_SPY_3620,
+            )
             removeRunes(player)
             addXP(player, 61.0)
             openSingleTab(player, Components.DREAM_MONSTER_STAT_522)
@@ -802,7 +807,12 @@ class LunarSpell : SpellListener("lunar") {
             val other = target as? Player
                 ?: return@onCast sendMessage(player, "You can only cast this spell on players.")
 
-            visualizeSpell(player, Animations.DREAM_PLAYER_MONSTEREXAM_STATSPY_6293, Gfx.DREAM_SPELL_MONSTEREXAM_STATSPY_SPOTANIM_1_1059, Sounds.LUNAR_STAT_SPY_3620)
+            visualizeSpell(
+                player,
+                Animations.DREAM_PLAYER_MONSTEREXAM_STATSPY_6293,
+                Gfx.DREAM_SPELL_MONSTEREXAM_STATSPY_SPOTANIM_1_1059,
+                soundID = Sounds.LUNAR_STAT_SPY_3620,
+            )
             other.graphics(core.game.world.update.flag.context.Graphics(Gfx.QUEST_LUNAR_SPELL_ENERGY_EXCHANGE_1_734, 120))
             playGlobalAudio(other.location, Sounds.LUNAR_STAT_SPY_IMPACT_3621)
 
@@ -847,7 +857,12 @@ class LunarSpell : SpellListener("lunar") {
             setAttribute(target, "vengeance", true)
 
             lock(player, 3)
-            visualizeSpell(player, Animation.create(Animations.QUEST_LUNAR_PUSHING_MAGIC_ANIMATION_4411), core.game.world.update.flag.context.Graphics(Gfx.QUEST_LUNAR_SPELL_SKULL_SWOOP_1_725, 96), 100, Sounds.LUNAR_VENGENCE_OTHER_2908)
+            visualizeSpell(
+                player,
+                Animation.create(Animations.QUEST_LUNAR_PUSHING_MAGIC_ANIMATION_4411),
+                core.game.world.update.flag.context.Graphics(Gfx.QUEST_LUNAR_SPELL_SKULL_SWOOP_1_725, 96),
+                soundID = Sounds.LUNAR_VENGENCE_OTHER_2908,
+            )
             addXP(player, 108.0)
             sendMessage(player, "You cast vengeance on ${target.username}!")
             sendMessage(target, "You have the power of vengeance!")
@@ -872,7 +887,12 @@ class LunarSpell : SpellListener("lunar") {
             setAttribute(player, "vengeance_delay", ticks + 50)
             setAttribute(player, "vengeance", true)
             lock(player, 3)
-            visualizeSpell(player, Animation.create(Animations.QUEST_LUNAR_SELF_MAGIC_CASTING_4410), core.game.world.update.flag.context.Graphics(Gfx.QUEST_LUNAR_SPELL_SKULL_SWOOP_2_726, 92), 100, Sounds.LUNAR_VENGENCE_2907)
+            visualizeSpell(
+                player,
+                Animation.create(Animations.QUEST_LUNAR_SELF_MAGIC_CASTING_4410),
+                core.game.world.update.flag.context.Graphics(Gfx.QUEST_LUNAR_SPELL_SKULL_SWOOP_2_726, 92),
+                soundID = Sounds.LUNAR_VENGENCE_2907,
+            )
             addXP(player, 112.0)
             sendMessage(player, "You cast vengeance on yourself!")
         }
