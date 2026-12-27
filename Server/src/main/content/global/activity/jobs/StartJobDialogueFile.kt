@@ -1,7 +1,5 @@
-package content.global.activity.jobs.dialogue
+package content.global.activity.jobs
 
-import content.global.activity.jobs.JobManager
-import content.global.activity.jobs.JobType
 import content.global.activity.jobs.impl.BoneBuryingJobs
 import content.global.activity.jobs.impl.CombatJobs
 import content.global.activity.jobs.impl.ProductionJobs
@@ -17,60 +15,47 @@ import shared.consts.Items
 /**
  * The dialogue file to handle a player asking about work with npc.
  */
-class TutorDialogue : DialogueFile() {
-    override fun handle(
-        componentID: Int,
-        buttonID: Int,
-    ) {
+class StartJobDialogueFile : DialogueFile() {
+    override fun handle(componentID: Int, buttonID: Int) {
         val playerJobManager = JobManager.getInstance(player!!)
         when (stage) {
-            0 ->
-                playerl(Chathead.ASKING, "Do you have any jobs for me?").also {
-                    stage =
-                        if (hasAnItem(player!!, Items.TASK_LIST_13464).exists()) {
-                            if (JobManager.getInstance(player!!).hasJob()) 100 else 10
-                        } else {
-                            1
-                        }
+            0 -> playerl(Chathead.ASKING, "Do you have any jobs for me?").also {
+                stage = if (hasAnItem(player!!, Items.TASK_LIST_13464).exists()) {
+                    if (JobManager.getInstance(player!!).hasJob()) 100 else 10
+                } else {
+                    1
                 }
+            }
 
-            1 ->
-                npcl(
-                    "Well, first of all, I can see that you don't have a task list. Would you like one?",
-                ).also { stage++ }
+            1 -> npcl("Well, first of all, I can see that you don't have a task list. Would you like one?").also { stage++ }
             2 -> options("Yes, please.", "No, thanks.").also { stage++ }
-            3 ->
-                when (buttonID) {
-                    1 ->
-                        when (addItem(player!!, Items.TASK_LIST_13464)) {
-                            true -> npcl("Here you go.").also { stage = if (playerJobManager.hasJob()) 100 else 10 }
-                            false -> playerl("I don't have enough space in my inventory.").also { stage = END_DIALOGUE }
-                        }
-
-                    2 -> playerl("No, thanks.").also { stage = END_DIALOGUE }
+            3 -> when (buttonID) {
+                1 -> when (addItem(player!!, Items.TASK_LIST_13464)) {
+                    true -> npcl("Here you go.").also { stage = if (playerJobManager.hasJob()) 100 else 10 }
+                    false -> playerl("I don't have enough space in my inventory.").also { stage = END_DIALOGUE }
                 }
 
-            10 ->
-                npcl("Let me see if I've got any work for you.").also {
-                    if (playerJobManager.hasReachedJobLimit()) {
-                        stage = 200
-                    } else {
-                        playerJobManager.generate(npc!!)
-                        stage = if (playerJobManager.hasJob()) 11 else 30
-                    }
+                2 -> playerl("No, thanks.").also { stage = END_DIALOGUE }
+            }
+
+            10 -> npcl("Let me see if I've got any work for you.").also {
+                if (playerJobManager.hasReachedJobLimit()) {
+                    stage = 200
+                } else {
+                    stage = if (playerJobManager.generate(npc!!)) 11 else 30
                 }
+            }
 
             11 -> npcl(playerJobManager.getAssignmentMessage()).also { stage = 12 }
             12 -> playerl("Okay, off I go!").also { stage = 13 }
             13 -> npcl("There, I've updated your task list with your new job. Good luck!").also { stage = END_DIALOGUE }
-            30 ->
-                npcl("I'm sorry, I don't currently have any jobs that you're qualified for.").also {
-                    stage = END_DIALOGUE
-                }
+            30 -> npcl("I'm sorry, I don't currently have any jobs that you're qualified for.").also {
+                stage = END_DIALOGUE
+            }
 
             100 -> {
                 val job = playerJobManager.job ?: return
-                val employerName = NPC(job.employer.npcId).name
+                val employerName = NPC(playerJobManager.employer?.npcId ?: return).name
                 val amount = playerJobManager.jobAmount
                 val originalAmount = playerJobManager.jobOriginalAmount
 
@@ -102,13 +87,12 @@ class TutorDialogue : DialogueFile() {
             }
 
             101 -> options("Oh, I better finish their job first.", "I'd like a new job instead.").also { stage++ }
-            102 ->
-                when (buttonID) {
-                    1 -> playerl("Oh, I better finish their job first.").also { stage = END_DIALOGUE }
-                    2 -> playerl("I'd like a new job instead.").also { stage = 10 }
-                }
+            102 -> when (buttonID) {
+                1 -> playerl("Oh, I better finish their job first.").also { stage = END_DIALOGUE }
+                2 -> playerl("I'd like a new job instead.").also { stage = 10 }
+            }
 
-            200 -> npcl("You've hit your limit for the day. Come back tomorrow!").also { stage = END_DIALOGUE }
+            200 -> npcl(JobManager.LIMIT_MESSAGE).also { stage = END_DIALOGUE }
         }
     }
 }

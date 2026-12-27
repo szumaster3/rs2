@@ -1,16 +1,11 @@
 package content.global.activity.jobs
 
-import content.global.activity.jobs.dialogue.CheckJobDialogue
-import content.global.activity.jobs.dialogue.TutorDialogue
 import content.global.activity.jobs.impl.BoneBuryingJobs
 import content.global.activity.jobs.impl.CombatJobs
-import content.global.activity.jobs.impl.Employers
 import content.global.activity.jobs.impl.ProductionJobs
-import core.api.openDialogue
 import core.api.sendDialogue
 import core.api.sendItemDialogue
 import core.api.sendNPCDialogue
-import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
 import core.game.node.item.Item
@@ -19,10 +14,8 @@ import shared.consts.Items
 
 /**
  * Handles the read option of the Task List item.
- * @author Ceikry (original WorkForInteractionListener)
- * @author vddCore (original WorkForInteractionListener)
  */
-class JobListener : InteractionListener {
+class TaskListReadListener : InteractionListener {
     override fun defineListeners() {
         on(Items.TASK_LIST_13464, ITEM, "read") { player, _ ->
             val playerJobManager: JobManager = JobManager.getInstance(player)
@@ -37,7 +30,7 @@ class JobListener : InteractionListener {
             if (amount == 0) {
                 sendDialogue(
                     player,
-                    "I have completed my job. I should return to ${NPC(job.employer.npcId).name} for my reward.",
+                    "I have completed my job. I should return to ${NPC(requireNotNull(playerJobManager.employer).npcId).name} for my reward.",
                 )
                 return@on true
             }
@@ -72,33 +65,6 @@ class JobListener : InteractionListener {
                     )
                 }
             }
-            return@on true
-        }
-
-        on(
-            Employers.values().map { employer -> employer.npcId }.toIntArray(),
-            IntType.NPC,
-            "work-for",
-        ) { player, node ->
-            val playerJobManager = JobManager.getInstance(player)
-            val job = playerJobManager.job
-
-            if (job != null && job.employer.npcId == node.id) {
-                if (playerJobManager.jobAmount == 0) {
-                    playerJobManager.rewardPlayer()
-                    sendNPCDialogue(
-                        player,
-                        job.employer.npcId,
-                        "There you go, thanks for your help. You're quite a skilled worker!",
-                    )
-                } else {
-                    openDialogue(player, CheckJobDialogue(), node as NPC)
-                }
-
-                return@on true
-            }
-
-            openDialogue(player, TutorDialogue(), node as NPC)
             return@on true
         }
     }

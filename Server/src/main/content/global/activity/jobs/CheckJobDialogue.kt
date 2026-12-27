@@ -1,12 +1,9 @@
-package content.global.activity.jobs.dialogue
+package content.global.activity.jobs
 
-import content.global.activity.jobs.JobManager
-import content.global.activity.jobs.JobType
 import content.global.activity.jobs.impl.BoneBuryingJobs
 import content.global.activity.jobs.impl.CombatJobs
 import content.global.activity.jobs.impl.ProductionJobs
 import core.api.addItem
-import core.api.amountInInventory
 import core.api.hasAnItem
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.Chathead
@@ -42,30 +39,20 @@ class CheckJobDialogue : DialogueFile() {
         const val GET_NEW_JOB_REACHED_LIMIT = 307
     }
 
-    override fun handle(
-        componentID: Int,
-        buttonID: Int,
-    ) {
+    override fun handle(componentID: Int, buttonID: Int) {
         val playerJobManager: JobManager = JobManager.getInstance(player!!)
         val job = playerJobManager.job ?: return
+        val npcId = npc?.id ?: return
+        if (playerJobManager.employer?.npcId != npcId) return end()
         val originalAmount = playerJobManager.jobOriginalAmount
 
         when (stage) {
-            START_DIALOGUE ->
-                showTopics(
-                    IfTopic(
-                        Chathead.HAPPY,
-                        "I have the items you wanted.",
-                        TURN_IN_ITEMS_1,
-                        (
-                            job.type == JobType.PRODUCTION &&
-                                amountInInventory(player!!, (job as ProductionJobs).itemId) > 0
-                        ),
-                    ),
-                    Topic(Chathead.HALF_ASKING, "Can you remind me what job you gave me?", REMIND_JOB),
-                    Topic(Chathead.HALF_ASKING, "Can I have a task list to remind me of my job?", GET_TASK_LIST),
-                    Topic(Chathead.HALF_GUILTY, "I'd like a new job please.", GET_NEW_JOB_1),
-                )
+            START_DIALOGUE -> showTopics(
+                IfTopic(Chathead.HAPPY, "I have the items you wanted.", TURN_IN_ITEMS_1, playerJobManager.deliveryAmount() > 0),
+                Topic(Chathead.HALF_ASKING, "Can you remind me what job you gave me?", REMIND_JOB),
+                Topic(Chathead.HALF_ASKING, "Can I have a task list to remind me of my job?", GET_TASK_LIST),
+                Topic(Chathead.HALF_GUILTY, "I'd like a new job please.", GET_NEW_JOB_1),
+            )
 
             TURN_IN_ITEMS_1 -> {
                 job as ProductionJobs
@@ -79,15 +66,14 @@ class CheckJobDialogue : DialogueFile() {
                 if (playerJobManager.jobAmount == originalAmount) {
                     npcl("So far, you haven't brought me any, so I'm waiting for ${playerJobManager.jobAmount}.")
                 } else {
-                    npcl(
-                        "So far, you have brought me ${originalAmount - playerJobManager.jobAmount}, so I'm waiting for ${playerJobManager.jobAmount}.",
-                    )
+                    npcl("So far, you have brought me ${originalAmount - playerJobManager.jobAmount}, so I'm waiting for ${playerJobManager.jobAmount}.")
                 }
+
                 stage = TURN_IN_ITEMS_3
             }
 
             TURN_IN_ITEMS_3 -> {
-                if (amountInInventory(player!!, (job as ProductionJobs).itemId) >= playerJobManager.jobAmount) {
+                if (playerJobManager.deliveryAmount() >= playerJobManager.jobAmount) {
                     npcl("I can see that you have plenty, would you like to hand some over to complete your job?")
                 } else {
                     npcl("I can see that you have some, would you like to hand them over?")
@@ -95,17 +81,16 @@ class CheckJobDialogue : DialogueFile() {
                 stage = TURN_IN_ITEMS_4
             }
 
-            TURN_IN_ITEMS_4 ->
-                showTopics(
-                    Topic("Yes, I'll give you what I have.", TURN_IN_ITEMS_5, skipPlayer = true),
-                    Topic("No, I'll keep hold of it for now.", END_DIALOGUE, skipPlayer = true),
-                )
+            TURN_IN_ITEMS_4 -> showTopics(
+                Topic("Yes, I'll give you what I have.", TURN_IN_ITEMS_5, skipPlayer = true),
+                Topic("No, I'll keep hold of it for now.", END_DIALOGUE, skipPlayer = true),
+            )
 
             TURN_IN_ITEMS_5 -> {
-                playerJobManager.turnInItems()
+                playerJobManager.turnInItems(npcId)
 
                 if (playerJobManager.jobAmount == 0) {
-                    playerJobManager.rewardPlayer()
+                    playerJobManager.rewardPlayer(npcId)
                     npcl("There you go, thanks for your help. You're quite a skilled worker!")
                 } else {
                     npcl("Thanks for your help. Come back when you've got more!")
@@ -128,9 +113,7 @@ class CheckJobDialogue : DialogueFile() {
                         val boneName = Item(job.boneIds.first()).name.lowercase()
                         val boneNamePluralized =
                             if (playerJobManager.jobAmount > 1) StringUtils.plusS(boneName) else boneName
-                        npcl(
-                            "You still need to bury ${playerJobManager.jobAmount} more $boneNamePluralized in the ${job.buryArea.title}.",
-                        )
+                        npcl("You still need to bury ${playerJobManager.jobAmount} more $boneNamePluralized in the ${job.buryArea.title}.")
                     }
 
                     JobType.COMBAT -> {
@@ -141,6 +124,7 @@ class CheckJobDialogue : DialogueFile() {
                         npcl("You still need to kill ${playerJobManager.jobAmount} more $monsterNamePluralized.")
                     }
                 }
+
                 stage = END_DIALOGUE
             }
 
@@ -157,35 +141,21 @@ class CheckJobDialogue : DialogueFile() {
                 stage = END_DIALOGUE
             }
 
-            GET_NEW_JOB_1 ->
-                npcl("Let me see if I've got any work for you.").also {
-                    if (playerJobManager.hasReachedJobLimit()) {
-                        stage = GET_NEW_JOB_REACHED_LIMIT
-                    } else {
-                        playerJobManager.generate(npc!!)
-                        stage = if (playerJobManager.hasJob()) GET_NEW_JOB_2 else GET_NEW_JOB_NONE
-                    }
+            GET_NEW_JOB_1 -> npcl("Let me see if I've got any work for you.").also {
+                if (playerJobManager.hasReachedJobLimit()) {
+                    stage = GET_NEW_JOB_REACHED_LIMIT
+                } else {
+                    stage = if (playerJobManager.generate(npc!!)) GET_NEW_JOB_2 else GET_NEW_JOB_NONE
                 }
+            }
 
             GET_NEW_JOB_2 -> npcl(playerJobManager.getAssignmentMessage()).also { stage = GET_NEW_JOB_3 }
-
             GET_NEW_JOB_3 -> playerl("Okay, off I go!").also { stage = GET_NEW_JOB_4 }
-            GET_NEW_JOB_4 ->
-                npcl("There, I've updated your task list to show your new job. Best of luck!").also {
-                    stage = GET_NEW_JOB_5
-                }
-
+            GET_NEW_JOB_4 -> npcl("There, I've updated your task list to show your new job. Best of luck!").also { stage = GET_NEW_JOB_5 }
             GET_NEW_JOB_5 -> playerl("Thanks.").also { stage = END_DIALOGUE }
-            GET_NEW_JOB_NONE ->
-                npcl("I'm sorry, I don't currently have any jobs that you're qualified for.").also {
-                    stage = END_DIALOGUE
-                }
+            GET_NEW_JOB_NONE -> npcl("I'm sorry, I don't currently have any jobs that you're qualified for.").also { stage = END_DIALOGUE }
 
-            GET_NEW_JOB_REACHED_LIMIT ->
-                npcl("You've hit your limit for the day. Come back tomorrow!").also {
-                    stage = END_DIALOGUE
-                }
-
+            GET_NEW_JOB_REACHED_LIMIT -> npcl(JobManager.LIMIT_MESSAGE).also { stage = END_DIALOGUE }
             END_DIALOGUE -> end()
         }
     }

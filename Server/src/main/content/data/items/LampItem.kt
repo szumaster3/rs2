@@ -7,7 +7,12 @@ import shared.consts.Items
  * Represents an experience lamp.
  * @author Vexia (original Lamps)
  */
-enum class LampItem(val item: Int, val experience: Int, val requiredLevel: Int = 0) {
+enum class LampItem(
+    val item: Int,
+    private val experience: Int = 0,
+    val requiredLevel: Int = 0,
+    private val xpPerLevel: Int = 0,
+) {
 
     // Quest lamps.
     STRONGHOLD_LAMP(Items.ANTIQUE_LAMP_4447, 500),
@@ -26,7 +31,7 @@ enum class LampItem(val item: Int, val experience: Int, val requiredLevel: Int =
     EXP_BOOK_2ND_3(Items.TOME_OF_XP_2ND_ED_3_13160, 2500, 35),
 
     // Random event lamps.
-    RANDOM_EVENT_LAMP_0(Items.LAMP_2528, 10),
+    RANDOM_EVENT_LAMP_0(Items.LAMP_2528, xpPerLevel = 10),
     RANDOM_EVENT_LAMP_1(Items.ANTIQUE_LAMP_11189, 500),
     RANDOM_EVENT_LAMP_2(Items.ANTIQUE_LAMP_12627, 500),
 
@@ -35,7 +40,8 @@ enum class LampItem(val item: Int, val experience: Int, val requiredLevel: Int =
     QUEST_REWARD_LAMP_2(Items.ANTIQUE_LAMP_13446, 600, 1),
     QUEST_REWARD_LAMP_3(Items.ANTIQUE_LAMP_13447, 5000, 30),
     QUEST_REWARD_LAMP_4(Items.ANTIQUE_LAMP_13448, 7000, 50),
-    QUEST_REWARD_LAMP_5(Items.ANTIQUE_LAMP_13463, 20000, 50),
+
+    JOBS(Items.ANTIQUE_LAMP_13463, xpPerLevel = 25),
 
     // Diary reward lamps.
     KARAMJA_ACHIEVEMENT_EASY(Items.ANTIQUE_LAMP_11137, 1000, 30),
@@ -66,6 +72,8 @@ enum class LampItem(val item: Int, val experience: Int, val requiredLevel: Int =
     ARDOUGNE_ACHIEVEMENT_MEDIUM(Items.ANTIQUE_LAMP_15348, 7500, 45),
     ARDOUGNE_ACHIEVEMENT_HARD(Items.ANTIQUE_LAMP_15350, 28000, 60),
     ARDOUGNE_ACHIEVEMENT_ELITE(Items.ANTIQUE_LAMP_15351, 50000, 85);
+
+    fun experienceForLevel(level: Int): Int = experience + level * xpPerLevel
 
     companion object {
         /**

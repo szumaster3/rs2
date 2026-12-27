@@ -53,7 +53,7 @@ class ExperienceLampOptionPlugin : InteractionListener {
                 val consumed = if (next == null) removeItemFromSlot(player, item)
                     else replaceSlot(player, slot, Item(next)) === item
                 if (consumed) {
-                    val xp = if (lamp == LampItem.RANDOM_EVENT_LAMP_0) getStatLevel(player, skill) * 10 else lamp.experience
+                    val xp = lamp.experienceForLevel(getStatLevel(player, skill))
                     rewardXP(player, skill, xp.toDouble())
 
                     val messageTitle = if (lamp.item in intArrayOf(

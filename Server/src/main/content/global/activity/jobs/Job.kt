@@ -4,19 +4,16 @@ import content.global.activity.jobs.impl.Employers
 import core.tools.RandomFunction
 
 /**
- * The interface for a job that a player can be assigned.
- *
- * TODO: Once player data is stored in a database with support for migrations, implement a per-player field to store
- *  the player's current employer, so that multiple employers can assign the same job, but the player will only be
- *  able to turn the job into the employer that assigned it to them.
+ * A job definition shared by all employers offering it.
  */
-
 interface Job {
+    val name: String
     val type: JobType
+    val saveKey: String get() = "${type.name}:$name"
     val lower: Int
     val upper: Int
 
-    val employer: Employers
+    val employers: Set<Employers>
 
     fun getAmount(): Int = RandomFunction.random(lower, upper + 1)
 }

@@ -1,23 +1,25 @@
 package content.global.activity.jobs
 
-import com.google.gson.JsonObject
+import content.data.items.LampItem
 import content.global.activity.jobs.impl.BoneBuryingJobs
 import content.global.activity.jobs.impl.CombatJobs
+import content.global.activity.jobs.impl.Employers
 import content.global.activity.jobs.impl.ProductionJobs
-import core.ServerStore
-import core.ServerStore.Companion.getInt
 import core.api.*
 import core.game.event.BoneBuryEvent
 import core.game.event.EventHook
 import core.game.event.JobAssignmentEvent
 import core.game.event.NPCKillEvent
+import core.game.ge.GrandExchange
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.PlayerPlayTime
+import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.tools.StringUtils
 import shared.consts.Items
-import java.lang.Integer.min
+import java.util.concurrent.TimeUnit
 
 /**
  * Manages the player job data & progression.
@@ -26,44 +28,75 @@ import java.lang.Integer.min
  */
 class JobManager(
     val player: Player? = null,
-) : LoginListener,
-    PersistPlayer {
-    var job: Job? = null
-    var jobAmount: Int = 0
-    var jobOriginalAmount: Int = 0
+) : LoginListener {
+    // Persist changes as they happen. PlayerSaver serializes attributes before content hooks.
+    private data class Assignment(val job: Job, val employer: Employers)
+
+    private var assignment: Assignment? = player?.let { owner ->
+        val savedNpc = owner.getAttribute("jobs:employer", -1)
+        val key = owner.getAttribute("jobs:key", "")
+        jobsByEmployer[savedNpc]?.firstOrNull { it.job.saveKey == key }
+    }
+        set(value) {
+            field = value
+            player?.setAttribute("/save:jobs:key", value?.job?.saveKey ?: "")
+            player?.setAttribute("/save:jobs:employer", value?.employer?.npcId ?: -1)
+        }
+
+    val employer: Employers? get() = assignment?.employer
+    var job: Job?
+        get() = assignment?.job
+        set(value) {
+            assignment = value?.let { Assignment(it, it.employers.first()) }
+        }
+
+    var jobAmount: Int = player?.getAttribute("jobs:amount", 0) ?: 0
+        set(value) {
+            field = value
+            player?.setAttribute("/save:jobs:amount", value)
+        }
+
+    var jobOriginalAmount: Int = player?.getAttribute("jobs:original_amount", 0) ?: 0
+        set(value) {
+            field = value
+            player?.setAttribute("/save:jobs:original_amount", value)
+        }
 
     private fun hasLevelRequirement(job: ProductionJobs): Boolean {
         if (player == null) return false
         if (player.isArtificial) return false
 
+        // Brother Jered blesses symbols upstairs in the Monastery.
+        if (job == ProductionJobs.HOLY_SYMBOL && getStatLevel(player, Skills.PRAYER) < 31) return false
         return getStatLevel(player, job.skill) >= job.lvlReq
     }
 
     fun hasJob(): Boolean = this.job != null
 
-    fun hasReachedJobLimit(): Boolean = player?.let { getStoreFile().getInt(it.username.lowercase()) >= 3 } ?: false
+    // Each accepted assignment occupies one slot for an hour of online time, even if replaced.
+    private fun availableSlot(player: Player, now: Long): Int? =
+        (0 until JOBS_PER_HOUR).firstOrNull { player.getAttribute("jobs:available:$it", 0L) <= now }
 
-    fun generate(npc: NPC) {
-        if (player == null) return
-        if (player.isArtificial) return
+    fun hasReachedJobLimit(): Boolean =
+        player != null && availableSlot(player, PlayerPlayTime.elapsedMillis(player)) == null
 
-        val instance = getInstance(player)
+    fun generate(npc: NPC): Boolean {
+        if (player == null || player.isArtificial) return false
+        val now = PlayerPlayTime.elapsedMillis(player)
+        val slot = availableSlot(player, now) ?: return false
 
-        val potentialJobs = jobsByEmployer[npc.id].orEmpty().filter { job ->
+        val potentialJobs = jobsByEmployer[npc.id].orEmpty().filter { (job, _) ->
             job !is ProductionJobs || hasLevelRequirement(job)
         }
 
-        val job = potentialJobs.randomOrNull() ?: return
-
-        instance.job = job
-        this.jobAmount = job.getAmount()
-        this.jobOriginalAmount = instance.jobAmount
-
-        player.dispatch(JobAssignmentEvent(job.type, npc))
-
-        val key = player.username.lowercase()
-        val current = if (getStoreFile().has(key)) getStoreFile().get(key).asInt else 0
-        getStoreFile().addProperty(key, current + 1)
+        val selected = potentialJobs.randomOrNull() ?: return false
+        assignment = selected
+        val task = selected.job
+        jobAmount = task.getAmount()
+        jobOriginalAmount = jobAmount
+        player.setAttribute("/save:jobs:available:$slot", now + TimeUnit.HOURS.toMillis(1))
+        player.dispatch(JobAssignmentEvent(task.type, npc))
+        return true
     }
 
     fun getAssignmentMessage(): String? {
@@ -97,32 +130,46 @@ class JobManager(
         }
     }
 
-    fun turnInItems() {
-        if (player == null) return
-        if (player.isArtificial) return
-
-        val instance = getInstance(player)
-        val job = instance.job ?: return
-        if (job.type != JobType.PRODUCTION) return
-
-        val itemId = (job as ProductionJobs).itemId
-        val amountHeld = amountInInventory(player, itemId)
-        val amountToTurnIn = min(amountHeld, instance.jobAmount)
-        removeItem(player, Item(itemId, amountToTurnIn))
-        instance.jobAmount -= amountToTurnIn
+    private fun deliveryIds(): Set<Int> {
+        val id = (job as? ProductionJobs)?.itemId ?: return emptySet()
+        return setOf(id, Item(id).noteChange)
     }
 
-    fun rewardPlayer() {
-        if (player == null) return
-        if (player.isArtificial) return
+    fun deliveryAmount(): Int {
+        if (player == null) return 0
+        return deliveryIds().sumOf { amountInInventory(player, it) }
+    }
 
-        val instance = getInstance(player)
+    fun turnInItems(npcId: Int) {
+        if (player == null || player.isArtificial || employer?.npcId != npcId) return
+        for (id in deliveryIds()) {
+            val amount = minOf(amountInInventory(player, id), jobAmount)
+            if (amount > 0 && removeItem(player, Item(id, amount))) jobAmount -= amount
+        }
+    }
 
-        addItemOrDrop(player, Items.COINS_995, 250 * instance.jobOriginalAmount)
+    fun rewardPlayer(npcId: Int) {
+        if (player == null || player.isArtificial || employer?.npcId != npcId) return
 
-        instance.job = null
-        instance.jobAmount = -1
-        instance.jobOriginalAmount = -1
+        val assignment = job ?: return
+        if (jobAmount != 0 || jobOriginalAmount <= 0) return
+        val unitPrice = when (assignment.type) {
+            JobType.COMBAT -> 250
+            JobType.PRODUCTION -> minimumPrice((assignment as ProductionJobs).itemId)
+            JobType.BONE_BURYING -> minimumPrice(Items.BONES_526)
+        }
+        val coins = unitPrice * jobOriginalAmount
+        val completed = player.getAttribute("jobs:completed", 0) + 1
+        job = null
+        jobAmount = -1
+        jobOriginalAmount = -1
+        player.setAttribute("/save:jobs:completed", completed)
+        addItemOrDrop(player, Items.COINS_995, coins)
+        sendMessage(player, "You receive $coins coins for your work.")
+        if (completed % JOBS_PER_LAMP == 0) {
+            addItemOrDrop(player, LampItem.JOBS.item)
+            sendMessage(player, "You also receive an XP lamp for completing $JOBS_PER_LAMP tasks.")
+        }
     }
 
     override fun login(player: Player) {
@@ -179,57 +226,24 @@ class JobManager(
         )
     }
 
-    override fun savePlayer(
-        player: Player,
-        save: JsonObject,
-    ) {
-        val instance = getInstance(player)
-        val jobId: Int =
-            instance.job?.let {
-                when (it.type) {
-                    JobType.PRODUCTION -> ProductionJobs.values().indexOf(it)
-                    JobType.COMBAT -> CombatJobs.values().indexOf(it)
-                    JobType.BONE_BURYING -> BoneBuryingJobs.values().indexOf(it)
-                }
-            } ?: -1
-
-        setAttribute(player, "/save:jobs:id", jobId)
-        setAttribute(player, "/save:jobs:type", instance.job?.type?.ordinal ?: -1)
-        setAttribute(player, "/save:jobs:amount", instance.jobAmount)
-        setAttribute(player, "/save:jobs:original_amount", instance.jobOriginalAmount)
-    }
-
-    override fun parsePlayer(
-        player: Player,
-        data: JsonObject,
-    ) {
-        val instance = getInstance(player)
-        val jobId = getAttribute(player, "jobs:id", -1)
-        val jobType = getAttribute(player, "jobs:type", -1)
-
-        instance.job =
-            when (JobType.values().getOrNull(jobType)) {
-                JobType.PRODUCTION -> ProductionJobs.values().getOrNull(jobId)
-                JobType.COMBAT -> CombatJobs.values().getOrNull(jobId)
-                JobType.BONE_BURYING -> BoneBuryingJobs.values().getOrNull(jobId)
-                else -> null
-            }
-        instance.jobAmount = getAttribute(player, "jobs:amount", -1)
-        instance.jobOriginalAmount = getAttribute(player, "jobs:original_amount", -1)
-    }
-
     companion object {
-        private val jobsByEmployer: Map<Int, List<Job>> by lazy {
+        private const val JOBS_PER_HOUR = 6
+        private const val JOBS_PER_LAMP = 15
+        const val LIMIT_MESSAGE = "You can take six jobs per hour of play. Come back later!"
+
+        private fun minimumPrice(id: Int) = (GrandExchange.getRecommendedPrice(id) * 0.95).toInt().coerceAtLeast(1)
+
+        private val jobsByEmployer: Map<Int, List<Assignment>> by lazy {
             ArrayList<Job>().apply {
                 addAll(ProductionJobs.values())
                 addAll(BoneBuryingJobs.values())
                 addAll(CombatJobs.values())
-            }.groupBy { it.employer.npcId }
+            }.flatMap { task -> task.employers.map { Assignment(task, it) } }
+                .groupBy { it.employer.npcId }
         }
 
         @JvmStatic
-        fun getInstance(player: Player): JobManager = player.getAttribute("job-manager", JobManager(player))
-
-        fun getStoreFile(): JsonObject = ServerStore.getArchive("daily-jobs-tracking")
+        fun getInstance(player: Player): JobManager = player.getAttribute<JobManager>("job-manager")
+            ?: JobManager(player).also { player.setAttribute("job-manager", it) }
     }
 }

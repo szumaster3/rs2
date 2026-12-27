@@ -9,24 +9,31 @@ import shared.consts.NPCs
  */
 enum class CombatJobs(
     val monsterIds: List<Int>,
-    override val employer: Employers,
+    employer: Employers,
+    vararg others: Employers,
 ) : Job {
-    CHICKENS(Monsters.CHICKENS, Employers.RANGED_TUTOR),
-
-    COWS(Monsters.COWS, Employers.MAGIC_TUTOR),
-
-    GIANT_SPIDERS(Monsters.GIANT_SPIDERS, Employers.MAGIC_TUTOR),
-
-    SCORPIONS(Monsters.SCORPIONS, Employers.MELEE_TUTOR),
-
-    GOBLINS(Monsters.GOBLINS, Employers.MELEE_TUTOR),
+    CHICKENS(Monsters.CHICKENS, Employers.GEE),
+    COWS(Monsters.COWS, Employers.GEE),
+    GIANT_SPIDERS(Monsters.GIANT_SPIDERS, Employers.GEE),
+    SCORPIONS(Monsters.SCORPIONS, Employers.GEE),
+    GOBLINS(Monsters.GOBLINS, Employers.GEE),
+    GIANT_RATS(Monsters.GIANT_RATS, Employers.GEE),
     ;
 
     override val type = JobType.COMBAT
+    override val employers = setOf(employer, *others)
     override val lower = 22
     override val upper = 28
 
     object Monsters {
+        val GIANT_RATS = listOf(
+            NPCs.GIANTRAT_86, NPCs.GIANTRAT1_87, NPCs.GIANTRAT_GREY_446,
+            NPCs.GIANTRAT2_4922, NPCs.GIANTRAT3_4923, NPCs.GIANTRAT_GREY2_4924,
+            NPCs.GIANT_RAT_4925, NPCs.GIANTRAT1_2_4926, NPCs.GIANTRAT1_3_4927,
+            NPCs.SOS_FAM_GIANTRAT_4395, NPCs.SOS_FAM_GIANTRAT2_4944, NPCs.SOS_FAM_GIANTRAT3_4945,
+            NPCs.NEWBIEGIANTRAT_950, NPCs.NEWBIEGIANTRAT2_4942, NPCs.NEWBIEGIANTRAT3_4943,
+        )
+
         val GIANT_SPIDERS =
             listOf(
                 NPCs.GIANTSPIDER1_59,
