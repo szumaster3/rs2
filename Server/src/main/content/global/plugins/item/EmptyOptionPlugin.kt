@@ -1,6 +1,5 @@
 package content.global.plugins.item
 
-import content.data.consumables.definitions.CraftingPotion
 import core.api.*
 import core.cache.def.impl.ItemDefinition
 import core.game.interaction.IntType
