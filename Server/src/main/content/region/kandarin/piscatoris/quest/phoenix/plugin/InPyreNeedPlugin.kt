@@ -2,16 +2,15 @@ package content.region.kandarin.piscatoris.quest.phoenix.plugin
 
 import content.data.Quests
 
-import com.google.gson.JsonObject
 import content.data.GameAttributes
 import content.global.activity.phoenix.PhoenixSpawnCutscene
+import content.global.activity.phoenix.PhoenixActivity
+import content.global.activity.phoenix.PhoenixInstance
 import content.region.kandarin.piscatoris.quest.phoenix.InPyreNeed
 import content.region.kandarin.piscatoris.quest.phoenix.custcene.FuneralPyreCutscene
 import content.region.kandarin.piscatoris.quest.phoenix.custcene.LostCutscene
 import content.region.kandarin.piscatoris.quest.phoenix.custcene.WoundedPhoenixCutscene
 import content.region.kandarin.piscatoris.quest.phoenix.dialogue.PhoenixEgglingDialogue
-import core.ServerStore
-import core.ServerStore.Companion.getBoolean
 import core.api.*
 import core.api.utils.PlayerCamera
 import core.game.dialogue.Chathead
@@ -51,6 +50,27 @@ class InPyreNeedPlugin : InteractionListener {
                 }
             }
 
+            if (isQuestComplete(player, Quests.IN_PYRE_NEED.questName)) {
+                if (PhoenixActivity.pending(player)) {
+                    PhoenixInstance.enter(player)
+                    return@on true
+                }
+                if (!PhoenixActivity.canStart(player)) return@on true
+                if (amountInInventory(player, Items.PHOENIX_QUILL_14616) >= PhoenixActivity.SKIP_COST) {
+                    sendOptions(player, "Enter the Phoenix Lair?", "Enter normally.", "Pay 10 quills to fight immediately.", "Cancel.")
+                    addDialogueAction(player) { p, button ->
+                        if (!PhoenixActivity.canStart(p)) return@addDialogueAction
+                        when (button) {
+                            2 -> PhoenixInstance.enter(p)
+                            3 -> PhoenixInstance.enter(p, skip = true)
+                        }
+                    }
+                    return@on true
+                }
+                PhoenixInstance.enter(player)
+                return@on true
+            }
+
             if (getQuestStage(player, Quests.IN_PYRE_NEED.questName) < 1) {
                 sendNPCDialogue(player, NPCs.PHOENIX_GUTHIX_PRIEST_NONAME_8555, "Hey, wait! I have something to ask you before going down there.", Chathead.FRIENDLY)
                 addDialogueAction(player) { p, _ ->
@@ -75,12 +95,13 @@ class InPyreNeedPlugin : InteractionListener {
                 Location.create(3516, 5224, 0) // Authentic
             )
 
+            val instance = PhoenixInstance.get(player)
             fun crawlIntoCave(targetLocation: Location) {
                 lock(player, 3)
                 openInterface(player, Components.FADE_TO_BLACK_120)
                 player.animate(Animation.create(Animations.MOTWL_PLAYER_CRAWL_INTO_CREVICE_11042), 1)
                 queueScript(player, 3, QueueStrength.SOFT) {
-                    teleport(player, targetLocation)
+                    if (PhoenixInstance.get(player) === instance) teleport(player, targetLocation)
                     if (targetLocation == InPyreNeed.CAVE_EXIT_LOCATION) clearLogoutListener(player, "phoenix-lair-exit")
                     resetAnimator(player)
                     openInterface(player, Components.FADE_FROM_BLACK_170)
@@ -88,38 +109,20 @@ class InPyreNeedPlugin : InteractionListener {
                 }
             }
 
-            registerLogoutListener(player, "phoenix-lair-exit") { p ->
+            if (instance == null) registerLogoutListener(player, "phoenix-lair-exit") { p ->
                 p.location = InPyreNeed.CAVE_EXIT_LOCATION
             }
 
-            val inPhoenixChamber = player.location.equals(InPyreNeed.PHOENIX_CHAMBER) ||
-                    player.location.equals(Location.create(3535, 5186, 0))
-
-            if (inPhoenixChamber) {
-                setTitle(player, 2)
+            if (instance != null && (instance.inChamber() ||
+                player.location.withinMaxnormDistance(instance.local(InPyreNeed.PHOENIX_CHAMBER), 8))) {
                 sendOptions(player, "Are you sure you want to leave?", "Yes", "No")
-                addDialogueAction(player) { _, button ->
-                    val targetLocation = when (button) {
-                        2 -> {
-                            sendMessage(player, "You make your way back to the phoenix's roost.")
-                            if(player.location != Location.create(3566, 5224, 0)) Location(3566, 5224, 0) else Location.create(2294, 3626, 0)
-                        }
-                        3 -> caveLocations.random()
-                        else -> null
-                    }
-                    targetLocation?.let { crawlIntoCave(it) } ?: closeDialogue(player)
+                addDialogueAction(player) { p, button ->
+                    if (button == 2) {
+                        if (PhoenixActivity.hasEgg(p) && PhoenixInstance.get(p)?.inChamber() == true) {
+                            LostCutscene(p).start()
+                        } else crawlIntoCave(InPyreNeed.CAVE_EXIT_LOCATION)
+                    } else closeDialogue(p)
                 }
-                return@cave true
-            }
-
-            if (isQuestComplete(player, Quests.IN_PYRE_NEED.questName) && getStoreFile().getBoolean(player.username.lowercase()) &&
-                InPyreNeed.CHANCE_TO_RECEIVE_PET == 0 && findLocalNPC(player, NPCs.PHOENIX_UNHATCHED_EGGLING_8552) == null) {
-                val largeEgg = core.game.node.entity.npc.NPC.create(NPCs.PHOENIX_UNHATCHED_EGGLING_8552, Location.create(3567, 5230, 0))
-                registerLogoutListener(player, "large-egg") {
-                    largeEgg.clear()
-                }
-                largeEgg.init()
-                LostCutscene(player).start()
                 return@cave true
             }
 
@@ -129,7 +132,7 @@ class InPyreNeedPlugin : InteractionListener {
                 else -> caveLocations.random()
             }
 
-            crawlIntoCave(newLocation)
+            crawlIntoCave(instance?.local(newLocation) ?: newLocation)
 
             if (newLocation.equals(Location.create(3535, 5186, 0))) {
                 player.musicPlayer?.let { music ->
@@ -149,6 +152,10 @@ class InPyreNeedPlugin : InteractionListener {
          */
 
         on(Scenery.CAVE_ENTRANCE_41902, IntType.SCENERY, "escape") { player, _ ->
+            if (PhoenixActivity.hasEgg(player) && PhoenixInstance.get(player)?.inChamber() == true) {
+                LostCutscene(player).start()
+                return@on true
+            }
             lock(player, 3)
             openInterface(player, Components.FADE_TO_BLACK_120)
             animate(player, Animations.MOTWL_PLAYER_CRAWL_INTO_CREVICE_11042)
@@ -200,15 +207,7 @@ class InPyreNeedPlugin : InteractionListener {
                 return@onUseWith true
             }
 
-            if (isQuestComplete(player, Quests.IN_PYRE_NEED.questName) && getStoreFile().getBoolean(player.username.lowercase())) {
-                sendMessage(player, "This can only be done once per day.")
-                return@onUseWith true
-            }
-
-            if (isQuestComplete(player, Quests.IN_PYRE_NEED.questName) && (getAttribute(player, "phoenix-spawned", false) || findLocalNPC(player, NPCs.PHOENIX_BOSSPHOENIX_8549) != null)) {
-                sendMessage(player, "You have already prepared the pyre.")
-                return@onUseWith true
-            }
+            if (isQuestComplete(player, Quests.IN_PYRE_NEED.questName) && (PhoenixInstance.get(player)?.inChamber() != true || !PhoenixActivity.canStart(player))) return@onUseWith true
 
             if (InPyreNeed.RIBBON_ID.any { !inInventory(player, it) }) {
                 sendMessage(player, "You need all 5 types of wooden ribbons to weave the basket.")
@@ -229,7 +228,6 @@ class InPyreNeedPlugin : InteractionListener {
             }
 
             if (isQuestComplete(player, Quests.IN_PYRE_NEED.questName)) {
-                setAttribute(player, "phoenix-spawned", true)
                 PhoenixSpawnCutscene(player).start(true)
             } else {
                 setVarbit(player, Vars.VARBIT_QUEST_IN_PYRE_NEED_PHOENIX_STATE_5774, 1, true)
@@ -307,8 +305,7 @@ class InPyreNeedPlugin : InteractionListener {
          */
 
         val eggHandler: (Player, Node) -> Boolean = egg@{ player, node ->
-            val phoenixEggling =
-                core.game.node.entity.npc.NPC.create(NPCs.PHOENIX_EGGLING_CUTSCENE_8550, Location.create(3567, 5230, 0))
+            if (!PhoenixActivity.ownsPet(player, node.asNpc())) return@egg true
             if (node.id == NPCs.PHOENIX_UNHATCHED_EGGLING_8552) {
                 sendOptions(
                     player,
@@ -329,8 +326,8 @@ class InPyreNeedPlugin : InteractionListener {
 
                             1 -> {
                                 // Camera-independent zoom.
-                                PlayerCamera(player).panTo(3567, 5226, 300, 100)
-                                PlayerCamera(player).rotateTo(3567, 5228, 300, 100)
+                                PlayerCamera(player).panTo(node.location.x, node.location.y - 4, 300, 100)
+                                PlayerCamera(player).rotateTo(node.location.x, node.location.y - 2, 300, 100)
                                 return@queueScript delayScript(player, 4)
                             }
 
@@ -340,8 +337,8 @@ class InPyreNeedPlugin : InteractionListener {
                             }
 
                             3 -> {
-                                node.asNpc().clear()
-                                phoenixEggling.init()
+                                if (!PhoenixActivity.ownsPet(player, node.asNpc())) return@queueScript stopExecuting(player)
+                                val phoenixEggling = PhoenixActivity.hatch(player)
                                 // sendGraphics(0000, phoenixEggling.location)
                                 sendChat(phoenixEggling, if (button == 2) "Cheeeep!" else "Bwaaark!", 2)
                                 return@queueScript delayScript(player, 4)
@@ -375,7 +372,4 @@ class InPyreNeedPlugin : InteractionListener {
         on(NPCs.PHOENIX_EGGLING_CUTSCENE_8550, IntType.NPC, "interact", handler = eggHandler)
     }
 
-    companion object {
-        private fun getStoreFile(): JsonObject = ServerStore.getArchive("daily-phoenix-lair-activity")
-    }
 }

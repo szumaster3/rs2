@@ -1,20 +1,19 @@
 package content.global.activity.phoenix
 
-import core.api.registerLogoutListener
 import core.api.resetAnimator
 import core.api.visualize
 import core.game.activity.Cutscene
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.link.TeleportManager
 import core.game.world.map.Direction
-import core.game.world.map.Location
+import content.region.kandarin.piscatoris.quest.phoenix.InPyreNeed
 import shared.consts.NPCs
 
 class PhoenixSpawnCutscene (player: Player) : Cutscene(player) {
 
     override fun setup() {
-        setExit(Location.create(3533, 5204, 0))
-        loadRegion(REGION)
+        region = requireNotNull(PhoenixInstance.get(player)).east
+        base = region.baseLocation
+        setExit(base.transform(13, 20, 0))
         addNPC(PHOENIX, 14, 13, Direction.NORTH)
     }
 
@@ -35,21 +34,19 @@ class PhoenixSpawnCutscene (player: Player) : Cutscene(player) {
 
             2 -> {
                 endWithoutFade {
-                    val npc = PhoenixNPC(PHOENIX, Location.create(3534, 5197, 0))
-                    npc.init()
-                    npc.teleporter.send(Location.create(3534, 5197, 0), TeleportManager.TeleportType.INSTANT)
-                    registerLogoutListener(player, "phoenix-activity")
-                    {
-                        npc.clear()
-                    }
                     resetCamera()
+                    PhoenixActivity.spawn(player)
                 }
             }
         }
     }
 
+    override fun onLogout(p: Player) {
+        setExit(InPyreNeed.CAVE_EXIT_LOCATION)
+        super.onLogout(p)
+    }
+
     companion object {
         private const val PHOENIX = NPCs.PHOENIX_BOSSPHOENIX_8549
-        private const val REGION = 14161
     }
 }

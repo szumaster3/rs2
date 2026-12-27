@@ -1,6 +1,7 @@
 package content.region.kandarin.piscatoris.quest.phoenix.dialogue
 
 import content.data.GameAttributes
+import content.global.activity.phoenix.PhoenixActivity
 import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.Chathead
@@ -31,12 +32,12 @@ class PhoenixEgglingDialogue : DialogueFile() {
                         end()
                         return
                     }
-                    val eggling = findLocalNPC(player!!, NPCs.PHOENIX_EGGLING_CUTSCENE_8550) ?: run {
+                    val eggling = player!!.getAttribute<NPC>("phoenix:pet")?.takeIf { it.id == NPCs.PHOENIX_EGGLING_CUTSCENE_8550 && PhoenixActivity.ownsPet(player!!, it) } ?: run {
                         end()
                         return
                     }
                     fun randomRoll(): Pair<Int, String> {
-                        return if (RandomFunction.random(1, 2) == 1) {
+                        return if (RandomFunction.random(2) == 0) {
                             Items.PHOENIX_EGGLING_14626 to GameAttributes.PHOENIX_LAIR_EGGLING_CUTE
                         } else {
                             Items.PHOENIX_EGGLING_14627 to GameAttributes.PHOENIX_LAIR_EGGLING_MEAN

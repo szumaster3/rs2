@@ -1,7 +1,6 @@
 package content.region.kandarin.piscatoris.quest.phoenix.plugin
 
 import content.data.Quests
-
 import content.data.GameAttributes
 import content.region.kandarin.piscatoris.quest.phoenix.InPyreNeed
 import core.api.*
@@ -13,13 +12,9 @@ import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.zone.ZoneRestriction
-import shared.consts.NPCs
 
 /**
- * Represents the Phoenix Lair area.
- *
- * TODO:
- *  instanced per player
+ * Shared quest area. Daily encounters run in PhoenixInstance.
  */
 class PhoenixLair : MapArea {
 
@@ -27,7 +22,7 @@ class PhoenixLair : MapArea {
     private val currentTreeLocations = mutableMapOf<Int, Location>()
 
     override fun defineAreaBorders(): Array<ZoneBorders> = arrayOf(ZoneBorders.forRegion(13905), ZoneBorders.forRegion(14161))
-    override fun getRestrictions(): Array<ZoneRestriction> = arrayOf(ZoneRestriction.CANNON, ZoneRestriction.FOLLOWERS)
+    override fun getRestrictions(): Array<ZoneRestriction> = arrayOf(ZoneRestriction.CANNON)
 
     init {
         respawnTreesGlobal()
@@ -58,53 +53,28 @@ class PhoenixLair : MapArea {
         if (entity !is Player) return
         val player = entity.asPlayer()
 
-        val nearbyPlayers = RegionManager.getLocalPlayers(player, 20).filter { it != player }
-        if (nearbyPlayers.isNotEmpty()) return
+        if (isQuestComplete(player, Quests.IN_PYRE_NEED.questName)) return
+        if (!spawnedNPC.any { it.id == InPyreNeed.WOUNDED_PHOENIX_ID.id }) {
+            val wounded = InPyreNeed.WOUNDED_PHOENIX_ID
 
-        if (!isQuestComplete(player, Quests.IN_PYRE_NEED.questName)) {
-
-            if (!spawnedNPC.any { it.id == InPyreNeed.WOUNDED_PHOENIX_ID.id }) {
-                val wounded = InPyreNeed.WOUNDED_PHOENIX_ID
-
-                wounded.apply {
-                    isNeverWalks = true
-                    isWalks = false
-                    isAggressive = false
-                    isRespawn = false
-                }
-
-                wounded.init()
-                registerLogoutListener(player, InPyreNeed.LOGOUT_LISTENER) {
-                    wounded.clear()
-                    spawnedNPC.remove(wounded)
-                }
-
-                spawnedNPC.add(wounded)
+            wounded.apply {
+                isNeverWalks = true
+                isWalks = false
+                isAggressive = false
+                isRespawn = false
             }
-        }
 
-        if (getAttribute(player, GameAttributes.PHOENIX_LAIR_ACTIVITY_REWARD, false)) {
-            if (!spawnedNPC.any { it.id == NPCs.PHOENIX_QUESTPHOENIX_REBORN_8548 }) {
-
-                val rewardNPC = NPC.create(NPCs.PHOENIX_QUESTPHOENIX_REBORN_8548, Location.create(3536, 5197, 0))
-
-                rewardNPC.init()
-                spawnedNPC.add(rewardNPC)
+            wounded.init()
+            registerLogoutListener(player, InPyreNeed.LOGOUT_LISTENER) {
+                wounded.clear()
+                spawnedNPC.remove(wounded)
             }
+
+            spawnedNPC.add(wounded)
         }
 
-
-        val npcIdsToSpawn = if (!isQuestComplete(player, Quests.IN_PYRE_NEED.questName)) {
-            listOf(
-                NPCs.PHOENIX_LESSER_REBORN_MAGE_QUEST_8573,
-                NPCs.PHOENIX_LESSER_REBORN_RANGER_QUEST_8571,
-                NPCs.PHOENIX_LESSER_REBORN_WARRIOR_QUEST_8569,
-            )
-        } else {
-            InPyreNeed.REBORN_WARRIOR_ID.toList()
-        }
-
-        if (spawnedNPC.none { it.id in InPyreNeed.REBORN_WARRIOR_ID || it.id in InPyreNeed.NON_HOSTILE_IDS }) InPyreNeed.NPC_RESPAWNS.forEach { location ->
+        val npcIdsToSpawn = InPyreNeed.NON_HOSTILE_IDS
+        if (spawnedNPC.none { it.id in npcIdsToSpawn }) InPyreNeed.NPC_RESPAWNS.forEach { location ->
             val npcId = npcIdsToSpawn.random()
             val npc = NPC.create(npcId, location)
 
@@ -112,15 +82,10 @@ class PhoenixLair : MapArea {
                 isNeverWalks = false
                 isWalks = true
                 isRespawn = true
-                isAggressive = npcId !in InPyreNeed.NON_HOSTILE_IDS
+                isAggressive = false
             }
 
             npc.init()
-
-            registerLogoutListener(player, InPyreNeed.LOGOUT_LISTENER) {
-                npc.clear()
-                spawnedNPC.remove(npc)
-            }
 
             spawnedNPC.add(npc)
         }
@@ -132,9 +97,10 @@ class PhoenixLair : MapArea {
         super.areaLeave(entity, logout)
 
         if (entity !is Player) return
-        removeAttribute(entity, "phoenix-spawned")
-        spawnedNPC.forEach { it.clear() }
-        spawnedNPC.clear()
+        if (RegionManager.getLocalPlayers(entity, 128).none { it !== entity && it.location.regionId in listOf(13905, 14161) }) {
+            spawnedNPC.forEach { it.clear() }
+            spawnedNPC.clear()
+        }
 
         clearLogoutListener(entity, InPyreNeed.LOGOUT_LISTENER)
         if (!logout) clearLogoutListener(entity, "phoenix-lair-exit")

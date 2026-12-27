@@ -1,17 +1,20 @@
 package content.region.kandarin.piscatoris.quest.phoenix.custcene
 
 import core.game.activity.Cutscene
+import content.global.activity.phoenix.PhoenixActivity
 import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.world.map.Direction
-import core.game.world.map.Location
+import content.region.kandarin.piscatoris.quest.phoenix.InPyreNeed
+import content.global.activity.phoenix.PhoenixInstance
 import shared.consts.NPCs
 
 class LostCutscene(player: Player) : Cutscene(player) {
 
     override fun setup() {
-        setExit(Location.create(3566, 5224, 0))
-        loadRegion(14161)// PHOENIX_LAIR
+        region = requireNotNull(PhoenixInstance.get(player)).east
+        base = region.baseLocation
+        setExit(base.transform(46, 40, 0))
         addNPC(LARGE_EGG, 47, 46, Direction.SOUTH)
     }
 
@@ -28,8 +31,13 @@ class LostCutscene(player: Player) : Cutscene(player) {
                 moveCamera(47,40, 300,5)
                 timedUpdate(12)
             }
-            3 -> endWithoutFade()
+            3 -> endWithoutFade { PhoenixActivity.showEgg(player) }
         }
+    }
+
+    override fun onLogout(p: Player) {
+        setExit(InPyreNeed.CAVE_EXIT_LOCATION)
+        super.onLogout(p)
     }
 
     companion object {

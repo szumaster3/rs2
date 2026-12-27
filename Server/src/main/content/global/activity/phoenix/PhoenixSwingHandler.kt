@@ -10,13 +10,16 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.world.GameWorld
-import core.game.world.map.RegionManager
+import core.game.system.task.Pulse
 import core.game.world.map.path.ProjectileClipping
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
 import shared.consts.Animations
 
 class PhoenixSwingHandler : CombatSwingHandler(CombatStyle.MAGIC) {
+
+    private var dust: BattleState? = null
+    private var nextSpecial = 0
 
     companion object {
         private val MAGIC_ATTACK = Animation(Animations.PHOENIX_PHOENIX_BOSS_ATTACK_11076)
@@ -25,11 +28,36 @@ class PhoenixSwingHandler : CombatSwingHandler(CombatStyle.MAGIC) {
         private const val MAX_HIT = 25
         private const val SPECIAL_CHANCE = 20
         private const val SPECIAL_COOLDOWN = 30
-        private const val DUST_RADIUS = 5
         private const val MAGIC_RANGE = 10
 
-        private const val DUST_FLAG = "phoenix:dust"
-        private const val DUST_CD   = "phoenix:dust_cd"
+        private const val DUST = "phoenix:dust"
+        private const val DURATION = 8
+
+        fun applyDust(player: Player) {
+            val levels = listOf(Skills.ATTACK, Skills.MAGIC, Skills.RANGE).associateWith { skill ->
+                val base = player.skills.getStaticLevel(skill)
+                val level = if (skill == Skills.ATTACK) base else base / 2
+                player.skills.setLevel(skill, level)
+                level
+            }
+            player.setAttribute(DUST, levels)
+            player.sendMessage("The Phoenix covers you in dust, weakening your combat skills.")
+            GameWorld.Pulser.submit(object : Pulse(DURATION) {
+                override fun pulse(): Boolean {
+                    if (player.getAttribute<Any>(DUST) === levels) restore(player)
+                    return true
+                }
+            })
+        }
+
+        fun restore(player: Player) {
+            val levels = player.getAttribute<Map<Int, Int>>(DUST) ?: return
+            player.removeAttribute(DUST)
+            for ((skill, drained) in levels) {
+                val base = player.skills.getStaticLevel(skill)
+                if (player.skills.getLevel(skill) in drained until base) player.skills.setLevel(skill, base)
+            }
+        }
     }
 
     override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
@@ -51,21 +79,19 @@ class PhoenixSwingHandler : CombatSwingHandler(CombatStyle.MAGIC) {
         state.style = CombatStyle.MAGIC
 
         val currentTick = GameWorld.ticks
-        val nextSpecial = entity.getAttribute(DUST_CD, 0)
 
         val useSpecial =
             currentTick >= nextSpecial &&
                     RandomFunction.random(100) < SPECIAL_CHANCE
 
         if (useSpecial) {
-            entity.setAttribute(DUST_CD, currentTick + SPECIAL_COOLDOWN)
-            entity.setAttribute(DUST_FLAG, true)
+            nextSpecial = currentTick + SPECIAL_COOLDOWN
+            dust = state
 
             state.estimatedHit = 0
             return 4
         }
 
-        entity.removeAttribute(DUST_FLAG)
 
         if (!isAccurateImpact(entity, victim)) {
             state.estimatedHit = 0
@@ -79,9 +105,8 @@ class PhoenixSwingHandler : CombatSwingHandler(CombatStyle.MAGIC) {
     }
 
     override fun visualize(entity: Entity, victim: Entity?, state: BattleState?) {
-        if (entity.getAttribute(DUST_FLAG, false)) {
+        if (state != null && state === dust) {
             entity.animate(DUST_ATTACK)
-            applyDustAttack(entity as NPC)
             return
         }
 
@@ -93,10 +118,11 @@ class PhoenixSwingHandler : CombatSwingHandler(CombatStyle.MAGIC) {
 
     override fun impact(entity: Entity?, victim: Entity?, state: BattleState?) {
         if (entity == null || victim == null || state == null) return
-        if (entity.getAttribute(DUST_FLAG, false)) return
-
-        if (state.estimatedHit > 0) {
-            state.style.swingHandler.impact(entity, victim, state)
+        if (state === dust) {
+            dust = null
+            if (victim is Player && entity is NPC && entity.canAttack(victim)) applyDust(victim)
+        } else {
+            CombatStyle.MAGIC.swingHandler.impact(entity, victim, state)
         }
     }
 
@@ -104,21 +130,6 @@ class PhoenixSwingHandler : CombatSwingHandler(CombatStyle.MAGIC) {
         if (victim != null && state?.estimatedHit ?: 0 > 0) {
             victim.animate(victim.properties.defenceAnimation)
         }
-    }
-
-    private fun applyDustAttack(phoenix: NPC) {
-        for (player in RegionManager.getLocalPlayers(phoenix, DUST_RADIUS)) {
-            if (player !is Player) continue
-
-            drainSkill(player, Skills.ATTACK)
-            drainSkill(player, Skills.RANGE)
-            drainSkill(player, Skills.MAGIC)
-        }
-    }
-
-    private fun drainSkill(player: Player, skill: Int) {
-        val drain = (3 + player.skills.getLevel(skill) / 14).coerceAtMost(10)
-        player.skills.updateLevel(skill, -drain, player.skills.getStaticLevel(skill) - drain)
     }
 
     override fun calculateAccuracy(entity: Entity?) = CombatStyle.MAGIC.swingHandler.calculateAccuracy(entity)

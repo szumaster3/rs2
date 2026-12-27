@@ -1,6 +1,7 @@
 package content.region.kandarin.piscatoris.quest.phoenix.dialogue
 
 import content.data.Quests
+import content.global.activity.phoenix.PhoenixActivity
 
 import content.data.GameAttributes
 import core.api.*
@@ -21,15 +22,12 @@ class PhoenixDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any): Boolean {
         npc = args[0] as NPC
-        val activityReward = getAttribute<Boolean>(player, GameAttributes.PHOENIX_LAIR_ACTIVITY_REWARD, false)
 
         if (!isQuestComplete(player, Quests.IN_PYRE_NEED.questName)) {
             player(Chathead.SCARED, "H...hello?")
             stage = 0
         } else {
-            if(activityReward) {
-                removeAttribute(player, GameAttributes.PHOENIX_LAIR_ACTIVITY_REWARD)
-                addItemOrDrop(player, Items.PHOENIX_QUILL_14616, 5)
+            if (PhoenixActivity.claim(player)) {
                 sendItemDialogue(player, Items.PHOENIX_QUILL_14616, "The phoenix plucks five large quills from its wings and gives them to you.")
                 stage = 35
             } else {
