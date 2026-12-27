@@ -1,7 +1,6 @@
 package content.region.misthalin.varrock.dialogue
 
-import content.global.skill.crafting.tanning.Tan
-import core.api.inInventory
+import content.global.skill.crafting.TanningCraftingPlugin
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
@@ -30,15 +29,7 @@ class TannerDialogue : Dialogue {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> {
-                var hasHides = false
-                for (tanningProduct in Tan.entries) {
-                    if (inInventory(player, tanningProduct.item, 1)) {
-                        hasHides = true
-                        break
-                    }
-                }
-
-                if (hasHides) {
+                if (TanningCraftingPlugin.hasTannableHide(player)) {
                     npcl(
                         Chathead.FRIENDLY,
                         "I see you have brought me some hides. Would you like me to tan them for you?"
@@ -65,7 +56,7 @@ class TannerDialogue : Dialogue {
 
             12 -> {
                 end()
-                Tan.open(player, NPCs.TANNER_804)
+                TanningCraftingPlugin.openTanningInterface(player)
             }
 
             13 -> {

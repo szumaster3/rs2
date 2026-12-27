@@ -1,15 +1,7 @@
 package content.global.skill.fletching
 
 import content.data.Quests
-import core.api.InventoryChanges
-import core.api.amountInInventory
-import core.api.clockReady
-import core.api.getStatLevel
-import core.api.isQuestComplete
-import core.api.playAudio
-import core.api.rewardXP
-import core.api.sendDialogue
-import core.api.sendMessage
+import core.api.*
 import core.game.dialogue.SkillDialogueHandler
 import core.game.interaction.Clocks
 import core.game.interaction.IntType
@@ -84,7 +76,7 @@ private class DartTask(
     private var batch = 0
 
     override fun canContinue(): Boolean {
-        if (getStatLevel(player, Skills.FLETCHING) < recipe.level) {
+        if (getDynLevel(player, Skills.FLETCHING) < recipe.level) {
             sendDialogue(player, "You need a Fletching level of ${recipe.level} or above to do that.")
             return false
         }

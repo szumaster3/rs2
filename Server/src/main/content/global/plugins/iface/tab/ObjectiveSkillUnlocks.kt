@@ -356,6 +356,7 @@ internal object ObjectiveSkillUnlocks {
             39|1|Tarromin tar Tarromin & swamp tar
             40|1|Irit leaf
             41|1|Wergali
+            42|1|Crafting potion Wergali & frog spawn
             42|1|Prayer restore mix
             44|1|Harralander tar Harralander & swamp tar
             45|1|Super Attack potion Irit & eye of newt

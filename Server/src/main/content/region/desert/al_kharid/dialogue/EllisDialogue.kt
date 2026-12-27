@@ -1,7 +1,6 @@
 package content.region.desert.al_kharid.dialogue
 
-import content.global.skill.crafting.tanning.Tan
-import core.api.inInventory
+import content.global.skill.crafting.TanningCraftingPlugin
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
@@ -25,14 +24,7 @@ class EllisDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> {
-                var hasHides = false
-                for (tanningProduct in Tan.entries) {
-                    if (inInventory(player, tanningProduct.item)) {
-                        hasHides = true
-                        break
-                    }
-                }
-                if (hasHides) {
+                if (TanningCraftingPlugin.hasTannableHide(player)) {
                     npcl(Chathead.FRIENDLY, "I see you have brought me some hides. Would you like me to tan them for you?").also { stage = 10 }
                 } else {
                     options("Can I buy some leather?", "Leather is rather weak stuff.").also { stage = 20 }
@@ -43,7 +35,7 @@ class EllisDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> playerl(Chathead.HAPPY, "Yes please.").also { stage = 12 }
                 2 -> playerl(Chathead.NEUTRAL, "No thanks.").also { stage = 13 }
             }
-            12 -> end().also { Tan.open(player, NPCs.ELLIS_TANNER_2824) }
+            12 -> end().also { TanningCraftingPlugin.openTanningInterface(player) }
             13 -> npcl(Chathead.FRIENDLY, "Very well, @g[sir,madam], as you wish.").also { stage = END_DIALOGUE }
             20 -> when (buttonId) {
                 1 -> playerl(Chathead.ASKING, "Can I buy some leather?").also { stage = 21 }

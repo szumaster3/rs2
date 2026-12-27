@@ -1,5 +1,6 @@
 package content.global.plugins.item
 
+import content.data.consumables.definitions.CraftingPotion
 import core.api.*
 import core.cache.def.impl.ItemDefinition
 import core.game.interaction.IntType
@@ -193,6 +194,10 @@ class EmptyOptionPlugin: InteractionListener {
         HUNTER_POTION_2_10002(Items.HUNTER_POTION_2_10002, Items.VIAL_229, "You empty the vial.", Sounds.LIQUID_2401),
         HUNTER_POTION_3_10000(Items.HUNTER_POTION_3_10000, Items.VIAL_229, "You empty the vial.", Sounds.LIQUID_2401),
         HUNTER_POTION_4_9998(Items.HUNTER_POTION_4_9998, Items.VIAL_229, "You empty the vial.", Sounds.LIQUID_2401),
+        CRAFTING_POTION_1(Items.CRAFTING_POTION_1_14844, Items.VIAL_229, "You empty the vial.", Sounds.LIQUID_2401),
+        CRAFTING_POTION_2(Items.CRAFTING_POTION_2_14842, Items.VIAL_229, "You empty the vial.", Sounds.LIQUID_2401),
+        CRAFTING_POTION_3(Items.CRAFTING_POTION_3_14840, Items.VIAL_229, "You empty the vial.", Sounds.LIQUID_2401),
+        CRAFTING_POTION_4(Items.CRAFTING_POTION_4_14838, Items.VIAL_229, "You empty the vial.", Sounds.LIQUID_2401),
         FLETCHING_POTION_1(Items.FLETCHING_POTION_1_14852, Items.VIAL_229, "You empty the vial.", Sounds.LIQUID_2401),
         FLETCHING_POTION_2(Items.FLETCHING_POTION_2_14850, Items.VIAL_229, "You empty the vial.", Sounds.LIQUID_2401),
         FLETCHING_POTION_3(Items.FLETCHING_POTION_3_14848, Items.VIAL_229, "You empty the vial.", Sounds.LIQUID_2401),

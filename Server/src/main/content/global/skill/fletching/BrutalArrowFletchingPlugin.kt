@@ -1,15 +1,6 @@
 package content.global.skill.fletching
 
-import core.api.InventoryChanges
-import core.api.amountInInventory
-import core.api.clockReady
-import core.api.getItemName
-import core.api.getStatLevel
-import core.api.inInventory
-import core.api.playAudio
-import core.api.rewardXP
-import core.api.sendDialogue
-import core.api.sendMessage
+import core.api.*
 import core.game.dialogue.SkillDialogueHandler
 import core.game.interaction.Clocks
 import core.game.interaction.IntType
@@ -27,7 +18,9 @@ internal val brutalArrowIds = BrutalArrowRecipe.values().map { it.productId }.to
 
 /**
  * Handles attaching nails to flighted ogre arrows.
- *///https://runescape.wiki/w/Brutal_arrows?action=edit&oldid=1650429
+ *
+ * @see <a href="https://runescape.wiki/w/Brutal_arrows?action=edit&oldid=1650429">Brutal arrows reference</a>
+ */
 class BrutalArrowFletchingPlugin : InteractionListener {
     override fun defineListeners() {
         for (recipe in BrutalArrowRecipe.values()) {
@@ -87,7 +80,7 @@ private class BrutalArrowTask(
     private var batch = 0
 
     override fun canContinue(): Boolean {
-        if (getStatLevel(player, Skills.FLETCHING) < recipe.level) {
+        if (getDynLevel(player, Skills.FLETCHING) < recipe.level) {
             sendDialogue(player, "You need a Fletching level of ${recipe.level} to do this.") // Confirm
             return false
         }

@@ -1,14 +1,7 @@
 package content.global.skill.fletching
 
 import content.global.skill.slayer.SlayerManager
-import core.api.InventoryChanges
-import core.api.amountInInventory
-import core.api.clockReady
-import core.api.getStatLevel
-import core.api.playAudio
-import core.api.rewardXP
-import core.api.sendDialogue
-import core.api.sendMessage
+import core.api.*
 import core.game.dialogue.SkillDialogueHandler
 import core.game.interaction.Clocks
 import core.game.interaction.IntType
@@ -29,7 +22,8 @@ private const val HEADLESS_ARROW = Items.HEADLESS_ARROW_53
 /**
  * Handles feathering arrow shafts and attaching arrowheads.
  * @author Vexia
- *///www.runescape.com/kbase/guid/fletching_the_basics.html
+ * @see /kbase/guid/fletching_the_basics.html
+ */
 class ArrowFletchingPlugin : InteractionListener {
     override fun defineListeners() {
         for (recipe in ArrowRecipe.values()) {
@@ -102,7 +96,7 @@ private class ArrowTask(
             sendDialogue(player, "You need to unlock the ability to create broad arrows.")
             return false
         }
-        if (recipe != ArrowRecipe.HEADLESS && getStatLevel(player, Skills.FLETCHING) < recipe.level) {
+        if (recipe != ArrowRecipe.HEADLESS && getDynLevel(player, Skills.FLETCHING) < recipe.level) {
             sendDialogue(player, "You need a Fletching level of ${recipe.level} or above to do that.")
             return false
         }

@@ -1,8 +1,7 @@
 package core.game.shops
 
-import content.global.skill.crafting.tanning.Tan
+import content.global.skill.crafting.TanningCraftingPlugin
 import content.data.Quests
-
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
@@ -183,7 +182,7 @@ class Shops : StartupListener, TickListener, InteractionListener, InterfaceListe
         on(IntType.NPC, "trade", "shop") { player, node ->
             val npc = node as NPC
             if (npc.id == NPCs.ELLIS_TANNER_2824 || npc.id == NPCs.SBOTT_1041 || npc.id == NPCs.TANNER_804) {
-                Tan.open(player, npc.id)
+                TanningCraftingPlugin.openTanningInterface(player)
                 return@on true
             }
             if (npc.id == NPCs.REGGIE_7601) {

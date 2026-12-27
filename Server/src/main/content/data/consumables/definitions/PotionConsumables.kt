@@ -32,6 +32,7 @@ internal enum class PotionConsumables(val consumable: Consumable) {
     COMBAT(Potion(intArrayOf(Items.COMBAT_POTION_4_9739, Items.COMBAT_POTION_3_9741, Items.COMBAT_POTION_2_9743, Items.COMBAT_POTION_1_9745), MultiEffect(SkillEffect(Skills.STRENGTH, 3.0, 0.1), SkillEffect(Skills.ATTACK, 3.0, 0.1)))),
     ENERGY(Potion(intArrayOf(Items.ENERGY_POTION_4_3008, Items.ENERGY_POTION_3_3010, Items.ENERGY_POTION_2_3012, Items.ENERGY_POTION_1_3014), MultiEffect(EnergyEffect(10)))),
     FISHING(Potion(intArrayOf(Items.FISHING_POTION_4_2438, Items.FISHING_POTION_3_151, Items.FISHING_POTION_2_153, Items.FISHING_POTION_1_155), SkillEffect(Skills.FISHING, 3.0, 0.0))),
+    CRAFTING(Potion(intArrayOf(Items.CRAFTING_POTION_4_14838, Items.CRAFTING_POTION_3_14840, Items.CRAFTING_POTION_2_14842, Items.CRAFTING_POTION_1_14844), SkillEffect(Skills.CRAFTING, 3.0, 0.0))),
     FLETCHING(Potion(intArrayOf(Items.FLETCHING_POTION_4_14846, Items.FLETCHING_POTION_3_14848, Items.FLETCHING_POTION_2_14850, Items.FLETCHING_POTION_1_14852), SkillEffect(Skills.FLETCHING, 3.0, 0.0))),
     PRAYER(Potion(intArrayOf(Items.PRAYER_POTION_4_2434, Items.PRAYER_POTION_3_139, Items.PRAYER_POTION_2_141, Items.PRAYER_POTION_1_143), PrayerEffect(7.0, 0.25))),
     SUPER_RESTO(Potion(intArrayOf(Items.SUPER_RESTORE_4_3024, Items.SUPER_RESTORE_3_3026, Items.SUPER_RESTORE_2_3028, Items.SUPER_RESTORE_1_3030), MultiEffect(RestoreEffect(8.0, 0.25, true), PrayerEffect(8.0, 0.25), SummoningEffect(8.0, 0.25)))),

@@ -20,14 +20,18 @@ import core.game.world.map.zone.ZoneBorders
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
 import core.tools.StringUtils
-import shared.consts.*
+import shared.consts.Animations
+import shared.consts.Items
+import shared.consts.NPCs
+import shared.consts.Sounds
 
 private const val SACRED_CLAY_KNIFE = Items.SACRED_CLAY_FLETCHING_KNIFE_14111
 
 /**
  * Carving logs, fitting crossbow limbs and stringing bows.
  * @author ceik, Vexia
- *///https://runescape.wiki/w/Fletching?oldid=2040436
+ * @see <a href="https://runescape.wiki/w/Fletching?oldid=2040436">Fletching reference</a>
+ */
 class BowFletchingPlugin : InteractionListener {
     override fun defineListeners() {
         val bows = BowRecipe.values()
@@ -236,7 +240,7 @@ private class BowTask(
     private var currentKnife = tool as? Item
 
     override fun canContinue(): Boolean {
-        if (getStatLevel(player, Skills.FLETCHING) < step.level) {
+        if (getDynLevel(player, Skills.FLETCHING) < step.level) {
             sendDialogue(player, "You need a Fletching level of ${step.level} or above to do that.")
             return false
         }

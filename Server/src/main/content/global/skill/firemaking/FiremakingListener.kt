@@ -426,7 +426,7 @@ class FiremakingListener : InteractionListener {
                     fire.defaultLevel
                 }
 
-            if (getStatLevel(player, Skills.FIREMAKING) < requiredLevel) {
+            if (getDynLevel(player, Skills.FIREMAKING) < requiredLevel) {
                 sendMessage(
                     player,
                     "You need a Firemaking level of $requiredLevel to light this log.",
@@ -442,7 +442,7 @@ class FiremakingListener : InteractionListener {
             fire: LogItem,
             mode: FiremakingType,
         ): Boolean {
-            val level = getStatLevel(player, Skills.FIREMAKING) + getFamiliarBoost(player, Skills.FIREMAKING)
+            val level = getDynLevel(player, Skills.FIREMAKING) + getFamiliarBoost(player, Skills.FIREMAKING)
 
             if (mode == FiremakingType.STANDARD) {
                 when (fire) {

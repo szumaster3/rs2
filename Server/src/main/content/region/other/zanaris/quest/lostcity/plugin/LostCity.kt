@@ -3,6 +3,7 @@ package content.region.other.zanaris.quest.lostcity.plugin
 import content.data.Quests
 
 import core.api.drawReward
+import core.api.hasLevelDyn
 import core.api.hasLevelStat
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
@@ -99,7 +100,7 @@ class LostCity: Quest(Quests.LOST_CITY) {
     private fun drawQuestRequirements(player: Player) {
         var line = 7 + 7
         val questRequirements = arrayOf("Level 31 Crafting", "Level 36 Woodcutting")
-        val requireQuests = booleanArrayOf(hasLevelStat(player, Skills.CRAFTING, 31), hasLevelStat(player, Skills.WOODCUTTING, 36))
+        val requireQuests = booleanArrayOf(hasLevelDyn(player, Skills.CRAFTING, 31), hasLevelStat(player, Skills.WOODCUTTING, 36))
         line(player, "To complete this quest I will need:", line++)
         for (i in 0..1) {
             line(player, questRequirements[i], line++, requireQuests[i])
@@ -108,7 +109,7 @@ class LostCity: Quest(Quests.LOST_CITY) {
     }
 
     override fun hasRequirements(player: Player): Boolean =
-        hasLevelStat(player, Skills.CRAFTING, 31) && hasLevelStat(player, Skills.WOODCUTTING, 36)
+        hasLevelDyn(player, Skills.CRAFTING, 31) && hasLevelStat(player, Skills.WOODCUTTING, 36)
 
     override fun finish(player: Player) {
         super.finish(player)

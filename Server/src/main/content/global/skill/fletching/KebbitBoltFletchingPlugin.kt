@@ -16,7 +16,8 @@ import shared.consts.Sounds
 
 /**
  * Handles chiselling regular and long kebbit spikes into batches of six bolts.
- *///https://runescape.wiki/w/Kebbit_bolts/
+ * @see <a href="https://runescape.wiki/w/Kebbit_bolts/">Kebbit bolts reference</a>
+ */
 class KebbitBoltFletchingPlugin : InteractionListener {
     override fun defineListeners() {
         for (recipe in KebbitBoltRecipe.values()) {
@@ -52,7 +53,7 @@ private class KebbitBoltTask(
     waitForSkillingClock = false,
 ) {
     override fun canContinue(): Boolean {
-        if (getStatLevel(player, Skills.FLETCHING) < recipe.level) {
+        if (getDynLevel(player, Skills.FLETCHING) < recipe.level) {
             sendDialogue(player, "You need a Fletching level of ${recipe.level} or above to do that.")
             return false
         }

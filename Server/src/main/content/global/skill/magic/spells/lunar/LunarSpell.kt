@@ -2,7 +2,7 @@ package content.global.skill.magic.spells.lunar
 
 import content.data.consumables.Consumables
 import content.global.skill.construction.item.PlankType
-import content.global.skill.crafting.jewellery.JewelleryStringing
+import content.global.skill.crafting.JewelleryCraftingPlugin
 import content.global.plugins.inter.with_scenery.WaterSourcePlugin.WaterVessel
 import content.global.skill.construction.item.PlankType.Companion.spellPrice
 import content.global.skill.cooking.Cookable
@@ -601,7 +601,7 @@ class LunarSpell : SpellListener("lunar") {
 
             for(item in player.inventory.toArray()) {
                 if(item == null) continue
-                if (JewelleryStringing.productFor(item.id) == null) continue
+                if (JewelleryCraftingPlugin.strungProductFor(item.id) == null) continue
                 playerJewellery.add(item)
             }
 
@@ -614,7 +614,7 @@ class LunarSpell : SpellListener("lunar") {
                     requires(player, 80, arrayOf(Item(Items.ASTRAL_RUNE_9075, 2), Item(Items.EARTH_RUNE_557, 10), Item(Items.WATER_RUNE_555, 5)))
                     if(counter == 0) delay = animationDuration(Animation(Animations.LUNAR_HUMAN_MAGIC_SUMMON1_4412)) + 1
                     val item = playerJewellery[0]
-                    val strung = JewelleryStringing.productFor(item.id)!!
+                    val strung = JewelleryCraftingPlugin.strungProductFor(item.id)!!
                     setDelay(player,false)
                     if(removeItem(player, item) && addItem(player, strung)) {
                         removeRunes(player, true)

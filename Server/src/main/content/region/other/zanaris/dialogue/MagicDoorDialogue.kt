@@ -1,6 +1,6 @@
 package content.region.other.zanaris.dialogue
 
-import content.global.skill.crafting.gem.Gem
+import content.global.skill.crafting.Gem
 import core.api.addItemOrDrop
 import core.api.removeItem
 import core.api.sendMessage

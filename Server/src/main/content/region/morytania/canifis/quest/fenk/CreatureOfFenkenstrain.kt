@@ -39,7 +39,7 @@ class CreatureOfFenkenstrain :
             line(player, "centre of !!Canifis??.", line++, false)
             line(player, "I must be able to defeat a !!level 51 monster??, and need the", line++, false)
             line(player, "following skill levels:", line++, false)
-            line(player, "!!Level 20 Crafting??", line++, hasLevelStat(player, Skills.CRAFTING, 20))
+            line(player, "!!Level 20 Crafting??", line++, hasLevelDyn(player, Skills.CRAFTING, 20))
             line(player, "!!Level 25 Thieving??", line++, hasLevelStat(player, Skills.THIEVING, 25))
             line(player, "I also need to have completed the following quests:", line++, false)
             line(player, "!!${Quests.PRIEST_IN_PERIL.questName}??", line++, isQuestComplete(player, Quests.PRIEST_IN_PERIL.questName))
@@ -119,7 +119,7 @@ class CreatureOfFenkenstrain :
 
     override fun hasRequirements(player: Player): Boolean =
         arrayOf(
-            hasLevelStat(player, Skills.CRAFTING, 20),
+            hasLevelDyn(player, Skills.CRAFTING, 20),
             hasLevelStat(player, Skills.THIEVING, 25),
             isQuestComplete(player, Quests.PRIEST_IN_PERIL.questName),
             isQuestComplete(player, Quests.THE_RESTLESS_GHOST.questName),

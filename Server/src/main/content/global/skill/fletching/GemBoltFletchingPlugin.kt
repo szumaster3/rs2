@@ -104,7 +104,7 @@ private class BoltTipTask(
     waitForSkillingClock = false,
 ) {
     override fun canContinue(): Boolean {
-        if (getStatLevel(player, Skills.FLETCHING) < recipe.level) {
+        if (getDynLevel(player, Skills.FLETCHING) < recipe.level) {
             sendDialogue(player, "You need a Fletching level of ${recipe.level} or above to do that.")
             return false
         }

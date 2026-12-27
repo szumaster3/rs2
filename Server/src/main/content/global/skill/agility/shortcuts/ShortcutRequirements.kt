@@ -1,6 +1,6 @@
 package content.global.skill.agility.shortcuts
 
-import core.api.getStatLevel
+import core.api.getDynLevel
 import core.api.inEquipment
 import core.api.sendMessage
 import core.game.node.entity.player.Player
@@ -20,7 +20,7 @@ internal fun canUseShortcut(player: Player, level: Int): Boolean {
 }
 
 internal fun hasShortcutLevel(player: Player, level: Int, action: String = "do this"): Boolean {
-    if (getStatLevel(player, Skills.AGILITY) >= level) return true
+    if (getDynLevel(player, Skills.AGILITY) >= level) return true
     sendMessage(player, "You need an Agility level of at least $level to $action.")
     return false
 }

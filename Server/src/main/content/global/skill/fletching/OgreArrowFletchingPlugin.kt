@@ -1,14 +1,6 @@
 package content.global.skill.fletching
 
-import core.api.InventoryChanges
-import core.api.amountInInventory
-import core.api.clockReady
-import core.api.getStatLevel
-import core.api.inInventory
-import core.api.playAudio
-import core.api.rewardXP
-import core.api.sendDialogue
-import core.api.sendMessage
+import core.api.*
 import core.game.dialogue.SkillDialogueHandler
 import core.game.interaction.Clocks
 import core.game.interaction.IntType
@@ -30,7 +22,8 @@ private const val FLETCHING_LEVEL = 5
 /**
  * Handles carving wolfbone arrowtips, feathering ogre shafts and attaching the tips.
  * @author Vexia
- *///https://runescape.wiki/w/Ogre_arrow?oldid=1854962
+ * @see <a href="https://runescape.wiki/w/Ogre_arrow?oldid=1854962">Ogre arrows fletching reference</a>
+ */
 class OgreArrowFletchingPlugin : InteractionListener {
     override fun defineListeners() {
         onUseWith(IntType.ITEM, Items.CHISEL_1755, Items.WOLF_BONES_2859) { player, _, _ ->
@@ -81,7 +74,7 @@ private class WolfboneArrowtipTask(player: Player) : SkillingTask<Item>(
     waitForSkillingClock = false,
 ) {
     override fun canContinue(): Boolean {
-        if (getStatLevel(player, Skills.FLETCHING) < FLETCHING_LEVEL) {
+        if (getDynLevel(player, Skills.FLETCHING) < FLETCHING_LEVEL) {
             sendDialogue(player, "You need a Fletching level of $FLETCHING_LEVEL or above to do that.")
             return false
         }
