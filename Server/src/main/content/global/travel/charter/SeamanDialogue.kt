@@ -1,7 +1,6 @@
 package content.global.travel.charter
 
 import content.data.Quests
-
 import core.api.*
 import core.game.container.impl.EquipmentContainer
 import core.game.dialogue.Dialogue
@@ -24,15 +23,12 @@ class SeamanDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        if (args.size > 1 && isQuestComplete(player, Quests.PIRATES_TREASURE.questName)) {
-            when {
-                hasCharosRing() -> travel()
-                else -> pay(CharterShip.karamjaFare(player))
-            }
+        if (args.size <= 1 || !isQuestComplete(player, Quests.PIRATES_TREASURE.questName)) {
+            sendMessage(player, "You may only use the Pay-fare option after completing Pirate's Treasure.")
+            npc(Chathead.HALF_GUILTY, "Do you want to go on a trip to Karamja?")
             return true
         }
-        sendMessage(player, "You may only use the Pay-fare option after completing Pirate's Treasure.")
-        npc(Chathead.HALF_GUILTY, "Do you want to go on a trip to Karamja?")
+        if (hasCharosRing()) travel() else pay(CharterShip.karamjaFare(player))
         return true
     }
 

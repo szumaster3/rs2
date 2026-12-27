@@ -1,8 +1,7 @@
 package content.global.travel.balloon
 
-import content.data.Quests
-
 import content.data.GameAttributes
+import content.data.Quests
 import core.api.isQuestComplete
 import core.api.openDialogue
 import core.api.sendMessage
@@ -53,7 +52,7 @@ class BalloonFlightHandler : InterfaceListener, InteractionListener {
                 return@on true
             }
 
-            BalloonUtils.payForFlight(player, origin, destination) {
+            BalloonUtils.payForFlight(player, destination) {
                 BalloonUtils.startFlight(player, destination)
             }
 
@@ -69,10 +68,8 @@ class BalloonFlightHandler : InterfaceListener, InteractionListener {
 
         on(BASKET_OBJECT_IDS, IntType.SCENERY, "use") { player, node ->
             val sceneryId = node.asScenery().wrapper.id
-            val location = BalloonTravelDefinition.fromSceneryId(sceneryId)
-            if (location != null) {
-                BalloonUtils.openFlightOverlay(player, location)
-            }
+            val location = BalloonTravelDefinition.fromSceneryId(sceneryId) ?: return@on true
+            BalloonUtils.openFlightOverlay(player, location)
             return@on true
         }
 
@@ -95,10 +92,8 @@ class BalloonFlightHandler : InterfaceListener, InteractionListener {
                 return@on true
             }
 
-            val location = BalloonTravelDefinition.fromNpcId(node.id)
-            if (location != null) {
-                BalloonUtils.openFlightOverlay(player, location)
-            }
+            val location = BalloonTravelDefinition.fromNpcId(node.id) ?: return@on true
+            BalloonUtils.openFlightOverlay(player, location)
             return@on true
         }
     }

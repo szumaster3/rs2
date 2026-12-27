@@ -348,7 +348,7 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
             }
 
             p.hintIconManager.clear()
-            TutorialStage.complete(p, showWelcome = false)
+            TutorialStage.complete(p)
             closeDialogue(p)
             p.teleporter.send(Location.create(3233, 3230, 0))
         }

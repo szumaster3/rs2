@@ -78,10 +78,10 @@ enum class BalloonTravelDefinition(
         )
 
         fun getAnimationId(from: BalloonTravelDefinition, to: BalloonTravelDefinition): Int {
-            return balloonInterfaceAnimation[from to to] ?: run {
-                log(this.javaClass, Log.WARN, "No animation for route [$from] -> [$to]")
-                0
-            }
+            val animation = balloonInterfaceAnimation[from to to]
+            if (animation != null) return animation
+            log(this.javaClass, Log.WARN, "No animation for route [$from] -> [$to]")
+            return 0
         }
     }
 }

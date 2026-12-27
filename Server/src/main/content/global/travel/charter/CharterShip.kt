@@ -5,6 +5,7 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.Diary
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.system.task.Pulse
+import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.tools.StringUtils
 import shared.consts.Components
@@ -50,9 +51,7 @@ enum class CharterShip(val location: Location, val config: Int, val delay: Int, 
         /**
          * Starts the sailing pulse.
          */
-        fun sail(player: Player, charter: CharterShip) {
-            submitIndividualPulse(player, CharterPulse(player, charter))
-        }
+        fun sail(player: Player, charter: CharterShip) = charter.sail(player)
     }
 }
 
@@ -96,10 +95,7 @@ private class CharterPulse(private val player: Player, private val charter: Char
             val destination = StringUtils.formatDisplayName(charter.destination)
             sendDialogue(player, "The ship arrives at $destination.")
         } else {
-            openInterface(player, Components.SOULBANE_DARKNESS_317)
-            setMinimapState(player, 2)
-            openOverlay(player, Components.DRAGON_SLAYER_QIP_CR_JOURNEY_544)
-            openInterface(player, Components.SOULBANE_DARKNESS_317)
+            showCrandorTransition()
         }
 
         when (charter) {
@@ -119,5 +115,30 @@ private class CharterPulse(private val player: Player, private val charter: Char
             CharterShip.ARDOUGNE_TO_BRIMHAVEN -> finishDiaryTask(player, DiaryType.ARDOUGNE, 0, 10)
             else -> {}
         }
+    }
+
+    private fun showCrandorTransition() {
+        openInterface(player, Components.SOULBANE_DARKNESS_317)
+        val darkness = player.interfaceManager.opened
+        setMinimapState(player, 2)
+        openOverlay(player, Components.DRAGON_SLAYER_QIP_CR_JOURNEY_544)
+
+        if (darkness?.id != Components.SOULBANE_DARKNESS_317) return
+        val journey = player.interfaceManager.overlay
+        val session = player.session
+        // Ned starts the cutscene at tick 17. Close this instance if the handoff did not replace it.
+        GameWorld.Pulser.submit(object : Pulse(17 - charter.delay) {
+            override fun pulse(): Boolean {
+                if (!session.isActive || player.session !== session || player.interfaceManager.opened !== darkness) {
+                    return true
+                }
+                closeInterface(player)
+                if (journey?.id == Components.DRAGON_SLAYER_QIP_CR_JOURNEY_544 && player.interfaceManager.overlay === journey) {
+                    closeOverlay(player)
+                }
+                setMinimapState(player, 0)
+                return true
+            }
+        })
     }
 }

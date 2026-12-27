@@ -72,8 +72,7 @@ object BalloonCrashHandler {
         fadeTransition(player, fadeToBlack = true) {
             player.appearance.setAnimations()
             player.appearance.sync()
-            teleport(player, OCEAN_CRASH_EXIT)
-            faceLocation(player, OCEAN_CRASH_EXIT_FACE_LOCATION)
+            moveFromCrashSite(player, OCEAN_CRASH_EXIT, OCEAN_CRASH_EXIT_FACE_LOCATION)
             sendMessage(player, "You manage to swim back to shore.")
         }
     }
@@ -89,8 +88,7 @@ object BalloonCrashHandler {
         setAttribute(player, ATTRIBUTE_WOODLAND_EXIT, exit.name)
         fadeTransition(player) {
             closeFlightInterface(player)
-            teleport(player, WOODLAND_CRASH_LANDING)
-            faceLocation(player, WOODLAND_CRASH_FACE_LOCATION)
+            moveFromCrashSite(player, WOODLAND_CRASH_LANDING, WOODLAND_CRASH_FACE_LOCATION)
             sendMessage(player, "The balloon crashes.")
         }
     }
@@ -104,20 +102,13 @@ object BalloonCrashHandler {
         val exit = getWoodlandExit(player)
         sendMessage(player, "You walk away from the crash site.")
         fadeTransition(player, fadeToBlack = true) {
-            when (exit) {
-                WoodlandExit.FALADOR -> {
-                    teleport(player, WOODLAND_FALADOR_EXIT)
-                    faceLocation(player, WOODLAND_FALADOR_EXIT_FACE_LOCATION)
-                    sendPlayerDialogue(player, "The crash must have really sent us off course; I'm near Falador!")
-                }
-
-                WoodlandExit.ARDOUGNE -> {
-                    teleport(player, WOODLAND_ARDOUGNE_EXIT)
-                    faceLocation(player, WOODLAND_ARDOUGNE_EXIT_FACE_LOCATION)
-                    // TODO: Placeholder message, find 09 source.
-                    sendPlayerDialogue(player, "The crash must have really sent us off course; I'm near Ardougne!")
-                }
+            moveFromWoodlandSite(player, exit)
+            val dialogue = when (exit) {
+                WoodlandExit.FALADOR -> "The crash must have really sent us off course; I'm near Falador!"
+                // TODO: Placeholder message, find 09 source.
+                WoodlandExit.ARDOUGNE -> "The crash must have really sent us off course; I'm near Ardougne!"
             }
+            sendPlayerDialogue(player, dialogue)
             removeAttribute(player, ATTRIBUTE_WOODLAND_EXIT)
         }
     }
@@ -140,34 +131,35 @@ object BalloonCrashHandler {
      *
      * @param player player leaving the game inside crash area.
      */
-    /*
-    fun leaveCrashOnLogout(player: Player) {
+    internal fun leaveCrashOnLogout(player: Player) {
         when {
             withinDistance(player, OCEAN_CRASH_LANDING, 10) -> {
-                teleport(player, OCEAN_CRASH_EXIT)
-                faceLocation(player, OCEAN_CRASH_EXIT_FACE_LOCATION)
+                moveFromCrashSite(player, OCEAN_CRASH_EXIT, OCEAN_CRASH_EXIT_FACE_LOCATION, logout = true)
             }
 
             withinDistance(player, WOODLAND_CRASH_LANDING, 10) -> {
-                val exit = getWoodlandExit(player)
-
-                when (exit) {
-                    WoodlandExit.FALADOR -> {
-                        teleport(player, WOODLAND_FALADOR_EXIT)
-                        faceLocation(player, WOODLAND_FALADOR_EXIT_FACE_LOCATION)
-                    }
-
-                    WoodlandExit.ARDOUGNE -> {
-                        teleport(player, WOODLAND_ARDOUGNE_EXIT)
-                        faceLocation(player, WOODLAND_ARDOUGNE_EXIT_FACE_LOCATION)
-                    }
-                }
-
+                moveFromWoodlandSite(player, getWoodlandExit(player), logout = true)
                 removeAttribute(player, ATTRIBUTE_WOODLAND_EXIT)
             }
         }
     }
-    */
+
+    private fun moveFromWoodlandSite(player: Player, exit: WoodlandExit, logout: Boolean = false) {
+        when (exit) {
+            WoodlandExit.FALADOR -> moveFromCrashSite(player, WOODLAND_FALADOR_EXIT, WOODLAND_FALADOR_EXIT_FACE_LOCATION, logout)
+            WoodlandExit.ARDOUGNE -> moveFromCrashSite(player, WOODLAND_ARDOUGNE_EXIT, WOODLAND_ARDOUGNE_EXIT_FACE_LOCATION, logout)
+        }
+    }
+
+    private fun moveFromCrashSite(player: Player, destination: Location, facing: Location, logout: Boolean = false) {
+        if (logout) {
+            // The save reads the current location before a queued teleport could run.
+            player.location = destination
+        } else {
+            teleport(player, destination)
+        }
+        faceLocation(player, facing)
+    }
 
     /**
      * Closes balloon-related interfaces.
@@ -220,14 +212,10 @@ object BalloonCrashHandler {
             var counter = 0
 
             override fun pulse(): Boolean {
-                when (counter++) {
-                    3 -> {
-                        closeOverlay(player)
-                        unlock(player)
-                        return true
-                    }
-                }
-                return false
+                if (counter++ != 3) return false
+                closeOverlay(player)
+                unlock(player)
+                return true
             }
         })
     }
@@ -259,7 +247,7 @@ class BalloonCrashSiteListener : InteractionListener, MapArea {
             return@on true
         }
 
-        on(intArrayOf(BalloonCrashHandler.NPC_OCEAN_AUGUSTE,BalloonCrashHandler.NPC_WOODLAND_AUGUSTE), IntType.NPC, "talk-to") { player, node ->
+        on(intArrayOf(BalloonCrashHandler.NPC_OCEAN_AUGUSTE, BalloonCrashHandler.NPC_WOODLAND_AUGUSTE), IntType.NPC, "talk-to") { player, node ->
             openDialogue(player, BalloonCrashDialogue(), node.asNpc())
             return@on true
         }
@@ -274,15 +262,9 @@ class BalloonCrashSiteListener : InteractionListener, MapArea {
         return arrayOf(ZoneRestriction.TELEPORT, ZoneRestriction.CANNON, ZoneRestriction.RANDOM_EVENTS, ZoneRestriction.FIRES)
     }
 
-    override fun areaEnter(entity: Entity)
-    {
-        if (entity is Player)
-        {
-            val p = entity.asPlayer()
-            if(inBorders(p,1810, 4898, 1795, 4883))
-            {
-                BalloonCrashHandler.oceanSwimmingAnimations(p)
-            }
+    override fun areaEnter(entity: Entity) {
+        if (entity is Player && inBorders(entity, 1810, 4898, 1795, 4883)) {
+            BalloonCrashHandler.oceanSwimmingAnimations(entity)
         }
         super.areaEnter(entity)
     }
@@ -290,21 +272,13 @@ class BalloonCrashSiteListener : InteractionListener, MapArea {
     /**
      * Handles player logout inside the crash region.
      */
-    /*override fun areaLeave(entity: Entity, logout: Boolean)
-    {
-        if (logout && entity is Player)
-        {
-            when (entity.location.regionId)
-            {
-                BalloonCrashHandler.CRASH_SITE_REGION -> {
-                    BalloonCrashHandler.leaveCrashOnLogout(entity)
-                }
-            }
+    override fun areaLeave(entity: Entity, logout: Boolean) {
+        if (logout && entity is Player && entity.location.regionId == BalloonCrashHandler.CRASH_SITE_REGION) {
+            BalloonCrashHandler.leaveCrashOnLogout(entity)
         }
 
         super.areaLeave(entity, logout)
     }
-    */
 }
 
 /**

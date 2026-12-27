@@ -1,8 +1,7 @@
 package content.global.travel.balloon
 
-import content.data.Quests
-
 import content.data.GameAttributes
+import content.data.Quests
 import core.api.*
 import core.cache.def.impl.ItemDefinition
 import core.game.interaction.QueueStrength
@@ -14,6 +13,7 @@ import core.game.node.item.Item
 import core.game.world.update.flag.context.Animation
 import core.tools.colorize
 import shared.consts.*
+import java.util.BitSet
 
 /**
  * Utility responsible for rendering and updating balloon flight interface state.
@@ -38,9 +38,13 @@ import shared.consts.*
  */
 object BalloonUtils {
 
-    private const val SANDBAG_VARBIT = 2880
     private const val LOGS_VARBIT = 2881
-    private const val STORAGE_CAPACITY = 4000
+    private const val MODEL_SLOTS_ATTRIBUTE = "zep_model_slots"
+    private val stageModelSlots = 78..237
+
+    internal const val ROUTE_ATTRIBUTE = "zep_current_route"
+    internal fun stepAttribute(routeId: Int) = "zep_current_step_$routeId"
+    internal fun progressAttribute(routeId: Int, step: Int) = "zep_sequence_progress_${routeId}_$step"
 
     /**
      * Draws the initial balloon position for a given route stage.
@@ -56,8 +60,8 @@ object BalloonUtils {
         setAttribute(player, keyTop(routeId, step), base.top)
         setAttribute(player, keyBottom(routeId, step), base.bottom)
 
-        sendModelOnInterface(player, Components.ZEP_INTERFACE_470, base.top, 19517)
-        sendModelOnInterface(player, Components.ZEP_INTERFACE_470, base.bottom, 19518)
+        drawFlightModel(player, Components.ZEP_INTERFACE_470, base.top, 19517)
+        drawFlightModel(player, Components.ZEP_INTERFACE_470, base.bottom, 19518)
     }
 
     /**
@@ -74,19 +78,17 @@ object BalloonUtils {
 
         var top = getAttribute(player, keyTop(routeId, step), base.top)
         var bottom = getAttribute(player, keyBottom(routeId, step), base.bottom)
-        sendModelOnInterface(player, Components.ZEP_INTERFACE_470, top, -1)
-        sendModelOnInterface(player, Components.ZEP_INTERFACE_470, bottom, -1)
+        drawFlightModel(player, Components.ZEP_INTERFACE_470, top, -1)
+        drawFlightModel(player, Components.ZEP_INTERFACE_470, bottom, -1)
 
         if (bottom == 98) bottom += 2
 
-        repeat(move.dx)
-        {
+        repeat(move.dx) {
             top = moveEast(top)
             bottom = moveEast(bottom)
         }
 
-        repeat(kotlin.math.abs(move.dy))
-        {
+        repeat(kotlin.math.abs(move.dy)) {
             if (move.dy < 0) {
                 top = moveNorth(top)
                 bottom = moveNorth(bottom)
@@ -96,12 +98,11 @@ object BalloonUtils {
             }
         }
 
-        sendModelOnInterface(player, Components.ZEP_INTERFACE_470, top, 19517)
-        sendModelOnInterface(player, Components.ZEP_INTERFACE_470, bottom, 19518)
+        drawFlightModel(player, Components.ZEP_INTERFACE_470, top, 19517)
+        drawFlightModel(player, Components.ZEP_INTERFACE_470, bottom, 19518)
 
         setAttribute(player, keyTop(routeId, step), top)
         setAttribute(player, keyBottom(routeId, step), bottom)
-        println("top=$top | bottom=$bottom")
     }
 
     /**
@@ -116,26 +117,19 @@ object BalloonUtils {
         val nextStep = step + 1
 
         if (nextStep <= routeData.stages.size) {
-            setAttribute(player, "zep_current_step_$routeId", nextStep)
+            setAttribute(player, stepAttribute(routeId), nextStep)
 
             val nextStage = routeData.stages[nextStep - 1]
 
             nextStage.overlay(player, Components.ZEP_INTERFACE_470)
             drawBaseBalloon(player, routeId, nextStep)
+            debugNextMove(player, nextStage.sequence, nextStep, 0)
             return
         }
 
-        val balloonDestination =
-            when (routeId) {
-                1 -> BalloonTravelDefinition.TAVERLEY
-                2 -> BalloonTravelDefinition.CRAFT_GUILD
-                3 -> BalloonTravelDefinition.VARROCK
-                4 -> BalloonTravelDefinition.CASTLE_WARS
-                5 -> BalloonTravelDefinition.GRAND_TREE
-                else -> BalloonTravelDefinition.TAVERLEY
-            }
+        val balloonDestination = BalloonRouteConfiguration.destinationForRoute(routeId)
 
-        removeAttribute(player, "zep_current_step_$routeId")
+        removeAttribute(player, stepAttribute(routeId))
         teleport(player, balloonDestination.destination)
         unlockDestination(player, balloonDestination)
 
@@ -164,40 +158,28 @@ object BalloonUtils {
     /**
      * Represents available balloon movement actions.
      */
-    enum class BalloonMove(val dx: Int, val dy: Int) {
-        SANDBAG(1, -2),
-        LOGS(1, -1),
-        RELAX(1, 0),
-        TUG(1, 1),
-        EMERGENCY_TUG(1, 2)
-    }
+    enum class BalloonMove(
+        val sideButton: Int,
+        val sequenceCode: Int,
+        val sound: Int?,
+        val debugName: String,
+        val dx: Int,
+        val dy: Int
+    ) {
+        SANDBAG(9, 4, Sounds.ZEP_DROP_BALLAST_3249, "Sandbag", 1, -2),
+        LOGS(5, 9, Sounds.ZEP_USE_LOGS_3251, "Logs", 1, -1),
+        RELAX(25, 5, Sounds.ZEP_BREEZE_3247, "Relax", 1, 0),
+        TUG(27, 6, Sounds.ZEP_HAMMERING_1_3250, "Rope", 1, 1),
+        EMERGENCY_TUG(19, 10, Sounds.ZEP_CONSTRUCT_3248, "Red rope", 1, 2),
+        BAIL(16, 8, null, "unknown [8]", 0, 0);
 
-    /**
-     * Plays sound associated with balloon control button.
-     */
-    fun getSoundForButton(player: Player, buttonID: Int) {
-        val sound =
-            mapOf(
-                4 to Sounds.ZEP_DROP_BALLAST_3249,
-                9 to Sounds.ZEP_USE_LOGS_3251,
-                5 to Sounds.ZEP_BREEZE_3247,
-                6 to Sounds.ZEP_HAMMERING_1_3250,
-                10 to Sounds.ZEP_CONSTRUCT_3248
-            )[buttonID]
+        companion object {
+            private val bySideButton = values().associateBy { it.sideButton }
+            private val bySequenceCode = values().associateBy { it.sequenceCode }
 
-        sound?.let { playAudio(player, it) }
-    }
-
-    /**
-     * Converts button id into debug-friendly name.
-     */
-    private fun getButtonName(buttonID: Int): String = when (buttonID) {
-        9 -> "Logs"
-        4 -> "Sandbag"
-        5 -> "Relax"
-        6 -> "Rope"
-        10 -> "Red rope"
-        else -> "unknown [$buttonID]"
+            internal fun fromSideButton(button: Int): BalloonMove? = bySideButton[button]
+            internal fun debugNameFor(code: Int): String = bySequenceCode[code]?.debugName ?: "unknown [$code]"
+        }
     }
 
     /**
@@ -210,11 +192,11 @@ object BalloonUtils {
         }
 
         val next = sequence.getOrNull(index)
-        if (next != null) {
-            player.debug("Stage $stage | Step ${index + 1}/${sequence.size} -> Next: ${getButtonName(next)}")
-        } else {
+        if (next == null) {
             player.debug("Stage $stage completed")
+            return
         }
+        player.debug("Stage $stage | Step ${index + 1}/${sequence.size} -> Next: ${BalloonMove.debugNameFor(next)}")
     }
 
     /**
@@ -223,9 +205,9 @@ object BalloonUtils {
     fun clearBalloonState(player: Player, routeId: Int, step: Int) {
         removeAttributes(
             player,
-            "zep_current_route",
-            "zep_current_step_$routeId",
-            "zep_sequence_progress_${routeId}_$step",
+            ROUTE_ATTRIBUTE,
+            stepAttribute(routeId),
+            progressAttribute(routeId, step),
             keyTop(routeId, step),
             keyBottom(routeId, step)
         )
@@ -234,13 +216,27 @@ object BalloonUtils {
     private fun keyTop(routeId: Int, step: Int) = "zep_balloon_top_${routeId}_$step"
     private fun keyBottom(routeId: Int, step: Int) = "zep_balloon_bottom_${routeId}_$step"
 
-    /**
-     * Resets all interface models for balloon screen.
-     */
-    fun reset(player: Player, component: Int) {
-        for (i in 78..237) {
-            sendModelOnInterface(player, component, i, -1)
+    internal fun drawFlightModel(player: Player, component: Int, slot: Int, model: Int) {
+        sendModelOnInterface(player, component, slot, model)
+        if (component != Components.ZEP_INTERFACE_470 || slot !in stageModelSlots) return
+
+        val slots = player.getAttribute<BitSet>(MODEL_SLOTS_ATTRIBUTE)
+        if (model == -1) {
+            slots?.clear(slot)
+            return
         }
+        val occupiedSlots = slots ?: BitSet().also { setAttribute(player, MODEL_SLOTS_ATTRIBUTE, it) }
+        occupiedSlots.set(slot)
+    }
+
+    internal fun clearStageModels(player: Player) {
+        val slots = player.getAttribute<BitSet>(MODEL_SLOTS_ATTRIBUTE) ?: return
+        slots.stream().forEach { slot -> sendModelOnInterface(player, Components.ZEP_INTERFACE_470, slot, -1) }
+        discardStageModelState(player)
+    }
+
+    internal fun discardStageModelState(player: Player) {
+        removeAttribute(player, MODEL_SLOTS_ATTRIBUTE)
     }
     /**
      * Checks whether destination is unlocked via varbit.
@@ -264,32 +260,22 @@ object BalloonUtils {
      */
     fun payForFlight(
         player: Player,
-        origin: BalloonTravelDefinition?,
         destination: BalloonTravelDefinition,
         onSuccess: () -> Unit
     ) {
         val unlocked = isUnlocked(player, destination)
 
-        if (unlocked) {
-            if (consumeCharges(player, destination)) {
-                onSuccess()
-                return
-            }
-
-            if (consumeLogs(player, destination)) {
-                onSuccess()
-                return
-            }
-
-            sendMessage(player, "You don't have enough charges or logs.")
+        if ((unlocked && consumeCharges(player, destination)) || consumeLogs(player, destination)) {
+            onSuccess()
             return
         }
 
-        if (consumeLogs(player, destination)) {
-            onSuccess()
+        val message = if (unlocked) {
+            "You don't have enough charges or logs."
         } else {
-            sendMessage(player, "You don't have the required logs.")
+            "You don't have the required logs."
         }
+        sendMessage(player, message)
     }
 
     /**
@@ -436,8 +422,8 @@ object BalloonUtils {
 
         closeInterface(player)
         val routeId = destination.ordinal + 1
-        setAttribute(player, "zep_current_route", routeId)
-        setAttribute(player, "zep_current_step_$routeId", 1)
+        setAttribute(player, ROUTE_ATTRIBUTE, routeId)
+        setAttribute(player, stepAttribute(routeId), 1)
         openInterface(player, Components.ZEP_INTERFACE_470)
 
         return true
@@ -493,13 +479,11 @@ object BalloonUtils {
     private fun removeAllLogs(player: Player): Int {
         var total = 0
 
-        BalloonTravelDefinition.values().forEach { def ->
+        for (def in BalloonTravelDefinition.values()) {
             val amount = amountInInventory(player, def.logId)
-            val removeItem = Item(def.logId, amount)
-            if (amount > 0) {
-                removeItem(player, removeItem)
-                total += amount
-            }
+            if (amount <= 0) continue
+            removeItem(player, Item(def.logId, amount))
+            total += amount
         }
 
         return total
@@ -511,10 +495,7 @@ object BalloonUtils {
     fun handOverLogs(player: Player): Int {
         val removed = removeAllLogs(player)
 
-        if (removed > 0) {
-            addCharges(player, removed)
-        }
-
+        addCharges(player, removed)
         return removed
     }
 }

@@ -24,7 +24,7 @@ class CharterOptionPlugin : InteractionListener, InterfaceListener {
          * Handles quick travel option for Sailors NPC.
          */
 
-        on(SAILORS, IntType.NPC, "charter") { player, _ ->
+        on(traderCrewmemberIds(), IntType.NPC, "charter") { player, _ ->
             CharterShipUtils.open(player)
             return@on true
         }
@@ -48,7 +48,7 @@ class CharterOptionPlugin : InteractionListener, InterfaceListener {
          */
 
         on(Scenery.GANGPLANK_69, IntType.SCENERY, "cross") { player, _ ->
-            player.dialogueInterpreter.open(NPCs.ARHEIN_563, findNPC(NPCs.ARHEIN_563), true)
+            openGangplankDialogue(player, NPCs.ARHEIN_563)
             return@on true
         }
 
@@ -60,11 +60,11 @@ class CharterOptionPlugin : InteractionListener, InterfaceListener {
             if (isQuestComplete(player, Quests.DRAGON_SLAYER.questName) ||
                 !getAttribute(player, DragonSlayer.SHIP_BOUGHT, false)
             ) {
-                player.dialogueInterpreter.open(NPCs.KLARENSE_744, findNPC(NPCs.KLARENSE_744), true)
-            } else {
-                sendMessage(player, "You board the ship.")
-                cross(player, Location(3047, 3207, 1))
+                openGangplankDialogue(player, NPCs.KLARENSE_744)
+                return@on true
             }
+            sendMessage(player, "You board the ship.")
+            cross(player, Location(3047, 3207, 1))
             return@on true
         }
 
@@ -89,18 +89,9 @@ class CharterOptionPlugin : InteractionListener, InterfaceListener {
     }
 
     companion object {
-        /**
-         * Represents the sailor NPC.
-         */
-        private val SAILORS = intArrayOf(
-            NPCs.SAILING_TRANSPORT_TRADER_STAN_4650,
-            NPCs.SAILING_TRANSPORT_TRADER_STAN_CREW_MAN1_4651,
-            NPCs.SAILING_TRANSPORT_TRADER_STAN_CREW_MAN2_4652,
-            NPCs.SAILING_TRANSPORT_TRADER_STAN_CREW_MAN3_4653,
-            NPCs.SAILING_TRANSPORT_TRADER_STAN_CREW_WOMAN1_4654,
-            NPCs.SAILING_TRANSPORT_TRADER_STAN_CREW_WOMAN2_4655,
-            NPCs.SAILING_TRANSPORT_TRADER_STAN_CREW_WOMAN3_4656
-        )
+        private fun openGangplankDialogue(player: Player, npcId: Int) {
+            player.dialogueInterpreter.open(npcId, findNPC(npcId), true)
+        }
 
         /**
          * Handles crossing the gangplank between boat and pier.

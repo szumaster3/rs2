@@ -74,14 +74,9 @@ class TraderCrewmemberDialogue(player: Player? = null) : Dialogue(player) {
             15 -> when (buttonId) {
                 1 -> {
                     end()
-                    if (cost == 0) {
-                        destination!!.sail(player)
-                    }
-                    if (!inInventory(player, Items.COINS_995, cost)) {
-                        player(Chathead.HALF_GUILTY, "I don't have the money for that.")
-                        return true
-                    }
-                    if (!player.inventory.remove(Item(Items.COINS_995, cost))) {
+                    if (cost != 0 &&
+                        (!inInventory(player, Items.COINS_995, cost) || !player.inventory.remove(Item(Items.COINS_995, cost)))
+                    ) {
                         player(Chathead.HALF_GUILTY, "I don't have the money for that.")
                         return true
                     }
@@ -101,13 +96,15 @@ class TraderCrewmemberDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun newInstance(player: Player?): Dialogue = TraderCrewmemberDialogue(player)
 
-    override fun getIds(): IntArray = intArrayOf(
-        NPCs.SAILING_TRANSPORT_TRADER_STAN_4650,
-        NPCs.SAILING_TRANSPORT_TRADER_STAN_CREW_MAN1_4651,
-        NPCs.SAILING_TRANSPORT_TRADER_STAN_CREW_MAN2_4652,
-        NPCs.SAILING_TRANSPORT_TRADER_STAN_CREW_MAN3_4653,
-        NPCs.SAILING_TRANSPORT_TRADER_STAN_CREW_WOMAN1_4654,
-        NPCs.SAILING_TRANSPORT_TRADER_STAN_CREW_WOMAN2_4655,
-        NPCs.SAILING_TRANSPORT_TRADER_STAN_CREW_WOMAN3_4656,
-    )
+    override fun getIds(): IntArray = traderCrewmemberIds()
 }
+
+internal fun traderCrewmemberIds(): IntArray = intArrayOf(
+    NPCs.SAILING_TRANSPORT_TRADER_STAN_4650,
+    NPCs.SAILING_TRANSPORT_TRADER_STAN_CREW_MAN1_4651,
+    NPCs.SAILING_TRANSPORT_TRADER_STAN_CREW_MAN2_4652,
+    NPCs.SAILING_TRANSPORT_TRADER_STAN_CREW_MAN3_4653,
+    NPCs.SAILING_TRANSPORT_TRADER_STAN_CREW_WOMAN1_4654,
+    NPCs.SAILING_TRANSPORT_TRADER_STAN_CREW_WOMAN2_4655,
+    NPCs.SAILING_TRANSPORT_TRADER_STAN_CREW_WOMAN3_4656,
+)

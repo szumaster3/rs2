@@ -2,7 +2,6 @@ package content.global.travel.balloon
 
 import core.api.sendAngleOnInterface
 import core.api.sendAnimationOnInterface
-import core.api.sendModelOnInterface
 import core.game.node.entity.player.Player
 
 /**
@@ -18,7 +17,7 @@ class BalloonRouteBuilder(private val p: Player, private val c: Int){
      */
     fun model(slot: Int, id: Int)
     {
-        sendModelOnInterface(p, c, slot, id)
+        BalloonUtils.drawFlightModel(p, c, slot, id)
     }
 
     /**
@@ -29,7 +28,7 @@ class BalloonRouteBuilder(private val p: Player, private val c: Int){
     fun models(vararg data: Pair<Int, Int>)
     {
         data.forEach { (slot, id) ->
-            sendModelOnInterface(p, c, slot, id)
+            model(slot, id)
         }
     }
 
@@ -51,7 +50,7 @@ class BalloonRouteBuilder(private val p: Player, private val c: Int){
         x: Int = 200,
         y: Int = 300
     ) {
-        sendModelOnInterface(p, c, slot, model)
+        this.model(slot, model)
         sendAngleOnInterface(p, c, slot, angle, x, y)
         sendAnimationOnInterface(p, anim, c, slot)
     }
