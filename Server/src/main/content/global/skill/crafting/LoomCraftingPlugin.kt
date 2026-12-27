@@ -80,7 +80,7 @@ private class LoomTask(
     player,
     loom,
     cycleTicks = 4,
-    strength = QueueStrength.NORMAL,
+    strength = QueueStrength.WEAK,
     waitForSkillingClock = false,
 ) {
     private val productName = getItemName(recipe.productId).lowercase()

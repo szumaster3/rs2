@@ -285,6 +285,7 @@ private class JewelleryTask(
 ) : SkillingTask<Item>(
     player,
     cycleTicks = 5,
+    strength = QueueStrength.WEAK,
     waitForSkillingClock = false
 ) {
     override fun canContinue(): Boolean {
