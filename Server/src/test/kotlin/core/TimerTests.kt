@@ -2,6 +2,7 @@ package core
 
 import TestUtils
 import core.api.*
+import core.game.dialogue.ItemDialogue
 import core.game.event.EventHook
 import core.game.event.SelfDeathEvent
 import core.game.node.entity.Entity
@@ -32,7 +33,9 @@ class TimerTests {
         val ticks = GameWorld.ticks
         try {
             TestUtils.getMockPlayer("dialogue-combat-timers").use { p ->
-                val chatbox = p.dialogueInterpreter.sendDialogue("Please continue.")
+                Assertions.assertTrue(ItemDialogue.open(p, "Choose an item.") {})
+                val chatbox = requireNotNull(p.interfaceManager.chatbox)
+                Assertions.assertTrue(p.hasModalOpen())
                 val timers = listOf(Frozen(), FrozenImmunity(), Miasmic(), MiasmicImmunity(), Skulled(), Teleblock())
                 for (timer in timers) {
                     Assertions.assertFalse(timer.isSoft, timer.identifier)
@@ -105,7 +108,7 @@ class TimerTests {
                 var softRuns = 0
                 p.timers.registerTimer(object : RSTimer(1, isSoft = true) {
                     override fun run(entity: Entity): Boolean {
-                        p.dialogueInterpreter.sendDialogue("Please continue.")
+                        Assertions.assertTrue(ItemDialogue.open(p, "Choose an item.") {})
                         return false
                     }
                 })

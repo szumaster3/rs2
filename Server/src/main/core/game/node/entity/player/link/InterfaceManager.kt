@@ -8,7 +8,6 @@ import content.region.other.tutorial_island.plugin.TutorialStage
 import core.api.getQuestStage
 import core.api.log
 import core.cache.Cache
-import core.cache.def.impl.IfaceDefinition
 import core.game.component.Component
 import core.game.component.InterfaceType
 import core.game.dialogue.ItemDialogue
@@ -21,7 +20,6 @@ import core.game.world.GameWorld.settings
 import core.net.IoSession
 import core.net.packet.PacketRepository
 import core.net.packet.out.Encoders578
-import core.net.packet.out.PacketContext.AccessMaskContext
 import core.net.packet.out.PacketContext.InterfaceContext
 import core.net.packet.out.PacketContext.WindowsPaneContext
 import core.tools.Log
@@ -41,6 +39,32 @@ class InterfaceManager(val player: Player) {
     private val removedTabSlots = BooleanArray(DEFAULT_TABS.size)
     private var followerTabRemoved = false
     private var gravestoneTimerSent = false
+
+    // Keep identity equality so that a replacement is distinct from the attachment it displaced.
+    private class Attachment(val id: Int, val walkable: Boolean)
+
+    // Includes attachments from direct packet callers and is reset when the session changes.
+    private val attachments = linkedMapOf<Int, Attachment>()
+
+    var windowsPane: Component? = null
+        private set
+
+    var opened: Component? = null
+
+    @JvmField
+    var tabs: Array<Component?> = arrayOfNulls(DEFAULT_TABS.size)
+
+    @JvmField
+    var chatbox: Component? = null
+
+    var singleTab: Component? = null
+        private set
+
+    @JvmField
+    var overlay: Component? = null
+
+    @JvmField
+    var currentTabIndex: Int = 3
 
     fun openModalPane(component: Component): Component? = openMain(component, modal = true)
 
@@ -82,26 +106,6 @@ class InterfaceManager(val player: Player) {
         }
         return belongs(id)
     }
-
-    var windowsPane: Component? = null
-        private set
-
-    var opened: Component? = null
-
-    @JvmField
-    var tabs: Array<Component?> = arrayOfNulls(DEFAULT_TABS.size)
-
-    @JvmField
-    var chatbox: Component? = null
-
-    var singleTab: Component? = null
-        private set
-
-    @JvmField
-    var overlay: Component? = null
-
-    @JvmField
-    var currentTabIndex: Int = 3
 
     fun openWindowsPane(windowsPane: Component) {
         checkSession()
@@ -172,7 +176,7 @@ class InterfaceManager(val player: Player) {
     val isWalkable: Boolean
         get() {
             val component = opened ?: return true
-            return modalPane == null && component.id != 389 && component.definition?.isWalkable == true
+            return modalPane == null && component.definition?.isWalkable == true
         }
 
     fun close(component: Component): Boolean {
@@ -208,7 +212,7 @@ class InterfaceManager(val player: Player) {
         val component = chatbox ?: return false
         if (component.id == DEFAULT_CHATBOX || component.id == Components.TUTORIAL_TEXT_372 ||
             component.id == Components.TUTORIAL_TEXT2_421) return false
-        return component.id == 389 || component.definition?.isWalkable != true
+        return component.definition?.isWalkable != true
     }
 
     /**
@@ -472,70 +476,28 @@ class InterfaceManager(val player: Player) {
         } else {
             chatbox = component
             val definition = component.definition!!
-            when {
-                // These IF3 layouts scale their rows to the chatbox height.
-                // subchanged displays the full-size dialogue on 752:13.
-                component.id in Components.CHAT1_64..Components.CHAT_NP4_71 || component.id in Components.MULTI2_228..Components.MULTI5_CHAT_235 || component.id in Components.NPCCHAT1_241..Components.NPCCHAT_NP4_248 ||
-                    component.id in Components.MESSAGE1_210..Components.MESSAGE5_214 || component.id == Components.TUTORIAL_TEXT_372 || component.id == Components.TUTORIAL_TEXT2_421 || component.id == 513 ->
-                    definition.type = InterfaceType.FULL_CHATBOX
-                definition.type !in CHATBOX_TYPES -> {
-                    log(this.javaClass, Log.WARN, "Set interface type to CHATBOX for component ${component.id}, definition requires updating!")
-                    definition.type = InterfaceType.DIALOGUE
-                }
+            if (definition.type !in CHATBOX_TYPES) {
+                log(javaClass, Log.WARN, "Missing chatbox type for component ${component.id}, using DIALOGUE")
+                definition.type = InterfaceType.DIALOGUE
             }
             component.open(player)
             if (chatbox === component && player.hasModalOpen()) player.scripts.removeWeakScripts()
         }
     }
 
-    // Keep identity equality so that a replacement is distinct from the attachment it displaced.
-    private class Attachment(val id: Int, val walkable: Boolean)
-
-    // Includes attachments from direct packet callers and is reset when the session changes.
-    private val attachments = linkedMapOf<Int, Attachment>()
-
     data class ActiveProperties(val events: Int, val targetParam: Int)
-    private data class PropertyRange(val first: Int, val last: Int, val value: Int)
-    private val eventOverrides = mutableMapOf<Int, List<PropertyRange>>()
-    private val paramOverrides = mutableMapOf<Int, List<PropertyRange>>()
+    private val widgetSettings = WidgetSettings()
 
-    // Replace only the covered interval, preserving the other ranges and the other field.
-    // Static components use slot -1; created children use non-negative slot indices.
     @Synchronized
     fun setActiveProperties(hash: Int, first: Int, last: Int, value: Int, targetParam: Boolean) {
         checkSession()
-        require(first in -1..65534 && last in first..65534)
-        val overrides = if (targetParam) paramOverrides else eventOverrides
-        val updated = mutableListOf<PropertyRange>()
-        for (range in overrides[hash].orEmpty()) {
-            if (range.last < first || range.first > last) {
-                updated.add(range)
-            } else {
-                if (range.first < first) updated.add(range.copy(last = first - 1))
-                if (range.last > last) updated.add(range.copy(first = last + 1))
-            }
-        }
-        updated.add(PropertyRange(first, last, value))
-        overrides[hash] = updated
+        widgetSettings.set(hash, first, last, value, targetParam)
     }
 
     @Synchronized
     fun getActiveProperties(hash: Int, slot: Int): ActiveProperties {
         checkSession()
-        if (slot !in -1..65534) return ActiveProperties(0, -1)
-        // Protocol SET_INTERFACE_SETTINGS / WIDGETSTRUCT_SETTING: a new created child
-        // starts at (events=0, targetParam=-1); static components inherit cache defaults.
-        val definition = if (slot == -1) IfaceDefinition.forId(hash ushr 16, hash and 65535) else null
-        val events = eventOverrides[hash]?.firstOrNull { slot in it.first..it.last }?.value
-            ?: definition?.events ?: 0
-        val param = paramOverrides[hash]?.firstOrNull { slot in it.first..it.last }?.value
-            ?: definition?.targetParam ?: -1
-        return ActiveProperties(events, param)
-    }
-
-    private fun clearActiveProperties(group: Int) {
-        eventOverrides.keys.removeAll { it ushr 16 == group }
-        paramOverrides.keys.removeAll { it ushr 16 == group }
+        return widgetSettings.get(hash, slot)
     }
 
     @Synchronized
@@ -543,8 +505,7 @@ class InterfaceManager(val player: Player) {
         val session = player.session
         if (attachmentSession !== session) {
             attachments.clear()
-            eventOverrides.clear()
-            paramOverrides.clear()
+            widgetSettings.clear()
             attachmentSession = session
             gravestoneTimerSent = false
             modalPane = null
@@ -575,25 +536,10 @@ class InterfaceManager(val player: Player) {
         // Reopening a subinterface closes its nested type-3 attachments on the client.
         if (attachments.any { (hash, nested) -> hash ushr 16 == id && nested.walkable }) return false
 
-        val eventRanges = eventOverrides.filterKeys { it ushr 16 == id }
-        val paramRanges = paramOverrides.filterKeys { it ushr 16 == id }
+        val snapshot = widgetSettings.snapshot(setOf(id))
         PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, parent, child, id, attachment.walkable))
-        sendActiveProperties(eventRanges, paramRanges)
+        snapshot.replay(player)
         return true
-    }
-
-    private fun sendActiveProperties(events: Map<Int, List<PropertyRange>>, params: Map<Int, List<PropertyRange>>) {
-        for ((encoder, properties) in listOf(
-            Encoders578.SET_INTERFACE_SETTINGS to events,
-            Encoders578.WIDGETSTRUCT_SETTING to params,
-        )) {
-            for ((hash, ranges) in properties) {
-                for (range in ranges) {
-                    PacketRepository.send(encoder, AccessMaskContext(player, range.value,
-                        hash and 65535, hash ushr 16, range.first, range.last))
-                }
-            }
-        }
     }
 
     @Synchronized
@@ -614,7 +560,7 @@ class InterfaceManager(val player: Player) {
         val old = attachments.remove(key) ?: return
         // Static276.method4655 -> Static138.method2580 removes group property overrides,
         // even when IF_OPENSUB replaces a subinterface with the same group id.
-        clearActiveProperties(old.id)
+        widgetSettings.clearGroup(old.id)
         // Static276.method4655 closes nested type-3 subinterfaces of the removed group.
         attachments.filter { (hash, value) -> hash ushr 16 == old.id && value.walkable }
             .keys.toList().forEach { removeSubInterface(it) }
@@ -656,6 +602,24 @@ class InterfaceManager(val player: Player) {
 
     private fun getOpenComponents() =
         listOfNotNull(opened, chatbox, singleTab, overlay) + tabs.filterNotNull()
+
+    /**
+     * Whether a modal root or type-0 subinterface is open.
+     */
+    @Synchronized
+    fun hasModalOpen(): Boolean {
+        checkSession()
+
+        if (modalPane != null || attachments.values.any { !it.walkable }) return true
+
+        if (player.session?.isActive != true || player.isArtificial) {
+            return listOfNotNull(opened, chatbox, singleTab, overlay).any {
+                it.id != DEFAULT_CHATBOX && it.definition?.isWalkable != true
+            }
+        }
+
+        return false
+    }
 
     private fun getModalInterfaces(): Set<Attachment> {
         val dismissed = mutableSetOf<Attachment>()
@@ -715,8 +679,7 @@ class InterfaceManager(val player: Player) {
             if (!accepted || panel.id in managedIds) retain(key, panel)
         }
         val groups = replay.values.map { it.id }.toSet()
-        val events = eventOverrides.filterKeys { it ushr 16 in groups }
-        val params = paramOverrides.filterKeys { it ushr 16 in groups }
+        val snapshot = widgetSettings.snapshot(groups)
         survivors.keys.forEach(::removeSubInterface)
 
         // IF_OPENSUB clears nested type-3 panels, so send parents first and masks last.
@@ -727,7 +690,7 @@ class InterfaceManager(val player: Player) {
             PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player,
                 key ushr 16, key and 65535, panel.id, panel.walkable))
         }
-        sendActiveProperties(events, params)
+        snapshot.replay(player)
     }
 
     private fun isAttached(parent: Int, child: Int, id: Int): Boolean =
@@ -876,20 +839,20 @@ class InterfaceManager(val player: Player) {
         if (component.id == Components.TUTORIAL_PROGRESS_371 &&
             (modalPane == 900 || (!player.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false) &&
                 player.getAttribute(GameAttributes.TUTORIAL_STAGE, 0) == 0))) return
-        if (overlay != null && !overlay!!.close(player)) {
-            return
-        }
+        val previous = overlay
+        if (previous != null && (!previous.close(player) || overlay !== previous)) return
         overlay = component
-        if (overlay!!.definition!!.type != InterfaceType.OVERLAY && overlay!!.definition!!.type != InterfaceType.OVERLAY_B) {
+        val definition = requireNotNull(component.definition)
+        if (definition.type != InterfaceType.OVERLAY && definition.type != InterfaceType.OVERLAY_B) {
             log(
                 this.javaClass,
                 Log.WARN,
                 "Set interface type to OVERLAY for component " + component.id + ", definition requires updating!"
             )
-            overlay!!.definition!!.type = InterfaceType.OVERLAY
-            overlay!!.definition!!.isWalkable = true
+            definition.type = InterfaceType.OVERLAY
+            definition.isWalkable = true
         }
-        overlay!!.open(player)
+        component.open(player)
     }
 
     fun closeOverlay() {

@@ -142,9 +142,9 @@ public class TeleportManager {
             type = TeleportType.TELETABS;
         }
         this.teleportType = teleportType;
+        entity.getPulseManager().clear();
         entity.getWalkingQueue().reset();
         type.teleport(entity, location);
-        entity.getPulseManager().clear();
         entity.lock(12);
         entity.getImpactHandler().setDisabledTicks(teleportType == -1 ? 5 : 12);
         return true;

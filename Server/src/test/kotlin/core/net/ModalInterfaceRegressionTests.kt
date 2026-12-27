@@ -2,6 +2,10 @@ import content.data.GameAttributes
 import content.region.misthalin.barbarian_village.dialogue.GuardDialogue
 import core.game.component.Component
 import core.game.interaction.InterfaceListeners
+import core.net.packet.PacketRepository
+import core.net.packet.out.Encoders578
+import core.net.packet.out.PacketContext.InterfaceContext
+import core.net.packet.out.PacketContext.MoveInterfaceContext
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import shared.consts.Components
@@ -10,6 +14,32 @@ class ModalInterfaceRegressionTests {
     companion object {
         init {
             TestUtils.preTestSetup()
+        }
+    }
+
+    @Test fun modalTracksPacketReplacementAndMoveAcrossGameframes() {
+        TestUtils.getMockPlayer("modal-move").use { player ->
+            val manager = player.interfaceManager
+            val fixed = Components.TOPLEVEL_548
+            val large = Components.TOPLEVEL_FULLSCREEN_746
+            manager.openWindowsPane(Component(fixed))
+            assertFalse(player.hasModalOpen())
+            val modal = InterfaceContext(player, fixed, 16, 11, false)
+            PacketRepository.send(Encoders578.IF_OPENSUB, modal)
+            assertTrue(player.hasModalOpen())
+            manager.openWindowsPane(Component(large))
+            assertTrue(player.hasModalOpen())
+            PacketRepository.send(Encoders578.IF_MOVESUB,
+                MoveInterfaceContext(player, (fixed shl 16) or 16, (large shl 16) or 8))
+            PacketRepository.send(Encoders578.IF_CLOSESUB, modal)
+            assertTrue(player.hasModalOpen())
+            PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, large, 8, 94, true))
+            assertFalse(player.hasModalOpen())
+            val replacement = InterfaceContext(player, large, 8, 11, false)
+            PacketRepository.send(Encoders578.IF_OPENSUB, replacement)
+            assertTrue(player.hasModalOpen())
+            PacketRepository.send(Encoders578.IF_CLOSESUB, replacement)
+            assertFalse(player.hasModalOpen())
         }
     }
 
@@ -99,8 +129,11 @@ class ModalInterfaceRegressionTests {
             manager.openChatbox(Components.TUTORIAL_TEXT_372)
             val instruction = requireNotNull(manager.chatbox)
             Component.setUnclosable(player, instruction)
+            assertFalse(player.hasModalOpen())
             assertNotNull(manager.openModalPane(Component(Components.SNAPSHOT_MAIN_V2_594)))
+            assertTrue(player.hasModalOpen())
             assertTrue(manager.closeModal())
+            assertFalse(player.hasModalOpen())
             assertSame(instruction, manager.chatbox)
             assertTrue(player.getAttribute("close_c_", false))
             assertEquals(13, player.getAttribute(GameAttributes.TUTORIAL_STAGE, -1))

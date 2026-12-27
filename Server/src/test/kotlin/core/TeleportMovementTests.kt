@@ -76,8 +76,10 @@ class TeleportMovementTests {
                 assertTrue(player.teleporter.send(destination, TeleportType.NORMAL))
                 repeat(3) { advanceMovementTick(player) }
                 assertNotEquals(destination, player.location)
-                val chatbox = player.dialogueInterpreter.sendDialogue("A message during teleportation.")
-                assertTrue(player.hasModalOpen())
+                val chatbox = requireNotNull(player.dialogueInterpreter.sendDialogue("A message during teleportation."))
+                assertEquals(Components.MESSAGE1_210, chatbox.id)
+                assertTrue(chatbox.definition?.isWalkable == true)
+                assertFalse(player.hasModalOpen())
                 advanceMovementTick(player)
                 assertEquals(destination, player.location)
                 advanceMovementTick(player)

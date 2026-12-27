@@ -4,6 +4,7 @@ import TestUtils
 import core.api.stopWalk
 import core.api.queueScript
 import core.game.component.Component
+import core.game.dialogue.ItemDialogue
 import core.game.interaction.MovementPulse
 import core.game.interaction.QueueStrength
 import core.game.interaction.QueuedScript
@@ -52,7 +53,8 @@ class ScriptQueueTests {
     fun softClosesModalDuringDelayAndOtherScriptsResumeInOrder() = withPlayer { player ->
         for (useWith in listOf(false, true)) {
             val executed = mutableListOf<QueueStrength>()
-            player.interfaceManager.opened = Component(49)
+            player.interfaceManager.open(Component(49))
+            assertTrue(player.hasModalOpen())
             player.scripts.delay = GameWorld.ticks + 3
             for (strength in listOf(QueueStrength.NORMAL, QueueStrength.STRONG, QueueStrength.SOFT)) {
                 enqueue(player, strength, useWith = useWith) {
@@ -74,7 +76,8 @@ class ScriptQueueTests {
     fun normalSurvivesInterruptionAndWaitsForModalToClose() = withPlayer { player ->
         for (useWith in listOf(false, true)) {
             var calls = 0
-            player.interfaceManager.opened = Component(49)
+            player.interfaceManager.open(Component(49))
+            assertTrue(player.hasModalOpen())
             enqueue(player, QueueStrength.NORMAL, useWith = useWith) {
                 calls++
                 true
@@ -91,9 +94,23 @@ class ScriptQueueTests {
     }
 
     @Test
+    fun walkableMessageKeepsWeakAndNormalScriptsRunnable() = withPlayer { player ->
+        val executed = mutableSetOf<QueueStrength>()
+        for (strength in listOf(QueueStrength.WEAK, QueueStrength.NORMAL)) {
+            enqueue(player, strength) { executed.add(strength) }
+        }
+        val message = requireNotNull(player.dialogueInterpreter.sendDialogue("Please continue."))
+        assertFalse(player.hasModalOpen())
+        tick(player)
+        assertEquals(setOf(QueueStrength.WEAK, QueueStrength.NORMAL), executed)
+        assertSame(message, player.interfaceManager.chatbox)
+    }
+
+    @Test
     fun normalWaitsForDialogueAndDelaySetByEarlierScript() = withPlayer { player ->
         val executed = mutableListOf<String>()
-        player.dialogueInterpreter.sendDialogue("Please continue.")
+        assertTrue(ItemDialogue.open(player, "Choose an item.") {})
+        assertTrue(player.hasModalOpen())
         queueScript(player, 1, QueueStrength.NORMAL) {
             executed.add("first")
             player.scripts.delay = GameWorld.ticks + 2
@@ -118,7 +135,8 @@ class ScriptQueueTests {
     @Test
     fun pendingStrongClosesModalBeforeNormalAndCancelsWeakInEitherOrder() = withPlayer { player ->
         val executed = mutableListOf<String>()
-        player.interfaceManager.opened = Component(49)
+        player.interfaceManager.open(Component(49))
+        assertTrue(player.hasModalOpen())
         enqueue(player, QueueStrength.NORMAL) {
             assertFalse(player.hasModalOpen())
             executed.add("normal")
@@ -181,7 +199,8 @@ class ScriptQueueTests {
         }
         task.start()
         tick(player)
-        player.interfaceManager.opened = Component(49)
+        player.interfaceManager.open(Component(49))
+        assertTrue(player.hasModalOpen())
         player.scripts.interruptQueuedActions()
         repeat(3) { tick(player) }
         assertEquals(0, rewards)
