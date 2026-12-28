@@ -1,6 +1,6 @@
 package content.region.desert.nardah.plugin
 
-import content.global.skill.herblore.herb.HerbItem
+import content.global.skill.herblore.Herbs
 import content.region.desert.nardah.dialogue.*
 import core.api.openDialogue
 import core.api.sendDialogue
@@ -64,7 +64,7 @@ class NardahPlugin: InteractionListener {
             return@on true
         }
 
-        onUseWith(IntType.NPC, HerbItem.values().map { it.herb.id }.toIntArray(), NPCs.ZAHUR_3037) { player, used, with ->
+        onUseWith(IntType.NPC, Herbs.values().map { it.herb.id }.toIntArray(), NPCs.ZAHUR_3037) { player, used, with ->
             val herb = used as? Item ?: return@onUseWith false
             openDialogue(player, ZahurDialogue(herb = herb), with.asNpc())
             return@onUseWith true

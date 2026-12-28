@@ -35,6 +35,14 @@ internal class InventoryChanges(player: Player) {
         return reject()
     }
 
+    fun replaceItem(item: Item, replacement: Item?): Boolean {
+        if (!valid || slots.getOrNull(item.slot) !== item || item.amount != 1 || item.definition.isStackable ||
+            (replacement != null && (replacement.amount != 1 || replacement.definition.isStackable))
+        ) return reject()
+        slots[item.slot] = replacement?.copy()
+        return true
+    }
+
     fun consumeToolCharge(item: Item, cost: Int): Boolean {
         if (!valid || slots.getOrNull(item.slot) !== item || item.amount != 1 ||
             toolSlot != -1 || cost <= 0 || item.charge < cost || item.definition.isStackable

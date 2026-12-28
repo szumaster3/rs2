@@ -2,10 +2,10 @@ package content.region.karamja.tbw.quest.junglepotion
 
 import content.data.Quests
 
-import content.global.skill.herblore.herb.HerbItem
+import content.global.skill.herblore.Herbs
 import content.region.karamja.tbw.quest.junglepotion.dialogue.JogreCavernDialogue
 import content.region.karamja.tbw.quest.junglepotion.dialogue.TrufitusDialogue
-import content.region.karamja.tbw.quest.junglepotion.plugin.JunglePotionListener
+import content.region.karamja.tbw.quest.junglepotion.plugin.JunglePotionPlugin
 import core.api.*
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
@@ -39,7 +39,7 @@ class JunglePotion : Quest(Quests.JUNGLE_POTION, Vars.VARP_QUEST_JUNGLE_POTION_P
 
         when (stage) {
             10, 20, 30, 40, 50 -> {
-                val loc = JunglePotionListener.Herb.forStage(stage) ?: return
+                val loc = JunglePotionPlugin.Herb.forStage(stage) ?: return
                 val herbName = getItemName(loc.productId)
                 if (inInventory(player, loc.productId)) {
                     line(player, "I spoke to Trufitus, he needs to commune with the", line++, true)
@@ -83,7 +83,7 @@ class JunglePotion : Quest(Quests.JUNGLE_POTION, Vars.VARP_QUEST_JUNGLE_POTION_P
     override fun finish(player: Player) {
         super.finish(player)
         var ln = 10
-        drawReward(player, HerbItem.VOLENCIA_MOSS.product.id)
+        drawReward(player, Herbs.VOLENCIA_MOSS.product.id)
         drawReward(player, "1 Quest Point", ln++)
         drawReward(player, "775 Herblore XP", ln)
         rewardXP(player, Skills.HERBLORE, 775.0)

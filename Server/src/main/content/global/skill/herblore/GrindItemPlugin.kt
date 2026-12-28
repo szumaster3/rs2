@@ -1,12 +1,46 @@
-package content.global.skill.herblore.item.grind
+package content.global.skill.herblore
 
+import core.api.*
+import core.game.dialogue.SkillDialogueHandler
+import core.game.interaction.IntType
+import core.game.interaction.InteractionListener
+import core.game.interaction.QueueStrength
+import core.game.node.entity.player.Player
+import core.game.node.entity.skill.SkillingTask
+import core.game.node.item.Item
+import shared.consts.Animations
 import shared.consts.Items
+import shared.consts.Sounds
+
+/**
+ * @author Ceikry
+ */
+class GrindItemPlugin : InteractionListener {
+    override fun defineListeners() {
+        onUseWith(IntType.ITEM, GrindableItem.itemIds, Items.PESTLE_AND_MORTAR_233) { player, used, _ ->
+            val sourceId = used.id
+            val grind = GrindableItem.forID(sourceId) ?: return@onUseWith true
+            fun available() = amountInInventory(player, sourceId)
+            val handler = object : SkillDialogueHandler(player, SkillDialogue.ONE_OPTION, Item(grind.product)) {
+                override fun create(amount: Int, index: Int) {
+                    val count = minOf(amount, available())
+                    if (count > 0) GrindItemTask(player, grind, sourceId, count).start()
+                }
+
+                override fun getAll(index: Int): Int = available()
+            }
+
+            if (available() <= 1) handler.create(1, 0) else handler.open()
+            return@onUseWith true
+        }
+    }
+}
 
 /**
  * Represents an item that can be ground down.
  * @author Vexia (original GrindingItem)
  */
-enum class GrindableItem(val items: Set<Int>, val product: Int, val message: String) {
+private enum class GrindableItem(val items: Set<Int>, val product: Int, val message: String) {
     BREAD(setOf(Items.BREAD_2309), Items.BREADCRUMBS_7515, "You grind the bread into breadcrumbs."),
     KELP(setOf(Items.KELP_7516), Items.GROUND_KELP_7517, "You grind the kelp."),
     CRAB_MEAT(setOf(Items.CRAB_MEAT_7518), Items.GROUND_CRAB_MEAT_7527, "You grind the crab meat."),
@@ -31,6 +65,7 @@ enum class GrindableItem(val items: Set<Int>, val product: Int, val message: Str
     SULPHUR(setOf(Items.SULPHUR_3209), Items.GROUND_SULPHUR_3215, "You grind down the sulphur."),
     SUQAH_TOOTH(setOf(Items.SUQAH_TOOTH_9079), Items.GROUND_TOOTH_9082, "You grind the suqah tooth to dust."),
     RUNE_SHARDS(setOf(Items.RUNE_SHARDS_6466), Items.RUNE_DUST_6467, "You grind the runes shards into dust."),
+    GORAK_CLAWS(setOf(Items.GORAK_CLAWS_9016), Items.GORAK_CLAW_POWDER_9018, "You grind the gorak claws into powder."),
     GUAM_LEAF(setOf(Items.CLEAN_GUAM_249), Items.GROUND_GUAM_6681, "You grind down the guam.");
 
     companion object {
@@ -43,5 +78,48 @@ enum class GrindableItem(val items: Set<Int>, val product: Int, val message: Str
         val itemIds: IntArray = all.flatMap { it.items }.toIntArray()
 
         fun forID(id: Int): GrindableItem? = byItemId[id]
+    }
+}
+
+private class GrindItemTask(
+    player: Player,
+    private val grind: GrindableItem,
+    private val sourceId: Int,
+    private var amount: Int
+) : SkillingTask<Item>(player, cycleTicks = 2, strength = QueueStrength.WEAK) {
+
+    override fun canStart(): Boolean = amount > 0
+
+    override fun canContinue(): Boolean {
+        return amount > 0 && inInventory(player, sourceId) && inInventory(player, Items.PESTLE_AND_MORTAR_233)
+    }
+
+    override fun playAnimation() {
+        playAudio(player, Sounds.GRIND_2608)
+        animate(player, Animations.HUMAN_HERBING_GRIND_364)
+    }
+
+    override fun process(): Boolean {
+        val quantity = if (sourceId == FISHING_BAIT) {
+            minOf(10, amount, amountInInventory(player, sourceId))
+        } else {
+            1
+        }
+
+        val changes = InventoryChanges(player)
+        if (!changes.removeItem(Item(sourceId, quantity))) return true
+        if (!changes.addItem(Item(grind.product, quantity))) {
+            sendMessage(player, "You don't have enough space in your inventory.")
+            return true
+        }
+        if (!changes.commit()) return true
+        sendMessage(player, grind.message)
+
+        amount -= quantity
+        return amount <= 0
+    }
+
+    companion object {
+        private const val FISHING_BAIT = Items.FISHING_BAIT_313
     }
 }

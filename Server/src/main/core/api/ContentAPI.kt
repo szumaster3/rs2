@@ -5843,7 +5843,12 @@ fun calculateDragonFireMaxHit(
     if (entity is Player) {
         // Check for player-specific protection methods.
         hasShield = hasDragonfireShieldProtection(entity, wyvern)
-        hasPotion = !wyvern && hasTimerActive<DragonFireImmunity>(entity)
+        val antifire = entity.timers.getTimer<DragonFireImmunity>()
+        if (!wyvern && antifire?.superAntifire == true) {
+            if (sendMessage) sendMessage(entity, "Your potion fully absorbs the fiery breath.")
+            return unprotectableDamage
+        }
+        hasPotion = !wyvern && antifire != null
         hasPrayer = entity.prayer.get(PrayerType.PROTECT_FROM_MAGIC)
 
         if (sendMessage) {

@@ -36,6 +36,30 @@ class InventoryChangesTests {
         inventory.register(listener)
         return listener
     }
+    @Test fun cleaningReplacesOnlyTheSelectedHerb() = withPlayer { player ->
+        val inv = player.inventory
+        val grimy = Items.GRIMY_GUAM_199
+        assertTrue(inv.add(Item(grimy), Item(grimy)))
+        val first = inv[0]
+        val changes = InventoryChanges(player)
+        assertTrue(changes.replaceItem(requireNotNull(inv[1]), Item(Items.CLEAN_GUAM_249)))
+        assertTrue(changes.commit())
+        assertSame(first, inv[0])
+        assertEquals(Items.CLEAN_GUAM_249, inv[1]?.id)
+    }
+
+    @Test fun staleIngredientCancelsTheWholeTeaMix() = withPlayer { player ->
+        val inv = player.inventory
+        assertTrue(inv.add(Item(Items.CUP_OF_HOT_WATER_4460), Item(Items.CLEAN_GUAM_249)))
+        val cup = requireNotNull(inv[0])
+        val changes = InventoryChanges(player)
+        assertTrue(changes.replaceItem(cup, Item(Items.HERB_TEA_MIX_4466)))
+        assertFalse(changes.replaceItem(Item(Items.CLEAN_GUAM_249), null))
+        assertFalse(changes.commit())
+        assertSame(cup, inv[0])
+        assertEquals(1, inv.getAmount(Items.CLEAN_GUAM_249))
+    }
+
     @Test fun oneCommitPublishesOnlyTheFinishedBatch() = withPlayer { player ->
         val inv = player.inventory
         assertTrue(inv.add(Item(shafts, 15), Item(feathers, 20), Item(Items.KNIFE_946)))

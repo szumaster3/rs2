@@ -11,6 +11,16 @@ import shared.consts.Items
  * Potion consumable definitions.
  */
 internal enum class PotionConsumables(val consumable: Consumable) {
+    RECOVER_SPECIAL(RecoverSpecialPotion(intArrayOf(Items.RECOVER_SPECIAL_4_15300, Items.RECOVER_SPECIAL_3_15301, Items.RECOVER_SPECIAL_2_15302, Items.RECOVER_SPECIAL_1_15303))),
+    SUPER_ANTIFIRE(Potion(intArrayOf(Items.SUPER_ANTIFIRE_4_15304, Items.SUPER_ANTIFIRE_3_15305, Items.SUPER_ANTIFIRE_2_15306, Items.SUPER_ANTIFIRE_1_15307), AddTimerEffect("dragonfire:immunity", 600, true, true))),
+    EXTREME_ATTACK(ExtremePotion(intArrayOf(Items.EXTREME_ATTACK_4_15308, Items.EXTREME_ATTACK_3_15309, Items.EXTREME_ATTACK_2_15310, Items.EXTREME_ATTACK_1_15311), extremeBoosts[0])),
+    EXTREME_STRENGTH(ExtremePotion(intArrayOf(Items.EXTREME_STRENGTH_4_15312, Items.EXTREME_STRENGTH_3_15313, Items.EXTREME_STRENGTH_2_15314, Items.EXTREME_STRENGTH_1_15315), extremeBoosts[1])),
+    EXTREME_DEFENCE(ExtremePotion(intArrayOf(Items.EXTREME_DEFENCE_4_15316, Items.EXTREME_DEFENCE_3_15317, Items.EXTREME_DEFENCE_2_15318, Items.EXTREME_DEFENCE_1_15319), extremeBoosts[2])),
+    EXTREME_MAGIC(ExtremePotion(intArrayOf(Items.EXTREME_MAGIC_4_15320, Items.EXTREME_MAGIC_3_15321, Items.EXTREME_MAGIC_2_15322, Items.EXTREME_MAGIC_1_15323), extremeBoosts[3])),
+    EXTREME_RANGING(ExtremePotion(intArrayOf(Items.EXTREME_RANGING_4_15324, Items.EXTREME_RANGING_3_15325, Items.EXTREME_RANGING_2_15326, Items.EXTREME_RANGING_1_15327), extremeBoosts[4])),
+    SUPER_PRAYER(Potion(intArrayOf(Items.SUPER_PRAYER_4_15328, Items.SUPER_PRAYER_3_15329, Items.SUPER_PRAYER_2_15330, Items.SUPER_PRAYER_1_15331), PrayerEffect(7.0, 0.35))),
+    OVERLOAD(ExtremePotion(intArrayOf(Items.OVERLOAD_4_15332, Items.OVERLOAD_3_15333, Items.OVERLOAD_2_15334, Items.OVERLOAD_1_15335), OverloadEffect())),
+    MAGIC_ESSENCE(Potion(intArrayOf(Items.MAGIC_ESSENCE_4_9021, Items.MAGIC_ESSENCE_3_9022, Items.MAGIC_ESSENCE_2_9023, Items.MAGIC_ESSENCE_1_9024), SkillEffect(Skills.MAGIC, 3.0, 0.0))),
     STRENGTH(Potion(intArrayOf(Items.STRENGTH_POTION_4_113, Items.STRENGTH_POTION_3_115, Items.STRENGTH_POTION_2_117, Items.STRENGTH_POTION_1_119), SkillEffect(Skills.STRENGTH, 3.0, 0.1))),
     ATTACK(Potion(intArrayOf(Items.ATTACK_POTION_4_2428, Items.ATTACK_POTION_3_121, Items.ATTACK_POTION_2_123, Items.ATTACK_POTION_1_125), SkillEffect(Skills.ATTACK, 3.0, 0.1))),
     DEFENCE(Potion(intArrayOf(Items.DEFENCE_POTION_4_2432, Items.DEFENCE_POTION_3_133, Items.DEFENCE_POTION_2_135, Items.DEFENCE_POTION_1_137), SkillEffect(Skills.DEFENCE, 3.0, 0.1))),

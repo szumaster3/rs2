@@ -1,6 +1,6 @@
 package content.minigame.pest_control.reward
 
-import content.global.skill.herblore.herb.HerbItem
+import content.global.skill.herblore.Herbs
 import core.api.*
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
@@ -359,14 +359,14 @@ class PCRewardInterface : InterfaceListener {
             nameOverride = "Herb Pack",
             points = 30,
             reward = arrayOf(
-                HerbItem.HARRALANDER.herb,
-                HerbItem.RANARR.herb,
-                HerbItem.TOADFLAX.herb,
-                HerbItem.IRIT.herb,
-                HerbItem.AVANTOE.herb,
-                HerbItem.KWUARM.herb,
-                HerbItem.GUAM.herb,
-                HerbItem.MARRENTILL.herb
+                Herbs.HARRALANDER.herb,
+                Herbs.RANARR.herb,
+                Herbs.TOADFLAX.herb,
+                Herbs.IRIT.herb,
+                Herbs.AVANTOE.herb,
+                Herbs.KWUARM.herb,
+                Herbs.GUAM.herb,
+                Herbs.MARRENTILL.herb
             ),
             childs = intArrayOf(32, 45)
         ) {

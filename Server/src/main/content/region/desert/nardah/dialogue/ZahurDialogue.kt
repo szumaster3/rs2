@@ -1,6 +1,6 @@
 package content.region.desert.nardah.dialogue
 
-import content.global.skill.herblore.herb.HerbItem
+import content.global.skill.herblore.Herbs
 import content.region.desert.nardah.plugin.ZAHUR_DECANT_FEE
 import content.region.desert.nardah.plugin.ZahurDecantResult
 import content.region.desert.nardah.plugin.decantToThreeDoses
@@ -59,7 +59,7 @@ class ZahurDialogue(private val herb: Item? = null, decant: Boolean = false) : D
             }
             10 -> {
                 val candidates = inventory.toArray().withIndex().filter { (slot, item) ->
-                    item != null && (herb == null || slot == herb.slot && item.id == herb.id) && HerbItem.forItem(item) != null
+                    item != null && (herb == null || slot == herb.slot && item.id == herb.id) && Herbs.forItem(item) != null
                 }
                 herbsToClean = candidates.filter { (_, item) -> item!!.id !in JUNGLE_HERBS }.map { (slot, item) -> slot to item!!.id }
                 if (herbsToClean.isEmpty()) {
@@ -85,7 +85,7 @@ class ZahurDialogue(private val herb: Item? = null, decant: Boolean = false) : D
                         npc("You don't have enough coins to pay for that.")
                     } else {
                         for ((slot, id) in herbsToClean) {
-                            val clean = HerbItem.forItem(Item(id)) ?: continue
+                            val clean = Herbs.forItem(Item(id)) ?: continue
                             inventory.replace(Item(clean.product.id), slot, false)
                         }
                         inventory.update()

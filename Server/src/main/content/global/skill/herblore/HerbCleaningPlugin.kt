@@ -1,4 +1,4 @@
-package content.global.skill.herblore.herb
+package content.global.skill.herblore
 
 import content.data.Quests
 
@@ -9,7 +9,7 @@ import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 
 /**
- * @author Woah (original HerbCleanListener)
+ * @author Woah
  */
 class HerbCleaningPlugin : InteractionListener {
 
@@ -22,7 +22,7 @@ class HerbCleaningPlugin : InteractionListener {
                 return@on true
             }
 
-            val herb: HerbItem = HerbItem.forItem(item) ?: run {
+            val herb: Herbs = Herbs.forItem(item) ?: run {
                 sendMessage(player, "This cannot be cleaned.")
                 return@on true
             }
@@ -35,12 +35,8 @@ class HerbCleaningPlugin : InteractionListener {
                 return@on true
             }
 
-            if (item.slot < 0) {
-                return@on true
-            }
-
-            if (removeItem(player, item)) {
-                addItem(player, herb.product.id, 1)
+            val changes = InventoryChanges(player)
+            if (changes.replaceItem(item, herb.product) && changes.commit()) {
                 rewardXP(player, Skills.HERBLORE, herb.experience)
                 playAudio(player, 3921)
 

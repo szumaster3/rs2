@@ -14,12 +14,14 @@ import shared.consts.Sounds
 
 class DragonFireImmunity : PersistTimer(1, "dragonfire:immunity", isSoft = true, flags = arrayOf(TimerFlag.ClearOnDeath)) {
     var ticksRemaining = 0
+    var superAntifire = false
 
     override fun save(
         root: JsonObject,
         entity: Entity,
     ) {
         root.addProperty("ticksRemaining", ticksRemaining)
+        root.addProperty("superAntifire", superAntifire)
     }
 
     override fun parse(
@@ -27,6 +29,7 @@ class DragonFireImmunity : PersistTimer(1, "dragonfire:immunity", isSoft = true,
         entity: Entity,
     ) {
         ticksRemaining = root.get("ticksRemaining")?.asInt ?: 0
+        superAntifire = root.get("superAntifire")?.asBoolean ?: false
     }
 
     override fun run(entity: Entity): Boolean {
@@ -46,6 +49,7 @@ class DragonFireImmunity : PersistTimer(1, "dragonfire:immunity", isSoft = true,
     override fun getTimer(vararg args: Any): RSTimer {
         val t = DragonFireImmunity()
         t.ticksRemaining = args.getOrNull(0) as? Int ?: 100
+        t.superAntifire = args.getOrNull(2) == true
         return t
     }
 }
