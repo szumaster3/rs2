@@ -1,12 +1,17 @@
 package content.activity.phoenix
 
 import TestUtils
+import core.ServerStore
 import content.global.activity.phoenix.PhoenixActivity
 import content.global.activity.phoenix.PhoenixNPC
 import content.global.activity.phoenix.PhoenixInstance
 import core.game.world.map.RegionManager
 import content.global.activity.phoenix.PhoenixSwingHandler
 import content.region.kandarin.piscatoris.quest.phoenix.InPyreNeed
+import content.region.kandarin.piscatoris.quest.phoenix.plugin.InPyreNeedPlugin
+import core.game.interaction.IntType
+import core.game.interaction.InteractionListeners
+import core.game.node.scenery.Scenery
 import core.api.amountInInventory
 import core.game.node.item.Item
 import core.game.node.entity.combat.BattleState
@@ -18,8 +23,6 @@ import core.game.world.map.Location
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import shared.consts.Items
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 class PhoenixActivityTests {
     companion object {
@@ -31,6 +34,45 @@ class PhoenixActivityTests {
         player.questRepository.setStage(quest, 100)
         player.skills.setStaticLevel(Skills.SLAYER, 51)
         player.location = Location.create(3533, 5204, 0)
+    }
+
+    @Test fun lookAtAcceptsEachWoodAsTwigsOrRibbon() {
+        InPyreNeedPlugin().defineListeners()
+        val id = shared.consts.Scenery.CAVE_ENTRANCE_41902
+        val lookAt = requireNotNull(InteractionListeners.get(id, IntType.SCENERY.ordinal, "look-at"))
+        val escape = requireNotNull(InteractionListeners.get(id, IntType.SCENERY.ordinal, "escape"))
+        val roost = Location.create(3535, 5186, 0)
+        val start = Location.create(3461, 5218, 0)
+        for (ribbons in listOf(0, 2, 5)) {
+            TestUtils.getMockPlayer("pyre-$ribbons").use { p ->
+                p.questRepository.setStage(quest, 5)
+                p.location = start
+                for (i in InPyreNeed.TWIG_ID.indices) {
+                    p.inventory.add(Item(if (i < ribbons) InPyreNeed.RIBBON_ID[i] else InPyreNeed.TWIG_ID[i]))
+                }
+                assertTrue(lookAt(p, Scenery(id, start)))
+                TestUtils.advanceTicks(6, false)
+                assertEquals(roost, p.location)
+            }
+        }
+        TestUtils.getMockPlayer("pyre-daily").use { p ->
+            qualify(p)
+            PhoenixInstance.enter(p)
+            val instance = requireNotNull(PhoenixInstance.get(p))
+            TestUtils.advanceTicks(2, false)
+            InPyreNeed.TWIG_ID.take(4).forEach { p.inventory.add(Item(it)) }
+            p.inventory.add(Item(InPyreNeed.RIBBON_ID.first()))
+            assertTrue(lookAt(p, Scenery(id, p.location)))
+            TestUtils.advanceTicks(6, false)
+            assertNotEquals(instance.local(roost), p.location)
+            p.inventory.add(Item(InPyreNeed.RIBBON_ID.last()))
+            assertTrue(lookAt(p, Scenery(id, p.location)))
+            TestUtils.advanceTicks(6, false)
+            assertEquals(instance.local(roost), p.location)
+            assertTrue(escape(p, Scenery(id, p.location)))
+            TestUtils.advanceTicks(6, false)
+            assertEquals(InPyreNeed.CAVE_EXIT_LOCATION, p.location)
+        }
     }
 
     @Test fun requiresCompletedQuestAndUnboostedSlayer() {
@@ -60,12 +102,27 @@ class PhoenixActivityTests {
             assertEquals(1000.0, p.skills.getExperience(Skills.CRAFTING))
             assertEquals(0, amountInInventory(p, Items.PHOENIX_QUILL_14616))
             p.relog()
+            val kills = ServerStore.getArchive("daily-phoenix-lair")
+            assertTrue(kills.has(p.username.lowercase()))
+            assertFalse(PhoenixActivity.canFight(p))
             assertTrue(PhoenixActivity.pending(p))
+            assertTrue(PhoenixActivity.needsPyre(p))
+            PhoenixInstance.enter(p)
+            TestUtils.advanceTicks(3, false)
+            assertFalse(PhoenixActivity.claim(p))
+            p.inventory.add(Item(Items.TINDERBOX_590))
+            assertTrue(PhoenixActivity.lightPyre(p))
+            assertFalse(PhoenixActivity.claim(p))
+            TestUtils.advanceTicks(30, false)
+            assertFalse(PhoenixActivity.needsPyre(p))
             assertTrue(PhoenixActivity.claim(p))
             assertFalse(PhoenixActivity.claim(p))
             assertEquals(5, amountInInventory(p, Items.PHOENIX_QUILL_14616))
+            p.properties.teleportLocation = InPyreNeed.CAVE_EXIT_LOCATION
+            TestUtils.advanceTicks(4, false)
             assertFalse(PhoenixActivity.canFight(p))
-            p.setAttribute("/save:phoenix-activity:kill-day", LocalDate.now(ZoneOffset.UTC).minusDays(1).toEpochDay())
+            kills.remove(p.username.lowercase())
+            assertTrue(PhoenixActivity.canFight(p))
             assertTrue(PhoenixActivity.complete(p))
             assertEquals(slayer + 5500.0, p.skills.getExperience(Skills.SLAYER))
         }
@@ -97,7 +154,7 @@ class PhoenixActivityTests {
             val instance = requireNotNull(PhoenixInstance.get(p))
             PhoenixInstance.enter(p, skip = true)
             assertEquals(10, amountInInventory(p, Items.PHOENIX_QUILL_14616))
-            TestUtils.advanceTicks(13, false)
+            TestUtils.advanceTicks(15, false)
             assertTrue(instance.inChamber())
             val boss = requireNotNull(p.getAttribute<PhoenixNPC>("phoenix:boss"))
             assertEquals(instance.east.id, boss.location.regionId)

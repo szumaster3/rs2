@@ -3,6 +3,7 @@ package content.global.activity.phoenix
 import content.data.GameAttributes
 import content.data.Quests
 import content.region.kandarin.piscatoris.quest.phoenix.InPyreNeed
+import core.ServerStore
 import core.api.*
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -10,31 +11,34 @@ import core.game.node.entity.skill.Skills
 import core.game.world.map.Location
 import shared.consts.Items
 import shared.consts.NPCs
-import java.time.LocalDate
-import java.time.ZoneOffset
+import shared.consts.Vars
 
 object PhoenixActivity {
-    private const val LAST_KILL = "/save:phoenix-activity:kill-day"
+    private val dailyKills get() = ServerStore.getArchive("daily-phoenix-lair")
     private const val EGG = "/save:phoenix-activity:egg"
     private const val BOSS = "phoenix:boss"
+    private const val NEEDS_PYRE = "/save:phoenix-activity:needs-pyre"
+    private const val WOUNDED = "phoenix:wounded"
+    const val PYRE_STATE = Vars.VARBIT_QUEST_IN_PYRE_NEED_PHOENIX_STATE_5774
     private const val REBORN = "phoenix:reborn"
     private const val PET = "phoenix:pet"
     const val SKIP_COST = 10
 
-    private fun today() = LocalDate.now(ZoneOffset.UTC).toEpochDay()
-
     fun eligible(player: Player) = isQuestComplete(player, Quests.IN_PYRE_NEED.questName) &&
         getStatLevel(player, Skills.SLAYER) >= 51
 
-    fun canFight(player: Player) = eligible(player) && player.getAttribute(LAST_KILL, -1L) != today()
+    fun canFight(player: Player) = eligible(player) && !dailyKills.has(player.username.lowercase())
 
     fun pending(player: Player) = player.getAttribute(GameAttributes.PHOENIX_LAIR_ACTIVITY_REWARD, false)
+
+    fun needsPyre(player: Player) = pending(player) && player.getAttribute(NEEDS_PYRE, false)
 
     fun canStart(player: Player): Boolean {
         val reason = when {
             !eligible(player) -> "You must complete In Pyre Need and have level 51 Slayer to fight the Phoenix."
+            needsPyre(player) -> "Light the funeral pyre with a tinderbox first."
             pending(player) -> "Speak to the reborn Phoenix to collect your quills first."
-            !canFight(player) -> "You have defeated the Phoenix today. Return after midnight UTC."
+            !canFight(player) -> "You have defeated the Phoenix today."
             player.getAttribute<NPC>(BOSS)?.isActive == true -> "The Phoenix is already waiting for you."
             else -> return true
         }
@@ -51,34 +55,61 @@ object PhoenixActivity {
     }
 
     fun complete(player: Player): Boolean {
-        val day = today()
-        if (!eligible(player) || pending(player) || player.getAttribute(LAST_KILL, -1L) == day) return false
+        if (!canFight(player) || pending(player)) return false
         val first = !player.getAttribute(GameAttributes.PHOENIX_LAIR_FIRST_KILL, false)
-        player.setAttribute(LAST_KILL, day)
+        dailyKills.addProperty(player.username.lowercase(), true)
         player.setAttribute(GameAttributes.PHOENIX_LAIR_FIRST_KILL, true)
         player.setAttribute(GameAttributes.PHOENIX_LAIR_ACTIVITY_REWARD, true)
+        player.setAttribute(NEEDS_PYRE, true)
         if (InPyreNeed.CHANCE_TO_RECEIVE_PET == 0) player.setAttribute(EGG, true)
         rewardXP(player, Skills.SLAYER, if (first) 5000.0 else 500.0)
         rewardXP(player, Skills.FIREMAKING, 7500.0)
         rewardXP(player, Skills.FLETCHING, 3000.0)
         rewardXP(player, Skills.CRAFTING, 1000.0)
-        sendMessage(player, "Speak to the reborn Phoenix to collect your quills.")
+        sendMessage(player, "The wounded Phoenix has returned to the pyre. Light it with a tinderbox.")
         return true
     }
 
-    fun showReborn(player: Player) {
-        if (!pending(player) || player.getAttribute<NPC>(REBORN)?.isActive == true) return
-        show(player, REBORN, NPCs.PHOENIX_QUESTPHOENIX_REBORN_8548, Location.create(3536, 5197, 0))
+    fun restoreEncounter(player: Player) {
+        if (!pending(player)) return
+        if (needsPyre(player)) {
+            setVarbit(player, PYRE_STATE, 1)
+            show(player, WOUNDED, NPCs.PHOENIX_QUESTPHOENIX_8547, Location.create(3534, 5203, 0))
+        } else {
+            setVarbit(player, PYRE_STATE, 4)
+            showReborn(player)
+        }
+    }
+
+    internal fun showReborn(player: Player): NPC =
+        show(player, REBORN, NPCs.PHOENIX_QUESTPHOENIX_REBORN_8548, Location.create(3535, 5198, 0))
+
+    fun lightPyre(player: Player): Boolean {
+        if (PhoenixInstance.get(player)?.inChamber() != true || !needsPyre(player)) return false
+        if (player.locks.isInteractionLocked() || !inInventory(player, Items.TINDERBOX_590)) return false
+        val wounded = player.getAttribute<NPC>(WOUNDED) ?: return false
+        if (!wounded.isActive || getVarbit(player, PYRE_STATE) != 1) return false
+        PhoenixRebirthCutscene(player, wounded).start(true)
+        return true
+    }
+
+    internal fun finishRebirth(player: Player) {
+        if (!needsPyre(player) || PhoenixInstance.get(player)?.inChamber() != true) return
+        if (player.getAttribute<NPC>(REBORN)?.isActive != true) return
+        player.setAttribute(NEEDS_PYRE, false)
+        player.removeAttribute(WOUNDED)
+        sendMessage(player, "Speak to the reborn Phoenix to collect your quills.")
     }
 
     fun claim(player: Player): Boolean {
-        if (!isQuestComplete(player, Quests.IN_PYRE_NEED.questName) || !pending(player)) return false
+        if (PhoenixInstance.get(player)?.inChamber() != true || player.getAttribute<NPC>(REBORN)?.isActive != true) return false
+        if (!isQuestComplete(player, Quests.IN_PYRE_NEED.questName) || !pending(player) || needsPyre(player)) return false
         player.setAttribute(GameAttributes.PHOENIX_LAIR_ACTIVITY_REWARD, false)
         addItemOrDrop(player, Items.PHOENIX_QUILL_14616, 5)
         return true
     }
 
-    fun hasEgg(player: Player) = player.getAttribute(EGG, false) &&
+    fun hasEgg(player: Player) = !needsPyre(player) && player.getAttribute(EGG, false) &&
         isQuestComplete(player, Quests.IN_PYRE_NEED.questName)
 
     fun showEgg(player: Player) {
@@ -103,7 +134,7 @@ object PhoenixActivity {
     }
 
     fun leave(player: Player) {
-        for (key in listOf(BOSS, REBORN, PET)) {
+        for (key in listOf(BOSS, WOUNDED, REBORN, PET)) {
             player.getAttribute<NPC>(key)?.takeIf { it.isActive }?.clear()
             player.removeAttribute(key)
         }

@@ -24,6 +24,9 @@ class InPyreNeed : Quest(Quests.IN_PYRE_NEED, PROGRESS, 0, 1, 30) {
     // https://runescape.wiki/w/Phoenix_eggling?oldid=1105267
 
     companion object {
+        const val PHOENIX_BOSS_DEATH = Animations.PHOENIX_PHOENIX_BOSS_DEATH_11081
+        const val PHOENIX_BOSS_REBIRTH = Animations.PHOENIX_PHOENIX_BOSS_REBIRTH_11079
+
         /**
          * Quest progress varbit.
          */

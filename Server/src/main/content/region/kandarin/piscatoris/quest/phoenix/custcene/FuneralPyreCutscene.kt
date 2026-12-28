@@ -17,7 +17,7 @@ class FuneralPyreCutscene(player: Player) : Cutscene(player) {
     override fun setup() {
         setExit(Location.create(3533, 5204, 0))
         loadRegion(REGION)
-        addNPC(PHOENIX, 14, 19, Direction.NORTH)
+        addNPC(PHOENIX, 14, 19, Direction.SOUTH)
     }
 
     override fun runStage(stage: Int) {
@@ -25,6 +25,7 @@ class FuneralPyreCutscene(player: Player) : Cutscene(player) {
             0 -> {
                 teleport(player, 13, 20, 0)
                 resetAnimator(player)
+                getNPC(PHOENIX)!!.faceLocation(base.transform(13, 16, 0))
                 timedUpdate(2)
             }
 
@@ -32,7 +33,7 @@ class FuneralPyreCutscene(player: Player) : Cutscene(player) {
                 rotateCamera(16, 23, 1)
                 moveCamera(13, 16, 600, 1)
                 setVarbit(player, Vars.VARBIT_QUEST_IN_PYRE_NEED_PHOENIX_STATE_5774, 3, true)
-                visualize(getNPC(PHOENIX)!!, -1, 1978)
+                visualize(getNPC(PHOENIX)!!, InPyreNeed.PHOENIX_BOSS_DEATH, 1978)
                 timedUpdate(6)
             }
 
@@ -50,7 +51,7 @@ class FuneralPyreCutscene(player: Player) : Cutscene(player) {
                 getNPC(PHOENIX)!!.transform(NPCs.PHOENIX_QUESTPHOENIX_REBORN_8548)
                 // Inside
                 teleport(getNPC(PHOENIX)!!, 15, 14)
-                visualize(getNPC(PHOENIX)!!, 11072, 1983)
+                visualize(getNPC(PHOENIX)!!, InPyreNeed.PHOENIX_BOSS_REBIRTH, 1983)
 
                 // Outside
                 InPyreNeed.WOUNDED_PHOENIX_ID.transform(NPCs.PHOENIX_QUESTPHOENIX_REBORN_8548)

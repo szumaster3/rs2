@@ -28,6 +28,11 @@ import shared.consts.*
 
 class InPyreNeedPlugin : InteractionListener {
 
+    private companion object {
+        // The map stores this wrapper. The visible pyre depends on the player's quest state.
+        const val PYRE_WRAPPER = 41911
+    }
+
     override fun defineListeners() {
         /*
          * Handles entering the Phoenix Lair.
@@ -86,6 +91,7 @@ class InPyreNeedPlugin : InteractionListener {
          * Handles random cave teleportation logic.
          */
 
+        val roostEntrance = Location.create(3535, 5186, 0)
         val caveHandler: (Player, Node) -> Boolean = cave@{ player, _ ->
             val caveLocations = arrayOf(
                 Location.create(3466, 5213, 0),
@@ -128,13 +134,15 @@ class InPyreNeedPlugin : InteractionListener {
 
             val newLocation = when {
                 !isQuestComplete(player, Quests.IN_PYRE_NEED.questName) && getVarbit(player, Vars.VARBIT_QUEST_IN_PYRE_NEED_PROGRESS_5761) == 10 -> InPyreNeed.CAVE_EXIT_LOCATION
-                InPyreNeed.TWIG_ID.indices.all { inInventory(player, InPyreNeed.TWIG_ID[it]) || inInventory(player, InPyreNeed.RIBBON_ID[it]) } -> Location.create(3535, 5186, 0)
+                InPyreNeed.TWIG_ID.indices.all { i ->
+                    inInventory(player, InPyreNeed.TWIG_ID[i]) || inInventory(player, InPyreNeed.RIBBON_ID[i])
+                } -> roostEntrance
                 else -> caveLocations.random()
             }
 
             crawlIntoCave(instance?.local(newLocation) ?: newLocation)
 
-            if (newLocation.equals(Location.create(3535, 5186, 0))) {
+            if (newLocation == roostEntrance) {
                 player.musicPlayer?.let { music ->
                     if (!music.hasUnlocked(Music.THE_PHOENIX_596)) {
                         music.unlock(Music.THE_PHOENIX_596)
@@ -199,7 +207,14 @@ class InPyreNeedPlugin : InteractionListener {
          * Handles weaving ribbons into a basket.
          */
 
-        onUseWith(IntType.SCENERY, InPyreNeed.RIBBON_ID, Scenery.PYRE_41908) { player, _, _ ->
+        onUseWith(IntType.SCENERY, InPyreNeed.TWIG_ID, PYRE_WRAPPER, Scenery.PYRE_41908) { player, _, node ->
+            if (node.asScenery().getChild(player).id != Scenery.PYRE_41908) return@onUseWith true
+            sendMessage(player, "Use a knife on the twigs to make weaving ribbons first.")
+            return@onUseWith true
+        }
+
+        onUseWith(IntType.SCENERY, InPyreNeed.RIBBON_ID, PYRE_WRAPPER, Scenery.PYRE_41908) { player, _, node ->
+            if (node.asScenery().getChild(player).id != Scenery.PYRE_41908) return@onUseWith true
             val progress = getVarbit(player, Vars.VARBIT_QUEST_IN_PYRE_NEED_PROGRESS_5761)
 
             if (!isQuestComplete(player, Quests.IN_PYRE_NEED.questName) && (progress < 5 || getVarbit(player, Vars.VARBIT_QUEST_IN_PYRE_NEED_PHOENIX_STATE_5774) != 0)) {
@@ -240,14 +255,20 @@ class InPyreNeedPlugin : InteractionListener {
          * Handles lighting the pyre.
          */
 
-        onUseWith(IntType.SCENERY, Items.TINDERBOX_590, Scenery.PYRE_41909) { player, _, _ ->
+        onUseWith(IntType.SCENERY, Items.TINDERBOX_590, PYRE_WRAPPER, Scenery.PYRE_41909) { player, _, node ->
+            if (isQuestComplete(player, Quests.IN_PYRE_NEED.questName)) {
+                if (!PhoenixActivity.lightPyre(player)) sendMessage(player, "You are not ready to light the pyre yet.")
+                return@onUseWith true
+            }
             if (getStatLevel(player, Skills.FIREMAKING) < 55) {
                 sendMessage(player, "You need at least 55 Firemaking to light the funeral pyre.")
                 return@onUseWith true
             }
 
             val progress = getVarbit(player, Vars.VARBIT_QUEST_IN_PYRE_NEED_PROGRESS_5761)
-            if (isQuestComplete(player, Quests.IN_PYRE_NEED.questName) || progress < 5 || getVarbit(player, Vars.VARBIT_QUEST_IN_PYRE_NEED_PHOENIX_STATE_5774) != 1) {
+            if (node.asScenery().getChild(player).id != Scenery.PYRE_41909 ||
+                progress < 5 ||
+                getVarbit(player, Vars.VARBIT_QUEST_IN_PYRE_NEED_PHOENIX_STATE_5774) != 1) {
                 sendMessage(player, "You are not ready to light the pyre yet.")
                 return@onUseWith true
             }

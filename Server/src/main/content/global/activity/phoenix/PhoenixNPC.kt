@@ -61,7 +61,7 @@ class PhoenixNPC(
         val player = challenger ?: return
         if (belongsToChallenger(killer) && player.isActive && inChamber() &&
             PhoenixActivity.complete(player)) {
-            PhoenixActivity.showReborn(player)
+            PhoenixActivity.restoreEncounter(player)
         }
     }
 

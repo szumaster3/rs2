@@ -21,6 +21,7 @@ class PhoenixInstance private constructor(private val player: Player) {
     private val regions = DynamicRegion.create(ZoneBorders(3456, 5184, 3584, 5248))
     private val west = regions[0]
     val east = regions[1]
+    private val originalPyre = getVarbit(player, PhoenixActivity.PYRE_STATE)
     private val trees = mutableListOf<Scenery>()
 
     fun local(tile: Location): Location = west.baseLocation.transform(tile.x - 3456, tile.y - 5184, tile.z)
@@ -72,6 +73,7 @@ class PhoenixInstance private constructor(private val player: Player) {
         if (get(player) !== this) return
         player.removeAttribute(KEY)
         PhoenixActivity.leave(player)
+        setVarbit(player, PhoenixActivity.PYRE_STATE, originalPyre)
         trees.forEach { removeScenery(it) }
         regions.forEach { it.isPermanent = false }
         // Wait for the player's scene graph to detach from both halves.
@@ -99,9 +101,10 @@ class PhoenixInstance private constructor(private val player: Player) {
                     it.regionZones.add(RegionZone(zone, it.borders))
                 }
                 instance.watch()
+                setVarbit(player, PhoenixActivity.PYRE_STATE, 0)
                 when {
                     pending -> {
-                        PhoenixActivity.showReborn(player)
+                        PhoenixActivity.restoreEncounter(player)
                         player.properties.teleportLocation = instance.east.baseLocation.transform(13, 20, 0)
                     }
                     skip -> {

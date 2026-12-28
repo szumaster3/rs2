@@ -33,6 +33,11 @@ class UnderwallTunnelListener : InteractionListener {
         private val LOW_EAST = Location(2577, 3110, 0)
         private val LOW_OBJECTS = intArrayOf(Scenery.UNDERWALL_TUNNEL_9302, Scenery.UNDERWALL_TUNNEL_9301)
         private const val SWAN_OBJECT = Scenery.HOLE_14922
+        private val SWAN_SOUTH = Location(2344, 3650, 0)
+        private val SWAN_NORTH = Location(2344, 3655, 0)
+
+        private fun swanApproach(hole: Location) =
+            if (hole.y == SWAN_SOUTH.y + 1) SWAN_SOUTH else SWAN_NORTH
 
         private const val ENTER = Animations.AGILTY_SHORTCUT_ENTER_HOLE_2589
         private const val TRAVEL = Animations.AGILTY_SHORTCUT_TUNNEL_WALK_2590
@@ -45,7 +50,7 @@ class UnderwallTunnelListener : InteractionListener {
         on(Scenery.HOLE_6620, IntType.SCENERY, "climb-through") { player, node ->
             if (!hasShortcutLevel(player, 21)) return@on true
             traverse(player, node.location, DESERT_END, Direction.getLogicalDirection(DESERT_START, DESERT_END))
-            true
+            return@on true
         }
 
         on(LOW_OBJECTS, IntType.SCENERY, "climb-under", "climb-into") { player, node ->
@@ -62,7 +67,9 @@ class UnderwallTunnelListener : InteractionListener {
                 sendMessage(player, "You need to start the Swan Song quest to enter this tunnel.")
                 return@on true
             }
-            traverse(player, player.location, node.location, Direction.getLogicalDirection(player.location, node.location))
+            val northbound = swanApproach(node.location) == SWAN_SOUTH
+            val destination = if (northbound) SWAN_NORTH else SWAN_SOUTH
+            traverse(player, node.location, destination, if (northbound) Direction.NORTH else Direction.SOUTH)
             return@on true
         }
 
@@ -95,12 +102,12 @@ class UnderwallTunnelListener : InteractionListener {
     }
 
     override fun defineDestinationOverrides() {
-        setDest(IntType.SCENERY, LOW_OBJECTS, "climb-under", "climb-into") { _, node ->
-            if (node.id == Scenery.UNDERWALL_TUNNEL_9302) LOW_EAST else LOW_WEST
+        setDest(IntType.SCENERY, intArrayOf(SWAN_OBJECT), "enter") { _, node ->
+            swanApproach(node.location)
         }
 
-        setDest(IntType.SCENERY, intArrayOf(SWAN_OBJECT), "enter") { _, node ->
-            node.location.transform(Direction.NORTH, 1)
+        setDest(IntType.SCENERY, LOW_OBJECTS, "climb-under", "climb-into") { _, node ->
+            if (node.id == Scenery.UNDERWALL_TUNNEL_9302) LOW_EAST else LOW_WEST
         }
 
         setDest(IntType.SCENERY, OBJECTS, "climb-into") { _, node ->
