@@ -1,7 +1,7 @@
 package core.game.system.timer.impl
 
 import com.google.gson.JsonObject
-import content.global.plugins.item.InoculationBraceOptionPlugin
+import content.global.plugin.item.InoculationBraceOptionPlugin
 import core.api.hasTimerActive
 import core.api.playAudio
 import core.api.removeTimer

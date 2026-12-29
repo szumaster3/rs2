@@ -1,6 +1,6 @@
 package content.region.other.keldagrim.dialogue
 
-import content.global.plugins.iface.AppearanceInterface
+import content.global.plugin.iface.AppearanceInterface
 import core.api.openInterface
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead

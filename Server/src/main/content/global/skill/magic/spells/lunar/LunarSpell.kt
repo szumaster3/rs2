@@ -3,7 +3,7 @@ package content.global.skill.magic.spells.lunar
 import content.data.consumables.Consumables
 import content.global.skill.construction.item.PlankType
 import content.global.skill.crafting.JewelleryCraftingPlugin
-import content.global.plugins.inter.with_scenery.WaterSourcePlugin.WaterVessel
+import content.global.plugin.item.with_scenery.WaterSourcePlugin.WaterVessel
 import content.global.skill.construction.item.PlankType.Companion.spellPrice
 import content.global.skill.cooking.Cookable
 import content.global.skill.farming.compost.CompostBins

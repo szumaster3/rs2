@@ -3,8 +3,8 @@ package core.game.system.config
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.JsonArray
-import content.global.plugins.iface.BookInterface
-import content.global.plugins.iface.PageSet
+import content.global.plugin.iface.BookInterface
+import content.global.plugin.iface.PageSet
 import core.ServerConstants
 import core.api.log
 import core.game.world.GameWorld

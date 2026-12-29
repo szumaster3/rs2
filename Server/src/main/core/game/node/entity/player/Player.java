@@ -2,9 +2,9 @@ package core.game.node.entity.player;
 
 import content.data.RespawnPoint;
 import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin;
-import content.global.plugins.item.equipment.BarrowsEquipment;
-import content.global.plugins.item.equipment.EquipmentDegrade;
-import content.global.plugins.item.equipment.bolt_pouch.BoltPouchManager;
+import content.global.plugin.item.equipment.BarrowsEquipment;
+import content.global.plugin.item.equipment.EquipmentDegrade;
+import content.global.plugin.item.equipment.bolt_pouch.BoltPouchManager;
 import content.global.skill.construction.HouseManager;
 import content.global.skill.construction.decoration.costumeroom.StorageState;
 import content.global.skill.runecrafting.item.PouchManager;

@@ -2,11 +2,10 @@ package core.game.system.command.sets
 
 import com.google.gson.Gson
 import com.google.gson.JsonObject
-import content.global.plugins.item.SpadeDigUtils
+import content.global.plugin.item.SpadeDigUtils
 import content.region.other.tutorial_island.plugin.CharacterDesign
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.node.entity.combat.ImpactHandler
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.login.PlayerSaver
@@ -17,17 +16,11 @@ import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.repository.Repository.getPlayerByName
 import core.game.world.update.flag.context.Animation
-import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
-import core.tools.RandomFunction
-import shared.consts.Animations
-import shared.consts.Sounds
 import java.awt.HeadlessException
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
-import java.util.stream.Collectors
-import shared.consts.Graphics as Gfx
 
 @Initializable
 class FunCommandSet : CommandSet(Privilege.ADMIN) {

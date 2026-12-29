@@ -1,7 +1,7 @@
 package content.region.misthalin.draynor.dialogue
 
 import content.data.Quests
-import content.global.plugins.iface.tab.QuestOverviewInterface
+import content.global.plugin.iface.tab.QuestOverviewInterface
 
 import core.api.getQuestStage
 import core.api.setQuestStage

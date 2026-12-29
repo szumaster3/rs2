@@ -3,7 +3,7 @@ package content.region.morytania.canifis.quest.fenk.dialogue
 import content.data.Quests
 import content.region.morytania.canifis.quest.fenk.CreatureOfFenkenstrain
 
-import content.global.plugins.iface.BookInterface
+import content.global.plugin.iface.BookInterface
 import core.api.*
 import core.game.dialogue.DialogueFile
 import core.tools.END_DIALOGUE

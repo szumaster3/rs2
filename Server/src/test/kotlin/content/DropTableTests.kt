@@ -1,7 +1,7 @@
 package content
 
 import TestUtils
-import content.global.plugins.npc.ChromaticDragonNPC
+import content.global.plugin.npc.ChromaticDragonNPC
 import core.ServerConstants
 import core.api.utils.NPCDropTable
 import core.api.utils.WeightedItem

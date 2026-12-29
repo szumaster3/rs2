@@ -1,6 +1,6 @@
 package content.global.dialogue
 
-import content.global.plugins.item.GeneralRuleBook
+import content.global.plugin.item.GeneralRuleBook
 import content.region.kandarin.west_ardougne.diary.dialogue.TownCrierDiaryDialogue
 import core.api.*
 import core.game.dialogue.*

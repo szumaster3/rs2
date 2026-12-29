@@ -1,6 +1,6 @@
 package content.minigame.barbassault.dialogue
 
-import content.global.random.event.drill_demon.DrillDemonUtils
+import content.global.ame.event.drill_demon.DrillDemonUtils
 import core.api.playAudio
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead

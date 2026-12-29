@@ -1,7 +1,7 @@
 package core.net
 
 import TestUtils
-import content.global.plugins.iface.ge.StockMarket
+import content.global.plugin.iface.ge.StockMarket
 import core.api.removeAllTabs
 import core.api.removeTabs
 import core.api.restoreTabs

@@ -1,7 +1,7 @@
 package content.region.misthalin.varrock.ge
 
-import content.global.plugins.iface.ge.ExchangeItemSets
-import content.global.plugins.iface.ge.StockMarket
+import content.global.plugin.iface.ge.ExchangeItemSets
+import content.global.plugin.iface.ge.StockMarket
 import core.api.getUsedOption
 import core.game.ge.ExchangeHistory
 import core.game.ge.GuidePrices

@@ -1,7 +1,7 @@
 package content.region.misthalin.varrock.dialogue
 
-import content.global.plugins.iface.ge.ExchangeItemSets
-import content.global.plugins.iface.ge.StockMarket
+import content.global.plugin.iface.ge.ExchangeItemSets
+import content.global.plugin.iface.ge.StockMarket
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
 import core.game.ge.ExchangeHistory.Companion.getInstance

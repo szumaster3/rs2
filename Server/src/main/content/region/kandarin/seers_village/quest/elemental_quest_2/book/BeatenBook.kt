@@ -1,7 +1,7 @@
 package content.region.kandarin.seers_village.quest.elemental_quest_2.book
 
 import content.data.Quests
-import content.global.plugins.iface.*
+import content.global.plugin.iface.*
 import core.game.interaction.InteractionListener
 import core.api.*
 import core.game.interaction.IntType

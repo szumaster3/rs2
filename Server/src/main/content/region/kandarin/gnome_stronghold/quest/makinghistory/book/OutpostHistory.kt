@@ -1,6 +1,6 @@
 package content.region.kandarin.gnome_stronghold.quest.makinghistory.book
 
-import content.global.plugins.iface.BookInterface
+import content.global.plugin.iface.BookInterface
 import core.game.node.entity.player.Player
 
 class OutpostHistory {

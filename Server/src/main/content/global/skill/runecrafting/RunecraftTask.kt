@@ -3,7 +3,7 @@ package content.global.skill.runecrafting
 import content.data.Quests
 import content.minigame.greatorbproject.GOPSession
 
-import content.global.plugins.item.equipment.fog_gloves.FOGGlovesManager
+import content.global.plugin.item.equipment.fog_gloves.FOGGlovesManager
 import core.game.node.entity.combat.spell.CombinationRune
 import content.global.skill.runecrafting.item.Rune
 import content.global.skill.runecrafting.item.Talisman

@@ -2,7 +2,7 @@ package content.region.misthalin.lumbridge.quest.priest.dialogue
 
 import core.game.dialogue.Chathead
 import content.data.Quests
-import content.global.plugins.iface.tab.QuestOverviewInterface
+import content.global.plugin.iface.tab.QuestOverviewInterface
 import content.global.skill.prayer.Bones
 
 import content.region.misthalin.lumbridge.quest.priest.RestlessGhost

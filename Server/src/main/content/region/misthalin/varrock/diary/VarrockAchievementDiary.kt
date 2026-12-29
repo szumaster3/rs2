@@ -3,11 +3,11 @@ package content.region.misthalin.varrock.diary
 import content.global.skill.magic.spells.ModernSpells
 import content.data.GameAttributes
 import content.data.Quests
-import content.global.plugins.iface.AppearanceInterface
+import content.global.plugin.iface.AppearanceInterface
 import content.global.skill.magic.TeleportMethod
 import content.global.skill.prayer.Bones
 import content.global.travel.canoe.CanoePlugin
-import content.global.plugins.iface.FairyRing
+import content.global.plugin.iface.FairyRing
 import content.region.misthalin.varrock.dialogue.BennyDialogue
 import content.region.misthalin.varrock.dialogue.ElsieDialogue
 import content.region.misthalin.varrock.museum.dialogue.OrlandoSmithDialogue

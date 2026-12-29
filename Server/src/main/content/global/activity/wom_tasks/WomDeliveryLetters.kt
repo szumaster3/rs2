@@ -1,7 +1,7 @@
 package content.global.activity.wom_tasks
 
-import content.global.plugins.iface.ScrollInterface
-import content.global.plugins.iface.ScrollLine
+import content.global.plugin.iface.ScrollInterface
+import content.global.plugin.iface.ScrollLine
 import core.api.sendMessage
 import core.game.node.entity.player.Player
 import shared.consts.Components

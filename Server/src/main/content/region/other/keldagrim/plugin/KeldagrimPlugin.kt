@@ -1,6 +1,6 @@
 package content.region.other.keldagrim.plugin
 
-import content.global.plugins.iface.AppearanceInterface
+import content.global.plugin.iface.AppearanceInterface
 import content.minigame.blastfurnace.dialogue.BlastFusionHammerDialogue
 import content.region.other.keldagrim.dialogue.DwarvenFerrymanDialogue
 import core.api.*

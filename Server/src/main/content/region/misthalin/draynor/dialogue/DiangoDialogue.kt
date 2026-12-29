@@ -1,6 +1,6 @@
 package content.region.misthalin.draynor.dialogue
 
-import content.global.plugins.iface.DiangoReclaimableInterface
+import content.global.plugin.iface.DiangoReclaimableInterface
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead

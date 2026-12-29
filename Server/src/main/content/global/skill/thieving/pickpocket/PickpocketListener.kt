@@ -3,7 +3,7 @@ package content.global.skill.thieving.pickpocket
 import content.data.Quests
 import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
 
-import content.global.plugins.item.equipment.GlovesOfSilence
+import content.global.plugin.item.equipment.GlovesOfSilence
 import content.global.skill.thieving.blackjack.BlackjackUtils
 import content.global.skill.thieving.pickpocket.loot.FremennikCitizenLootTable
 import core.api.*

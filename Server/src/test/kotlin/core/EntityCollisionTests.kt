@@ -1,7 +1,7 @@
 package core
 
 import TestUtils
-import content.global.random.event.prison.PrisonPeteBehavior
+import content.global.ame.event.prison.PrisonPeteBehavior
 import content.region.kandarin.miniquest.secret_ghost.MysteriousGhostBehavior
 import core.api.setVarbit
 import core.game.world.map.Direction

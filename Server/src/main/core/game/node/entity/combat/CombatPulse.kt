@@ -1,6 +1,6 @@
 package core.game.node.entity.combat
 
-import content.global.random.RandomEventNPC
+import content.global.ame.RandomEventNPC
 import core.api.*
 import core.game.container.impl.EquipmentContainer
 import core.game.interaction.MovementPulse

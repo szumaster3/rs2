@@ -1,6 +1,6 @@
 package content.region.asgarnia.falador.dialogue
 
-import content.global.plugins.iface.AppearanceInterface
+import content.global.plugin.iface.AppearanceInterface
 import core.api.openInterface
 import core.game.container.impl.EquipmentContainer
 import core.game.dialogue.Dialogue

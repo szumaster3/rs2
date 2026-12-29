@@ -1,6 +1,6 @@
 package core.game.global.action
 
-import content.global.plugins.item.equipment.brawling_gloves.BrawlingGlovesManager
+import content.global.plugin.item.equipment.brawling_gloves.BrawlingGlovesManager
 import content.global.skill.slayer.SlayerEquipmentFlags
 import core.api.playAudio
 import core.api.sendMessage

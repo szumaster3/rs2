@@ -2,7 +2,7 @@ package content.global.skill.construction.decoration.workpace
 
 import content.data.items.RepairItem
 import content.data.items.RustyItem
-import content.global.plugins.item.equipment.BarrowsEquipment
+import content.global.plugin.item.equipment.BarrowsEquipment
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.interaction.NodeUsageEvent

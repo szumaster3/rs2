@@ -1,6 +1,6 @@
 package content.region.kandarin.dialogue
 
-import content.global.plugins.iface.bank.OuraniaBankPlugin.Companion.openPayment
+import content.global.plugin.iface.bank.OuraniaBankPlugin.Companion.openPayment
 import core.api.hasAwaitingGrandExchangeCollections
 import core.api.openBankPinSettings
 import core.game.dialogue.Dialogue

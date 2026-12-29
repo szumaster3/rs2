@@ -1,6 +1,6 @@
 package content.region.desert.quest.deserttreasure
 
-import content.global.plugins.iface.BookInterface
+import content.global.plugin.iface.BookInterface
 import core.api.*
 import core.game.dialogue.*
 import core.game.node.entity.player.Player

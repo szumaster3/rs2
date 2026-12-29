@@ -1,7 +1,7 @@
 package content.region.misthalin.lumbridge.quest.cook.dialogue
 
 import content.data.Quests
-import content.global.plugins.iface.tab.QuestOverviewInterface
+import content.global.plugin.iface.tab.QuestOverviewInterface
 
 import content.data.GameAttributes
 import core.api.*

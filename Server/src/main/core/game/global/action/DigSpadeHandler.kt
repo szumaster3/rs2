@@ -1,6 +1,6 @@
 package core.game.global.action
 
-import content.global.plugins.item.SpadeDigUtils.runListener
+import content.global.plugin.item.SpadeDigUtils.runListener
 import core.api.log
 import core.game.node.entity.player.Player
 import core.game.system.communication.CommunicationInfo

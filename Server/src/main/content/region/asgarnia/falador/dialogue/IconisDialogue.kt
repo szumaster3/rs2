@@ -1,6 +1,6 @@
 package content.region.asgarnia.falador.dialogue
 
-import content.global.plugins.iface.PhotoBoothInterface
+import content.global.plugin.iface.PhotoBoothInterface
 import core.game.dialogue.Chathead
 import core.game.dialogue.DialogueFile
 import core.game.world.GameWorld

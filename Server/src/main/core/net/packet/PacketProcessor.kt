@@ -1,11 +1,11 @@
 package core.net.packet
 
 import content.global.activity.circus.CircusActivityPlugin
-import content.global.plugins.iface.tab.NotesInterface
-import content.global.plugins.iface.tab.QuestOverviewInterface
-import content.global.plugins.iface.BookInterface
+import content.global.plugin.iface.tab.NotesInterface
+import content.global.plugin.iface.tab.QuestOverviewInterface
+import content.global.plugin.iface.BookInterface
 import content.minigame.trawler.plugin.FishingTrawlerContainer
-import content.global.plugins.iface.tab.SummoningTabInterface
+import content.global.plugin.iface.tab.SummoningTabInterface
 import core.game.node.entity.Entity
 
 import core.game.interaction.InterfaceOperation
@@ -170,7 +170,7 @@ object PacketProcessor {
             is Packet.ComponentSceneryAction,
             is Packet.ComponentGroundItemAction -> processComponentUseWith(pkt)
 
-            is Packet.PhotoUpload -> content.global.plugins.iface.PhotoBoothInterface.receivePhoto(pkt.player, pkt.bytes)
+            is Packet.PhotoUpload -> content.global.plugin.iface.PhotoBoothInterface.receivePhoto(pkt.player, pkt.bytes)
             is Packet.NativeDrag -> processNativeDrag(pkt)
             is Packet.ComponentTileAction -> {
                 val player = pkt.player

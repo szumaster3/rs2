@@ -1,7 +1,7 @@
 package core.game.node.entity.player.link;
 
 import content.data.GameAttributes;
-import content.global.plugins.item.ForinthryBraceletPlugin;
+import content.global.plugin.item.ForinthryBraceletPlugin;
 import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin;
 import core.ServerConstants;
 import core.game.interaction.QueueStrength;

@@ -1,6 +1,6 @@
 package content.region.misthalin.lumbridge.plugin.gnomecopter.sign
 
-import content.global.plugins.iface.BookInterface
+import content.global.plugin.iface.BookInterface
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
 

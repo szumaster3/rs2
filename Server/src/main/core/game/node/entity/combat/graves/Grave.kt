@@ -1,6 +1,6 @@
 package core.game.node.entity.combat.graves
 
-import content.global.plugins.item.equipment.BarrowsEquipment
+import content.global.plugin.item.equipment.BarrowsEquipment
 import core.api.clearHintIcon
 import core.api.registerHintIcon
 import core.api.sendMessage
@@ -12,7 +12,6 @@ import core.game.node.item.Item
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.repository.Repository
-import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.tools.colorize
 import core.tools.secondsToTicks

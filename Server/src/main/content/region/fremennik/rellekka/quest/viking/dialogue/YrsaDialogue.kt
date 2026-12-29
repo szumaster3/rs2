@@ -2,7 +2,7 @@ package content.region.fremennik.rellekka.quest.viking.dialogue
 
 import content.data.Quests
 import content.data.GameAttributes
-import content.global.plugins.iface.AppearanceInterface
+import content.global.plugin.iface.AppearanceInterface
 import content.region.fremennik.diary.dialogue.YrsaDiaryDialogue
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.*

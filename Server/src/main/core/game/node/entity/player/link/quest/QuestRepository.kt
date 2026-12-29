@@ -1,7 +1,7 @@
 package core.game.node.entity.player.link.quest
 
 import com.google.gson.JsonObject
-import content.global.plugins.iface.tab.ObjectiveInterface
+import content.global.plugin.iface.tab.ObjectiveInterface
 import core.cache.def.impl.VarpDefinition
 import core.cache.def.impl.ConfigFileDefinition
 import core.api.log

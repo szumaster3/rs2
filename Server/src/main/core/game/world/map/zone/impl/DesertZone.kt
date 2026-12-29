@@ -1,7 +1,7 @@
 package core.game.world.map.zone.impl
 
 import content.data.GameAttributes
-import content.global.plugins.inter.with_item.EnchantedWaterTiaraPlugin
+import content.global.plugin.item.with_item.EnchantedWaterTiaraPlugin
 import core.api.*
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.ImpactHandler

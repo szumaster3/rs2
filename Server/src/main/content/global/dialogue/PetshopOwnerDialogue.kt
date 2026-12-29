@@ -1,6 +1,6 @@
 package content.global.dialogue
 
-import content.global.plugins.iface.PuppyInterface
+import content.global.plugin.iface.PuppyInterface
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead

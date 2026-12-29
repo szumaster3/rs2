@@ -1,7 +1,7 @@
 package content.global.skill.runecrafting.abyss
 
 import content.data.skill.SkillingTool
-import content.global.plugins.item.ForinthryBraceletPlugin
+import content.global.plugin.item.ForinthryBraceletPlugin
 import content.global.skill.runecrafting.Altar
 import core.api.*
 import core.game.interaction.IntType

@@ -2,8 +2,8 @@ package core.game.node.entity.player.link
 
 import content.data.GameAttributes
 import content.data.Quests
-import content.global.plugins.iface.tab.NotesInterface
-import content.global.plugins.iface.tab.ObjectiveInterface
+import content.global.plugin.iface.tab.NotesInterface
+import content.global.plugin.iface.tab.ObjectiveInterface
 import content.region.other.tutorial_island.plugin.TutorialStage
 import core.api.getQuestStage
 import core.api.log

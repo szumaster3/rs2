@@ -1,7 +1,7 @@
 package content
 
 import TestUtils
-import content.global.random.RandomEvents
+import content.global.ame.RandomEvents
 import core.api.*
 import core.game.system.timer.impl.AntiMacro
 import core.game.world.map.Location
@@ -75,7 +75,7 @@ class RandomEventTests {
 
     @Test fun teleportAndNotePunishmentShouldNotAffectAlreadyNotedItems() {
         TestUtils.getMockPlayer("teleportpunishment1").use { p ->
-            val event = content.global.random.event.genie.GenieNPC().apply { player = p }
+            val event = content.global.ame.event.genie.GenieNPC().apply { player = p }
 
             addItem(p, Items.RAW_SHARK_384, 1000)
             event.noteAndTeleport()
@@ -86,7 +86,7 @@ class RandomEventTests {
 
     @Test fun teleportAndNotePunishmentShouldNoteNotableUnnotedItems() {
         TestUtils.getMockPlayer("teleportpunishment2").use { p ->
-            val event = content.global.random.event.genie.GenieNPC().apply { player = p }
+            val event = content.global.ame.event.genie.GenieNPC().apply { player = p }
 
             addItem(p, Items.ABYSSAL_WHIP_4151, 5)
             event.noteAndTeleport()
@@ -98,7 +98,7 @@ class RandomEventTests {
 
     @Test fun teleportAndNotePunishmentShouldNotAffectUnnotableItems() {
         TestUtils.getMockPlayer("teleportpunishment3").use { p ->
-            val event = content.global.random.event.genie.GenieNPC().apply { player = p }
+            val event = content.global.ame.event.genie.GenieNPC().apply { player = p }
 
             addItem(p, Items.AIR_RUNE_556, 30)
             event.noteAndTeleport()

@@ -1,6 +1,6 @@
 package core.game.world.map.zone.impl
 
-import content.global.plugins.item.equipment.brawling_gloves.BrawlingGloves
+import content.global.plugin.item.equipment.brawling_gloves.BrawlingGloves
 import core.api.*
 import core.game.interaction.Option
 import core.game.node.Node

@@ -3,7 +3,7 @@ package content.region.misthalin.varrock.plugin
 import content.global.skill.thieving.stall.Stall
 
 import content.data.Quests
-import content.global.plugins.iface.ClaimRewardInterface
+import content.global.plugin.iface.ClaimRewardInterface
 
 import content.region.kandarin.east_ardougne.quest.biohazard.dialogue.GuidorsWifeQuestDialogue
 import content.region.misthalin.varrock.dialogue.KnockatDoorDialogue
@@ -26,7 +26,6 @@ import core.game.world.map.Location
 import core.game.world.map.zone.MapZone
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.update.flag.context.Animation
-import core.tools.END_DIALOGUE
 import core.tools.Log
 import core.tools.RandomFunction
 import shared.consts.*

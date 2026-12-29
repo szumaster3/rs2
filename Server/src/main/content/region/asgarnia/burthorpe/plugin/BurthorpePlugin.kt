@@ -1,6 +1,6 @@
 package content.region.asgarnia.burthorpe.plugin
 
-import content.global.plugins.`object`.ObjectManagerPlugin
+import content.global.plugin.scenery.DoorManagerPlugin
 import content.region.asgarnia.burthorpe.dialogue.*
 import core.api.*
 import core.game.dialogue.Chathead
@@ -79,7 +79,7 @@ class BurthorpePlugin : InteractionListener {
         on(Scenery.DRAWERS_350, IntType.SCENERY, "open") { player, node ->
             val location = node.location
             if (location.z != 0 || location.x !in 2920..2922 || location.y !in 3576..3578) {
-                return@on ObjectManagerPlugin().handle(player, node, "open")
+                return@on DoorManagerPlugin().handle(player, node, "open")
             }
             val hasClue = inInventory(player, Items.CLUE_SCROLL_10236)
             val hasKey = inInventory(player, Items.KEY_2836)
@@ -100,7 +100,7 @@ class BurthorpePlugin : InteractionListener {
         on(Scenery.DRAWERS_351, IntType.SCENERY, "shut") { player, node ->
             val location = node.location
             if (location.z != 0 || location.x !in 2920..2922 || location.y !in 3576..3578) {
-                return@on ObjectManagerPlugin().handle(player, node, "shut")
+                return@on DoorManagerPlugin().handle(player, node, "shut")
             }
             replaceScenery(node.asScenery(), Scenery.DRAWERS_350, -1)
             return@on true

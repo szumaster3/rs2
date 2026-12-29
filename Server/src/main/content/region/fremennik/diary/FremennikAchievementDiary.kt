@@ -1,7 +1,7 @@
 package content.region.fremennik.diary
 
-import content.global.plugins.iface.AppearanceInterface
-import content.global.plugins.iface.FairyRing
+import content.global.plugin.iface.AppearanceInterface
+import content.global.plugin.iface.FairyRing
 import content.region.kandarin.baxtorian.OttoGodblessedDialogue
 import content.region.fremennik.rellekka.dialogue.RellekkaHuntingExpertDialogue
 import content.region.fremennik.rellekka.quest.viking.dialogue.ChieftanBrundtDialogue

@@ -1,7 +1,7 @@
 package content.region.other.zanaris.plugin
 
 import content.data.Quests
-import content.global.plugins.iface.FairyRingInterface
+import content.global.plugin.iface.FairyRingInterface
 import core.api.anyInEquipment
 import core.api.getQuestStage
 import core.api.hasRequirement

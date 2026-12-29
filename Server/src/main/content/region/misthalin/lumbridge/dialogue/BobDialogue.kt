@@ -1,7 +1,7 @@
 package content.region.misthalin.lumbridge.dialogue
 
 import content.data.items.RepairItem
-import content.global.plugins.item.equipment.BarrowsEquipment
+import content.global.plugin.item.equipment.BarrowsEquipment
 import core.api.isInInventorySlot
 import core.api.openNpcShop
 import core.api.removeItem

@@ -1,6 +1,6 @@
 package content.region.misthalin.varrock.dialogue
 
-import content.global.plugins.inter.with_npc.DecantPlugin
+import content.global.plugin.item.with_npc.DecantPlugin
 import core.game.dialogue.Dialogue
 import core.game.ge.GuidePrices
 import core.game.ge.GuidePrices.GuideType

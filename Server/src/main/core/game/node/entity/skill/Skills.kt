@@ -2,9 +2,9 @@ package core.game.node.entity.skill
 
 import com.google.gson.JsonArray
 import content.data.GameAttributes
-import content.global.plugins.iface.tab.ObjectiveInterface
-import content.global.plugins.item.equipment.brawling_gloves.BrawlingGloves.Companion.forSkill
-import content.global.plugins.item.equipment.brawling_gloves.BrawlingGlovesManager
+import content.global.plugin.iface.tab.ObjectiveInterface
+import content.global.plugin.item.equipment.brawling_gloves.BrawlingGloves.Companion.forSkill
+import content.global.plugin.item.equipment.brawling_gloves.BrawlingGlovesManager
 import core.api.getWorldTicks
 import core.api.playAudio
 import core.game.event.DynamicSkillLevelChangeEvent

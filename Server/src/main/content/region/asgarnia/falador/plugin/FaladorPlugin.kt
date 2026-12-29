@@ -1,10 +1,9 @@
 package content.region.asgarnia.falador.plugin
 
-import content.global.plugins.iface.AppearanceInterface
+import content.global.plugin.iface.AppearanceInterface
 import content.region.asgarnia.falador.dialogue.*
 import content.region.asgarnia.falador.plugin.temple_knights.SirVyvinDialogue
 import core.api.*
-import core.game.component.Component
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener

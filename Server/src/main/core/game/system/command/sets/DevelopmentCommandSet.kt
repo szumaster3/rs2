@@ -3,7 +3,7 @@ package core.game.system.command.sets
 import content.data.GameAttributes
 import content.data.RespawnPoint
 import content.global.activity.jobs.JobManager
-import content.global.plugins.item.EmptyOptionPlugin
+import content.global.plugin.item.EmptyOptionPlugin
 import content.global.skill.construction.decoration.bookcase.BookcaseInterface
 import content.minigame.morttonquest.ChestTier
 import content.minigame.morttonquest.KeyLoop

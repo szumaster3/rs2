@@ -3,7 +3,7 @@ package core.game.node.entity.player.info.login
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
-import content.global.plugins.iface.tab.ObjectiveInterface
+import content.global.plugin.iface.tab.ObjectiveInterface
 import content.global.skill.summoning.familiar.BurdenBeast
 import content.global.skill.summoning.pets.Pet
 import core.ServerConstants

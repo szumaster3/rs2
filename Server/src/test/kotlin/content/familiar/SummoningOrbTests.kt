@@ -2,7 +2,7 @@ package content.familiar
 
 import TestUtils
 import content.data.Quests
-import content.global.plugins.iface.tab.SummoningTabInterface
+import content.global.plugin.iface.tab.SummoningTabInterface
 import content.global.skill.summoning.familiar.npc.BloatedLeechNPC
 import content.region.asgarnia.taverley.quest.wolf.WolfWhistle
 import core.api.addItem

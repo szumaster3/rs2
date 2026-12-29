@@ -1,7 +1,7 @@
 package content
 
 import TestUtils
-import content.global.plugins.iface.tab.EquipmentTabInterface
+import content.global.plugin.iface.tab.EquipmentTabInterface
 import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
 import core.ServerStore.Companion.getArchive
 import core.game.component.Component

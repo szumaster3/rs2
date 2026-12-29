@@ -1,6 +1,6 @@
 package content.global.skill.construction.decoration.bedroom
 
-import content.global.plugins.iface.AppearanceInterface
+import content.global.plugin.iface.AppearanceInterface
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
