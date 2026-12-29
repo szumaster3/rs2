@@ -129,7 +129,7 @@ class ScrollPlugin : InteractionListener {
             sendOptions(player, "The scroll is sealed. Do you still want to open it?", "Yes", "No")
             addDialogueAction(player) { player, button ->
                 val notes = node.asItem()
-                if (button == 2 && isInInventorySlot(player, notes)) {
+                if (button == 2 && inInventory(player, notes)) {
                     replaceSlot(player, notes.slot, Item(Items.KNIGHTS_NOTES_11735))
                     sendMessage(player, "You break the wax seal and open the scroll.")
                     ScrollInterface.scrollSetup(player, Components.MESSAGESCROLL_220, KNIGHT_NOTES_CONTENT)

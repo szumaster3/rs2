@@ -32,7 +32,7 @@ class CrystalChestPlugin : InteractionListener {
 
         onUseWith(IntType.SCENERY, Items.CRYSTAL_KEY_989, Scenery.CLOSED_CHEST_172) { player, used, with ->
             val usedKey = used.asItem()
-            if (!isInInventorySlot(player, usedKey)) {
+            if (!inInventory(player, usedKey)) {
                 sendMessage(player, "This chest is securely locked shut.")
                 return@onUseWith false
             }
@@ -42,7 +42,7 @@ class CrystalChestPlugin : InteractionListener {
             }
 
             val reward = Reward.getReward(player)
-            if (!removeItemFromSlot(player, usedKey)) return@onUseWith false
+            if (!inventoryTransaction(player) { removeFromSlot(usedKey) }) return@onUseWith false
 
             animate(player, Animations.HUMAN_OPENCHEST_536)
             replaceScenery(with.asScenery(), 173, 3, with.location)

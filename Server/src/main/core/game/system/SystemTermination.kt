@@ -5,6 +5,7 @@ import core.ServerConstants
 import core.ServerStore
 import core.api.log
 import core.game.node.entity.player.info.PlayerMonitor.flushRemainingEventsImmediately
+import core.game.node.entity.player.info.login.PlayerSaveQueue
 import core.game.world.GameWorld.majorUpdateWorker
 import core.game.world.GameWorld.shutdownListeners
 import core.game.world.GameWorld.worldPersists
@@ -56,12 +57,18 @@ class SystemTermination {
             }
             serverStore?.save()
             // Save to disk
-            ServerConstants.DATA_PATH?.let { save(it) }
+            ServerConstants.DATA_PATH?.let { save(it) } ?: disconnectionQueue.clear()
         } catch (e: Throwable) {
             e.printStackTrace()
+            return
         } finally {
-            core.game.system.adventure.AdventurerLog.stop()
-            WorldStorageProvider.stop()
+            try {
+                PlayerSaveQueue.flush()
+                check(disconnectionQueue.isEmpty()) { "Some player saves could not be captured during shutdown." }
+            } finally {
+                core.game.system.adventure.AdventurerLog.stop()
+                WorldStorageProvider.stop()
+            }
         }
         log(javaClass, Log.INFO, "Server successfully terminated!")
     }

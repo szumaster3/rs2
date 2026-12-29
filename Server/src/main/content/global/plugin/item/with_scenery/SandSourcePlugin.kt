@@ -84,7 +84,7 @@ class SandSourcePlugin : InteractionListener {
                 return@queueScript stopExecuting(player)
             }
             if (ticks == 0) {
-                if (!isInInventorySlot(player, container)) return@queueScript stopExecuting(player)
+                if (!inInventory(player, container)) return@queueScript stopExecuting(player)
                 replaceSlot(player, container.slot, Item(filledItem))
             } else {
                 if (!removeItem(player, containerId)) return@queueScript stopExecuting(player)

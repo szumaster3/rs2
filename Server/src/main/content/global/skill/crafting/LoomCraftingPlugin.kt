@@ -121,9 +121,8 @@ private fun hasCraftingLevel(player: Player, level: Int): Boolean {
 }
 
 private fun replaceMaterials(player: Player, productId: Int, vararg materials: Item): Boolean {
-    val changes = InventoryChanges(player)
-    for (material in materials) {
-        if (!changes.removeItem(material)) return false
+    return inventoryTransaction(player) {
+        for (material in materials) removeItem(material)
+        addItem(productId)
     }
-    return changes.addItem(Item(productId)) && changes.commit()
 }

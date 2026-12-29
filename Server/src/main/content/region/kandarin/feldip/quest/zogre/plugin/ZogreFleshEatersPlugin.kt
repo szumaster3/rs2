@@ -235,7 +235,7 @@ class ZogreFleshEatersPlugin : InteractionListener {
 
         onUseWith(IntType.GROUND_ITEM, ZogreUtils.STRANGE_POTION, Items.CUP_OF_TEA_4838) { player, used, with ->
             if (with.location != Location(2593, 3103, 1) || getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) != 6 || getAttribute(player, ZogreUtils.SITHIK_TURN_INTO_OGRE, false)) return@onUseWith true
-            if (!isInInventorySlot(player, used.asItem())) return@onUseWith true
+            if (!inInventory(player, used.asItem())) return@onUseWith true
             val slot = used.asItem().slot
             lock(player, 2)
             animate(player, Animations.HUMAN_LOCKEDCHEST_537)

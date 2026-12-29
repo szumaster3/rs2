@@ -68,7 +68,7 @@ class DesertTreasureListeners : InteractionListener {
                 DesertTreasure.getSubStage(player, DesertTreasure.attributeBloodStage) != 100
             ) return@onUseWith true
             if (getDynLevel(player, Skills.MAGIC) >= 50) {
-                if (removeItemFromSlot(player, used.asItem())) {
+                if (inventoryTransaction(player) { removeFromSlot(used.asItem()) }) {
                     sendMessage(player, "The diamond is absorbed into the pillar.")
                     setVarbit(player, DesertTreasure.varbitBloodObelisk, 1)
                     setAttribute(player, DesertTreasure.attributeBloodDiamondInserted, 1)
@@ -99,7 +99,7 @@ class DesertTreasureListeners : InteractionListener {
                 DesertTreasure.getSubStage(player, DesertTreasure.attributeSmokeStage) != 100
             ) return@onUseWith true
             if (getDynLevel(player, Skills.MAGIC) >= 50) {
-                if (removeItemFromSlot(player, used.asItem())) {
+                if (inventoryTransaction(player) { removeFromSlot(used.asItem()) }) {
                     sendMessage(player, "The diamond is absorbed into the pillar.")
                     setVarbit(player, DesertTreasure.varbitSmokeObelisk, 1)
                     setAttribute(player, DesertTreasure.attributeSmokeDiamondInserted, 1)
@@ -130,7 +130,7 @@ class DesertTreasureListeners : InteractionListener {
                 DesertTreasure.getSubStage(player, DesertTreasure.attributeIceStage) != 100
             ) return@onUseWith true
             if (getDynLevel(player, Skills.MAGIC) >= 50) {
-                if (removeItemFromSlot(player, used.asItem())) {
+                if (inventoryTransaction(player) { removeFromSlot(used.asItem()) }) {
                     sendMessage(player, "The diamond is absorbed into the pillar.")
                     setVarbit(player, DesertTreasure.varbitIceObelisk, 1)
                     setAttribute(player, DesertTreasure.attributeIceDiamondInserted, 1)
@@ -161,7 +161,7 @@ class DesertTreasureListeners : InteractionListener {
                 DesertTreasure.getSubStage(player, DesertTreasure.attributeShadowStage) != 100
             ) return@onUseWith true
             if (getDynLevel(player, Skills.MAGIC) >= 50) {
-                if (removeItemFromSlot(player, used.asItem())) {
+                if (inventoryTransaction(player) { removeFromSlot(used.asItem()) }) {
                     sendMessage(player, "The diamond is absorbed into the pillar.")
                     setVarbit(player, DesertTreasure.varbitShadowObelisk, 1)
                     setAttribute(player, DesertTreasure.attributeShadowDiamondInserted, 1)

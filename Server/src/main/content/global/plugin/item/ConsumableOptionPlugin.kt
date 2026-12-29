@@ -1,10 +1,10 @@
 package content.global.plugin.item
 
+import core.api.inInventory
 import content.data.consumables.Consumables
 import core.api.delayAttack
 import core.api.getUsedOption
 import core.api.getWorldTicks
-import core.api.isInInventorySlot
 import core.game.interaction.Clocks
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -20,7 +20,7 @@ class ConsumableOptionPlugin : InteractionListener {
     }
 
     private fun handleConsumable(player: Player, node: Node): Boolean {
-        if (node !is Item || !isInInventorySlot(player, node)) return true
+        if (node !is Item || !inInventory(player, node)) return true
         val consumable = Consumables.getConsumableById(node.id) ?: return true
 
         val food = getUsedOption(player) == "eat"

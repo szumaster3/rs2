@@ -124,7 +124,7 @@ class DragonFireShieldOptionPlugin : InteractionListener {
             val slot = oldItem.slot
             val newItem = Item(Items.DRAGONFIRE_SHIELD_11284)
 
-            if (!isInInventorySlot(player, oldItem, slot)) return@on true
+            if (!inInventory(player, oldItem, slot)) return@on true
             replaceSlot(player, slot, newItem)
 
             visualize(player, dfsEmptyAnim, dfsEmptyGfx)

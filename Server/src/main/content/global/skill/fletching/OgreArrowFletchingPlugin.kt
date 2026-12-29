@@ -84,13 +84,15 @@ private class WolfboneArrowtipTask(player: Player) : SkillingTask<Item>(
     override fun process(): Boolean {
         val amount = RandomFunction.randomInclusive(2, 6)
         val tips = Item(Items.WOLFBONE_ARROWTIPS_2861, amount)
-        val changes = InventoryChanges(player)
-        if (!changes.removeItem(Item(Items.WOLF_BONES_2859))) return true
-        if (!changes.addItem(tips)) {
-            sendDialogue(player, "You do not have enough inventory space.")
+        var noSpace = false
+        val success = inventoryTransaction(player) {
+            if (!removeItem(Items.WOLF_BONES_2859)) return@inventoryTransaction false
+            addItem(tips).also { noSpace = !it }
+        }
+        if (!success) {
+            if (noSpace) sendDialogue(player, "You do not have enough inventory space.")
             return true
         }
-        if (!changes.commit()) return true
         playAudio(player, Sounds.CHISEL_2586)
 
         rewardXP(player, Skills.FLETCHING, 2.5 * amount)
@@ -167,16 +169,18 @@ private class OgreArrowTask(
             OgreArrowRecipe.TIPPED -> listOf(Item(attachmentId, batch))
         }
         val inputs = attachments + Item(recipe.baseId, batch)
-        val changes = InventoryChanges(player)
-        for (input in inputs) {
-            if (!changes.removeItem(input)) return true
-        }
         val product = Item(recipe.productId, batch)
-        if (!changes.addItem(product)) {
-            sendDialogue(player, "You do not have enough inventory space.")
+        var noSpace = false
+        val success = inventoryTransaction(player) {
+            for (input in inputs) {
+                if (!removeItem(input)) return@inventoryTransaction false
+            }
+            addItem(product).also { noSpace = !it }
+        }
+        if (!success) {
+            if (noSpace) sendDialogue(player, "You do not have enough inventory space.")
             return true
         }
-        if (!changes.commit()) return true
         playAudio(player, if (recipe == OgreArrowRecipe.FLIGHTED) Sounds.FLIGHT_FEATHERS_2923 else Sounds.TIPPING_2925)
 
         rewardXP(player, Skills.FLETCHING, recipe.xp * batch)

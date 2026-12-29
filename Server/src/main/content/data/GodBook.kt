@@ -1,10 +1,10 @@
 package content.data
 
+import core.api.inInventory
+import core.api.inventoryTransaction
 import core.api.asItem
 import core.api.hasAnItem
-import core.api.isInInventorySlot
 import core.api.isQuestComplete
-import core.api.removeItemFromSlot
 import core.api.replaceSlot
 import core.api.sendMessage
 import core.game.node.entity.player.Player
@@ -36,7 +36,7 @@ enum class GodBook(val bookId: Int, val damagedBookId: Int, val blessItemIds: In
         }
 
         if (bookId != damagedBookId) return
-        if (!isInInventorySlot(player, book)) return
+        if (!inInventory(player, book)) return
 
         val data = player.savedData.globalData
         if (data.godBook != ordinal && (data.godBook != -1 || data.godPages.any { it })) {
@@ -55,7 +55,7 @@ enum class GodBook(val bookId: Int, val damagedBookId: Int, val blessItemIds: In
             return
         }
 
-        if (removeItemFromSlot(player, page)) {
+        if (inventoryTransaction(player) { removeFromSlot(page) }) {
             data.godBook = ordinal
             setPageHash(player, bookId, pageIndex)
             sendMessage(player, "You add the page to the book...")

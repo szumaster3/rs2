@@ -105,7 +105,7 @@ class MillingOptionPlugin : InteractionListener {
                 sendMessage(player, "The flour bin is full.")
                 return
             }
-            if (!removeItemFromSlot(player, used)) return
+            if (!inventoryTransaction(player) { removeFromSlot(used) }) return
             playAudio(player, Sounds.FILL_GRAIN_2576)
             animate(player, Animations.HUMAN_PUT_IN_HOPPER_1559)
             setAttribute(player, "/save:milling:hopper", used.id)

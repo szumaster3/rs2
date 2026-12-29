@@ -188,7 +188,7 @@ private val ARROW_SHAFTS = BowStep(Items.LOGS_1511, Items.ARROW_SHAFT_52, 1, 5.0
 private val OGRE_SHAFTS = BowStep(Items.ACHEY_TREE_LOGS_2862, Items.OGRE_ARROW_SHAFT_2864, 5, 6.4)
 
 internal fun fletchArrowShafts(player: Player, amount: Int) {
-    val knife = inventoryItem(player, Items.KNIFE_946) ?: return
+    val knife = findItem(player, Items.KNIFE_946) ?: return
     if (amount > 0) BowTask(player, ARROW_SHAFTS, amount, knife).start()
 }
 
@@ -250,7 +250,7 @@ private class BowTask(
             sendDialogue(player, "You need Grish to show you how to make a composite ogre bow.")
             return false
         }
-        if (tool is Item && !isInInventorySlot(player, currentKnife ?: return false)) return false
+        if (tool is Item && !inInventory(player, currentKnife ?: return false)) return false
         if (tool is BeaverNPC && !tool.canFletchFor(player)) return false
         if (!inInventory(player, step.base)) {
             sendMessage(player, "You have run out of ${getItemName(step.base).lowercase()}.")
@@ -271,20 +271,25 @@ private class BowTask(
     override fun process(): Boolean {
         val quantity = if (step === OGRE_SHAFTS) RandomFunction.randomInclusive(2, 6) else step.amount
         val inputs = listOfNotNull(Item(step.base), step.extra?.let { Item(it) })
-        val changes = InventoryChanges(player)
-        for (input in inputs) {
-            if (!changes.removeItem(input)) return true
-        }
-        val knife = currentKnife?.takeIf { it.id == SACRED_CLAY_KNIFE && step.product in UNSTRUNG_BOWS }
-        // A new sacred clay knife has 1000 charge units for 500 bows.
-        if (knife != null && !changes.consumeToolCharge(knife, 2)) return true
         val product = Item(step.product, quantity)
-        if (!changes.addItem(product)) {
-            sendDialogue(player, "You do not have enough inventory space.")
+        val knife = currentKnife?.takeIf { it.id == SACRED_CLAY_KNIFE && step.product in UNSTRUNG_BOWS }
+        var nextKnife: Item? = null
+        var noSpace = false
+        val success = inventoryTransaction(player) {
+            for (input in inputs) {
+                if (!removeItem(input)) return@inventoryTransaction false
+            }
+            if (knife != null) {
+                if (!discharge(knife, 2)) return@inventoryTransaction false
+                nextKnife = replacementTool
+            }
+            addItem(product).also { noSpace = !it }
+        }
+        if (!success) {
+            if (noSpace) sendDialogue(player, "You do not have enough inventory space.")
             return true
         }
-        if (!changes.commit()) return true
-        if (knife != null) currentKnife = changes.updatedTool
+        if (knife != null) currentKnife = nextKnife
         val breaks = knife != null && currentKnife == null
         val sound = when {
             tool != null -> Sounds.FLETCH_2605

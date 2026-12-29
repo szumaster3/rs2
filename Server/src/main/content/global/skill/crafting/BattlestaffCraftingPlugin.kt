@@ -89,9 +89,12 @@ private class BattlestaffTask(
 }
 
 private fun craftBattlestaff(player: Player, recipe: BattlestaffRecipe): Boolean {
-    val changes = InventoryChanges(player)
-    if (!changes.removeItem(Item(recipe.orbId)) || !changes.removeItem(Item(Items.BATTLESTAFF_1391))) return false
-    if (!changes.addItem(Item(recipe.productId)) || !changes.commit()) return false
+    val success = inventoryTransaction(player) {
+        removeItem(recipe.orbId)
+        removeItem(Items.BATTLESTAFF_1391)
+        addItem(recipe.productId)
+    }
+    if (!success) return false
 
     playAudio(player, Sounds.ATTACH_ORB_2585)
     rewardXP(player, Skills.CRAFTING, recipe.experience)

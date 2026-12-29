@@ -121,14 +121,16 @@ private class BoltTipTask(
             Items.OYSTER_PEARLS_413, Items.ONYX_6573 -> 24
             else -> 12
         }
-        val changes = InventoryChanges(player)
-        if (!changes.removeItem(Item(sourceId))) return true
         val product = Item(recipe.tip, count)
-        if (!changes.addItem(product)) {
-            sendDialogue(player, "You do not have enough inventory space.")
+        var noSpace = false
+        val success = inventoryTransaction(player) {
+            if (!removeItem(sourceId)) return@inventoryTransaction false
+            addItem(product).also { noSpace = !it }
+        }
+        if (!success) {
+            if (noSpace) sendDialogue(player, "You do not have enough inventory space.")
             return true
         }
-        if (!changes.commit()) return true
         playAudio(player, Sounds.CHISEL_2586)
 
         rewardXP(player, Skills.FLETCHING, recipe.xp)
@@ -165,16 +167,18 @@ private class GemBoltTask(
 
     override fun process(): Boolean {
         val inputs = listOf(Item(recipe.base, batch), Item(recipe.tip, batch))
-        val changes = InventoryChanges(player)
-        for (input in inputs) {
-            if (!changes.removeItem(input)) return true
-        }
         val product = Item(recipe.product, batch)
-        if (!changes.addItem(product)) {
-            sendDialogue(player, "You do not have enough inventory space.")
+        var noSpace = false
+        val success = inventoryTransaction(player) {
+            for (input in inputs) {
+                if (!removeItem(input)) return@inventoryTransaction false
+            }
+            addItem(product).also { noSpace = !it }
+        }
+        if (!success) {
+            if (noSpace) sendDialogue(player, "You do not have enough inventory space.")
             return true
         }
-        if (!changes.commit()) return true
         playAudio(player, Sounds.TIPPING_2925)
 
         rewardXP(player, Skills.FLETCHING, recipe.xp * batch)

@@ -25,7 +25,7 @@ class ShiloVillagePlugin : InteractionListener {
          */
 
         on(NOTES, IntType.ITEM, "drop") { player, node ->
-            if (removeItemFromSlot(player, node.asItem())) {
+            if (inventoryTransaction(player) { removeFromSlot(node.asItem()) }) {
                 sendMessage(player, "As you drop the delicate scrolls onto the floor, they disintegrate immediately.")
             }
             return@on true

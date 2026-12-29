@@ -46,7 +46,7 @@ class BroomstickOptionPlugin : InteractionListener {
 
             val broom = node.asItem()
             fun canUseBroom() = !player.isTeleBlocked && getAttribute(player, "broom-upgrade", false) &&
-                (isInInventorySlot(player, broom) || player.equipment[broom.slot] === broom)
+                (inInventory(player, broom) || player.equipment[broom.slot] === broom)
             sendOptions(player, "Select an Option", "Teleport to Sorceress's Garden", "Cancel")
             addDialogueAction(player) { _, option ->
                 when (option) {
@@ -85,7 +85,7 @@ class BroomstickOptionPlugin : InteractionListener {
             val vialItem = Item(Items.VIAL_229, 1)
 
             if (!enchanted) {
-                if (isInInventorySlot(player, ointmentItem) && isInInventorySlot(player, broom.asItem())) {
+                if (inInventory(player, ointmentItem) && inInventory(player, broom.asItem())) {
                     replaceSlot(player, ointmentSlot, vialItem)
                     sendMessages(player, "You smear the broom ointment onto Maggie's broom and feel it tingle as the", "enchantment permeates the wood.")
                     setAttribute(player, GameAttributes.QUEST_SWEPT_AWAY_BROOM_POTION, true)

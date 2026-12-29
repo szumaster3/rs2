@@ -293,12 +293,12 @@ class LumbridgePlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, Items.ROPE_954, Objects.DARK_HOLE_5947) { player, used, _ ->
-            if (!isInInventorySlot(player, used.asItem())) return@onUseWith true
+            if (!inInventory(player, used.asItem())) return@onUseWith true
             if (player.savedData.globalData.hasTiedLumbridgeRope()) {
                 sendDialogue(player, "There is already a rope tied to the entrance.")
                 return@onUseWith true
             }
-            if (!removeItemFromSlot(player, used.asItem())) {
+            if (!inventoryTransaction(player) { removeFromSlot(used.asItem()) }) {
                 return@onUseWith false
             }
             sendItemDialogue(player, used, "You tie the rope to the top of the entrance and throw it down.")

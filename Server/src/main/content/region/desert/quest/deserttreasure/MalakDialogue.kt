@@ -442,7 +442,7 @@ class MalakDialogueFile : DialogueFile() {
                         if (stage == START_DIALOGUE) {
                             val pot = player!!.inventory.getItem(Item(Items.SILVER_POT_4658))
                                 ?: player!!.inventory.getItem(Item(Items.BLESSED_POT_4659))
-                            if (pot != null && isInInventorySlot(player!!, pot)) {
+                            if (pot != null && inInventory(player!!, pot)) {
                                 val filledPot = if (pot.id == Items.SILVER_POT_4658) Items.SILVER_POT_4660 else Items.BLESSED_POT_4661
                                 replaceSlot(player!!, pot.slot, Item(filledPot))
                                 player(

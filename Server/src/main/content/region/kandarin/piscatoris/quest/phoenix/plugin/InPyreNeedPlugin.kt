@@ -303,7 +303,7 @@ class InPyreNeedPlugin : InteractionListener {
                 animate(player, Animations.HUMAN_OGRE_FLETCHING_4433)
                 queueScript(player, 1, QueueStrength.SOFT) {
                     val index = InPyreNeed.TWIG_ID.indexOf(with.id)
-                    if (index != -1 && removeItemFromSlot(player, with.asItem())) {
+                    if (index != -1 && inventoryTransaction(player) { removeFromSlot(with.asItem()) }) {
                         if (!isQuestComplete(player, Quests.IN_PYRE_NEED.questName) &&
                             getVarbit(player, Vars.VARBIT_QUEST_IN_PYRE_NEED_PROGRESS_5761) in 1..4) {
                             setVarbit(player, Vars.VARBIT_QUEST_IN_PYRE_NEED_PROGRESS_5761, 5, true)

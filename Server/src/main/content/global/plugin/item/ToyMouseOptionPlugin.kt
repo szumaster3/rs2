@@ -17,7 +17,7 @@ class ToyMouseOptionPlugin : InteractionListener {
          */
 
         on(Items.TOY_MOUSE_WOUND_7769, IntType.ITEM, "release") { player, node ->
-            if (removeItemFromSlot(player, node.asItem())) {
+            if (inventoryTransaction(player) { removeFromSlot(node.asItem()) }) {
                 ToyMouseNPC.spawnToyMouse(player)
             }
             return@on true
@@ -28,7 +28,7 @@ class ToyMouseOptionPlugin : InteractionListener {
          */
 
         on(Items.TOY_MOUSE_7767, IntType.ITEM, "wind") { player, node ->
-            if (removeItemFromSlot(player, node.asItem())) {
+            if (inventoryTransaction(player) { removeFromSlot(node.asItem()) }) {
                 ToyMouseNPC.spawnToyMouse(player)
             }
             return@on true

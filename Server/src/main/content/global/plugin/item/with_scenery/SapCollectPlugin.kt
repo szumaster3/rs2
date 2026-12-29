@@ -34,7 +34,7 @@ class SapCollectPlugin : InteractionListener {
             val start = player.location
             queueScript(player, 2, QueueStrength.NORMAL) { _ ->
                 if (player.location != start || !tree.isActive || getScenery(tree.location) !== tree ||
-                    !isInInventorySlot(player, used.asItem())) return@queueScript stopExecuting(player)
+                    !inInventory(player, used.asItem())) return@queueScript stopExecuting(player)
                 if (!removeItem(player, Items.BUCKET_1925)) {
                     return@queueScript stopExecuting(player)
                 }

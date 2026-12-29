@@ -1,9 +1,9 @@
 package content.global.plugin.item.with_npc
 
+import core.api.inInventory
 import content.data.consumables.Consumables
 import content.global.skill.cooking.brewing.CalquatKegDecant
 import core.api.decantContainer
-import core.api.isInInventorySlot
 import core.api.playAudio
 import core.api.replaceSlot
 import core.api.sendMessage
@@ -37,7 +37,7 @@ class DecantPlugin : InteractionListener {
             val after = add.groupingBy { it.id }.fold(0) { count, item -> count + item.amount }
             if (before == after) return false
             if (remove.size != add.sumOf { it.amount } || remove.distinctBy { it.slot }.size != remove.size) return false
-            if (remove.any { it.amount != 1 || !isInInventorySlot(player, it) }) return false
+            if (remove.any { it.amount != 1 || !inInventory(player, it) }) return false
             val slots = remove.iterator()
             for (item in add) {
                 repeat(item.amount) { replaceSlot(player, slots.next().slot, Item(item.id), refresh = !slots.hasNext()) }
@@ -61,7 +61,7 @@ class DecantPlugin : InteractionListener {
         onUseWith(IntType.ITEM, decantableItems, *decantableItems) { player, used, with ->
             if (used !is Item) return@onUseWith false
             if (with !is Item) return@onUseWith false
-            if (used.slot == with.slot || !isInInventorySlot(player, used) || !isInInventorySlot(player, with)) return@onUseWith false
+            if (used.slot == with.slot || !inInventory(player, used) || !inInventory(player, with)) return@onUseWith false
 
             // Check if these are kegs - handle with CalquatDecant
             if (CalquatKegDecant.isKeg(used.id) || CalquatKegDecant.isKeg(with.id)) {

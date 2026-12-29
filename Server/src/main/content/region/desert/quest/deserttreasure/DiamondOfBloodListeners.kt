@@ -16,10 +16,10 @@ import shared.consts.Animations
 
 class DiamondOfBloodListeners : InteractionListener {
     private fun mixPot(player: Player, pot: Item, ingredient: Item, result: Int): Boolean {
-        if (!isInInventorySlot(player, pot) || !isInInventorySlot(player, ingredient)) return false
-        if (!removeItemFromSlot(player, ingredient)) return false
-        replaceSlot(player, pot.slot, Item(result))
-        return true
+        return inventoryTransaction(player) {
+            removeFromSlot(ingredient)
+            replaceItem(pot, Item(result))
+        }
     }
 
     override fun defineListeners() {
@@ -103,7 +103,7 @@ class DiamondOfBloodListeners : InteractionListener {
             ) return@onUseWith true
             val scenery = with.asScenery()
             val pot = used.asItem()
-            if (!scenery.isActive || !isInInventorySlot(player, pot)) return@onUseWith true
+            if (!scenery.isActive || !inInventory(player, pot)) return@onUseWith true
             val origin = player.location
             setAttribute(player, "deserttreasure:summoning-dessous", true)
             // Swap to a splittable vampire tomb scenery.
@@ -125,7 +125,7 @@ class DiamondOfBloodListeners : InteractionListener {
                 Unit
             }
             val script = queueScript(player, 1, QueueStrength.SOFT, false, cleanup) { stage: Int ->
-                if (player.location != origin || player.isTeleporting || !isInInventorySlot(player, pot) ||
+                if (player.location != origin || player.isTeleporting || !inInventory(player, pot) ||
                     getQuestStage(player, DesertTreasure.questName) != 9 ||
                     DesertTreasure.getSubStage(player, DesertTreasure.attributeBloodStage) != 2 ||
                     getAttribute<NPC?>(player, DesertTreasure.attributeDessousInstance, null)?.isActive == true
@@ -138,7 +138,7 @@ class DiamondOfBloodListeners : InteractionListener {
                     }
 
                     1 -> {
-                        if (!removeItemFromSlot(player, pot)) return@queueScript stopExecuting(player)
+                        if (!inventoryTransaction(player) { removeFromSlot(pot) }) return@queueScript stopExecuting(player)
                         sendMessage(player, "You pour the blood from the pot onto the tomb.")
                         npc.isRespawn = false
                         npc.isWalks = false

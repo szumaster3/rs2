@@ -54,8 +54,11 @@ private enum class SnelmRecipe(val shellId: Int, val productId: Int) {
     BROKEN_ROUNDED(Items.BLAMISH_BARK_SHELL_3353, Items.BROKEN_BARK_SNELM_3335);
 
     fun craft(player: Player): Boolean {
-        val changes = InventoryChanges(player)
-        if (!changes.removeItem(Item(shellId)) || !changes.addItem(Item(productId)) || !changes.commit()) return false
+        val success = inventoryTransaction(player) {
+            removeItem(shellId)
+            addItem(productId)
+        }
+        if (!success) return false
 
         rewardXP(player, Skills.CRAFTING, 32.5)
         sendMessage(player, "You craft the shell into a helmet.")

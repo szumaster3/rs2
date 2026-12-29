@@ -6,7 +6,6 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
-import core.game.node.item.Item
 import shared.consts.Animations
 import shared.consts.Items
 
@@ -30,10 +29,12 @@ class BarbarianMixingPlugin : InteractionListener {
             sendMessage(player, "You need a Herblore level of ${potion.level} to make this mix.")
             return
         }
-        val changes = InventoryChanges(player)
-        if (!changes.removeItem(Item(potion.base)) || !changes.removeItem(Item(eggId)) ||
-            !changes.addItem(Item(potion.product)) || !changes.commit()
-        ) return
+        val success = inventoryTransaction(player) {
+            removeItem(potion.base)
+            removeItem(eggId)
+            addItem(potion.product)
+        }
+        if (!success) return
 
         animate(player, Animations.HUMAN_HERBING_GRIND_364)
         rewardXP(player, Skills.HERBLORE, potion.xp)

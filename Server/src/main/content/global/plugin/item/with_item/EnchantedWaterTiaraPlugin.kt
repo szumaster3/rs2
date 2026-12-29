@@ -33,7 +33,7 @@ class EnchantedWaterTiaraPlugin : InteractionListener {
         onUseWith(IntType.ITEM, Items.WATER_RUNE_555, *tiaraIDs) { player, used, with ->
             val tiara = with.asItem()
             val runes = used.asItem()
-            if (!isInInventorySlot(player, tiara) || !isInInventorySlot(player, runes)) return@onUseWith true
+            if (!inInventory(player, tiara) || !inInventory(player, runes)) return@onUseWith true
             val enchanting = tiara.id == Items.WATER_TIARA_5531
             if (enchanting && !player.isAdmin) {
                 if (getStatLevel(player, Skills.RUNECRAFTING) < 50 || getStatLevel(player, Skills.MAGIC) < 50) {
@@ -58,12 +58,14 @@ class EnchantedWaterTiaraPlugin : InteractionListener {
                 return@onUseWith true
             }
             val cost = added * 3
-            if (!removeItemFromSlot(player, runes, cost)) return@onUseWith true
+            val success = inventoryTransaction(player) {
+                removeFromSlot(runes, cost)
+                replaceItem(tiara, Item(Items.ENCHANTED_WATER_TIARA_11969, 1, encode(current + added)))
+            }
+            if (!success) return@onUseWith true
             if (enchanting) {
-                replaceSlot(player, tiara.slot, Item(Items.ENCHANTED_WATER_TIARA_11969, 1, encode(added)))
                 sendDialogue(player, "You transform the Water Tiara into an Enchanted Water Tiara with $added charges.")
             } else {
-                setCharge(tiara, encode(current + added))
                 sendDialogue(player, "You add $cost Water Runes to the Enchanted Water Tiara.")
             }
             return@onUseWith true
@@ -83,7 +85,7 @@ class EnchantedWaterTiaraPlugin : InteractionListener {
                 addDialogueAction(player) { player, button ->
                     if (button == 3) {
                         closeDialogue(player)
-                        if (!isInInventorySlot(player, item, slot) || drinks(item) != charges) return@addDialogueAction
+                        if (!inInventory(player, item, slot) || drinks(item) != charges) return@addDialogueAction
                         val refund = Item(Items.WATER_RUNE_555, charges * 3)
                         if (amountInInventory(player, refund.id) > Int.MAX_VALUE - refund.amount) {
                             sendMessage(player, "You can't hold that many Water Runes.")
@@ -118,7 +120,7 @@ class EnchantedWaterTiaraPlugin : InteractionListener {
                 return@onUseWith true
             }
 
-            if (isInInventorySlot(player, used.asItem()) && isInInventorySlot(player, tiara)) {
+            if (inInventory(player, used.asItem()) && inInventory(player, tiara)) {
                 setCharge(tiara, encode(charges + 1))
                 replaceSlot(player, used.asItem().slot, Item(Items.EMPTY_CUP_1980))
                 sendMessage(player, "You add water to the enchanted water tiara.")

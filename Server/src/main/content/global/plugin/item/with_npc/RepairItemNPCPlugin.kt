@@ -1,9 +1,9 @@
 package content.global.plugin.item.with_npc
 
+import core.api.inInventory
 import content.data.items.RepairItem
 import content.global.plugin.item.equipment.BarrowsEquipment
 import content.region.misthalin.lumbridge.dialogue.BobDialogue
-import core.api.isInInventorySlot
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
@@ -25,7 +25,7 @@ class RepairItemNPCPlugin : InteractionListener {
         ClassScanner.definePlugin(BobDialogue())
 
         onUseWith(IntType.NPC, REPAIRABLE_ITEM_IDS, *NPC_IDS) { player, used, with ->
-            if (!isInInventorySlot(player, used.asItem())) return@onUseWith true
+            if (!inInventory(player, used.asItem())) return@onUseWith true
             handleRepair(player, used.asItem(), with.asNpc())
             return@onUseWith true
         }

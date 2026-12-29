@@ -120,15 +120,17 @@ private class ArrowTask(
             listOf(Item(attachmentId, batch))
         }
         val product = Item(recipe.productId, batch + bonusArrows())
-        val changes = InventoryChanges(player)
-        for (input in attachments + Item(recipe.baseId, batch)) {
-            if (!changes.removeItem(input)) return true
+        var noSpace = false
+        val success = inventoryTransaction(player) {
+            for (input in attachments + Item(recipe.baseId, batch)) {
+                if (!removeItem(input)) return@inventoryTransaction false
+            }
+            addItem(product).also { noSpace = !it }
         }
-        if (!changes.addItem(product)) {
-            sendDialogue(player, "You do not have enough inventory space.")
+        if (!success) {
+            if (noSpace) sendDialogue(player, "You do not have enough inventory space.")
             return true
         }
-        if (!changes.commit()) return true
         playAudio(player, if (recipe == ArrowRecipe.HEADLESS) Sounds.FLIGHT_FEATHERS_2923 else Sounds.TIPPING_2925)
 
         rewardXP(player, Skills.FLETCHING, recipe.xp * batch)

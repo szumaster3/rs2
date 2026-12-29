@@ -1,8 +1,6 @@
 package content.global.plugin.item.with_item
 
-import core.api.isInInventorySlot
-import core.api.removeItemFromSlot
-import core.api.replaceSlot
+import core.api.inventoryTransaction
 import core.api.sendItemDialogue
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -18,9 +16,12 @@ class HangoverCureListener : InteractionListener {
          */
 
         onUseWith(IntType.ITEM, Items.SNAPE_GRASS_231, Items.CHOCOLATEY_MILK_1977) { player, used, with ->
-            if (isInInventorySlot(player, with.asItem()) && removeItemFromSlot(player, used.asItem())) {
+            val success = inventoryTransaction(player) {
+                removeFromSlot(used.asItem())
+                replaceItem(with.asItem(), Item(Items.HANGOVER_CURE_1504, 1))
+            }
+            if (success) {
                 sendItemDialogue(player, Items.HANGOVER_CURE_1504, "You mix the snape grass into the bucket.")
-                replaceSlot(player, with.asItem().slot, Item(Items.HANGOVER_CURE_1504, 1))
                 return@onUseWith true
             }
             return@onUseWith false

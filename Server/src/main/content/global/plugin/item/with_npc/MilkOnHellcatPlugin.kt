@@ -1,9 +1,9 @@
 package content.global.plugin.item.with_npc
 
+import core.api.inInventory
 import content.global.skill.summoning.pets.Pet
 import content.global.skill.summoning.pets.Pets
 import core.api.animate
-import core.api.isInInventorySlot
 import core.api.replaceSlot
 import core.api.sendChat
 import core.api.sendMessage
@@ -32,7 +32,7 @@ class MilkOnHellcatPlugin : InteractionListener {
             val pet = with as? Pet ?: return@onUseWith true
             if (pet !== player.familiarManager.familiar || pet.owner !== player || !pet.isActive) return@onUseWith true
             val milk = used.asItem()
-            if (!isInInventorySlot(player, milk)) return@onUseWith true
+            if (!inInventory(player, milk)) return@onUseWith true
 
             val key = "hellcat:original:${pet.details.individual}"
             val original = Pets.forId(player.getAttribute(key, -1))

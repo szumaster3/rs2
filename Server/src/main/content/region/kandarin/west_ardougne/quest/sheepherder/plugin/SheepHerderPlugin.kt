@@ -1,5 +1,7 @@
 package content.region.kandarin.west_ardougne.quest.sheepherder.plugin
 
+import core.api.inInventory
+import core.api.inventoryTransaction
 import content.data.Quests
 import content.region.kandarin.west_ardougne.quest.sheepherder.SheepHerder
 import content.region.kandarin.west_ardougne.quest.sheepherder.npc.HerderSheepNPC
@@ -7,10 +9,8 @@ import core.api.animate
 import core.api.getAttribute
 import core.api.getQuestStage
 import core.api.inEquipment
-import core.api.isInInventorySlot
 import core.api.lock
 import core.api.produceGroundItem
-import core.api.removeItemFromSlot
 import core.api.sendDialogue
 import core.api.sendDialogueLines
 import core.api.sendMessage
@@ -61,7 +61,7 @@ class SheepHerderPlugin : InteractionListener {
 
         onUseWith(IntType.NPC, SheepHerder.POISON.id, *SheepHerder.boneMap.keys.toIntArray()) { player, used, target ->
             val sheep = target as? HerderSheepNPC ?: return@onUseWith true
-            if (getQuestStage(player, Quests.SHEEP_HERDER.questName) != 10 || !isInInventorySlot(player, used.asItem())) return@onUseWith true
+            if (getQuestStage(player, Quests.SHEEP_HERDER.questName) != 10 || !inInventory(player, used.asItem())) return@onUseWith true
             if (sheep.location.z != 0 || sheep.location.x !in 2595..2609 || sheep.location.y !in 3351..3364) return@onUseWith true
             if (!sheep.isActive || sheep.getAttribute("sheep-herder:poisoning", false)) return@onUseWith true
             val remains = SheepHerder.boneMap[sheep.id] ?: return@onUseWith true
@@ -108,7 +108,7 @@ class SheepHerderPlugin : InteractionListener {
         onUseWith(IntType.SCENERY, remains.keys.toIntArray(), Scenery.INCINERATOR_165) { player, used, _ ->
             if (getQuestStage(player, Quests.SHEEP_HERDER.questName) != 10) return@onUseWith true
             val colour = remains[used.id] ?: return@onUseWith true
-            if (!removeItemFromSlot(player, used.asItem())) return@onUseWith true
+            if (!inventoryTransaction(player) { removeFromSlot(used.asItem()) }) return@onUseWith true
             lock(player, 2)
             player.animator.reset()
             animate(player, Animations.DUNGEON_ULTHVEN_CRASSIAN_LEVIATHAN_BITE_ATTACK_LEFT_3243)

@@ -30,7 +30,7 @@ class BlessSpiritShieldPlugin : InteractionListener {
 
         onUseWith(IntType.SCENERY, COMPONENTS, *ALTARS) { player, used, altar ->
             val item = used.asItem()
-            if (!isInInventorySlot(player, item) || !altar.isActive) return@onUseWith true
+            if (!inInventory(player, item) || !altar.isActive) return@onUseWith true
             if (!inInventory(player, Items.HOLY_ELIXIR_13754) || !inInventory(player, Items.SPIRIT_SHIELD_13734)) {
                 sendMessage(player, "You need a holy elixir and an unblessed spirit shield in order to do this.")
                 return@onUseWith true
@@ -56,7 +56,7 @@ class BlessSpiritShieldPlugin : InteractionListener {
         onUseWith(IntType.SCENERY, SIGIL_MAP.keys.toIntArray(), *ANVILS) { player, used, anvil ->
             val sigil = used.asItem()
             val product = SIGIL_MAP[sigil.id] ?: return@onUseWith false
-            if (!isInInventorySlot(player, sigil)) return@onUseWith true
+            if (!inInventory(player, sigil)) return@onUseWith true
             if (!inInventory(player, Items.BLESSED_SPIRIT_SHIELD_13736)) {
                 sendMessage(player, "You need a blessed spirit shield in order to continue.")
                 return@onUseWith true
@@ -80,7 +80,7 @@ class BlessSpiritShieldPlugin : InteractionListener {
                 when (buttonId) {
                     2 -> {
                         closeDialogue(player)
-                        if (!InteractionReach.operable(player, anvil) || !isInInventorySlot(player, sigil) ||
+                        if (!InteractionReach.operable(player, anvil) || !inInventory(player, sigil) ||
                             !hasLevelDyn(player, Skills.PRAYER, 90) || !hasLevelDyn(player, Skills.SMITHING, 85) ||
                             !inInventory(player, Items.HAMMER_2347)) return@addDialogueAction
                         if (removeItem(player, Items.BLESSED_SPIRIT_SHIELD_13736)) {

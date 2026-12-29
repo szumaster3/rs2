@@ -164,7 +164,7 @@ class KaramjaPlugin : InteractionListener {
 
         onUseWith(IntType.NPC, Items.PURE_ESSENCE_7937, NPCs.JIMINUA_560) { player, used, _ ->
             val notes = used.asItem()
-            if (!isInInventorySlot(player, notes)) return@onUseWith true
+            if (!inInventory(player, notes)) return@onUseWith true
             val ess = notes.amount
             val coins = amountInInventory(player, Items.COINS_995)
             val freeSpace = freeSlots(player)
@@ -189,12 +189,12 @@ class KaramjaPlugin : InteractionListener {
                         sendNPCDialogue(player, NPCs.JIMINUA_560, "You don't have any free space.", Chathead.HALF_GUILTY)
                         return@onUseWith true
                     }
-                    if (!removeItemFromSlot(player, notes, unnote)) return@onUseWith true
-                    if (!removeItem(player, Item(Items.COINS_995, 2 * unnote))) {
-                        addItemOrDrop(player, Items.PURE_ESSENCE_7937, unnote)
-                        return@onUseWith true
+                    val success = inventoryTransaction(player) {
+                        removeFromSlot(notes, unnote)
+                        removeItem(Items.COINS_995, 2 * unnote)
+                        addItem(Items.PURE_ESSENCE_7936, unnote)
                     }
-                    addItemOrDrop(player, Items.PURE_ESSENCE_7936, unnote)
+                    if (!success) return@onUseWith true
                     sendMessage(player, "You hand Jiminua some notes and coins, and she hands you back pure essence.")
                 }
             }

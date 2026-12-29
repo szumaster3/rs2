@@ -1,8 +1,6 @@
 package content.global.plugin.item.with_item
 
-import core.api.isInInventorySlot
-import core.api.removeItemFromSlot
-import core.api.replaceSlot
+import core.api.inventoryTransaction
 import core.api.sendMessage
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -18,9 +16,12 @@ class HaySackPlugin : InteractionListener {
          */
 
         onUseWith(IntType.ITEM, Items.HAY_SACK_6057, Items.BRONZE_SPEAR_1237) { player, used, with ->
-            if (isInInventorySlot(player, used.asItem()) && removeItemFromSlot(player, with.asItem())) {
+            val success = inventoryTransaction(player) {
+                removeFromSlot(with.asItem())
+                replaceItem(used.asItem(), Item(Items.HAY_SACK_6058))
+            }
+            if (success) {
                 sendMessage(player, "You stick the bronze spear through the hay sack.")
-                replaceSlot(player, used.asItem().slot, Item(Items.HAY_SACK_6058))
             }
             return@onUseWith true
         }

@@ -174,26 +174,20 @@ private class LeatherTask(
     }
 
     override fun process(): Boolean {
-        val changes = InventoryChanges(player)
-        if (!changes.removeItem(Item(recipe.materialId, recipe.amount))) return true
-
         val attachment = recipe.attachmentId
-        val thread = if (attachment == null) {
-            inventoryItem(player, Items.THREAD_1734) ?: return true
-        } else {
-            if (!changes.removeItem(Item(attachment))) return true
-            null
+        val thread = if (attachment == null) findItem(player, Items.THREAD_1734) ?: return true else null
+        val usedReel = thread != null && thread.charge >= 1003
+        val success = inventoryTransaction(player) {
+            removeItem(recipe.materialId, recipe.amount)
+            if (attachment != null) removeItem(attachment)
+            if (thread != null) {
+                if (usedReel) updateStack(thread, thread.amount - 1, 1000)
+                else updateStack(thread, thread.amount, thread.charge + 1)
+            }
+            addItem(recipe.productId)
         }
-        val usedReel = thread?.takeIf { it.charge >= 1003 }
-        if (usedReel != null && !changes.removeItem(Item(usedReel.id, 1, usedReel.charge))) return true
-        if (!changes.addItem(Item(recipe.productId)) || !changes.commit()) return true
-
-        if (usedReel != null) {
-            inventoryItem(player, Items.THREAD_1734)?.charge = 1000
-            sendMessage(player, "You use up one of your reels of thread.")
-        } else if (thread != null) {
-            thread.charge++
-        }
+        if (!success) return true
+        if (usedReel) sendMessage(player, "You use up one of your reels of thread.")
 
         animate(player, Animations.HUMAN_LEATHER_CRAFTING_1249)
         rewardXP(player, Skills.CRAFTING, recipe.xp)

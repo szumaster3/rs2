@@ -8,7 +8,6 @@ import core.game.interaction.QueueStrength
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
-import core.game.node.item.Item
 import core.game.system.task.Pulse
 import core.game.world.map.Location
 import core.game.world.map.zone.ZoneBorders
@@ -86,7 +85,7 @@ class AbandonedMinePlugin : InteractionListener, MapArea {
         }
 
         on(FUNGUS, IntType.ITEM, "drop") { player, node ->
-            if (removeItemFromSlot(player, node.asItem())) {
+            if (inventoryTransaction(player) { removeFromSlot(node.asItem()) }) {
                 addItemOrDrop(player, Items.ASHES_592)
                 sendMessage(player, "When you drop the fungus it crumbles mysteriously into dust.")
             }

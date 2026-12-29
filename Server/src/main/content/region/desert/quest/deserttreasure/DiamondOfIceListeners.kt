@@ -26,7 +26,7 @@ class DiamondOfIceListeners : InteractionListener {
             if (getQuestStage(player, DesertTreasure.questName) != 9 ||
                 DesertTreasure.getSubStage(player, DesertTreasure.attributeIceStage) != 0
             ) return@onUseWith true
-            if (removeItemFromSlot(player, used.asItem())) {
+            if (inventoryTransaction(player) { removeFromSlot(used.asItem()) }) {
                 if (DesertTreasure.getSubStage(player, DesertTreasure.attributeIceStage) == 0) {
                     DesertTreasure.setSubStage(player, DesertTreasure.attributeIceStage, 1)
                 }

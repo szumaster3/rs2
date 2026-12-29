@@ -14,12 +14,7 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.world.map.Location
 import core.tools.Log
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
-import java.io.File
-import java.io.FileWriter
-import java.io.IOException
+import java.nio.file.Path
 import java.lang.Math.ceil
 import java.util.*
 
@@ -29,6 +24,7 @@ import java.util.*
 class PlayerSaver(val player: Player) {
 
     companion object {
+        private val gson = Gson()
         val contentHooks = ArrayList<PersistPlayer>()
     }
 
@@ -59,23 +55,17 @@ class PlayerSaver(val player: Player) {
         return saveFile
     }
 
-    fun save() = runBlocking {
-        if (!player.details.saveParsed) return@runBlocking
-        val json = Gson().toJson(populate())
-        val saveFile = File("${ServerConstants.PLAYER_SAVE_PATH}${player.name}.json")
-        try {
-            saveFile.parentFile?.mkdirs()
-            if (!saveFile.exists()) saveFile.createNewFile()
-
-            val content = saveFile.readText()
-            if (content.isBlank() || content == "{}") {
-                withContext(Dispatchers.IO) { FileWriter(saveFile).use { it.write(json) } }
-            } else {
-                withContext(Dispatchers.IO) { FileWriter(saveFile).use { it.write(json) } }
-            }
-        } catch (e: IOException) {
-            e.printStackTrace()
-        }
+    /**
+     * Captures player state before handing the serialized data to the disk writer.
+     *
+     * @param immediate Whether to wait until the snapshot has been written.
+     */
+    @JvmOverloads
+    fun save(immediate: Boolean = true) {
+        if (!player.details.saveParsed) return
+        val path = Path.of("${ServerConstants.PLAYER_SAVE_PATH}${player.name}.json")
+        PlayerSaveQueue.enqueue(path, gson.toJson(populate()))
+        if (immediate) PlayerSaveQueue.flush(path)
     }
 
     fun saveObjective(root: JsonObject) {

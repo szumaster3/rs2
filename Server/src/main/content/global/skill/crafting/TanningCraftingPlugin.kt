@@ -8,7 +8,6 @@ import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
-import core.game.node.item.Item
 import shared.consts.Components
 import shared.consts.Items
 
@@ -99,11 +98,12 @@ private fun tan(player: Player, amount: Int, recipe: TanningRecipe) {
         return
     }
 
-    val changes = InventoryChanges(player)
-    if (!changes.removeItem(Item(Items.COINS_995, recipe.costPerItem * count)) ||
-        !changes.removeItem(Item(recipe.hideId, count)) ||
-        !changes.addItem(Item(recipe.productId, count)) || !changes.commit()
-    ) {
+    val success = inventoryTransaction(player) {
+        removeItem(Items.COINS_995, recipe.costPerItem * count)
+        removeItem(recipe.hideId, count)
+        addItem(recipe.productId, count)
+    }
+    if (!success) {
         sendMessage(player, "You don't have enough coins to tan that many.")
         return
     }

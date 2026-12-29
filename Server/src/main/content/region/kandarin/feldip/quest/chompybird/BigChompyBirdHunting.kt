@@ -188,12 +188,14 @@ class BigChompyBirdHunting : Quest(Quests.BIG_CHOMPY_BIRD_HUNTING),
                 sendMessage(player, "You add the other ingredients and cook the food.")
                 runTask(player, 4) {
                     setVarbit(player, Vars.VARBIT_QUEST_CHOMPY_SPITROAST_1770, 0)
-                    if (!isInInventorySlot(player, used.asItem()) || !inInventory(player, rantzIngredient) || !inInventory(player, bugsIngredient) || !inInventory(player, fycieIngredient)) return@runTask
-                    if (!removeItemFromSlot(player, used.asItem())) return@runTask
-                    removeItem(player, rantzIngredient)
-                    removeItem(player, bugsIngredient)
-                    removeItem(player, fycieIngredient)
-                    addItemOrDrop(player, Items.SEASONED_CHOMPY_2882)
+                    val success = inventoryTransaction(player) {
+                        removeFromSlot(used.asItem())
+                        removeItem(rantzIngredient)
+                        removeItem(bugsIngredient)
+                        removeItem(fycieIngredient)
+                        addItem(Items.SEASONED_CHOMPY_2882)
+                    }
+                    if (!success) return@runTask
                     sendItemDialogue(player, Items.SEASONED_CHOMPY_2882, "You use the ${getItemName(rantzIngredient).lowercase()}, ${getItemName(bugsIngredient).lowercase()} and the ${getItemName(fycieIngredient)} with the chompy bird to make a seasoned chompy.",)
                     sendMessage(player, "Eventually the chompy is cooked")
                     sendMessage(player, "It has been deliciously seasoned to taste wonderful for ogres.")
@@ -230,19 +232,16 @@ class BigChompyBirdHunting : Quest(Quests.BIG_CHOMPY_BIRD_HUNTING),
             visualize(player, Animations.OMGE_SKILL_COMBAT_DUMMY_SPAWN_1026, Graphics(shared.consts.Graphics.HUMAN_OGRE_BELLOW_241, 80))
             animate(with.asNpc(), Animations.CHOMPY_TOAD_INFLATE_1019)
             runTask(player, 2) {
-                if (!isInInventorySlot(player, used.asItem())) return@runTask
-                if (amountInInventory(player, Items.BLOATED_TOAD_2875) >= 3) {
-                    if (!removeItem(player, Items.BLOATED_TOAD_2875)) return@runTask
-                    sendMessage(player, "One of your toads manages to escape.")
+                val escaped = amountInInventory(player, Items.BLOATED_TOAD_2875) >= 3
+                val bellows = if (filledBellows.isLast(used.id)) Items.OGRE_BELLOWS_2871 else filledBellows.getNext(used.id)
+                val success = inventoryTransaction(player) {
+                    if (escaped) removeItem(Items.BLOATED_TOAD_2875)
+                    removeFromSlot(used.asItem())
+                    addItem(bellows)
+                    addItem(Items.BLOATED_TOAD_2875)
                 }
-                if (freeSlots(player) < 1) return@runTask
-                if (removeItemFromSlot(player, used.asItem())) {
-                    if (filledBellows.isLast(used.id)) {
-                        addItem(player, Items.OGRE_BELLOWS_2871)
-                    } else {
-                        addItem(player, filledBellows.getNext(used.id))
-                    }
-                    addItem(player, Items.BLOATED_TOAD_2875)
+                if (success) {
+                    if (escaped) sendMessage(player, "One of your toads manages to escape.")
                     with.asNpc().respawnTick =
                         GameWorld.ticks + with.asNpc().definition.getConfiguration(NPCConfigParser.RESPAWN_DELAY, 34)
                 }

@@ -1,9 +1,9 @@
 package content.region.misthalin.draynor.quest.haunted.plugin
 
+import core.api.inventoryTransaction
 import core.api.animate
 import core.api.getAttribute
 import core.api.lock
-import core.api.removeItemFromSlot
 import core.api.sendMessage
 import core.api.setAttribute
 import core.game.interaction.IntType
@@ -29,7 +29,7 @@ class ErnestTheChickenListener : InteractionListener {
                 return@onUseWith true
             }
             val food = used.asItem()
-            if (!removeItemFromSlot(player, food)) {
+            if (!inventoryTransaction(player) { removeFromSlot(food) }) {
                 return@onUseWith false
             }
             lock(player, 3)

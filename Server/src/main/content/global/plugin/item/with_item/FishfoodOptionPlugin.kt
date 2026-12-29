@@ -1,10 +1,8 @@
 package content.global.plugin.item.with_item
 
+import core.api.inventoryTransaction
 import core.api.animate
-import core.api.isInInventorySlot
 import core.api.lock
-import core.api.removeItemFromSlot
-import core.api.replaceSlot
 import core.api.sendMessage
 import core.game.interaction.NodeUsageEvent
 import core.game.interaction.UseWithHandler
@@ -94,9 +92,11 @@ class FishfoodOptionPlugin : UseWithHandler(*FishFood.usables) {
         player.pulseManager.run(
             object : Pulse(1, player) {
                 override fun pulse(): Boolean {
-                    if (!isInInventorySlot(player, base) || !isInInventorySlot(player, ingredient)) return true
-                    if (removeItemFromSlot(player, ingredient, refresh = false)) {
-                        replaceSlot(player, base.slot, product)
+                    val success = inventoryTransaction(player) {
+                        removeFromSlot(ingredient)
+                        replaceItem(base, product)
+                    }
+                    if (success) {
                         animate(player, Animation(Animations.HUMAN_LIMESTONECUTTING_1309))
                         sendMessage(player, FishFood.message(used, with)!!)
                         lock(player, 2)

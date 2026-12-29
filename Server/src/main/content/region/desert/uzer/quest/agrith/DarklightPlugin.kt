@@ -1,11 +1,9 @@
 package content.region.desert.uzer.quest.agrith
 
+import core.api.inventoryTransaction
 import content.data.Quests
 
 import core.api.hasRequirement
-import core.api.isInInventorySlot
-import core.api.removeItemFromSlot
-import core.api.replaceSlot
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.item.Item
@@ -23,11 +21,10 @@ class DarklightPlugin : InteractionListener {
             if (!hasRequirement(player, Quests.SHADOW_OF_THE_STORM.questName)) return@onUseWith false
             val ink = used.asItem()
             val sword = with.asItem()
-            if (!isInInventorySlot(player, ink) || !isInInventorySlot(player, sword)) return@onUseWith true
-            if (removeItemFromSlot(player, ink)) {
-                replaceSlot(player, sword.slot, Item(Items.DARKLIGHT_6746))
+            return@onUseWith inventoryTransaction(player) {
+                removeFromSlot(ink)
+                replaceItem(sword, Item(Items.DARKLIGHT_6746))
             }
-            return@onUseWith true
         }
     }
 }

@@ -19,7 +19,7 @@ class GodwarsEntrancePlugin : InteractionListener {
 
         onUseWith(IntType.SCENERY, Items.ROPE_954, Scenery.HOLE_26340) { player, used, _ ->
             if (getVarbit(player, Vars.VARBIT_GWD_ROPE_ON_HOLE_3932) != 0) return@onUseWith true
-            if (!removeItemFromSlot(player, used.asItem())) {
+            if (!inventoryTransaction(player) { removeFromSlot(used.asItem()) }) {
                 return@onUseWith false
             }
             setVarbit(player, Vars.VARBIT_GWD_ROPE_ON_HOLE_3932, 1, true)

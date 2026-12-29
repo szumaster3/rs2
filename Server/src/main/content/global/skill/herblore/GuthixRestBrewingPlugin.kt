@@ -49,10 +49,11 @@ class GuthixRestBrewingPlugin : InteractionListener {
             return false
         }
 
-        val changes = InventoryChanges(player)
-        if (!changes.replaceItem(mix, Item(upgradedTea.product)) ||
-            !changes.replaceItem(herb, null) || !changes.commit()
-        ) return false
+        val success = inventoryTransaction(player) {
+            replaceItem(mix, Item(upgradedTea.product))
+            replaceItem(herb, null)
+        }
+        if (!success) return false
 
         sendMessage(
             player,

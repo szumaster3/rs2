@@ -149,7 +149,7 @@ class BloatedToadListeners :
                 }
             }
 
-            if (removeItemFromSlot(player, used.asItem())) {
+            if (inventoryTransaction(player) { removeFromSlot(used.asItem()) }) {
                 if (getQuestStage(player, Quests.BIG_CHOMPY_BIRD_HUNTING.questName) == 30) {
                     setQuestStage(player, Quests.BIG_CHOMPY_BIRD_HUNTING.questName, 40)
                 }

@@ -35,16 +35,18 @@ class SilverCraftingPlugin : InteractionListener, InterfaceListener {
 
         onUseWith(IntType.ITEM, Items.BALL_OF_WOOL_1759, Items.UNSTRUNG_SYMBOL_1714, Items.UNSTRUNG_EMBLEM_1720) { player, _, symbol ->
             val product = JewelleryCraftingPlugin.strungProductFor(symbol.id) ?: return@onUseWith false
-            val changes = InventoryChanges(player)
-            if (!changes.removeItem(Item(Items.BALL_OF_WOOL_1759))) {
+            if (!inInventory(player, Items.BALL_OF_WOOL_1759)) {
                 sendMessage(player, "You don't have the required item to do that.")
                 return@onUseWith true
             }
-            if (!changes.removeItem(Item(symbol.id))) {
+            val success = inventoryTransaction(player) {
+                removeItem(Items.BALL_OF_WOOL_1759)
+                replaceItem(symbol.asItem(), Item(product))
+            }
+            if (!success) {
                 sendMessage(player, "You don't have the item to attach the wool to.")
                 return@onUseWith true
             }
-            if (!changes.addItem(Item(product)) || !changes.commit()) return@onUseWith true
             rewardXP(player, Skills.CRAFTING, 4.0)
             sendMessage(player, "You carefully attach the wool to the symbol.")
             return@onUseWith true
@@ -177,12 +179,12 @@ private class SilverTask(
     }
 
     override fun process(): Boolean {
-        val changes = InventoryChanges(player)
-        if (!changes.removeItem(Item(Items.SILVER_BAR_2355))) return true
-        for (id in recipe.extras) {
-            if (!changes.removeItem(Item(id))) return true
+        val success = inventoryTransaction(player) {
+            removeItem(Items.SILVER_BAR_2355)
+            for (id in recipe.extras) removeItem(id)
+            addItem(recipe.productId, recipe.amount)
         }
-        if (!changes.addItem(Item(recipe.productId, recipe.amount)) || !changes.commit()) return true
+        if (!success) return true
 
         animate(player, Animations.DUNGEON_ULTHVEN_CRASSIAN_LEVIATHAN_BITE_ATTACK_LEFT_3243)
         playAudio(player, Sounds.FURNACE_2725)

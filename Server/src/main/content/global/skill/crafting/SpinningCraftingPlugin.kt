@@ -7,7 +7,6 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.SkillingTask
 import core.game.node.entity.skill.Skills
-import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
 import shared.consts.Animations
@@ -172,10 +171,11 @@ private class SpinningTask(
     }
 
     override fun process(): Boolean {
-        val changes = InventoryChanges(player)
-        if (!changes.removeItem(Item(recipe.materialId)) ||
-            !changes.addItem(Item(recipe.productId)) || !changes.commit()
-        ) return true
+        val success = inventoryTransaction(player) {
+            removeItem(recipe.materialId)
+            addItem(recipe.productId)
+        }
+        if (!success) return true
 
         playAudio(player, Sounds.SPINNING_2590)
         animate(player, 894)

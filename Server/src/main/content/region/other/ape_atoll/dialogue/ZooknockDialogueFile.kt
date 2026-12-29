@@ -46,8 +46,8 @@ class ZooknockDialogueFile(private val itemUsed: Int, private val offered: Item?
                         npc("You've already given me that.").also { stage = END_DIALOGUE }
                         return
                     }
-                    if (!isInInventorySlot(owner, offered) || offered.id != itemUsed ||
-                        !removeItemFromSlot(owner, offered)) return end()
+                    if (!inInventory(owner, offered) || offered.id != itemUsed ||
+                        !inventoryTransaction(owner) { removeFromSlot(offered) }) return end()
                     setAttribute(owner, "/save:$key", true)
                     if (validateAmuletItemsGiven() == null) setAttribute(owner, "/save:mm:amulet-pending", true)
                     playerl(Chathead.HALF_ASKING, "What do you think of this?")

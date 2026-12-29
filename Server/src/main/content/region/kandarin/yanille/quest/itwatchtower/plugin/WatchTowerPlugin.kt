@@ -417,7 +417,7 @@ class WatchTowerPlugin : InteractionListener {
             animate(player, Animations.QIP_WATCHTOWER_READ_SCROLL_5354)
             sendDialogue(player, "You memorise what is written on the scroll.")
             runTask(player, 3) {
-                if (!removeItemFromSlot(player, node.asItem())) return@runTask
+                if (!inventoryTransaction(player) { removeFromSlot(node.asItem()) }) return@runTask
                 sendDialogueLines(player, "You can now cast the Watchtower teleport spell... ...Provided you", "have the required runes and magic level.")
                 setAttribute(player, GameAttributes.WATCHTOWER_TELEPORT, true)
                 sendMessage(player, "The scroll crumbles to dust.")

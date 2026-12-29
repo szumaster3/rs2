@@ -136,6 +136,56 @@ fun hasLevelStat(
 ): Boolean = player.skills.getStaticLevel(skill) >= level
 
 /**
+ * Returns the first matching item in the player's inventory.
+ *
+ * ```kotlin
+ * val knife = findItem(player, Items.KNIFE_946) ?: return
+ * ```
+ *
+ * @param player The player whose inventory is being checked.
+ * @param id The ID of the item to find.
+ * @return The matching item, or null if the player does not have it.
+ */
+internal fun findItem(player: Player, id: Int): Item? = player.inventory.getItem(Item(id))
+
+/**
+ * Applies a group of inventory changes together on the game thread.
+ * Nested calls for the same player participate in the outer transaction.
+ *
+ * ```kotlin
+ * val crafted = inventoryTransaction(player) {
+ *     removeItem(Items.ARROW_SHAFT_52, 15)
+ *     removeItem(Items.FEATHER_314, 15)
+ *     addItem(Items.HEADLESS_ARROW_53, 15)
+ * }
+ * if (crafted) rewardXP(player, Skills.FLETCHING, 15.0)
+ * ```
+ *
+ * @param player The player whose inventory is being changed.
+ * @param block The synchronous operations to perform. Returning false cancels the transaction.
+ * @return True if the changes were committed, or accepted by the outer transaction for a nested call.
+ */
+internal fun inventoryTransaction(player: Player, block: InventoryOps.() -> Boolean): Boolean =
+    InventoryTransaction.run(player, block)
+
+/**
+ * Replaces the selected non-stackable item in its original inventory slot.
+ *
+ * ```kotlin
+ * if (replaceItem(player, herb, Item(Items.CLEAN_GUAM_249))) {
+ *     sendMessage(player, "You clean the herb.")
+ * }
+ * ```
+ *
+ * @param player The player whose inventory is being changed.
+ * @param item The exact item selected by the player.
+ * @param replacement The non-stackable item to place in the slot.
+ * @return True if the replacement was accepted.
+ */
+internal fun replaceItem(player: Player, item: Item, replacement: Item): Boolean =
+    inventoryTransaction(player) { replaceItem(item, replacement) }
+
+/**
  * Returns the amount of a specific item in the player's inventory.
  *
  * @param player The player whose inventory is being checked.
@@ -198,6 +248,17 @@ fun inInventory(
     id: Int,
     amount: Int = 1,
 ): Boolean = player.inventory.contains(id, amount)
+
+/**
+ * Checks whether a slot still contains the selected item instance.
+ *
+ * @param player The player whose inventory is being checked.
+ * @param item The selected item instance.
+ * @param slot The expected inventory slot, defaulting to the item's current slot.
+ * @return True if the slot contains the same instance.
+ */
+fun inInventory(player: Player, item: Item, slot: Int = item.slot): Boolean =
+    player.inventory[slot] === item
 
 /**
  * Checks if the player has a specific amount of an item in their bank.
@@ -393,21 +454,6 @@ fun <T> removeItem(
                 false
         }
     }
-}
-
-/**
- * Checks the exact inventory instance, including a slot captured before a delay.
- */
-fun isInInventorySlot(player: Player, item: Item, slot: Int = item.slot): Boolean =
-    player.inventory[slot] === item
-
-/**
- * Removes only from the selected inventory stack, without falling back to another slot.
- */
-fun removeItemFromSlot(player: Player, item: Item, amount: Int = 1, refresh: Boolean = true): Boolean {
-    val slot = item.slot
-    if (!isInInventorySlot(player, item, slot) || amount !in 1..item.amount) return false
-    return player.inventory.remove(Item(item.id, amount, item.charge), slot, refresh)
 }
 
 /**

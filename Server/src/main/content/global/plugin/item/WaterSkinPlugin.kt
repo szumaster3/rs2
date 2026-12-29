@@ -1,7 +1,7 @@
 package content.global.plugin.item
 
+import core.api.inInventory
 import content.global.plugin.item.with_scenery.WaterSourcePlugin.WaterVessel
-import core.api.isInInventorySlot
 import core.api.replaceSlot
 import core.game.interaction.NodeUsageEvent
 import core.game.interaction.UseWithHandler
@@ -33,7 +33,7 @@ class WaterSkinPlugin :
         val base = event.baseItem ?: return false
         val (vessel, skin) = if (data.any { it.output == used.id }) used to base else base to used
         val empty = data.firstOrNull { it.output == vessel.id }?.inputs?.single() ?: return false
-        if (!isInInventorySlot(player, skin) || !isInInventorySlot(player, vessel)) return false
+        if (!inInventory(player, skin) || !inInventory(player, vessel)) return false
         val filled = if (vessel.id == Items.VIAL_OF_WATER_227) Item(skin.id - 2) else waterSkinId
         replaceSlot(player, vessel.slot, Item(empty), refresh = false)
         replaceSlot(player, skin.slot, filled)

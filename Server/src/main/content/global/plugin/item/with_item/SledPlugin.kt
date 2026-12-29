@@ -22,10 +22,14 @@ class SledPlugin : InteractionListener {
                 sendMessage(player, "You need cake tin to do that.")
                 return@onUseWith true
             }
-            if (isInInventorySlot(player, with.asItem(), itemSlot) && removeItemFromSlot(player, used.asItem()) &&
-                removeItem(player, Items.CAKE_TIN_1887)) {
-                replaceSlot(player, itemSlot, Item(Items.WAX_4085))
-                addItemOrDrop(player, Items.BUCKET_1925)
+            if (!inInventory(player, with.asItem(), itemSlot)) return@onUseWith true
+            val success = inventoryTransaction(player) {
+                removeFromSlot(used.asItem())
+                removeItem(Items.CAKE_TIN_1887)
+                replaceItem(with.asItem(), Item(Items.WAX_4085))
+                addItem(Items.BUCKET_1925)
+            }
+            if (success) {
                 sendMessage(player, "You made some sled wax.")
             }
             return@onUseWith true
@@ -50,7 +54,7 @@ class SledPlugin : InteractionListener {
             val waxSlot = waxItem.slot
             val sledSlot = sledItem.slot
 
-            if (isInInventorySlot(player, waxItem, waxSlot) && isInInventorySlot(player, sledItem, sledSlot)) {
+            if (inInventory(player, waxItem, waxSlot) && inInventory(player, sledItem, sledSlot)) {
                 animate(player, Animations.TROLLROMANCE_TOBOGGAN_WAXING_1470)
                 playAudio(player, Sounds.WAX_SLED_1871)
 

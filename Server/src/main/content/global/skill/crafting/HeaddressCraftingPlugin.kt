@@ -56,10 +56,12 @@ private enum class HeaddressRecipe(val materialId: Int, val productId: Int) {
     )
 
     fun craft(player: Player): Boolean {
-        val changes = InventoryChanges(player)
-        if (!changes.removeItem(Item(Items.COIF_1169))) return false
-        if (!changes.removeItem(Item(materialId, FEATHERS_PER_COIF))) return false
-        if (!changes.addItem(Item(productId)) || !changes.commit()) return false
+        val success = inventoryTransaction(player) {
+            removeItem(Items.COIF_1169)
+            removeItem(materialId, FEATHERS_PER_COIF)
+            addItem(productId)
+        }
+        if (!success) return false
 
         rewardXP(player, Skills.CRAFTING, 50.0)
         sendMessage(player, "You add the feathers to the coif to make a feathered headdress.")

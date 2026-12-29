@@ -1,8 +1,8 @@
 package content.region.misthalin.lumbridge.dialogue
 
+import core.api.inInventory
 import content.data.items.RepairItem
 import content.global.plugin.item.equipment.BarrowsEquipment
-import core.api.isInInventorySlot
 import core.api.openNpcShop
 import core.api.removeItem
 import core.api.replaceSlot
@@ -90,7 +90,7 @@ class BobDialogue(player: Player? = null) : Dialogue(player) {
             20 -> {
                 end()
                 if (!npc.isActive || !player.location.withinMaxnormDistance(npc.location, 1)) return true
-                if (!isInInventorySlot(player, item) || item.id != itemId) return true
+                if (!inInventory(player, item) || item.id != itemId) return true
                 val repairItems = RepairItem.forId(itemId)
 
                 if (repairItems != null) {

@@ -61,7 +61,7 @@ class MakingHistoryPlugin : InteractionListener, LogoutListener {
                 getVarbit(player, MHUtils.ERIN_PROGRESS) in 2..4 &&
                 !getAttribute(player, MHUtils.ATTRIBUTE_ERIN_PROGRESS, false) &&
                 !hasAnItem(player, Items.JOURNAL_6755).exists() &&
-                isInInventorySlot(player, used.asItem()) && removeItemFromSlot(player, with.asItem())) {
+                inInventory(player, used.asItem()) && inventoryTransaction(player) { removeFromSlot(with.asItem()) }) {
                 sendDialogueLines(player, "You look in the chest and find a journal, and then you throw away", "the chest.")
                 addItemOrDrop(player, Items.JOURNAL_6755)
                 setVarbit(player, MHUtils.ERIN_PROGRESS, 4, true)

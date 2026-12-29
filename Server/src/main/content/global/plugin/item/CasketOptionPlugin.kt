@@ -1,8 +1,8 @@
 package content.global.plugin.item
 
+import core.api.inventoryTransaction
 import core.api.addItemOrDrop
 import core.api.amountInInventory
-import core.api.removeItemFromSlot
 import core.api.sendItemDialogue
 import core.api.sendMessage
 import core.api.utils.WeightBasedTable
@@ -56,7 +56,7 @@ class CasketOptionPlugin : InteractionListener {
                 sendMessage(player, "You can't hold that many coins.")
                 return@on true
             }
-            if (removeItemFromSlot(player, casket)) {
+            if (inventoryTransaction(player) { removeFromSlot(casket) }) {
                 addItemOrDrop(player, reward.id, reward.amount)
 
                 val dialogueItem = if (reward.id == Items.COINS_995) {

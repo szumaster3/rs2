@@ -7,12 +7,11 @@ import core.auth.Auth
 import core.auth.AuthProvider
 import core.cache.Cache
 import core.cache.def.impl.SceneryDefinition
-import core.game.node.entity.player.Player
+import core.game.node.entity.player.info.login.PlayerSaver
 import core.game.system.SystemManager
 import core.game.system.SystemState
 import core.game.system.config.ConfigParser
 import core.game.system.task.Pulse
-import core.game.system.task.TaskExecutor
 import core.game.world.map.Location
 import core.game.world.map.Region
 import core.game.world.map.RegionManager
@@ -117,18 +116,20 @@ object GameWorld {
         Pulser.submit(pulse!!)
     }
 
+    private const val SAVE_INTERVAL = 50
+
     fun pulse() {
         ticks++
-        if (ticks % 50 == 0) {
-            TaskExecutor.execute {
-                val player = Repository.players
-                try {
-                    player.stream().filter { obj: Player? -> Objects.nonNull(obj) }
-                        .filter { p: Player -> !p.isArtificial && p.isPlaying }
-                        .forEach { p: Player? -> Repository.disconnectionQueue.save(p!!, false) }
-                } catch (t: Throwable) {
-                    t.printStackTrace()
-                }
+        // Capture each occupied slot once per interval, after the current tick's actions.
+        val players = Repository.players
+        val first = Math.floorMod(ticks, SAVE_INTERVAL) + 1
+        for (index in first until players.length() step SAVE_INTERVAL) {
+            val player = players[index] ?: continue
+            if (player.isArtificial || !player.isPlaying) continue
+            try {
+                PlayerSaver(player).save(immediate = false)
+            } catch (failure: Exception) {
+                log(javaClass, Log.ERR, "Could not capture save for ${player.name}: ${failure.message}")
             }
         }
     }

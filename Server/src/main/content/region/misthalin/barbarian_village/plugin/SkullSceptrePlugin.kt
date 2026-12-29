@@ -42,7 +42,7 @@ class SkullSceptrePlugin : InteractionListener {
 
                     val item = node.asItem()
                     val container = when {
-                        isInInventorySlot(player, item) -> player.inventory
+                        inInventory(player, item) -> player.inventory
                         player.equipment[item.slot] === item -> player.equipment
                         else -> null
                     }
@@ -92,24 +92,33 @@ class SkullSceptrePlugin : InteractionListener {
         }
 
         onUseWith(IntType.ITEM, Items.LEFT_SKULL_HALF_9008, Items.RIGHT_SKULL_HALF_9007) { player, used, with ->
-            if (isInInventorySlot(player, with.asItem()) && removeItemFromSlot(player, used.asItem())) {
-                replaceSlot(player, with.asItem().slot, Item(Items.STRANGE_SKULL_9009, 1))
+            val success = inventoryTransaction(player) {
+                removeFromSlot(used.asItem())
+                replaceItem(with.asItem(), Item(Items.STRANGE_SKULL_9009, 1))
+            }
+            if (success) {
                 sendItemDialogue(player, Items.STRANGE_SKULL_9009, "The two halves of the skull fit perfectly.")
             }
             return@onUseWith true
         }
 
         onUseWith(IntType.ITEM, Items.BOTTOM_OF_SCEPTRE_9011, Items.TOP_OF_SCEPTRE_9010) { player, used, with ->
-            if (isInInventorySlot(player, with.asItem()) && removeItemFromSlot(player, used.asItem())) {
-                replaceSlot(player, with.asItem().slot, Item(Items.RUNED_SCEPTRE_9012, 1))
+            val success = inventoryTransaction(player) {
+                removeFromSlot(used.asItem())
+                replaceItem(with.asItem(), Item(Items.RUNED_SCEPTRE_9012, 1))
+            }
+            if (success) {
                 sendItemDialogue(player, Items.RUNED_SCEPTRE_9012, "The two halves of the sceptre fit perfectly.")
             }
             return@onUseWith true
         }
 
         onUseWith(IntType.ITEM, Items.STRANGE_SKULL_9009, Items.RUNED_SCEPTRE_9012) { player, used, with ->
-            if (isInInventorySlot(player, with.asItem()) && removeItemFromSlot(player, used.asItem())) {
-                replaceSlot(player, with.asItem().slot, Item(Items.SKULL_SCEPTRE_9013, 1))
+            val success = inventoryTransaction(player) {
+                removeFromSlot(used.asItem())
+                replaceItem(with.asItem(), Item(Items.SKULL_SCEPTRE_9013, 1))
+            }
+            if (success) {
                 sendItemDialogue(player, Items.SKULL_SCEPTRE_9013, "The skull fits perfectly atop the Sceptre.")
             }
             return@onUseWith true

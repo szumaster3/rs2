@@ -43,11 +43,12 @@ class GlassCraftingPlugin : InteractionListener, InterfaceListener {
 
         onUseWith(IntType.ITEM, Items.CAVE_GOBLIN_WIRE_10981, EMPTY_ORB_ID) { player, _, _ ->
             if (!GlassRecipe.EMPTY_LIGHT_ORB.hasLevel(player)) return@onUseWith true
-            val changes = InventoryChanges(player)
-            if (!changes.removeItem(Item(Items.CAVE_GOBLIN_WIRE_10981)) ||
-                !changes.removeItem(Item(EMPTY_ORB_ID)) ||
-                !changes.addItem(Item(Items.LIGHT_ORB_10973)) || !changes.commit()
-            ) return@onUseWith true
+            val success = inventoryTransaction(player) {
+                removeItem(Items.CAVE_GOBLIN_WIRE_10981)
+                removeItem(EMPTY_ORB_ID)
+                addItem(Items.LIGHT_ORB_10973)
+            }
+            if (!success) return@onUseWith true
 
             rewardXP(player, Skills.CRAFTING, 104.0)
             player.dispatch(ResourceProducedEvent(Items.LIGHT_ORB_10973, 1, player))
@@ -128,10 +129,11 @@ private class GlassblowingTask(
     }
 
     override fun process(): Boolean {
-        val changes = InventoryChanges(player)
-        if (!changes.removeItem(Item(Items.MOLTEN_GLASS_1775)) ||
-            !changes.addItem(Item(recipe.productId)) || !changes.commit()
-        ) return true
+        val success = inventoryTransaction(player) {
+            removeItem(Items.MOLTEN_GLASS_1775)
+            addItem(recipe.productId)
+        }
+        if (!success) return true
 
         playAudio(player, Sounds.GLASSBLOWING_2724)
         animate(player, Animations.HUMAN_GLASSBLOWING_884)
@@ -165,11 +167,13 @@ private class MoltenGlassTask(
         val bucket = inInventory(player, Items.BUCKET_OF_SAND_1783)
         val sand = if (bucket) Items.BUCKET_OF_SAND_1783 else Items.SANDBAG_9943
         val container = if (bucket) Items.BUCKET_1925 else Items.EMPTY_SACK_5418
-        val changes = InventoryChanges(player)
-        if (!changes.removeItem(Item(Items.SODA_ASH_1781)) ||
-            !changes.removeItem(Item(sand)) || !changes.addItem(Item(container)) ||
-            !changes.addItem(Item(Items.MOLTEN_GLASS_1775)) || !changes.commit()
-        ) return true
+        val success = inventoryTransaction(player) {
+            removeItem(Items.SODA_ASH_1781)
+            removeItem(sand)
+            addItem(container)
+            addItem(Items.MOLTEN_GLASS_1775)
+        }
+        if (!success) return true
 
         playAudio(player, Sounds.FURNACE_2725)
         animate(player, Animations.DUNGEON_ULTHVEN_CRASSIAN_LEVIATHAN_BITE_ATTACK_LEFT_3243)

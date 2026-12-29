@@ -1,9 +1,7 @@
 package content.global.plugin.item.with_item
 
+import core.api.inventoryTransaction
 import core.api.getItemName
-import core.api.isInInventorySlot
-import core.api.removeItemFromSlot
-import core.api.replaceSlot
 import core.api.sendMessage
 import core.game.interaction.NodeUsageEvent
 import core.game.interaction.UseWithHandler
@@ -30,10 +28,12 @@ class GodswordHiltAttachHandler : UseWithHandler(Items.ARMADYL_HILT_11702, Items
         val (hilt, baseItem) = if (first.id == Items.GODSWORD_BLADE_11690) second to first else first to second
         if (baseItem.id != Items.GODSWORD_BLADE_11690 || !nodeAllowed(hilt.id)) return false
         val player = event.player
-        if (!isInInventorySlot(player, hilt) || !isInInventorySlot(player, baseItem)) return false
-        if (!removeItemFromSlot(player, hilt, refresh = false)) return false
         val item = Item(hilt.id - 8)
-        replaceSlot(player, baseItem.slot, item)
+        val success = inventoryTransaction(player) {
+            removeFromSlot(hilt)
+            replaceItem(baseItem, item)
+        }
+        if (!success) return false
         val name = getItemName(item.id)
         sendMessage(player, "You attach the hilt to the blade and make a" + (if (StringUtils.isPlusN(name)) "n " else " ") + name + ".")
         return true

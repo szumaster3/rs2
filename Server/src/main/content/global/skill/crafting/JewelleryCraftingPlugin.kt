@@ -305,11 +305,11 @@ private class JewelleryTask(
     }
 
     override fun process(): Boolean {
-        val changes = InventoryChanges(player)
-        for (id in recipe.items) {
-            if (!changes.removeItem(Item(id))) return true
+        val success = inventoryTransaction(player) {
+            for (id in recipe.items) removeItem(id)
+            addItem(recipe.productId)
         }
-        if (!changes.addItem(Item(recipe.productId)) || !changes.commit()) return true
+        if (!success) return true
 
         playAudio(player, Sounds.FURNACE_2725)
         animate(player, 3243)

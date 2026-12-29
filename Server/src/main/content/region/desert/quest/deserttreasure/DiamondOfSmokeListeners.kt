@@ -82,9 +82,9 @@ class DiamondOfSmokeListeners : InteractionListener {
                     if (!node.isActive) return@on true
                     // The key is consumed only once the crossing has been accepted below.
                     val key = player.inventory.getItem(Item(Items.WARM_KEY_4656)) ?: return@on true
-                    if (!isInInventorySlot(player, key)) return@on true
+                    if (!inInventory(player, key)) return@on true
                     if (!DoorActionHandler.handleAutowalkDoor(player, node.asScenery())) return@on true
-                    if (!removeItemFromSlot(player, key)) return@on true
+                    if (!inventoryTransaction(player) { removeFromSlot(key) }) return@on true
                     sendMessage(player, "You unlock the gate and enter the room.")
                     setAttribute(player, DesertTreasure.attributeUnlockedGate, true)
                     spawnFareed(player)

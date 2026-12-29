@@ -83,8 +83,11 @@ private class GemTask(
     override fun process(): Boolean {
         val crushed = !cutting || crushWhileCutting()
         val product = if (crushed) Items.CRUSHED_GEM_1633 else gem.cut
-        val changes = InventoryChanges(player)
-        if (!changes.removeItem(Item(gem.uncut)) || !changes.addItem(Item(product)) || !changes.commit()) return true
+        val success = inventoryTransaction(player) {
+            removeItem(gem.uncut)
+            addItem(product)
+        }
+        if (!success) return true
 
         if (cutting) {
             animate(player, gem.animation)

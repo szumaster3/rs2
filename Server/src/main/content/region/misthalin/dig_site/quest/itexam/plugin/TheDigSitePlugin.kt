@@ -146,7 +146,7 @@ class TheDigSitePlugin : InteractionListener {
         onUseWith(NPC, Items.CUP_OF_TEA_712, NPCs.PANNING_GUIDE_620) { player, used, with ->
             if (getAttribute(player, TheDigSite.attributePanningGuideTea, false)) {
                 sendNPCDialogue(player, with.id, "You're free to pan all you want.")
-            } else if (removeItemFromSlot(player, used.asItem())) {
+            } else if (inventoryTransaction(player) { removeFromSlot(used.asItem()) }) {
                 sendNPCDialogue(player, with.id, "Ah! Lovely! You can't beat a good cuppa! You're free to pan all you want.")
                 setAttribute(player, TheDigSite.attributePanningGuideTea, true)
             }
@@ -175,7 +175,7 @@ class TheDigSitePlugin : InteractionListener {
 
                         1 -> {
                             val tray = used.asItem()
-                            if (isInInventorySlot(player, tray)) {
+                            if (inInventory(player, tray)) {
                                 replaceSlot(player, tray.slot, Item(Items.PANNING_TRAY_679))
                                 sendItemDialogue(player, Items.PANNING_TRAY_679, "You lift the full tray from the water.")
                             }
@@ -214,7 +214,7 @@ class TheDigSitePlugin : InteractionListener {
                                 return@queueScript delayScript(player, PANNING_ANIMATION.duration)
                             }
                             1 -> {
-                                if (isInInventorySlot(player, tray)) {
+                                if (inInventory(player, tray)) {
                                     replaceSlot(player, tray.slot, Item(Items.PANNING_TRAY_679))
                                     sendItemDialogue(player, Items.PANNING_TRAY_679, "You lift the full tray from the water.")
                                 }
@@ -253,7 +253,7 @@ class TheDigSitePlugin : InteractionListener {
         on(Items.PANNING_TRAY_679, ITEM, "search") { player, used ->
             sendMessage(player, "You search the contents of the tray.")
             val tray = used.asItem()
-            if (!isInInventorySlot(player, tray)) return@on true
+            if (!inInventory(player, tray)) return@on true
             replaceSlot(player, tray.slot, Item(Items.PANNING_TRAY_677))
 
             val tableRoll = panningTable.roll()
@@ -393,7 +393,7 @@ class TheDigSitePlugin : InteractionListener {
                         sendMessage(player, "There is already a rope tied to the bucket.")
                         return@onUseWith true
                     }
-                    if (!removeItemFromSlot(player, used.asItem())) return@onUseWith true
+                    if (!inventoryTransaction(player) { removeFromSlot(used.asItem()) }) return@onUseWith true
                     setAttribute(player, attribute, true)
                     sendMessage(player, "You tie the rope to the bucket.")
                 } else {
@@ -475,7 +475,7 @@ class TheDigSitePlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, Items.CHEST_KEY_709, Scenery.CHEST_2361) { player, used, with ->
-            if (!removeItemFromSlot(player, used.asItem())) {
+            if (!inventoryTransaction(player) { removeFromSlot(used.asItem()) }) {
                 return@onUseWith true
             }
             sendMessage(player, "You use the key in the chest.")
@@ -598,8 +598,11 @@ class TheDigSitePlugin : InteractionListener {
                 sendMessage(player, "You need level 10 Herblore to combine the chemicals.")
                 return@onUseWith true
             }
-            if (!isInInventorySlot(player, with.asItem()) || !removeItemFromSlot(player, used.asItem())) return@onUseWith true
-            replaceSlot(player, with.asItem().slot, Item(Items.MIXED_CHEMICALS_705))
+            val success = inventoryTransaction(player) {
+                removeFromSlot(used.asItem())
+                replaceItem(with.asItem(), Item(Items.MIXED_CHEMICALS_705))
+            }
+            if (!success) return@onUseWith true
             sendMessage(player, "You mix the nitrate powder into the liquid.")
             sendMessage(player, "It has produced a foul mixture.")
             return@onUseWith true
@@ -614,8 +617,11 @@ class TheDigSitePlugin : InteractionListener {
                 sendMessage(player, "You need level 10 Herblore to combine the chemicals.")
                 return@onUseWith true
             }
-            if (!isInInventorySlot(player, with.asItem()) || !removeItemFromSlot(player, used.asItem())) return@onUseWith true
-            replaceSlot(player, with.asItem().slot, Item(Items.MIXED_CHEMICALS_706))
+            val success = inventoryTransaction(player) {
+                removeFromSlot(used.asItem())
+                replaceItem(with.asItem(), Item(Items.MIXED_CHEMICALS_706))
+            }
+            if (!success) return@onUseWith true
             sendMessage(player, "You mix the charcoal into the liquid.")
             sendMessage(player, "It has produced an even fouler mixture.")
             return@onUseWith true
@@ -631,8 +637,11 @@ class TheDigSitePlugin : InteractionListener {
                 sendMessage(player, "You need level 10 Herblore to combine the chemicals.")
                 return@onUseWith true
             }
-            if (!isInInventorySlot(player, with.asItem()) || !removeItemFromSlot(player, used.asItem())) return@onUseWith true
-            replaceSlot(player, with.asItem().slot, Item(Items.CHEMICAL_COMPOUND_707))
+            val success = inventoryTransaction(player) {
+                removeFromSlot(used.asItem())
+                replaceItem(with.asItem(), Item(Items.CHEMICAL_COMPOUND_707))
+            }
+            if (!success) return@onUseWith true
             sendMessage(player, "You mix the root into the mixture.")
             sendMessage(player, "You produce a potentially explosive compound.")
             sendPlayerDialogue(player, "Excellent! This looks just right!", Chathead.HAPPY)
@@ -737,7 +746,7 @@ class TheDigSitePlugin : InteractionListener {
 
         explosiveItems.forEach { (itemId, damage) ->
             on(itemId, ITEM, "drop") { player, node ->
-                if (!removeItemFromSlot(player, node.asItem())) return@on true
+                if (!inventoryTransaction(player) { removeFromSlot(node.asItem()) }) return@on true
                 impact(player, damage)
                 sendChat(player, "Ow! The liquid exploded!")
                 sendMessage(player, "You were injured by the burning liquid.")

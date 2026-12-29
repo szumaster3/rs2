@@ -227,7 +227,7 @@ enum class EnchantedJewellery(
         isEquipped: Boolean
     ): Boolean {
         val slot = item.slot
-        fun stillHeld() = if (isEquipped) player.equipment[slot] === item else isInInventorySlot(player, item, slot)
+        fun stillHeld() = if (isEquipped) player.equipment[slot] === item else inInventory(player, item, slot)
         val itemIndex = getItemIndex(item)
         if (!stillHeld() || itemIndex < 0 || (!crumbled && isLastItemIndex(itemIndex))) return false
         if (this != RING_OF_LIFE && buttonID !in locations.indices) return false
@@ -369,7 +369,7 @@ enum class EnchantedJewellery(
         if (isEquipped) {
             removeItem(player, item, Container.EQUIPMENT)
         } else {
-            removeItemFromSlot(player, item)
+            if (!inventoryTransaction(player) { removeFromSlot(item) }) return
         }
 
         if (!isSlayerRing(item)) {

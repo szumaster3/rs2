@@ -66,7 +66,7 @@ class HayBaleOptionPlugin : InteractionListener {
             Scenery.HAY_BALES_36899,
         ) { player, used, _ ->
             val sack = used.asItem()
-            if (isInInventorySlot(player, sack)) {
+            if (inInventory(player, sack)) {
                 replaceSlot(player, sack.slot, Item(Items.HAY_SACK_6057, 1))
                 sendMessage(player, "You fill the sack with straw.")
             }

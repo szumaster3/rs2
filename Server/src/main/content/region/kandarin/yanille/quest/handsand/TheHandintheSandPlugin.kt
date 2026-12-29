@@ -165,7 +165,7 @@ class TheHandintheSandPlugin : InteractionListener {
             }
             lock(player, 3)
             queueScript(player, 1, QueueStrength.SOFT) {
-                if (getQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName) == 7 && removeItemFromSlot(player, used.asItem())) {
+                if (getQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName) == 7 && inventoryTransaction(player) { removeFromSlot(used.asItem()) }) {
                     playGlobalAudio(player.location,Sounds.HANDSAND_SERUM_1592)
                     sendItemDialogue(player, Items.TRUTH_SERUM_6952, "As you focus the light on the vial and Betty pours the potion in, the lens heats up and shatters. After a few seconds Betty hands you the vial of Truth Serum.")
                     setQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName, 8)

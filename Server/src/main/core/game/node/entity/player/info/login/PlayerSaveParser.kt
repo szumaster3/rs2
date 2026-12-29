@@ -19,7 +19,7 @@ import core.game.node.entity.player.link.music.MusicEntry
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.tools.Log
-import java.io.File
+import java.nio.file.Path
 import java.io.FileReader
 import java.sql.Timestamp
 import java.util.*
@@ -37,21 +37,23 @@ class PlayerSaveParser(val player: Player) {
     var read = true
 
     fun parse() {
-        val file = File("${ServerConstants.PLAYER_SAVE_PATH}${player.name}.json")
-        if (!file.exists()) {
-            player.details.saveParsed = true
-            read = false
-            return
-        }
-        runCatching {
-            FileReader(file).use { saveFile = JsonParser.parseReader(it).asJsonObject }
+        val path = Path.of("${ServerConstants.PLAYER_SAVE_PATH}${player.name}.json")
+        try {
+            val json = PlayerSaveQueue.read(path)
+            if (json == null) {
+                player.details.saveParsed = true
+                read = false
+                return
+            }
+            saveFile = JsonParser.parseString(json).asJsonObject
             parseData()
             read = true
             player.details.saveParsed = true
-        }.onFailure {
-            log(this::class.java, Log.ERR, "Error parsing save file for ${player.name}: ${it.message}")
+        } catch (failure: Exception) {
+            log(this::class.java, Log.ERR, "Error parsing save file for ${player.name}: ${failure.message}")
             read = false
             player.details.saveParsed = false
+            throw failure
         }
     }
 

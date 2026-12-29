@@ -35,8 +35,7 @@ class HerbCleaningPlugin : InteractionListener {
                 return@on true
             }
 
-            val changes = InventoryChanges(player)
-            if (changes.replaceItem(item, herb.product) && changes.commit()) {
+            if (replaceItem(player, item, herb.product)) {
                 rewardXP(player, Skills.HERBLORE, herb.experience)
                 playAudio(player, 3921)
 

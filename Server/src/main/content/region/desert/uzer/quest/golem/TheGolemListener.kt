@@ -146,7 +146,7 @@ class TheGolemListener : InteractionListener, InterfaceListener {
                         3 -> "You repair the golem with a final piece of clay."
                         else -> "Maybe you should ask the golem first!"
                     }
-                if (removeItemFromSlot(player, used.asItem())) {
+                if (inventoryTransaction(player) { removeFromSlot(used.asItem()) }) {
                     playGlobalAudio(player.location, Sounds.GOLEM_REPAIRCLAY_1850)
                     if (msg != null) {
                         sendItemDialogue(player, Items.SOFT_CLAY_1761, msg)
@@ -285,7 +285,7 @@ class TheGolemListener : InteractionListener, InterfaceListener {
 
         onUseWith(IntType.SCENERY, Items.STATUETTE_4618, 6309) { player, used, _ ->
             if (player.getAttribute("the-golem:placed-statuette", false)) return@onUseWith true
-            if (removeItemFromSlot(player, used.asItem())) {
+            if (inventoryTransaction(player) { removeFromSlot(used.asItem()) }) {
                 sendMessage(player, "You insert the statuette into the alcove.")
                 setAttribute(player, "/save:the-golem:placed-statuette", true)
                 initializeStatuettes(player)
@@ -330,9 +330,9 @@ class TheGolemListener : InteractionListener, InterfaceListener {
 
         onUseWith(IntType.ITEM, Items.PESTLE_AND_MORTAR_233, Items.BLACK_MUSHROOM_4620) { player, used, with ->
             val mushroom = with.asItem()
-            if (!isInInventorySlot(player, used.asItem()) || !isInInventorySlot(player, mushroom)) return@onUseWith true
+            if (!inInventory(player, used.asItem()) || !inInventory(player, mushroom)) return@onUseWith true
             if (!inInventory(player, Items.VIAL_229)) {
-                if (removeItemFromSlot(player, mushroom)) sendMessage(player, "You crush the mushroom, but you have no vial to put the ink in and it goes everywhere!")
+                if (inventoryTransaction(player) { removeFromSlot(mushroom) }) sendMessage(player, "You crush the mushroom, but you have no vial to put the ink in and it goes everywhere!")
                 return@onUseWith true
             }
             if (removeItem(player, Items.VIAL_229)) {
@@ -348,7 +348,7 @@ class TheGolemListener : InteractionListener, InterfaceListener {
 
         onUseWith(IntType.ITEM, Items.PHOENIX_FEATHER_4621, Items.BLACK_MUSHROOM_INK_4622) { player, used, with ->
             val feather = used.asItem()
-            if (isInInventorySlot(player, feather) && isInInventorySlot(player, with.asItem())) {
+            if (inInventory(player, feather) && inInventory(player, with.asItem())) {
                 replaceSlot(player, feather.slot, Item(Items.PHOENIX_QUILL_PEN_4623))
                 sendItemDialogue(player, Items.PHOENIX_QUILL_PEN_4623, "You dip the phoenix feather into the ink.")
             }
@@ -365,7 +365,7 @@ class TheGolemListener : InteractionListener, InterfaceListener {
                 return@onUseWith true
             }
             val papyrus = used.asItem()
-            if (isInInventorySlot(player, papyrus) && isInInventorySlot(player, with.asItem())) {
+            if (inInventory(player, papyrus) && inInventory(player, with.asItem())) {
                 replaceSlot(player, papyrus.slot, Item(Items.GOLEM_PROGRAM_4624))
                 sendItemDialogue(player, Items.GOLEM_PROGRAM_4624, "You write on the papyrus:<br>YOUR TASK IS DONE")
             }
@@ -377,7 +377,7 @@ class TheGolemListener : InteractionListener, InterfaceListener {
          */
 
         onUseWith(IntType.NPC, Items.STRANGE_IMPLEMENT_4619, NPCs.CLAY_GOLEM_1907) { player, used, _ ->
-            if (!isInInventorySlot(player, used.asItem())) return@onUseWith true
+            if (!inInventory(player, used.asItem())) return@onUseWith true
             val questStage = getQuestStage(player, Quests.THE_GOLEM.questName)
             if (!player.getAttribute("the-golem:varmen-notes-read", false)) {
                 sendMessage(player, "You can't see a way to put the instructions in the golem's skull.")
@@ -398,7 +398,7 @@ class TheGolemListener : InteractionListener, InterfaceListener {
         onUseWith(IntType.NPC, Items.GOLEM_PROGRAM_4624, NPCs.CLAY_GOLEM_1907) { player, used, with ->
             if (getQuestStage(player, Quests.THE_GOLEM.questName) != 8) return@onUseWith true
             if (!player.getAttribute("the-golem:program-submitted", false)) {
-                if (!removeItemFromSlot(player, used.asItem())) return@onUseWith true
+                if (!inventoryTransaction(player) { removeFromSlot(used.asItem()) }) return@onUseWith true
                 setAttribute(player, "/save:the-golem:program-submitted", true)
                 playGlobalAudio(player.location, Sounds.GOLEM_PROGRAM_1849)
             }

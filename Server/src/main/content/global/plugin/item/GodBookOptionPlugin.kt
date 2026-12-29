@@ -146,7 +146,7 @@ class GodBookOptionPlugin : InteractionListener {
      */
     fun bless(player: Player, item: Node, resultId: Int) {
         val oldItem = item.asItem() ?: return
-        if (!isInInventorySlot(player, oldItem)) return
+        if (!inInventory(player, oldItem)) return
         when {
             getStatLevel(player, Skills.PRAYER) < 50 ->
                 sendMessage(player, "You need a Prayer level of at least 50 to do this.")

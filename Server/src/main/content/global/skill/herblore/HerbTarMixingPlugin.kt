@@ -108,15 +108,16 @@ private class TarMakingTask(
     }
 
     override fun process(): Boolean {
-        val changes = InventoryChanges(player)
-        if (!changes.removeItem(Item(Items.SWAMP_TAR_1939, SWAMP_TAR_BATCH)) ||
-            !changes.removeItem(Item(tar.ingredient))
-        ) return true
-        if (!changes.addItem(Item(tar.product, SWAMP_TAR_BATCH))) {
-            sendMessage(player, "You don't have enough space in your inventory.")
+        var noSpace = false
+        val success = inventoryTransaction(player) {
+            if (!removeItem(Items.SWAMP_TAR_1939, SWAMP_TAR_BATCH)) return@inventoryTransaction false
+            if (!removeItem(tar.ingredient)) return@inventoryTransaction false
+            addItem(tar.product, SWAMP_TAR_BATCH).also { noSpace = !it }
+        }
+        if (!success) {
+            if (noSpace) sendMessage(player, "You don't have enough space in your inventory.")
             return true
         }
-        if (!changes.commit()) return true
         rewardXP(player, Skills.HERBLORE, tar.experience)
 
         val ingredientName = getItemName(tar.ingredient)

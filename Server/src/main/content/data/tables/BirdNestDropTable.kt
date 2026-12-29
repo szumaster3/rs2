@@ -99,7 +99,7 @@ enum class BirdNestDropTable(
      * @param item the nest item being searched
      */
     fun search(player: Player, item: Item) {
-        if (!isInInventorySlot(player, item)) return
+        if (!inInventory(player, item)) return
         if (freeSlots(player) < 1) {
             sendMessage(player, "You don't have enough inventory space.")
             return

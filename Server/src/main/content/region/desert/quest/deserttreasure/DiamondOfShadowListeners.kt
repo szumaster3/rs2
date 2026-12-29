@@ -40,13 +40,13 @@ class DiamondOfShadowListeners : InteractionListener {
                 DesertTreasure.getSubStage(player, DesertTreasure.attributeShadowStage) != 1
             ) return
             val pick = picklockItem ?: player.inventory.getItem(Item(Items.LOCKPICK_1523)) ?: return
-            if (!isInInventorySlot(player, pick)) return
+            if (!inInventory(player, pick)) return
             setAttribute(player, "deserttreasure:lockpicking", true)
             val origin = player.location
             val script = queueScript(player, 0, QueueStrength.SOFT, false, {
                 removeAttribute(player, "deserttreasure:lockpicking")
             }) { stage: Int ->
-                if (player.location != origin || player.isTeleporting || !isInInventorySlot(player, pick) ||
+                if (player.location != origin || player.isTeleporting || !inInventory(player, pick) ||
                     getQuestStage(player, DesertTreasure.questName) != 9 ||
                     DesertTreasure.getSubStage(player, DesertTreasure.attributeShadowStage) != 1
                 ) return@queueScript stopExecuting(player)
@@ -61,7 +61,7 @@ class DiamondOfShadowListeners : InteractionListener {
                             sendMessage(player, "...You successfully picked the first lock!")
                             return@queueScript delayScript(player, 1)
                         } else {
-                            if (!removeItemFromSlot(player, pick)) return@queueScript stopExecuting(player)
+                            if (!inventoryTransaction(player) { removeFromSlot(pick) }) return@queueScript stopExecuting(player)
                             sendMessage(player, "...and fail. The locking mechanism has reset itself.")
                             sendMessage(player, "Your lock pick snapped while attempting to pick the lock.")
                             impact(player, 3)
@@ -80,7 +80,7 @@ class DiamondOfShadowListeners : InteractionListener {
                             sendMessage(player, "...You successfully picked the second lock!")
                             return@queueScript delayScript(player, 1)
                         } else {
-                            if (!removeItemFromSlot(player, pick)) return@queueScript stopExecuting(player)
+                            if (!inventoryTransaction(player) { removeFromSlot(pick) }) return@queueScript stopExecuting(player)
                             sendMessage(player, "...and fail. The locking mechanism has reset itself.")
                             sendMessage(player, "Your lock pick snapped while attempting to pick the lock.")
                             impact(player, 3)
@@ -99,7 +99,7 @@ class DiamondOfShadowListeners : InteractionListener {
                             sendMessage(player, "You managed to pick the final lock.")
                             return@queueScript delayScript(player, 1)
                         } else {
-                            if (!removeItemFromSlot(player, pick)) return@queueScript stopExecuting(player)
+                            if (!inventoryTransaction(player) { removeFromSlot(pick) }) return@queueScript stopExecuting(player)
                             sendMessage(player, "...and fail. The locking mechanism has reset itself.")
                             sendMessage(player, "Your lock pick snapped while attempting to pick the lock.")
                             impact(player, 3)

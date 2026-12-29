@@ -1,7 +1,7 @@
 package content.region.asgarnia.taverley.quest.druid_quest.plugin
 
+import core.api.inInventory
 import core.api.animate
-import core.api.isInInventorySlot
 import core.api.replaceSlot
 import core.api.sendMessage
 import core.game.interaction.IntType
@@ -33,7 +33,7 @@ class DruidicRitualPlugin : InteractionListener {
 
             val resultItem = itemMap[used.id] ?: return@onUseWith false
             val meat = used.asItem()
-            if (!isInInventorySlot(player, meat)) return@onUseWith true
+            if (!inInventory(player, meat)) return@onUseWith true
             replaceSlot(player, meat.slot, Item(resultItem))
             player.lock(1)
             animate(player, Animations.HUMAN_REACHFORLADDERTOP_833)

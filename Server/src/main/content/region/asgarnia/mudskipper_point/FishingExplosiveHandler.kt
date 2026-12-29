@@ -50,7 +50,7 @@ class FishingExplosiveHandler : UseWithHandler(Items.FISHING_EXPLOSIVE_6664, Ite
 
         val explosiveId = event.usedItem.id
         val spot = event.usedWith.location
-        if (!removeItemFromSlot(player, event.usedItem)) return true
+        if (!inventoryTransaction(player) { removeFromSlot(event.usedItem) }) return true
         val delay = (2 + player.location.getDistance(spot) * 0.5).toInt()
 
         player.animate(ANIMATION)

@@ -16,8 +16,12 @@ class ScarecrowListener : InteractionListener {
 
         onUseWith(IntType.ITEM, Items.HAY_SACK_6058, Items.WATERMELON_5982) { player, sack, melon ->
             if (getStatLevel(player, Skills.FARMING) >= 23) {
-                if (isInInventorySlot(player, melon.asItem()) && removeItemFromSlot(player, sack.asItem()) &&
-                    removeItemFromSlot(player, melon.asItem()) && addItem(player, Items.SCARECROW_6059)) {
+                val success = inventoryTransaction(player) {
+                    removeFromSlot(sack.asItem())
+                    removeFromSlot(melon.asItem())
+                    addItem(Items.SCARECROW_6059)
+                }
+                if (success) {
                     rewardXP(player, Skills.FARMING, 25.0)
                     sendMessages(
                         player,

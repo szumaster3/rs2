@@ -1,8 +1,8 @@
 package content.global.plugin.item
 
+import core.api.inInventory
 import core.api.addItem
 import core.api.freeSlots
-import core.api.isInInventorySlot
 import core.api.replaceSlot
 import core.api.sendMessage
 import core.game.interaction.IntType
@@ -31,7 +31,7 @@ class GodswordDismantlePlugin : InteractionListener {
 
         on(godswordItem, IntType.ITEM, "dismantle") { player, node ->
             val item = node.asItem()
-            if (!isInInventorySlot(player, item)) {
+            if (!inInventory(player, item)) {
                 return@on true
             }
 

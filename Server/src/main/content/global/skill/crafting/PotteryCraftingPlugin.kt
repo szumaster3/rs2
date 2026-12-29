@@ -11,7 +11,6 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.SkillingTask
 import core.game.node.entity.skill.Skills
-import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
 import core.tools.StringUtils
@@ -132,8 +131,11 @@ private class PotteryTask(
     }
 
     override fun process(): Boolean {
-        val changes = InventoryChanges(player)
-        if (!changes.removeItem(Item(inputId)) || !changes.addItem(Item(outputId)) || !changes.commit()) return true
+        val success = inventoryTransaction(player) {
+            removeItem(inputId)
+            addItem(outputId)
+        }
+        if (!success) return true
 
         val name = unfiredName.lowercase(Locale.getDefault())
         if (firing) {

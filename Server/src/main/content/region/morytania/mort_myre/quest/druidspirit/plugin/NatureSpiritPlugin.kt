@@ -170,7 +170,7 @@ class NatureSpiritPlugin : InteractionListener {
                 return@on true
             }
             val spell = node.asItem()
-            if (isInInventorySlot(player, spell, spell.slot) && NSUtils.castBloom(player) && removeItemFromSlot(player, spell)) {
+            if (inInventory(player, spell, spell.slot) && NSUtils.castBloom(player) && inventoryTransaction(player) { removeFromSlot(spell) }) {
                 sendMessage(player, "You cast this spell in the swamp.")
                 addItemOrDrop(player, Items.A_USED_SPELL_2969)
             }
@@ -199,13 +199,13 @@ class NatureSpiritPlugin : InteractionListener {
             }
 
             val pouch = node.asItem()
-            if (!isInInventorySlot(player, pouch, pouch.slot)) return@on true
-            if (!removeItem(player, Item(itemId, 3), Container.INVENTORY)) return@on true
-            if (node.id != Items.DRUID_POUCH_2958 && !removeItemFromSlot(player, pouch)) {
-                addItemOrDrop(player, itemId, 3)
-                return@on true
+            if (!inInventory(player, pouch, pouch.slot)) return@on true
+            val success = inventoryTransaction(player) {
+                removeItem(itemId, 3)
+                if (node.id != Items.DRUID_POUCH_2958) removeFromSlot(pouch)
+                addItem(Items.DRUID_POUCH_2958, pouchAmount)
             }
-            addItemOrDrop(player, Items.DRUID_POUCH_2958, pouchAmount)
+            if (!success) return@on true
             sendMessage(player, "You add 3 natures harvests to your druid pouch.")
             return@on true
         }
@@ -243,7 +243,7 @@ class NatureSpiritPlugin : InteractionListener {
         onUseWith(IntType.SCENERY, items, *stones) { player, used, with ->
 
             fun absorbItem(message: String, onSuccess: () -> Unit) {
-                if (!removeItemFromSlot(player, used.asItem())) {
+                if (!inventoryTransaction(player) { removeFromSlot(used.asItem()) }) {
                     sendMessage(player, "You try to put the item on the stone, but it just moves off.")
                     return
                 }
@@ -290,17 +290,17 @@ class NatureSpiritPlugin : InteractionListener {
                 sendDialogue(player, "You need 40,000 coins to do this.")
                 return@onUseWith true
             }
-            if (removeItem(player, Item(Items.COINS_995, 40000))) {
-                if (!removeItemFromSlot(player, used.asItem())) {
-                    addItemOrDrop(player, Items.COINS_995, 40000)
-                    return@onUseWith true
-                }
+            val success = inventoryTransaction(player) {
+                removeItem(Items.COINS_995, 40000)
+                removeFromSlot(used.asItem())
+                addItem(Items.MAGIC_SECATEURS_7409)
+            }
+            if (success) {
                 sendItemDialogue(
                     player,
                     Items.MAGIC_SECATEURS_7409,
                     "Your secateurs are enchanted into magic secateurs",
                 )
-                addItemOrDrop(player, Items.MAGIC_SECATEURS_7409)
             }
             return@onUseWith true
         }

@@ -48,9 +48,11 @@ private enum class CrabRecipe(val materialId: Int, val productId: Int) {
     fun available(player: Player): Int = amountInInventory(player, materialId)
 
     fun craft(player: Player): Boolean {
-        val changes = InventoryChanges(player)
-        if (!changes.removeItem(Item(materialId))) return false
-        if (!changes.addItem(Item(productId)) || !changes.commit()) return false
+        val success = inventoryTransaction(player) {
+            removeItem(materialId)
+            addItem(productId)
+        }
+        if (!success) return false
 
         rewardXP(player, Skills.CRAFTING, 32.5)
         sendMessage(player, "You craft a ${getItemName(productId).lowercase()}.")

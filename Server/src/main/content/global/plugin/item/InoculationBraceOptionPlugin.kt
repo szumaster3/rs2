@@ -63,7 +63,7 @@ class InoculationBraceOptionPlugin : InteractionListener, Commands {
         onEquip(Items.INOCULATION_BRACE_11088) { player, node ->
             val charges = getCharge(node)
             if (charges <= 0) {
-                if (removeItemFromSlot(player, node.asItem())) {
+                if (inventoryTransaction(player) { removeFromSlot(node.asItem()) }) {
                     sendMessage(player, "Your inoculation bracelet has no remaining protection and crumbles to dust.")
                 }
                 return@onEquip false

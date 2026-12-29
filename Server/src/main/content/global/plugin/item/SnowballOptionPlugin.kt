@@ -54,7 +54,7 @@ class SnowballOptionPlugin : InteractionListener {
         val hitDelay = (projectileSpeed * PROJECTILE_TIME_CONST).toInt()
 
         val removed = if (usedPeltable != null) {
-            removeItemFromSlot(player, peltable)
+            inventoryTransaction(player) { removeFromSlot(peltable) }
         } else {
             removeItem(player, peltable.id, Container.EQUIPMENT)
         }

@@ -36,7 +36,7 @@ class ExperienceLampOptionPlugin : InteractionListener {
             ) ?: return@on false
 
             setAttribute(player, "caller") { skill: Int, _: Player ->
-                if (!isInInventorySlot(player, item, slot)) return@setAttribute
+                if (!inInventory(player, item, slot)) return@setAttribute
 
                 if (getStatLevel(player, skill) < lamp.requiredLevel) {
                     sendMessage(player, "You need at least ${lamp.requiredLevel} ${Skills.SKILL_NAME[skill]} to use this lamp.")
@@ -50,7 +50,7 @@ class ExperienceLampOptionPlugin : InteractionListener {
                     Items.TOME_OF_XP_2ND_ED_2_13161 -> Items.TOME_OF_XP_2ND_ED_1_13162
                     else -> null
                 }
-                val consumed = if (next == null) removeItemFromSlot(player, item)
+                val consumed = if (next == null) inventoryTransaction(player) { removeFromSlot(item) }
                     else replaceSlot(player, slot, Item(next)) === item
                 if (consumed) {
                     val xp = lamp.experienceForLevel(getStatLevel(player, skill))

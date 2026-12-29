@@ -44,7 +44,7 @@ class WaterSourcePlugin : InteractionListener {
 
             val start = player.location
             val first = used.asItem()
-            if (!isInInventorySlot(player, first)) return@onUseWith true
+            if (!inInventory(player, first)) return@onUseWith true
             submitIndividualPulse(
                 player,
                 object : Pulse(1, player, with) {
@@ -55,7 +55,7 @@ class WaterSourcePlugin : InteractionListener {
                             RegionManager.getObject(with.location.z, with.location.x, with.location.y, with.id) !== with
                         ) return true
                         if (initial) {
-                            if (!isInInventorySlot(player, first)) return true
+                            if (!inInventory(player, first)) return true
                             replaceSlot(player, first.slot, Item(vessel.output))
                             sendMessage(player, buildMessage(used.name, with.name, "You fill the @ from the #."))
                             if (vessel == WaterVessel.BUCKET && with.id == Scenery.WATERPUMP_11661) {

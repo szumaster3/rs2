@@ -1,7 +1,7 @@
 package content.global.plugin.item.with_scenery
 
+import core.api.inventoryTransaction
 import core.api.EquipmentSlot
-import core.api.removeItemFromSlot
 import core.api.sendMessage
 import core.cache.def.impl.ItemDefinition
 import core.game.interaction.IntType
@@ -40,7 +40,7 @@ class HatStandPlugin : InteractionListener {
             }
 
             val hat = used.asItem()
-            if (removeItemFromSlot(player, hat)) {
+            if (inventoryTransaction(player) { removeFromSlot(hat) }) {
                 GroundItemManager.create(hat, player.location, player)
                 sendMessage(player, "Oops - it fell off the hatstand!")
             }

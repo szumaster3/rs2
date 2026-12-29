@@ -125,16 +125,18 @@ private class BoltTask(
             listOf(Item(recipe.tipsId, batch))
         }
         val inputs = attachments + Item(recipe.baseId, batch)
-        val changes = InventoryChanges(player)
-        for (input in inputs) {
-            if (!changes.removeItem(input)) return true
-        }
         val product = Item(recipe.productId, batch)
-        if (!changes.addItem(product)) {
-            sendDialogue(player, "You do not have enough inventory space.")
+        var noSpace = false
+        val success = inventoryTransaction(player) {
+            for (input in inputs) {
+                if (!removeItem(input)) return@inventoryTransaction false
+            }
+            addItem(product).also { noSpace = !it }
+        }
+        if (!success) {
+            if (noSpace) sendDialogue(player, "You do not have enough inventory space.")
             return true
         }
-        if (!changes.commit()) return true
         playAudio(player, if (recipe.tipsId == null) Sounds.FLIGHT_FEATHERS_2923 else Sounds.TIPPING_2925)
 
         rewardXP(player, Skills.FLETCHING, recipe.xp * batch)

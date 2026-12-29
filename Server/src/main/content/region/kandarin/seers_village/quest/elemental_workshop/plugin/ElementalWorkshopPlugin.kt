@@ -581,7 +581,7 @@ class ElementalWorkshopPlugin : InteractionListener {
             return
         }
         val expected = if (mind) Items.ELEMENTAL_MIND_BAR_9728 else Items.ELEMENTAL_METAL_2893
-        if (bar.id != expected || !isInInventorySlot(player, bar, bar.slot)) return
+        if (bar.id != expected || !inInventory(player, bar, bar.slot)) return
         lock(player, animationDuration(smithElementalShield) + 2)
         face(player, workbench)
         animate(player, smithElementalShield)

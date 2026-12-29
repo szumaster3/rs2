@@ -1,5 +1,6 @@
 package content.region.kandarin.quest.luc2.plugin
 
+import core.game.node.item.Item
 import content.region.kandarin.quest.luc2.dialogue.KhazardLaundererDialogue
 import core.api.*
 import core.game.global.action.ClimbActionHandler
@@ -28,13 +29,11 @@ class WhileGuthixSleepsPlugin : InteractionListener {
             runTask(player, 1) {
                 val ingredient = used.asItem()
                 val serum = with.asItem()
-                if (isInInventorySlot(player, ingredient) && isInInventorySlot(player, serum) && removeItemFromSlot(player, ingredient)) {
-                    if (removeItemFromSlot(player, serum)) {
-                        addItemOrDrop(player, Items.SUPER_TRUTH_SERUM_14488)
-                    } else {
-                        addItemOrDrop(player, ingredient.id)
-                    }
+                val success = inventoryTransaction(player) {
+                    removeFromSlot(ingredient)
+                    replaceItem(serum, Item(Items.SUPER_TRUTH_SERUM_14488))
                 }
+                if (!success) return@runTask
             }
             return@onUseWith true
         }

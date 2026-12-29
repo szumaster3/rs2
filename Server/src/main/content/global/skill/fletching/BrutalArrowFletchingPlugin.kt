@@ -102,15 +102,17 @@ private class BrutalArrowTask(
     }
 
     override fun process(): Boolean {
-        val changes = InventoryChanges(player)
-        if (!changes.removeItem(Item(FLIGHTED_OGRE_ARROW, batch))) return true
-        if (!changes.removeItem(Item(recipe.nailId, batch))) return true
         val product = Item(recipe.productId, batch)
-        if (!changes.addItem(product)) {
-            sendDialogue(player, "You do not have enough inventory space.")
+        var noSpace = false
+        val success = inventoryTransaction(player) {
+            if (!removeItem(FLIGHTED_OGRE_ARROW, batch)) return@inventoryTransaction false
+            if (!removeItem(recipe.nailId, batch)) return@inventoryTransaction false
+            addItem(product).also { noSpace = !it }
+        }
+        if (!success) {
+            if (noSpace) sendDialogue(player, "You do not have enough inventory space.")
             return true
         }
-        if (!changes.commit()) return true
         playAudio(player, Sounds.HAMMERING_1770)
 
         rewardXP(player, Skills.FLETCHING, recipe.xp * batch)

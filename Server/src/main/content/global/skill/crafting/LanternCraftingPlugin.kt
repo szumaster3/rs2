@@ -18,15 +18,14 @@ class LanternCraftingPlugin : InteractionListener {
     override fun defineListeners() {
         for (recipe in LanternRecipe.values()) {
             onUseWith(IntType.ITEM, recipe.baseId, recipe.partId) { player, _, _ ->
-                val changes = InventoryChanges(player)
-                if (!changes.removeItem(Item(recipe.baseId)) ||
-                    !changes.removeItem(Item(recipe.partId)) ||
-                    !changes.addItem(Item(recipe.productId))
-                ) return@onUseWith true
-
-                val returned = recipe.returnedId
-                if (returned != null && !changes.addItem(Item(returned))) return@onUseWith true
-                if (changes.commit()) sendMessage(player, recipe.message)
+                val success = inventoryTransaction(player) {
+                    removeItem(recipe.baseId)
+                    removeItem(recipe.partId)
+                    addItem(recipe.productId)
+                    val returned = recipe.returnedId
+                    returned == null || addItem(returned)
+                }
+                if (success) sendMessage(player, recipe.message)
                 return@onUseWith true
             }
         }

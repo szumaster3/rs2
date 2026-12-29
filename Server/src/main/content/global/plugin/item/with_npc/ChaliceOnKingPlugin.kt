@@ -1,8 +1,8 @@
 package content.global.plugin.item.with_npc
 
-import core.api.isInInventorySlot
+import core.api.inInventory
+import core.api.inventoryTransaction
 import core.api.openDialogue
-import core.api.removeItemFromSlot
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.Chathead
 import core.game.interaction.IntType
@@ -20,7 +20,7 @@ class ChaliceOnKingPlugin : InteractionListener {
          */
 
         onUseWith(IntType.NPC, Items.POISON_CHALICE_197, NPCs.KING_ARTHUR_251) { player, used, target ->
-            if (!isInInventorySlot(player, used.asItem())) return@onUseWith true
+            if (!inInventory(player, used.asItem())) return@onUseWith true
             openDialogue(player, ChaliceOnArthurDialogue(used.asItem()), target.asNpc())
             return@onUseWith true
         }
@@ -39,7 +39,7 @@ class ChaliceOnKingPlugin : InteractionListener {
                     val king = npc ?: return
                     end()
                     if (!king.isActive || !owner.location.withinMaxnormDistance(king.location, 1)) return
-                    if (!removeItemFromSlot(owner, chalice)) return
+                    if (!inventoryTransaction(owner) { removeFromSlot(chalice) }) return
                     owner.achievementDiaryManager.finishTask(owner, DiaryType.SEERS_VILLAGE, 0, 3)
                 }
             }

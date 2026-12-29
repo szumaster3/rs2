@@ -42,14 +42,13 @@ class BroodooShieldCraftingPlugin : InteractionListener {
             return
         }
 
-        val changes = InventoryChanges(player)
-        if (!changes.removeItem(Item(recipe.maskId)) || !changes.removeItem(Item(Items.SNAKESKIN_6289, 2))) return
+        val nails = mutableListOf<Item>()
         var remaining = 8
         var usesValuableNails = false
         for (type in NailType.values) {
             val count = minOf(remaining, amountInInventory(player, type.itemId))
             if (count == 0) continue
-            if (!changes.removeItem(Item(type.itemId, count))) return
+            nails.add(Item(type.itemId, count))
             if (type > NailType.STEEL) usesValuableNails = true
             remaining -= count
             if (remaining == 0) break
@@ -62,7 +61,13 @@ class BroodooShieldCraftingPlugin : InteractionListener {
             confirmNails(player, recipe)
             return
         }
-        if (!changes.addItem(Item(recipe.productId)) || !changes.commit()) return
+        val success = inventoryTransaction(player) {
+            removeItem(recipe.maskId)
+            removeItem(Items.SNAKESKIN_6289, 2)
+            for (nail in nails) removeItem(nail)
+            addItem(recipe.productId)
+        }
+        if (!success) return
 
         animate(player, recipe.animation)
         rewardXP(player, Skills.CRAFTING, 100.0)

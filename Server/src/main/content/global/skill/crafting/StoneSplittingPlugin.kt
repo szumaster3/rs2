@@ -27,10 +27,11 @@ class StoneSplittingPlugin : InteractionListener {
             runTask(player, 2) {
                 if (!clockReady(player, Clocks.SKILLING)) return@runTask
                 if (!allInInventory(player, Items.HAMMER_2347, Items.CHISEL_1755)) return@runTask
-                val changes = InventoryChanges(player)
-                if (!changes.removeItem(Item(Items.STONE_SLAB_13245)) ||
-                    !changes.addItem(Item(Items.PILLAR_13246)) || !changes.commit()
-                ) return@runTask
+                val success = inventoryTransaction(player) {
+                    removeItem(Items.STONE_SLAB_13245)
+                    addItem(Items.PILLAR_13246)
+                }
+                if (!success) return@runTask
 
                 delayClock(player, Clocks.SKILLING, 2)
                 playAudio(player, Sounds.HAMMER_STONE_2100)
@@ -97,14 +98,16 @@ private class StoneTask(
     }
 
     override fun process(): Boolean {
-        val changes = InventoryChanges(player)
-        if (!changes.removeItem(Item(recipe.materialId))) return true
         when (recipe) {
             StoneRecipe.LIMESTONE -> {
                 val chance = 0.75 + getStatLevel(player, Skills.CRAFTING) * (0.25 / 40)
                 val success = RandomUtils.randomDouble() <= chance
                 val output = if (success) recipe.productId else Items.ROCK_968
-                if (!changes.addItem(Item(output)) || !changes.commit()) return true
+                val crafted = inventoryTransaction(player) {
+                    removeItem(recipe.materialId)
+                    addItem(output)
+                }
+                if (!crafted) return true
 
                 animate(player, Animations.XBOWS_FLETCHING_PEARL_4470)
                 playAudio(player, Sounds.SPLIT_ROCK_1708)
@@ -114,9 +117,12 @@ private class StoneTask(
             }
             StoneRecipe.GRANITE_5KG, StoneRecipe.GRANITE_2KG -> {
                 val large = recipe == StoneRecipe.GRANITE_5KG
-                if (large && !changes.addItem(Item(Items.GRANITE_2KG_6981, 2))) return true
-                if (!changes.addItem(Item(Items.GRANITE_500G_6979, if (large) 2 else 4))) return true
-                if (!changes.commit()) return true
+                val success = inventoryTransaction(player) {
+                    removeItem(recipe.materialId)
+                    if (large) addItem(Items.GRANITE_2KG_6981, 2)
+                    addItem(Items.GRANITE_500G_6979, if (large) 2 else 4)
+                }
+                if (!success) return true
 
                 animate(player, Animations.ENAKHRA_CHISEL_CUT_STONE_11146)
                 playAudio(player, Sounds.CHISEL_2586)

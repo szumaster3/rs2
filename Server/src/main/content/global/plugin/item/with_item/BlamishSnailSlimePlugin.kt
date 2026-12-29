@@ -3,7 +3,6 @@ package content.global.plugin.item.with_item
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
-import core.game.node.item.Item
 import shared.consts.Animations
 import shared.consts.Items
 
@@ -26,14 +25,14 @@ class BlamishSnailSlimePlugin : InteractionListener {
                 return@onUseWith true
             }
 
-            if (!removeItemFromSlot(player, used.asItem())) {
-                return@onUseWith false
+            val success = inventoryTransaction(player) {
+                removeFromSlot(used.asItem())
+                removeItem(Items.SAMPLE_BOTTLE_3377)
+                addItem(Items.BLAMISH_SNAIL_SLIME_1581)
             }
-
-            if (!removeItem(player, Item(Items.SAMPLE_BOTTLE_3377, 1))) return@onUseWith true
+            if (!success) return@onUseWith false
             animate(player, Animations.HUMAN_HERBING_GRIND_364)
             sendMessage(player, "You grind the blamish snail up into slimy pulp.")
-            addItem(player, Items.BLAMISH_SNAIL_SLIME_1581, 1)
             return@onUseWith true
         }
     }

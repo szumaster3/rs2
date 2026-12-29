@@ -81,7 +81,7 @@ class SoftclayPlugin : UseWithHandler(Items.CLAY_434) {
      */
     private fun create(player: Player, clay: Item, water: Item): Boolean {
         val emptyId = waterToEmptyMap[water.id] ?: return false
-        if (!isInInventorySlot(player, clay) || !isInInventorySlot(player, water)) return false
+        if (!inInventory(player, clay) || !inInventory(player, water)) return false
 
         replaceSlot(player, water.slot, Item(emptyId), refresh = false)
         replaceSlot(player, clay.slot, Item(softClayId))

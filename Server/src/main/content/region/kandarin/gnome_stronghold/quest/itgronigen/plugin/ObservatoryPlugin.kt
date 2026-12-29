@@ -223,7 +223,7 @@ class ObservatoryPlugin : InteractionListener {
 
         onUseWith(IntType.ITEM, MOLTEN_GLASS, LENS_MOULD) { player, used, _ ->
             if (getQuestStage(player, Quests.OBSERVATORY_QUEST.questName) == 11 &&
-                !hasAnItem(player, OBSERVATORY_LENS).exists() && removeItemFromSlot(player, used.asItem())) {
+                !hasAnItem(player, OBSERVATORY_LENS).exists() && inventoryTransaction(player) { removeFromSlot(used.asItem()) }) {
                 addItemOrDrop(player, OBSERVATORY_LENS)
                 sendMessage(player, "You pour the molten glass into the mould.")
                 sendMessage(player, "You clasp it together.")

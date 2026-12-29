@@ -33,7 +33,7 @@ class RagAndBoneManPlugin : InteractionListener, LoginListener {
         onUseWith(IntType.ITEM, Items.JUG_OF_VINEGAR_7810, Items.EMPTY_POT_1931) { player, used, with ->
             val jug = (if (used.id == Items.JUG_OF_VINEGAR_7810) used else with).asItem()
             val pot = (if (used.id == Items.EMPTY_POT_1931) used else with).asItem()
-            if (isInInventorySlot(player, jug) && isInInventorySlot(player, pot)) {
+            if (inInventory(player, jug) && inInventory(player, pot)) {
                 replaceSlot(player, jug.slot, Item(Items.JUG_1935))
                 replaceSlot(player, pot.slot, Item(Items.POT_OF_VINEGAR_7811))
                 sendMessage(player, "You pour the vinegar into the pot.")
@@ -45,8 +45,11 @@ class RagAndBoneManPlugin : InteractionListener, LoginListener {
             val bone = (if (used.id == Items.POT_OF_VINEGAR_7811) with else used).asItem()
             val pot = (if (used.id == Items.POT_OF_VINEGAR_7811) used else with).asItem()
             val recipe = BoneBoiler.forBone(bone.id) ?: return@onUseWith true
-            if (isInInventorySlot(player, pot) && removeItemFromSlot(player, bone)) {
-                replaceSlot(player, pot.slot, Item(recipe.boneInVinegar))
+            val success = inventoryTransaction(player) {
+                removeFromSlot(bone)
+                replaceItem(pot, Item(recipe.boneInVinegar))
+            }
+            if (success) {
                 sendMessage(player, "You add the bone to the pot of vinegar.")
             }
             return@onUseWith true
@@ -123,7 +126,7 @@ class RagAndBoneManPlugin : InteractionListener, LoginListener {
             sendMessage(player, "You need some logs to put in the grate.")
             return
         }
-        if (removeItemFromSlot(player, logs)) {
+        if (inventoryTransaction(player) { removeFromSlot(logs) }) {
             setBoilerState(player, 1)
             sendMessage(player, "You place the logs into the grate.")
         }
@@ -140,7 +143,7 @@ class RagAndBoneManPlugin : InteractionListener, LoginListener {
             sendMessage(player, "You need a bone in a pot of vinegar.")
             return
         }
-        if (removeItemFromSlot(player, pot)) {
+        if (inventoryTransaction(player) { removeFromSlot(pot) }) {
             setAttribute(player, "/save:$ATTRIBUTE_ACTIVE_POT_OF_VINEGAR", pot.id)
             setBoilerState(player, 2)
             sendMessage(player, "You place the pot on the pot boiler.")

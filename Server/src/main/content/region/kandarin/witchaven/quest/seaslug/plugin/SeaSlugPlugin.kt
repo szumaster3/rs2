@@ -213,23 +213,18 @@ class SeaSlugPlugin : InteractionListener {
          */
 
         onUseWith(IntType.ITEM, POT_OF_FLOUR, SWAMP_TAR) { player, used, with ->
-            val usedId = used.asItem()
-            val withId = with.asItem()
-            if (!hasSpaceFor(player, Item(RAW_SWAMP_PASTE, 1))) {
-                sendDialogue(player, "You do not have enough inventory space.")
-                return@onUseWith true
+            var noSpace = false
+            val success = inventoryTransaction(player) {
+                if (!removeFromSlot(with.asItem())) return@inventoryTransaction false
+                if (!replaceItem(used.asItem(), Item(EMPTY_POT))) return@inventoryTransaction false
+                addItem(RAW_SWAMP_PASTE).also { noSpace = !it }
             }
-
-            if (isInInventorySlot(player, usedId) && isInInventorySlot(player, withId) && removeItemFromSlot(player, withId)) {
+            if (success) {
                 playAudio(player, Sounds.SLUG_SMEAR_PASTE_3026)
                 sendMessage(player, "You mix the flour with the swamp tar.")
                 sendMessage(player, "It mixes into a paste.")
-                if (!removeItemFromSlot(player, usedId)) {
-                    addItemOrDrop(player, withId.id)
-                    return@onUseWith true
-                }
-                addItemOrDrop(player, EMPTY_POT)
-                addItemOrDrop(player, RAW_SWAMP_PASTE, 1)
+            } else if (noSpace) {
+                sendDialogue(player, "You do not have enough inventory space.")
             } else {
                 sendMessage(player, "You cannot use that right now.")
             }

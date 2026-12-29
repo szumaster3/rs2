@@ -64,7 +64,7 @@ class BiohazardPlugin : InteractionListener {
                 return@on true
             }
 
-            if (!isInInventorySlot(player, item)) {
+            if (!inInventory(player, item)) {
                 return@on true
             }
 

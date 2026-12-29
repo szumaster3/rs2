@@ -150,7 +150,7 @@ class PriestInPerilPlugin: InteractionListener {
                 val recoverKey = goldItem == Items.IRON_KEY_2945 &&
                     getQuestStage(player, Quests.PRIEST_IN_PERIL.questName) in 13..14 &&
                     hasAnItem(player, Items.IRON_KEY_2945).container == null
-                if ((!getAttribute(player, hasReplaced, false) || recoverKey) && removeItemFromSlot(player, used.asItem())) {
+                if ((!getAttribute(player, hasReplaced, false) || recoverKey) && inventoryTransaction(player) { removeFromSlot(used.asItem()) }) {
                     setAttribute(player, hasReplaced, true)
                     addItemOrDrop(player, goldItem, 1)
                     if (used.id == Items.GOLDEN_KEY_2944)
@@ -236,7 +236,7 @@ class PriestInPerilPlugin: InteractionListener {
 
         onUseWith(IntType.SCENERY, Items.BUCKET_1925, Scenery.WELL_3485) { player, used, _ ->
             val bucket = used.asItem()
-            if (!isInInventorySlot(player, bucket)) return@onUseWith true
+            if (!inInventory(player, bucket)) return@onUseWith true
             replaceSlot(player, bucket.slot, Item(Items.BUCKET_OF_WATER_2953))
             sendMessage(player, "You fill the bucket from the well.")
             return@onUseWith true
@@ -260,7 +260,7 @@ class PriestInPerilPlugin: InteractionListener {
                 sendMessage(player, "You do not need to use the key here right now.")
                 return@onUseWith true
             }
-            if (!removeItemFromSlot(player, used.asItem())) return@onUseWith true
+            if (!inventoryTransaction(player) { removeFromSlot(used.asItem()) }) return@onUseWith true
             setQuestStage(player, Quests.PRIEST_IN_PERIL.questName, 15)
             sendNPCDialogue(player, NPCs.MYQ4_CUTSCENE_DREZEL_7690, "Oh! Thank you! You have found the key!", Chathead.HALF_GUILTY)
             sendMessage(player, "You unlock the cell door.")
@@ -277,7 +277,7 @@ class PriestInPerilPlugin: InteractionListener {
                 return@onUseWith true
             }
             val bucket = used.asItem()
-            if (!isInInventorySlot(player, bucket)) return@onUseWith true
+            if (!inInventory(player, bucket)) return@onUseWith true
             replaceSlot(player, bucket.slot, Item(Items.BUCKET_1925))
             animate(player, Animations.THROW_BUCKETOFWATER_1077)
             playAudio(player, Sounds.HOLY_WATER_POUR_1733)

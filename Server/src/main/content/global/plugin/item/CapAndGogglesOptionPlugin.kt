@@ -29,7 +29,7 @@ class CapAndGogglesOptionPlugin : InteractionListener {
             val item = node.asItem() ?: return@on true
             val slot = item.slot
 
-            if (isInInventorySlot(player, item, slot)) {
+            if (inInventory(player, item, slot)) {
                 replaceSlot(player, slot, Item(bomberCap, 1))
                 addItem(player, gnomeGoggles, 1)
             }

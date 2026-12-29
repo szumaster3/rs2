@@ -122,9 +122,11 @@ class BankBoothPlugin : InteractionListener {
         if (item.noteChange != item.id) {
             if (item.definition.isUnnoted) {
                 val amount = amountInInventory(player, item.id)
-                if (removeItem(player, Item(item.id, amount))) {
-                    addItem(player, item.noteChange, amount)
+                val success = inventoryTransaction(player) {
+                    removeItem(item.id, amount)
+                    addItem(item.noteChange, amount)
                 }
+                if (!success) return true
             } else {
                 var amount = item.amount
                 val freeSlotCount = freeSlots(player)
@@ -137,9 +139,11 @@ class BankBoothPlugin : InteractionListener {
                     return true
                 }
 
-                if (removeItemFromSlot(player, item, amount)) {
-                    addItem(player, item.noteChange, amount)
+                val success = inventoryTransaction(player) {
+                    removeFromSlot(item, amount)
+                    addItem(item.noteChange, amount)
                 }
+                if (!success) return true
             }
 
             return true

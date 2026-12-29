@@ -1,8 +1,6 @@
 package content.global.plugin.item.with_item
 
-import core.api.isInInventorySlot
-import core.api.removeItemFromSlot
-import core.api.replaceSlot
+import core.api.inventoryTransaction
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.item.Item
@@ -17,8 +15,11 @@ class DesertDisguisePlugin : InteractionListener {
          */
 
         onUseWith(IntType.ITEM, Items.KARIDIAN_HEADPIECE_4591, Items.FAKE_BEARD_4593) { player, used, with ->
-            if (isInInventorySlot(player, used.asItem()) && removeItemFromSlot(player, with.asItem())) {
-                replaceSlot(player, used.asItem().slot, Item(Items.DESERT_DISGUISE_4611, 1))
+            val success = inventoryTransaction(player) {
+                removeFromSlot(with.asItem())
+                replaceItem(used.asItem(), Item(Items.DESERT_DISGUISE_4611, 1))
+            }
+            if (success) {
                 return@onUseWith true
             }
             return@onUseWith false

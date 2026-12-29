@@ -89,7 +89,7 @@ class GhastNPC : AbstractNPC {
 
         if (foodInInventory != null) {
             playAudio(player, Sounds.FOOD_ROT_1494)
-            if (!removeItemFromSlot(player, foodInInventory)) return
+            if (!inventoryTransaction(player) { removeFromSlot(foodInInventory) }) return
             addItemOrDrop(player, Items.ROTTEN_FOOD_2959)
             sendMessage(player, "You feel something attacking your backpack, and smell a terrible stench.")
             return

@@ -241,7 +241,7 @@ class BookListeners : InteractionListener {
 
         on(Items.LOCKED_DIARY_11761, IntType.ITEM, "unlock") { player, node ->
             val success = success(player, Skills.THIEVING)
-            if (removeItemFromSlot(player, node.asItem())) {
+            if (inventoryTransaction(player) { removeFromSlot(node.asItem()) }) {
                 if (success) {
                     sendMessage(player, "You carefully unlock the diary.")
                     addItemOrDrop(player, Items.UNLOCKED_DIARY_11762, 1)

@@ -45,11 +45,14 @@ class ItemColoringPlugin : InteractionListener {
 
             val article = if (mix.name.first().lowercaseChar() in "aeiou") "an" else "a"
 
-            if (isInInventorySlot(player, with.asItem()) && removeItemFromSlot(player, used.asItem()) &&
-                removeItemFromSlot(player, with.asItem())) {
+            val success = inventoryTransaction(player) {
+                removeFromSlot(used.asItem())
+                removeFromSlot(with.asItem())
+                addItem(mix.dyeId)
+            }
+            if (success) {
                 animate(player, Animations.MIXING_DYES_REDPLUSBLUE_4348)
                 sendMessage(player, "You mix the two dyes and make $article ${mix.name.lowercase()} dye.")
-                addItemOrDrop(player, mix.dyeId, 1)
             }
 
             return@onUseWith true
@@ -61,8 +64,11 @@ class ItemColoringPlugin : InteractionListener {
 
         onUseWith(IntType.ITEM, DYES, *CAPES) { player, used, with ->
             val dye = DyeItem.forId(used.id) ?: return@onUseWith false
-            if (!removeItemFromSlot(player, used.asItem())) return@onUseWith false
-            replaceSlot(player, with.asItem().slot, Item(dye.capeId))
+            val success = inventoryTransaction(player) {
+                removeFromSlot(used.asItem())
+                replaceItem(with.asItem(), Item(dye.capeId))
+            }
+            if (!success) return@onUseWith false
             sendMessage(player, "You dye the cape ${dye.name.lowercase()}.")
             return@onUseWith true
         }
@@ -76,8 +82,11 @@ class ItemColoringPlugin : InteractionListener {
             when (with.id) {
 
                 Items.GOBLIN_MAIL_288 -> {
-                    if (!removeItemFromSlot(player, used.asItem())) return@onUseWith false
-                    replaceSlot(player, with.asItem().slot, Item(dye.goblinMailId))
+                    val success = inventoryTransaction(player) {
+                        removeFromSlot(used.asItem())
+                        replaceItem(with.asItem(), Item(dye.goblinMailId))
+                    }
+                    if (!success) return@onUseWith false
                     sendMessage(player, "You dye the goblin armour ${dye.name.lowercase()}.")
                 }
 

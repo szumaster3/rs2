@@ -30,7 +30,7 @@ class GrandSeedPodOptionPlugin : InteractionListener {
             val option = getUsedOption(player)
             if (option != "launch" && option != "squash") return@on false
             val pod = node.asItem()
-            if (!isInInventorySlot(player, pod) || !player.zoneMonitor.teleport(1, pod)) return@on true
+            if (!inInventory(player, pod) || !player.zoneMonitor.teleport(1, pod)) return@on true
 
             when (option) {
                 "launch" -> launchSeedPod(player, pod)
@@ -60,7 +60,7 @@ class GrandSeedPodOptionPlugin : InteractionListener {
                     delayScript(player, 3)
                 }
                 2 -> {
-                    if (isInInventorySlot(player, pod) && player.zoneMonitor.teleport(1, pod) && removeItemFromSlot(player, pod)) {
+                    if (inInventory(player, pod) && player.zoneMonitor.teleport(1, pod) && inventoryTransaction(player) { removeFromSlot(pod) }) {
                         teleport(player, GnomeGlider.TA_QUIR_PRIW.location)
                         rewardXP(player, Skills.FARMING, 100.0)
                     }
@@ -91,7 +91,7 @@ class GrandSeedPodOptionPlugin : InteractionListener {
                     keepRunning(player)
                 }
                 1 -> {
-                    if (!isInInventorySlot(player, pod) || !player.zoneMonitor.teleport(1, pod) || !removeItemFromSlot(player, pod)) {
+                    if (!inInventory(player, pod) || !player.zoneMonitor.teleport(1, pod) || !inventoryTransaction(player) { removeFromSlot(pod) }) {
                         resetAnimator(player)
                         return@queueScript stopExecuting(player)
                     }

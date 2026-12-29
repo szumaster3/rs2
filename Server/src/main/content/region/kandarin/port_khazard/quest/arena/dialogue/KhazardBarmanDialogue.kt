@@ -2,7 +2,7 @@ package content.region.kandarin.port_khazard.quest.arena.dialogue
 
 import content.data.Quests
 
-import core.api.InventoryChanges
+import core.api.inventoryTransaction
 import core.api.addItemOrDrop
 import core.api.getQuestStage
 import core.api.removeItem
@@ -54,16 +54,21 @@ class KhazardBarmanDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 9 -> {
-                    val purchase = InventoryChanges(player!!)
+                    var paid = false
+                    var space = false
+                    val bought = inventoryTransaction(player!!) {
+                        paid = removeItem(COINS_995, 5)
+                        space = paid && addItem(Items.KHALI_BREW_77)
+                        space
+                    }
                     when {
-                        !purchase.removeItem(Item(COINS_995, 5)) ->
+                        !paid ->
                             playerl(Chathead.STRUGGLE, "Oh, I don't have enough money with me.").also { stage = END_DIALOGUE }
-                        !purchase.addItem(Item(Items.KHALI_BREW_77)) -> {
+                        !space -> {
                             end()
                             sendMessage(player!!, "You need some free inventory space.")
                         }
                         else -> {
-                            val bought = purchase.commit()
                             end()
                             if (bought && getQuestStage(player!!, Quests.FIGHT_ARENA.questName) in 50..59) {
                                 setQuestStage(player!!, Quests.FIGHT_ARENA.questName, 60)

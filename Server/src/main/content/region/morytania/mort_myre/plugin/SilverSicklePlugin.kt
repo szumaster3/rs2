@@ -59,11 +59,12 @@ class SilverSicklePlugin : InteractionListener {
             }
 
             val sickle = with.asItem()
-            if (!isInInventorySlot(player, sickle, itemSlot) || !removeItemFromSlot(player, used.asItem())) {
-                return@onUseWith true
+            if (!inInventory(player, sickle, itemSlot)) return@onUseWith true
+            val success = inventoryTransaction(player) {
+                removeFromSlot(used.asItem())
+                replaceItem(sickle, Item(Items.SILVER_SICKLE_EMERALD_B_13155))
             }
-
-            replaceSlot(player, itemSlot, Item(Items.SILVER_SICKLE_EMERALD_B_13155))
+            if (!success) return@onUseWith true
 
             player.dialogueInterpreter.sendItemMessage(
                 Items.SILVER_SICKLE_EMERALD_B_13155,

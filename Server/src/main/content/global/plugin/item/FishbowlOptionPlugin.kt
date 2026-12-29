@@ -170,7 +170,7 @@ class FishbowlOptionPlugin : OptionHandler() {
                     when (buttonId) {
                         1 -> {
                             val bowl = fishbowl
-                            if (bowl != null && removeItemFromSlot(player, bowl)) {
+                            if (bowl != null && inventoryTransaction(player) { removeFromSlot(bowl) }) {
                                 sendDialogue("The fishbowl shatters on the ground.")
                             }
                             stage = 999

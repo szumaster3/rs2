@@ -43,10 +43,13 @@ class MachetePlugin : InteractionListener {
             sendMessage(player, "You can't hold that many skewer sticks.")
             return
         }
-        if (!removeItemFromSlot(player, thatch.asItem())) return
+        val success = inventoryTransaction(player) {
+            removeFromSlot(thatch.asItem())
+            addItem(skewerStick, amount)
+        }
+        if (!success) return
         animate(player, getAnimation(machete))
         playAudio(player, Sounds.TBCU_PREPARE_WOOD_1274)
-        addItem(player, skewerStick, amount)
         sendMessage(player, "You slice the $typeName into skewer sticks")
     }
 

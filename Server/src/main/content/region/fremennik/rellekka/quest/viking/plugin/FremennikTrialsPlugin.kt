@@ -125,7 +125,7 @@ class FremennikTrialsPlugin : InteractionListener {
             submitWorldPulse(object : Pulse(RandomFunction.random(secondsToTicks(70), secondsToTicks(100)), player) {
                 override fun pulse(): Boolean {
                     if (lit != null && player.inventory.toArray().any { it === lit } &&
-                        removeItemFromSlot(player, lit)
+                        inventoryTransaction(player) { removeFromSlot(lit) }
                     ) {
                         val safeDamage = (player.skills.lifepoints - 1).coerceAtLeast(0)
                         val calculatedDamage = (player.skills.lifepoints * 0.04).toInt().coerceAtLeast(2)

@@ -61,12 +61,13 @@ internal class PotionRecipe(
     }
 
     fun mix(player: Player): Boolean {
-        val changes = InventoryChanges(player)
-        if (!changes.removeItem(Item(base)) || !changes.removeItem(Item(ingredient, quantity))) return false
-        for (id in extraBases) if (!changes.removeItem(Item(id))) return false
-        if (!changes.addItem(Item(product))) return false
-        if (byproduct != null && !changes.addItem(byproduct)) return false
-        return changes.commit()
+        return inventoryTransaction(player) {
+            removeItem(base)
+            removeItem(ingredient, quantity)
+            for (id in extraBases) removeItem(id)
+            addItem(product)
+            byproduct == null || addItem(byproduct)
+        }
     }
 }
 

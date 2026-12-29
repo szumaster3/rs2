@@ -1,10 +1,9 @@
 package content.global.plugin.item.with_item
 
+import core.api.inventoryTransaction
 import core.api.addItemOrDrop
 import core.api.amountInInventory
 import core.api.inInventory
-import core.api.isInInventorySlot
-import core.api.removeItemFromSlot
 import core.api.replaceSlot
 import core.api.sendMessage
 import core.game.interaction.IntType
@@ -53,11 +52,11 @@ class PoisonWeaponPlugin : InteractionListener {
             val weapon = with.asItem()
             val product = KarambwanPoisonSets.itemMap[weapon.id] ?: return@onUseWith false
 
-            if (!removeItemFromSlot(player, used.asItem())) {
-                return@onUseWith false
+            val success = inventoryTransaction(player) {
+                removeFromSlot(used.asItem())
+                replaceItem(weapon, Item(product.kp))
             }
-
-            replaceSlot(player, weapon.slot, Item(product.kp))
+            if (!success) return@onUseWith false
             val weaponType = if (product.name.endsWith("SPEAR")) "spear" else "hasta"
             sendMessage(player, "You smear the poisonous Karambwan paste over the $weaponType.")
             return@onUseWith true
@@ -88,7 +87,7 @@ class PoisonWeaponPlugin : InteractionListener {
 
     private fun convert(player: Player, source: Item, product: Int): Boolean {
         val amount = min(5, source.amount)
-        if (amount <= 0 || !isInInventorySlot(player, source)) return false
+        if (amount <= 0 || !inInventory(player, source)) return false
         if (amount == source.amount && (!source.definition.isStackable || !inInventory(player, product))) {
             replaceSlot(player, source.slot, Item(product, amount))
             return true
@@ -97,7 +96,7 @@ class PoisonWeaponPlugin : InteractionListener {
             sendMessage(player, "You can't hold that many of this item.")
             return false
         }
-        if (!removeItemFromSlot(player, source, amount)) return false
+        if (!inventoryTransaction(player) { removeFromSlot(source, amount) }) return false
         addItemOrDrop(player, product, amount)
         return true
     }

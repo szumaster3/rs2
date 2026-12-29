@@ -110,7 +110,7 @@ class PiratesTreasurePlugin : InteractionListener {
                 sendMessage(player, "There's already some rum in here...")
                 return@onUseWith true
             }
-            if (!removeItemFromSlot(player, used.asItem())) {
+            if (!inventoryTransaction(player) { removeFromSlot(used.asItem()) }) {
                 return@onUseWith false
             }
             lock(player, 2)
@@ -134,7 +134,7 @@ class PiratesTreasurePlugin : InteractionListener {
                 sendMessage(player, "The crate is already full.")
                 return@onUseWith true
             }
-            if (!removeItemFromSlot(player, used.asItem())) {
+            if (!inventoryTransaction(player) { removeFromSlot(used.asItem()) }) {
                 return@onUseWith false
             }
             lock(player, 2)
@@ -211,7 +211,7 @@ class PiratesTreasurePlugin : InteractionListener {
 
         onUseWith(IntType.SCENERY, Items.CHEST_KEY_432, Scenery.CHEST_2079) { player, used, with ->
             val key = used.asItem()
-            if (!isInInventorySlot(player, key) || !with.isActive || getScenery(with.location) !== with) return@onUseWith true
+            if (!inInventory(player, key) || !with.isActive || getScenery(with.location) !== with) return@onUseWith true
             replaceSlot(player, key.slot, Item(Items.PIRATE_MESSAGE_433))
             replaceScenery(with.asScenery(), 2080, 3)
             playAudio(player, Sounds.PIRATECHEST_UNLOCK_2308)

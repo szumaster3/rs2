@@ -22,7 +22,7 @@ class EctophialOptionPlugin : InteractionListener {
     private val emptyGraphics = Graphics(Gfx.ECTOPHIAL_TELEPORT_REWORK_SPOTANIM_1688)
 
     private fun refillEctophial(player: Player, empty: Item) {
-        if (empty.id != Items.ECTOPHIAL_4252 || !isInInventorySlot(player, empty)) return
+        if (empty.id != Items.ECTOPHIAL_4252 || !inInventory(player, empty)) return
         delayEntity(player, fillAnimation.duration)
         animate(player, fillAnimation)
         playAudio(player, Sounds.FILL_ECTOPLASM_1132)
@@ -51,7 +51,7 @@ class EctophialOptionPlugin : InteractionListener {
             queueScript(player, 0, QueueStrength.SOFT) { stage: Int ->
                 when (stage) {
                     0 -> {
-                        if (!isInInventorySlot(player, full, slot) || player.isTeleBlocked) return@queueScript stopExecuting(player)
+                        if (!inInventory(player, full, slot) || player.isTeleBlocked) return@queueScript stopExecuting(player)
                         sendMessage(player, "You empty the ectoplasm onto the ground around your feet...")
                         playAudio(player, 4580)
                         visualize(player, emptyAnimation, emptyGraphics)
@@ -70,7 +70,7 @@ class EctophialOptionPlugin : InteractionListener {
 
                     2 -> {
                         val vial = empty ?: return@queueScript stopExecuting(player)
-                        if (player.location != destination || !isInInventorySlot(player, vial, slot)) return@queueScript stopExecuting(player)
+                        if (player.location != destination || !inInventory(player, vial, slot)) return@queueScript stopExecuting(player)
                         face(player, Location(3659, 3519, 0))
                         refillEctophial(player, vial)
                         return@queueScript stopExecuting(player)

@@ -106,13 +106,15 @@ private class GrindItemTask(
             1
         }
 
-        val changes = InventoryChanges(player)
-        if (!changes.removeItem(Item(sourceId, quantity))) return true
-        if (!changes.addItem(Item(grind.product, quantity))) {
-            sendMessage(player, "You don't have enough space in your inventory.")
+        var noSpace = false
+        val success = inventoryTransaction(player) {
+            if (!removeItem(sourceId, quantity)) return@inventoryTransaction false
+            addItem(grind.product, quantity).also { noSpace = !it }
+        }
+        if (!success) {
+            if (noSpace) sendMessage(player, "You don't have enough space in your inventory.")
             return true
         }
-        if (!changes.commit()) return true
         sendMessage(player, grind.message)
 
         amount -= quantity
