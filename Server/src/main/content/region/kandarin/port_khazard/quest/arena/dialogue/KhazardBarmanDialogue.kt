@@ -2,9 +2,11 @@ package content.region.kandarin.port_khazard.quest.arena.dialogue
 
 import content.data.Quests
 
+import core.api.InventoryChanges
 import core.api.addItemOrDrop
 import core.api.getQuestStage
 import core.api.removeItem
+import core.api.sendMessage
 import core.api.setQuestStage
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
@@ -51,13 +53,23 @@ class KhazardBarmanDialogue(player: Player? = null) : Dialogue(player) {
                     }
                 }
 
-                9 -> if (!removeItem(player!!, Item(COINS_995, 5))) {
-                    end()
-                    playerl(Chathead.STRUGGLE, "Oh, I don't have enough money with me.").also { stage = END_DIALOGUE }
-                } else {
-                    end()
-                    addItemOrDrop(player!!, Items.KHALI_BREW_77, 1)
-                    if (getQuestStage(player!!, Quests.FIGHT_ARENA.questName) in 50..59) setQuestStage(player!!, Quests.FIGHT_ARENA.questName, 60)
+                9 -> {
+                    val purchase = InventoryChanges(player!!)
+                    when {
+                        !purchase.removeItem(Item(COINS_995, 5)) ->
+                            playerl(Chathead.STRUGGLE, "Oh, I don't have enough money with me.").also { stage = END_DIALOGUE }
+                        !purchase.addItem(Item(Items.KHALI_BREW_77)) -> {
+                            end()
+                            sendMessage(player!!, "You need some free inventory space.")
+                        }
+                        else -> {
+                            val bought = purchase.commit()
+                            end()
+                            if (bought && getQuestStage(player!!, Quests.FIGHT_ARENA.questName) in 50..59) {
+                                setQuestStage(player!!, Quests.FIGHT_ARENA.questName, 60)
+                            }
+                        }
+                    }
                 }
             }
         } else {

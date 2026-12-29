@@ -8,33 +8,29 @@ import core.game.dialogue.DialogueFile
 import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.node.entity.npc.NPC
+import core.game.node.scenery.Scenery
 import shared.consts.NPCs
 
 /**
  * Handles interaction with Fight Arena doors.
  */
 class DoorSupportDialogue(
-    private val isWest: Boolean
+    private val door: Scenery
 ) : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {
         npc = NPC(NPCs.ARENA_LEADGUARD_257)
         val completeOptionalTask = getAttribute(player!!, GameAttributes.FIGHT_ARENA_OPTIONAL_KILL, false)
 
-        val firstFaceLoc = if (isWest) location(2585, 3141, 0) else location(2585, 3141, 0)
-        val secondFaceLoc = if (isWest) location(2603, 3155, 0) else location(2603, 3155, 0)
-        val doorLoc = if (isWest) location(2584, 3141, 0) else location(2617, 3172, 0)
+        val firstFaceLoc = location(2585, 3141, 0)
+        val secondFaceLoc = location(2603, 3155, 0)
 
         when (stage) {
             0 -> {
                 if (isQuestComplete(player!!, Quests.FIGHT_ARENA.questName)) {
-                    npcl(
-                        Chathead.ANGRY,
-                        "You're " +
-                            if (!player!!.isMale) "her"
-                            else "him" + "! The one who beat the " +
-                                if (!completeOptionalTask) "General's Pet" else "General" + "! Begone, murderer!"
-                    )
+                    val pronoun = if (player!!.isMale) "him" else "her"
+                    val opponent = if (completeOptionalTask) "General" else "General's pet"
+                    npcl(Chathead.ANGRY, "You're $pronoun! The one who beat the $opponent! Begone, murderer!")
                     stage = 3
                 } else {
                     face(player!!, firstFaceLoc)
@@ -49,10 +45,8 @@ class DoorSupportDialogue(
             }
             2 -> {
                 end()
-                lock(player!!, 2)
-                val door = getScenery(doorLoc) ?: return
+                if (!DoorActionHandler.handleAutowalkDoor(player!!, door)) return
                 if (getQuestStage(player!!, Quests.FIGHT_ARENA.questName) in 10..19) setQuestStage(player!!, Quests.FIGHT_ARENA.questName, 20)
-                DoorActionHandler.handleAutowalkDoor(player!!, door)
             }
             3 -> end()
         }

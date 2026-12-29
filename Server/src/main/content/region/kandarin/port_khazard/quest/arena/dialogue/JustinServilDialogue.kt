@@ -63,5 +63,5 @@ class JustinServilDialogue(player: Player? = null) : Dialogue(player) {
         return true
     }
 
-    override fun getIds(): IntArray = intArrayOf(NPCs.JUSTIN_SERVIL_267, NPCs.JUSTIN_SERVIL_TATTY_7535)
+    override fun getIds(): IntArray = intArrayOf(NPCs.JUSTIN_SERVIL_267, NPCs.JUSTIN_SERVIL_TATTY_7535, 7541, NPCs.JUSTIN_SERVIL_TIDY_7542)
 }

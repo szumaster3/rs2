@@ -1,9 +1,7 @@
 package content.region.kandarin.port_khazard.quest.arena.cutscene
 
-import content.region.kandarin.port_khazard.quest.arena.dialogue.HengradDialogue
 import core.api.face
 import core.api.location
-import core.api.openDialogue
 import core.game.activity.Cutscene
 import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
@@ -11,7 +9,7 @@ import core.game.node.entity.player.Player
 import core.game.world.map.Direction
 import shared.consts.NPCs
 
-class PrisonCutscene(
+class KhazardPrisonCutscene(
     player: Player,
 ) : Cutscene(player) {
     override fun setup() {
@@ -31,8 +29,8 @@ class PrisonCutscene(
             }
 
             1 -> {
-                moveCamera(43, 3)
-                rotateCamera(20, 20)
+                moveCamera(43, 1, 540)
+                rotateCamera(46, 5, 90)
                 timedUpdate(1)
             }
 
@@ -42,13 +40,15 @@ class PrisonCutscene(
             }
 
             3 -> {
+                moveCamera(39, 1, 480, 6)
+                rotateCamera(40, 5, 90, 8)
                 move(player, 40, 5)
                 move(getNPC(KHAZARD_GUARD)!!, 41, 5)
                 timedUpdate(6)
             }
 
             4 -> {
-                DoorActionHandler.handleAutowalkDoor(player, getObject(40, 5)!!)
+                getObject(40, 5)?.let { DoorActionHandler.handleAutowalkDoor(player, it) }
                 timedUpdate(5)
             }
 
@@ -59,12 +59,15 @@ class PrisonCutscene(
             }
 
             6 -> {
+                moveCamera(37, 3, 380)
+                rotateCamera(40, 6, 100)
                 face(getNPC(KHAZARD_GUARD)!!, player)
                 dialogueUpdate(KHAZARD_GUARD, Chathead.FRIENDLY, "The General seems to have taken a liking to you. He'd normally kill imposters like you without a second thought.")
             }
 
             7 -> {
-                end { openDialogue(player, HengradDialogue()) }
+                resetCamera()
+                end(fade = true)
             }
         }
     }

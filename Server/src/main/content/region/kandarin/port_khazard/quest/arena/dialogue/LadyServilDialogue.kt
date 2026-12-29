@@ -23,22 +23,13 @@ import shared.consts.NPCs
 class LadyServilDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
-        playerl(Chathead.FRIENDLY, "Hi there, looks like you're in some trouble.")
-        if (getQuestStage(player, Quests.FIGHT_ARENA.questName) == 10) {
-            playerl(Chathead.FRIENDLY, "Hello Lady Servil.")
-        } else if (getQuestStage(player, Quests.FIGHT_ARENA.questName) == 30) {
-            playerl(Chathead.FRIENDLY, "Lady Servil, I have managed to infiltrate General Khazard's arena.")
-        } else if (getQuestStage(player, Quests.FIGHT_ARENA.questName) == 70) {
-            playerl(
-                Chathead.FRIENDLY,
-                "Lady Servil. I freed your son, however he has returned to the arena to help your husband."
-            ).also {
-                stage++
-            }
-        } else {
-            playerl(Chathead.FRIENDLY, "Hello Lady Servil.")
+        npc = (args[0] as NPC).getShownNPC(player)
+        val greeting = when (getQuestStage(player, Quests.FIGHT_ARENA.questName)) {
+            0 -> "Hi there, looks like you're in some trouble."
+            in 20..39 -> "Lady Servil, I have managed to infiltrate General Khazard's arena."
+            else -> "Hello Lady Servil."
         }
+        playerl(Chathead.FRIENDLY, greeting)
         return true
     }
 
@@ -59,7 +50,6 @@ class LadyServilDialogue(player: Player? = null) : Dialogue(player) {
                 7 -> npcl(Chathead.SAD, "Now he's kidnapped my husband and son to fight in his battle arena to the south of here. I hate to think what he'll do to them. He's a sick and twisted man.").also { stage++ }
                 8 -> playerl(Chathead.FRIENDLY, "I'll try my best to return your family.").also { stage++ }
                 9 -> {
-                    end()
                     setQuestStage(player!!, Quests.FIGHT_ARENA.questName, 10)
                     npcl(Chathead.SAD, "Please do. My family is wealthy and can reward you handsomely. I'll be waiting here for you.").also { stage = END_DIALOGUE }
                 }
@@ -69,19 +59,19 @@ class LadyServilDialogue(player: Player? = null) : Dialogue(player) {
                 0 -> npcl(Chathead.SAD, "Brave traveller, please... bring back my family.").also { stage = END_DIALOGUE }
             }
 
-            in 11..20 -> when (stage) {
+            in 11..19 -> when (stage) {
                 0 -> npcl(Chathead.WORRIED, "Have you had any luck with freeing my family?").also { stage++ }
                 1 -> playerl(Chathead.HAPPY, "I've managed to get a guard's uniform, hopefully I can infiltrate the arena.").also { stage++ }
                 2 -> npcl(Chathead.SAD, "Please hurry.").also { stage = END_DIALOGUE }
             }
 
-            in 21..30 -> when (stage) {
+            in 20..39 -> when (stage) {
                 0 -> npcl(Chathead.ASKING, "And my family?").also { stage++ }
                 1 -> playerl(Chathead.NEUTRAL, "I'm working on it.").also { stage++ }
                 2 -> npcl(Chathead.SAD, "Please hurry.").also { stage = END_DIALOGUE }
             }
 
-            in 31..96 -> when (stage) {
+            in 40..96 -> when (stage) {
                 0 -> npcl(Chathead.WORRIED, "Oh no, they won't stand a chance. Please go back and help.").also { stage = END_DIALOGUE }
             }
             in 97..99 -> when (stage) {

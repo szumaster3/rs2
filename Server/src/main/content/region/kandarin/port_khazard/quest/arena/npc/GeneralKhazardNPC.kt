@@ -3,9 +3,8 @@ package content.region.kandarin.port_khazard.quest.arena.npc
 import content.data.Quests
 
 import content.data.GameAttributes
-import content.region.kandarin.port_khazard.quest.arena.dialogue.JeremyServilDialogueFile
+import content.region.kandarin.port_khazard.quest.arena.plugin.FightArenaPlugin
 import core.api.getQuestStage
-import core.api.openDialogue
 import core.api.setAttribute
 import core.api.setQuestStage
 import core.game.node.entity.Entity
@@ -20,20 +19,25 @@ class GeneralKhazardNPC(id: Int = 0, location: Location? = null) : AbstractNPC(i
 
     override fun construct(id: Int, location: Location, vararg objects: Any): AbstractNPC = GeneralKhazardNPC(id, location)
 
-    override fun getIds(): IntArray = intArrayOf(NPCs.GENERAL_KHAZZARD_7552)
+    companion object {
+        const val GIANT = NPCs.GENERAL_KHAZZARD_GIANT_7553
 
-    override fun handleTickActions() {
-        super.handleTickActions()
-        isRespawn = true
-        respawnTick = 10
+        fun startFight(player: Player, location: Location, id: Int = NPCs.GENERAL_KHAZZARD_7552) {
+            val general = GeneralKhazardNPC(id, location)
+            FightArenaPlugin.startFight(player, general)
+        }
     }
 
+    override fun getIds(): IntArray = intArrayOf(NPCs.GENERAL_KHAZZARD_7552, GIANT)
+
     override fun finalizeDeath(killer: Entity?) {
-        if (killer is Player) {
-            if (getQuestStage(killer, Quests.FIGHT_ARENA.questName) == 97) {
-                setQuestStage(killer, Quests.FIGHT_ARENA.questName, 98)
+        if (killer is Player && FightArenaPlugin.defeated(killer, this) &&
+            getQuestStage(killer, Quests.FIGHT_ARENA.questName) == 97) {
+            if (id == GIANT) {
                 setAttribute(killer, GameAttributes.FIGHT_ARENA_OPTIONAL_KILL, true)
-                openDialogue(killer, JeremyServilDialogueFile())
+                setQuestStage(killer, Quests.FIGHT_ARENA.questName, 98)
+            } else {
+                startFight(killer, location, GIANT)
             }
         }
         super.finalizeDeath(killer)

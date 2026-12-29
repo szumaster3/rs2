@@ -1,17 +1,19 @@
 package content.region.kandarin.port_khazard.quest.arena.cutscene
 
+import content.region.kandarin.port_khazard.quest.arena.FightArena
 import content.region.kandarin.port_khazard.quest.arena.npc.BouncerNPC
+import core.api.location
+import core.api.setVarbit
 import core.game.activity.Cutscene
-import core.game.global.action.DoorActionHandler
 import core.game.node.entity.player.Player
 import core.game.world.map.Direction
 import shared.consts.NPCs
 
-class FightTreeCutscene(
+class BouncerFightCutscene(
     player: Player,
 ) : Cutscene(player) {
     override fun setup() {
-        setExit(player.location.transform(0, 0, 0))
+        setExit(location(2603, 3155, 0))
         if (player.settings.isRunToggled) {
             player.settings.toggleRun()
         }
@@ -27,32 +29,32 @@ class FightTreeCutscene(
             }
 
             1 -> {
-                moveCamera(43, 27, 300, 100)
-                moveCamera(42, 27, 300, 100)
-                rotateCamera(46, 27, 300, 100)
+                moveCamera(41, 29, 400)
+                rotateCamera(46, 26, 120)
                 timedUpdate(2)
             }
 
             2 -> {
-                teleport(getNPC(BOUNCER)!!, 47, 26)
-                DoorActionHandler.handleAutowalkDoor(getNPC(BOUNCER)!!, getObject(46, 26)!!)
-                timedUpdate(2)
+                releaseNPC(BOUNCER)
+                timedUpdate(3)
             }
 
             3 -> {
-                move(getNPC(BOUNCER)!!, 45, 26)
-                moveCamera(37, 27, 300, 5)
-                rotateCamera(44, 27, 300, 5)
+                move(getNPC(BOUNCER)!!, 44, 25)
+                moveCamera(40, 26, 460, 6)
+                rotateCamera(44, 24, 110, 8)
                 timedUpdate(2)
             }
 
             4 -> {
-                move(getNPC(BOUNCER)!!, 42, 26)
+                move(getNPC(BOUNCER)!!, 44, 24)
                 timedUpdate(3)
             }
 
             5 -> {
+                resetCamera()
                 end {
+                    setVarbit(player, FightArena.BOUNCER_RELEASED, 1, true)
                     BouncerNPC.spawnBouncer(player)
                 }
             }

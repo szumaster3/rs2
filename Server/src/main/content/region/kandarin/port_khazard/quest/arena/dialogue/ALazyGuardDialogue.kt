@@ -5,11 +5,9 @@ import content.data.Quests
 import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.Chathead
-import core.game.node.entity.npc.NPC
 import core.game.node.item.Item
 import core.tools.END_DIALOGUE
 import shared.consts.Items
-import shared.consts.NPCs
 import shared.consts.Vars
 
 /**
@@ -20,13 +18,14 @@ import shared.consts.Vars
  */
 class ALazyGuardDialogue : DialogueFile() {
 
-    companion object {
-        val guardLocation = location(2617, 3144, 0)
-    }
-
     override fun handle(componentID: Int, buttonID: Int) {
-        npc = NPC(NPCs.FIGHT_ARENA_LAZY_GUARD_FAKE_NPC_LOCATOR_8498)
-        when (getQuestStage(player!!, Quests.FIGHT_ARENA.questName)) {
+        val guardLocation = npc?.location?.transform(1, 1, 0) ?: return end()
+        val questStage = getQuestStage(player!!, Quests.FIGHT_ARENA.questName)
+        if (questStage in 50..67 && stage == 0 && getVarbit(player!!, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627) == 1) {
+            stage = 5
+        }
+        when (questStage) {
+            in 0..39 -> npcl(Chathead.DRUNK, "Please, leave me alone. I'm sure the walls never used to sway that much.").also { stage = END_DIALOGUE }
             in 40..49 -> when (stage) {
                 0 -> {
                     face(player!!, guardLocation)
@@ -47,17 +46,14 @@ class ALazyGuardDialogue : DialogueFile() {
                         end()
                         return
                     }
-                    if (!allInEquipment(player!!, Items.KHAZARD_HELMET_74, Items.KHAZARD_ARMOUR_75) && !inInventory(player!!, Items.KHALI_BREW_77)) {
+                    if (!allInEquipment(player!!, Items.KHAZARD_HELMET_74, Items.KHAZARD_ARMOUR_75)) {
                         face(player!!, guardLocation)
-                        setVarbit(player!!, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627, 0)
                         npcl(Chathead.DRUNK, "Go away. Thish areash resh... restricted! We don't like strangersh, 'specially ones who sway. Oooh!").also { stage = END_DIALOGUE }
                     } else if (!inInventory(player!!, Items.KHALI_BREW_77)) {
                         face(player!!, guardLocation)
-                        setVarbit(player!!, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627, 0)
                         playerl(Chathead.NEUTRAL, "Hello, how's the job?").also { stage++ }
                     } else {
                         face(player!!, guardLocation)
-                        setVarbit(player!!, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627, 0)
                         playerl(Chathead.FRIENDLY, "Hello again.").also { stage = 2 }
                     }
                 }
@@ -67,12 +63,12 @@ class ALazyGuardDialogue : DialogueFile() {
                 2 -> player(Chathead.HALF_ASKING,"Do you still fancy a drink?").also { stage++ }
                 3 -> npcl(Chathead.HALF_GUILTY, "I really shouldn't... oh... ok then just the one.").also { stage++ }
                 4 -> {
-                    if (!removeItem(player!!, Items.KHALI_BREW_77)) {
+                    if (!allInEquipment(player!!, Items.KHAZARD_HELMET_74, Items.KHAZARD_ARMOUR_75) || !removeItem(player!!, Items.KHALI_BREW_77)) {
                         end()
                         return
                     }
                     sendItemDialogue(player!!, Item(Items.KHALI_BREW_77), "You hand a bottle of Khali brew to the guard. He takes a mouthful of the drink.").also {
-                        setVarbit(player!!, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627, 1)
+                        setVarbit(player!!, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627, 1, true)
                         stage = 5
                     }
                 }
@@ -93,7 +89,10 @@ class ALazyGuardDialogue : DialogueFile() {
 
             in 68..99 -> when (stage) {
                 0 -> {
-                    if (hasAnItem(player!!, Items.KHAZARD_CELL_KEYS_76).container == null) {
+                    if (inBank(player!!, Items.KHAZARD_CELL_KEYS_76) && !inInventory(player!!, Items.KHAZARD_CELL_KEYS_76)) {
+                        end()
+                        sendMessage(player!!, "Your Khazard cell keys are in the bank.")
+                    } else if (hasAnItem(player!!, Items.KHAZARD_CELL_KEYS_76).container == null) {
                         face(player!!, guardLocation)
                         playerl(Chathead.HALF_GUILTY, "Hi, er.. I lost the keys.").also { stage = 2 }
                     } else {
@@ -107,21 +106,21 @@ class ALazyGuardDialogue : DialogueFile() {
                 3 -> npcl(Chathead.DRUNK, "...and I'm drunk. Here, take my spare set.").also { stage++ }
                 4 -> {
                     end()
-                    if (hasAnItem(player!!, Items.KHAZARD_CELL_KEYS_76).container == null) addItemOrDrop(player!!, Items.KHAZARD_CELL_KEYS_76, 1)
+                    if (allInEquipment(player!!, Items.KHAZARD_HELMET_74, Items.KHAZARD_ARMOUR_75) &&
+                        hasAnItem(player!!, Items.KHAZARD_CELL_KEYS_76).container == null &&
+                        !addItem(player!!, Items.KHAZARD_CELL_KEYS_76)) {
+                        sendMessage(player!!, "You need some free inventory space.")
+                    }
                 }
             }
 
             100 -> when (stage) {
                 0 -> {
                     face(player!!, guardLocation)
-                    setVarbit(player!!, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627, 0)
                     playerl(Chathead.HALF_ASKING, "Hello, how's the job?").also { stage++ }
                 }
                 1 -> npcl(Chathead.DRUNK, "Please, leave me alone. I'm sure the walls never used to sway that much.").also { stage++ }
-                2 -> {
-                    end()
-                    setVarbit(player!!, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627, 3)
-                }
+                2 -> end()
             }
         }
     }

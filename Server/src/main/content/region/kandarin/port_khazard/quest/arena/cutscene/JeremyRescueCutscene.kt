@@ -1,5 +1,6 @@
 package content.region.kandarin.port_khazard.quest.arena.cutscene
 
+import content.region.kandarin.port_khazard.quest.arena.FightArena
 import content.region.kandarin.port_khazard.quest.arena.npc.KhazardOgreNPC
 import content.region.kandarin.port_khazard.quest.arena.plugin.FightArenaPlugin
 import core.api.*
@@ -11,19 +12,34 @@ import core.game.world.map.Direction
 import shared.consts.Animations
 import shared.consts.NPCs
 
-class FightOneCutscene(player: Player) : Cutscene(player) {
+class JeremyRescueCutscene(player: Player) : Cutscene(player) {
 
     override fun setup() {
         setExit(location(2603, 3155, 0))
-        setVarbit(player, 6163, 0, true)
+        setVarbit(player, FightArena.SERVILS, 0, true)
         if (player.settings.isRunToggled) {
             player.settings.toggleRun()
         }
     }
 
+    private fun clearSceneMorphs() {
+        setVarbit(player, FightArena.GENERAL, 0, true)
+        setVarbit(player, FightArena.JEREMY_SCENE, 0)
+        setVarbit(player, FightArena.JUSTIN_SCENE, 0)
+    }
+
+    override fun onLogout(p: Player) {
+        clearSceneMorphs()
+        // The rescue is committed only when the ogre is released.
+        if (getVarbit(p, FightArena.SERVILS) == 0) setExit(location(2617, 3167, 0))
+        super.onLogout(p)
+    }
+
     override fun runStage(stage: Int) {
         when (stage) {
             0 -> {
+                moveCamera(60, 28, 460)
+                rotateCamera(56, 31, 100)
                 face(player, Jeremy, 1)
                 playerDialogueUpdate(Chathead.NEUTRAL, "Jeremy look, I have the keys.")
             }
@@ -52,11 +68,12 @@ class FightOneCutscene(player: Player) : Cutscene(player) {
             }
 
             5 -> {
-                DoorActionHandler.handleAutowalkDoor(Jeremy, getObject(57, 31, 0)!!)
+                getObject(57, 31, 0)?.let { DoorActionHandler.handleAutowalkDoor(Jeremy, it) }
                 timedUpdate(3)
             }
 
             6 -> {
+                rotateCamera(57, 26, 100, 8)
                 face(player, Jeremy, 1)
                 sendChat(Jeremy, "I'll run ahead.")
                 move(Jeremy, 57, 20)
@@ -64,30 +81,34 @@ class FightOneCutscene(player: Player) : Cutscene(player) {
             }
 
             7 -> {
+                resetCamera()
                 teleport(Jeremy, 56, 31)
                 loadRegion(10289)
+                setVarbit(player, FightArena.GENERAL, 1, true)
+                setVarbit(player, FightArena.JEREMY_SCENE, 1)
+                setVarbit(player, FightArena.JUSTIN_SCENE, 1)
                 addNPC(JEREMY_RESCUE, 41, 17, Direction.NORTH)
                 addNPC(GENERAL, 45, 19, Direction.NORTH)
-                addNPC(OGRE, 48, 30, Direction.NORTH)
+                addNPC(OGRE, 47, 29, Direction.WEST)
                 addNPC(JUSTIN, 41, 32, Direction.EAST)
                 timedUpdate(1)
             }
 
             8 -> {
                 teleport(player, 47, 15)
-                moveCamera(47, 20)
-                rotateCamera(45, 15)
                 timedUpdate(2)
             }
 
             9 -> {
-                DoorActionHandler.handleAutowalkDoor(player, getObject(46, 16)!!)
-                timedUpdate(1)
+                moveCamera(42, 21, 560)
+                rotateCamera(46, 16, 90)
+                getObject(46, 16)?.let { DoorActionHandler.handleAutowalkDoor(player, it, base.transform(45, 17, 0)) }
+                timedUpdate(4)
             }
 
             10 -> {
-                moveCamera(41, 26, 300, 4)
-                rotateCamera(45, 15, 300, 4)
+                moveCamera(40, 22, 420, 6)
+                rotateCamera(42, 18, 110, 8)
                 timedUpdate(1)
             }
 
@@ -110,52 +131,55 @@ class FightOneCutscene(player: Player) : Cutscene(player) {
                 move(getNPC(JUSTIN)!!, 42, 32)
                 face(getNPC(JEREMY_RESCUE)!!, player, 1)
                 dialogueUpdate(
-                    JEREMY_RESCUE,
+                    NPCs.JEREMY_SERVIL_CUTSCENE_7532,
                     Chathead.CHILD_SAD,
                     "Quick help him! That beast will kill him. He's too old to fight.",
                 )
             }
 
             15 -> {
-                moveCamera(40, 25, 400)
-                rotateCamera(44, 29)
-                teleport(getNPC(OGRE)!!, 47, 29)
+                moveCamera(41, 25, 520)
+                rotateCamera(46, 30, 120)
                 registerHintIcon(player, getNPC(OGRE)!!)
                 timedUpdate(1)
             }
 
             16 -> {
-                DoorActionHandler.handleAutowalkDoor(getNPC(OGRE)!!, getObject(46, 29)!!)
-                timedUpdate(2)
+                releaseNPC(OGRE)
+                timedUpdate(3)
             }
 
             17 -> {
-                move(getNPC(OGRE)!!, 45, 29)
-                move(getNPC(OGRE)!!, 43, 31)
+                move(getNPC(OGRE)!!, 43, 30)
                 timedUpdate(3)
             }
 
             18 -> {
-                rotateCamera(44, 30, 300, 5)
+                rotateCamera(44, 30, 120, 8)
                 timedUpdate(1)
             }
 
             19 -> {
-                rotateCamera(44, 38, 300, 3)
+                moveCamera(40, 27, 370, 8)
+                rotateCamera(43, 31, 120, 8)
                 timedUpdate(1)
             }
 
             20 -> {
-                getNPC(OGRE)!!.faceLocation(getNPC(JUSTIN)!!.location)
-                animate(getNPC(OGRE)!!, 359)
+                val ogre = getNPC(OGRE)!!
+                ogre.faceLocation(getNPC(JUSTIN)!!.location)
+                ogre.animate(ogre.properties.attackAnimation)
                 animate(getNPC(JUSTIN)!!, 404)
                 timedUpdate(1)
             }
 
             21 -> {
+                resetCamera()
                 end {
                     clearHintIcon(player)
-                    setVarbit(player, 6163, 1, true)
+                    clearSceneMorphs()
+                    setVarbit(player, FightArena.SERVILS, 1, true)
+                    setVarbit(player, FightArena.OGRE_RELEASED, 1, true)
                     KhazardOgreNPC.spawnOgre(player)
                 }
             }
@@ -163,9 +187,9 @@ class FightOneCutscene(player: Player) : Cutscene(player) {
     }
 
     companion object {
-        private const val GENERAL = NPCs.GENERAL_KHAZARD_7551
-        private const val JEREMY_RESCUE = NPCs.JEREMY_SERVIL_CUTSCENE_7532
-        private const val JUSTIN = NPCs.JUSTIN_SERVIL_CUTSCENE_7536
+        private const val GENERAL = NPCs.GENERAL_KHAZARD_7555
+        private const val JEREMY_RESCUE = NPCs.JEREMY_SERVIL_266
+        private const val JUSTIN = NPCs.JUSTIN_SERVIL_7537
         private const val OGRE = NPCs.ARENA_OGRE_270
         private val Jeremy = FightArenaPlugin.Jeremy
     }

@@ -1,14 +1,13 @@
 package content.region.kandarin.port_khazard.quest.arena.npc
 
 import content.data.Quests
+import content.region.kandarin.port_khazard.quest.arena.dialogue.JeremyServilDialogueFile
 
-import content.region.kandarin.port_khazard.quest.arena.dialogue.GeneralKhazardDialogue
+import content.region.kandarin.port_khazard.quest.arena.plugin.FightArenaPlugin
 import core.api.*
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.AbstractNPC
 import core.game.node.entity.player.Player
-import core.game.system.task.Pulse
-import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.plugin.Initializable
 import shared.consts.NPCs
@@ -27,33 +26,17 @@ class KhazardScorpionNPC(id: Int = 0, location: Location? = null) : AbstractNPC(
             scorpion.location = location(2604, 3159, 0)
             scorpion.isWalks = true
             scorpion.isAggressive = true
-            scorpion.isActive = false
-
-            if (scorpion.asNpc() != null && scorpion.isActive && getAttribute(player, "spawn-scorpion", false)) {
-                scorpion.properties.teleportLocation = scorpion.properties.spawnLocation
-            }
-            scorpion.isActive = true
-            GameWorld.Pulser.submit(
-                object : Pulse(2, scorpion) {
-                    override fun pulse(): Boolean {
-                        scorpion.init()
-                        scorpion.attack(player)
-                        return true
-                    }
-                },
-            )
+            FightArenaPlugin.startFight(player, scorpion, delay = 2)
         }
     }
 
     override fun finalizeDeath(killer: Entity?) {
-        if (killer is Player) {
+        if (killer is Player && FightArenaPlugin.defeated(killer, this)) {
             if (getQuestStage(killer, Quests.FIGHT_ARENA.questName) == 88) {
                 setQuestStage(killer, Quests.FIGHT_ARENA.questName, 89)
-                removeAttribute(killer, "spawn-scorpion")
-                openDialogue(killer, GeneralKhazardDialogue())
+                openDialogue(killer, JeremyServilDialogueFile())
             }
         }
-        clear()
         super.finalizeDeath(killer)
     }
 }

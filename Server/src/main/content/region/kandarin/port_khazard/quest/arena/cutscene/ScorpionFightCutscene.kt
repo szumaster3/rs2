@@ -10,7 +10,7 @@ import core.game.node.entity.player.Player
 import core.game.world.map.Direction
 import shared.consts.NPCs
 
-class FightTwoCutscene(
+class ScorpionFightCutscene(
     player: Player,
 ) : Cutscene(player) {
     override fun setup() {
@@ -19,12 +19,13 @@ class FightTwoCutscene(
             player.settings.toggleRun()
         }
         addNPC(GUARD, 36, 5, Direction.EAST)
-        addNPC(SCORPION, 47, 23, Direction.WEST)
     }
 
     override fun runStage(stage: Int) {
         when (stage) {
             0 -> {
+                moveCamera(37, 1, 480)
+                rotateCamera(39, 5, 100)
                 move(getNPC(GUARD)!!, 39, 5)
                 sendChat(getNPC(GUARD)!!, "Right you, move it.")
                 timedUpdate(4)
@@ -41,11 +42,13 @@ class FightTwoCutscene(
             }
 
             3 -> {
-                DoorActionHandler.handleAutowalkDoor(player, getObject(40, 5)!!)
-                timedUpdate(2)
+                getObject(40, 5)?.let { DoorActionHandler.handleAutowalkDoor(player, it) }
+                timedUpdate(4)
             }
 
             4 -> {
+                moveCamera(43, 2, 550, 8)
+                rotateCamera(43, 5, 90, 8)
                 move(player, 42, 5)
                 timedUpdate(2)
             }
@@ -53,10 +56,12 @@ class FightTwoCutscene(
             5 -> {
                 move(player, 43, 6)
                 move(getNPC(GUARD)!!, 43, 6)
-                timedUpdate(-1)
+                timedUpdate(2)
             }
 
             6 -> {
+                moveCamera(43, 11, 660)
+                rotateCamera(47, 8, 90)
                 move(player, 47, 15)
                 timedUpdate(1)
             }
@@ -72,6 +77,8 @@ class FightTwoCutscene(
             }
 
             9 -> {
+                moveCamera(43, 16, 580, 5)
+                rotateCamera(47, 14, 90, 6)
                 move(getNPC(GUARD)!!, 48, 14)
                 timedUpdate(12)
             }
@@ -82,20 +89,21 @@ class FightTwoCutscene(
             }
 
             11 -> {
-                DoorActionHandler.handleAutowalkDoor(player, getObject(46, 16)!!)
-                timedUpdate(2)
+                getObject(46, 16)?.let { DoorActionHandler.handleAutowalkDoor(player, it, base.transform(45, 17, 0)) }
+                timedUpdate(4)
             }
 
             12 -> {
                 move(getNPC(GUARD)!!, 47, 15)
-                move(player, 45, 17)
+                moveCamera(40, 21, 490)
+                rotateCamera(44, 18, 100)
                 timedUpdate(2)
             }
 
             13 -> {
                 move(getNPC(GUARD)!!, 48, 14)
                 move(player, 43, 19)
-                timedUpdate(1)
+                timedUpdate(3)
             }
 
             14 -> {
@@ -103,41 +111,32 @@ class FightTwoCutscene(
             }
 
             15 -> {
+                resetCamera()
                 loadRegion(10289)
-                addNPC(SCORPION, 47, 23, Direction.WEST)
+                addNPC(SCORPION, 47, 22, Direction.WEST)
                 teleport(player, 43, 19)
                 timedUpdate(1)
             }
             16 -> {
-                moveCamera(42, 23)
-                rotateCamera(46, 23)
-                timedUpdate(1)
-            }
-
-            17 -> {
-                teleport(getNPC(SCORPION)!!, 47, 23)
-                DoorActionHandler.handleAutowalkDoor(getNPC(SCORPION)!!, getObject(46, 23)!!)
+                moveCamera(41, 20, 450)
+                rotateCamera(46, 23, 100)
                 timedUpdate(2)
             }
 
+            17 -> {
+                releaseNPC(SCORPION)
+                timedUpdate(4)
+            }
+
             18 -> {
-                move(getNPC(SCORPION)!!, 45, 20)
-                moveCamera(37, 23, 300, 5)
-                rotateCamera(43, 23, 300, 5)
+                move(getNPC(SCORPION)!!, 44, 23)
+                moveCamera(40, 21, 520, 6)
+                rotateCamera(45, 23, 110, 8)
                 timedUpdate(2)
             }
 
             19 -> {
-                move(getNPC(SCORPION)!!, 44, 20)
-                timedUpdate(1)
-            }
-
-            20 -> {
-                move(getNPC(SCORPION)!!, 42, 20)
-                timedUpdate(1)
-            }
-
-            21 -> {
+                resetCamera()
                 end {
                     player.unlock()
                     KhazardScorpionNPC.spawnScorpion(player)

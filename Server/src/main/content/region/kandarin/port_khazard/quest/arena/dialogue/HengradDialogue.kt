@@ -2,7 +2,7 @@ package content.region.kandarin.port_khazard.quest.arena.dialogue
 
 import content.data.Quests
 
-import content.region.kandarin.port_khazard.quest.arena.cutscene.FightTwoCutscene
+import content.region.kandarin.port_khazard.quest.arena.cutscene.ScorpionFightCutscene
 import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.Chathead
@@ -53,7 +53,7 @@ class HengradDialogue : DialogueFile() {
                     10 -> {
                         end()
                         setQuestStage(player!!, Quests.FIGHT_ARENA.questName, 88)
-                        FightTwoCutscene(player!!).start()
+                        ScorpionFightCutscene(player!!).start()
                     }
                 }
         }

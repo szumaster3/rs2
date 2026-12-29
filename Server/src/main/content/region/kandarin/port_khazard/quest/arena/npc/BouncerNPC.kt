@@ -2,13 +2,12 @@ package content.region.kandarin.port_khazard.quest.arena.npc
 
 import content.data.Quests
 
+import content.region.kandarin.port_khazard.quest.arena.plugin.FightArenaPlugin
 import content.region.kandarin.port_khazard.quest.arena.dialogue.GeneralKhazardDialogue
 import core.api.*
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.AbstractNPC
 import core.game.node.entity.player.Player
-import core.game.system.task.Pulse
-import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.plugin.Initializable
 import shared.consts.NPCs
@@ -27,33 +26,17 @@ class BouncerNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, loca
             bouncer.location = location(2604, 3160, 0)
             bouncer.isWalks = true
             bouncer.isAggressive = true
-            bouncer.isActive = false
-
-            if (bouncer.asNpc() != null && bouncer.isActive && getAttribute(player, "spawn-bouncer", false)) {
-                bouncer.properties.teleportLocation = bouncer.properties.spawnLocation
-            }
-            bouncer.isActive = true
-            GameWorld.Pulser.submit(
-                object : Pulse(2, bouncer) {
-                    override fun pulse(): Boolean {
-                        bouncer.init()
-                        bouncer.attack(player)
-                        return true
-                    }
-                },
-            )
+            FightArenaPlugin.startFight(player, bouncer, delay = 2)
         }
     }
 
     override fun finalizeDeath(killer: Entity?) {
-        if (killer is Player) {
+        if (killer is Player && FightArenaPlugin.defeated(killer, this)) {
             if (getQuestStage(killer, Quests.FIGHT_ARENA.questName) == 89) {
                 setQuestStage(killer, Quests.FIGHT_ARENA.questName, 91)
-                removeAttribute(killer, "spawn-bouncer")
                 openDialogue(killer, GeneralKhazardDialogue())
             }
         }
-        clear()
         super.finalizeDeath(killer)
     }
 }
