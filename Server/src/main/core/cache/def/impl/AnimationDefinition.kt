@@ -40,29 +40,41 @@ class AnimationDefinition {
         }
     }
 
-    /**
-     * The total sequence duration in client cycles (20 ms).
-     */
-    val cycles: Int
-        get() = durations?.sum() ?: 0
+    /** Raw single-pass sequence duration, including long hold frames (client cycles). */
+    val fullDurationMillis: Int get() = cycles * 20
+    val fullDurationTicks: Int get() = ((cycles + 29) / 30).coerceAtLeast(1)
 
-    /**
-     * The total sequence duration in milliseconds.
-     */
     val duration: Int
-        get() = cycles * 20
+        /**
+         * Gets the duration of this animation in milliseconds.
+         *
+         * @return The duration.
+         */
+        get() {
+            var duration = 0
+            for (i in durations ?: return 0) {
+                if (i > 100) {
+                    continue
+                }
+                duration += i * 20
+            }
+            return duration
+        }
 
-    /**
-     * The total sequence duration in server ticks (600 ms).
-     */
+    val cycles: Int
+        get() {
+            return durations?.sum() ?: 0
+        }
+
     val durationTicks: Int
-        get() = ((cycles + 29) / 30).coerceAtLeast(1)
-
-    val fullDurationMillis: Int
-        get() = duration
-
-    val fullDurationTicks: Int
-        get() = durationTicks
+        /**
+         * Gets the duration of this animation in (600ms) ticks.
+         *
+         * @return The duration in ticks.
+         */
+        get() {
+            return (duration / 600).coerceAtLeast(1)
+        }
 
     private fun readValues(buffer: ByteBuffer, opcode: Int) {
         when (opcode) {
