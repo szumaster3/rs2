@@ -95,7 +95,7 @@ class EvilTwinInterface : InterfaceListener {
                                                 region.baseLocation.x + 10, region.baseLocation.y + 4
                                             )
 
-                                            delay = npc.walkingQueue.queue.size + 1
+                                            delay = npc.walkingQueue.queuedCount + 1
 
                                             EvilTwinUtils.craneNPCs[player] = npc
                                         }

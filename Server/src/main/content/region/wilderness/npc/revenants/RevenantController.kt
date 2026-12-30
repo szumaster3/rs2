@@ -112,6 +112,8 @@ class RevenantController : TickListener, Commands {
 
         // Routes that Dark Beasts are too fat for
         private val largeNpcIncompatibleRoutes = setOf(4)
+        private val revenantTypes = RevenantsType.values()
+        private val revenantTasks = RevenantTask.values()
 
         val spawnLocations = listOf(
             3075 to 3553, 3077 to 3563, 3077 to 3578, 3093 to 3581, 3103 to 3570,
@@ -135,8 +137,7 @@ class RevenantController : TickListener, Commands {
             }
 
             // Check if positioned exactly at a patrol route start location (likely intentionally inactive)
-            val routeStartLocations = routes.map { it[0] }
-            val isAtRouteStart = routeStartLocations.any { it.equals(revenantNPC.location) }
+            val isAtRouteStart = routes.any { it[0].equals(revenantNPC.location) }
 
             // Check if in legitimate combat
             val combatPulse = revenantNPC.properties.combatPulse
@@ -251,7 +252,7 @@ class RevenantController : TickListener, Commands {
         if (amountToSpawn <= 0) return
 
         for (i in 0 until amountToSpawn) {
-            val type = RevenantsType.values().random()
+            val type = revenantTypes.random()
             val npc = NPC.create(type.ids[0], getRandomSpawnLocation())
             npc.init()
         }
@@ -262,7 +263,7 @@ class RevenantController : TickListener, Commands {
     }
 
     private fun assignRandomTask(npc: RevenantNPC): RevenantTask {
-        return RevenantTask.values().random().also { it.assign(npc) }
+        return revenantTasks.random().also { it.assign(npc) }
     }
 
     override fun defineCommands() {

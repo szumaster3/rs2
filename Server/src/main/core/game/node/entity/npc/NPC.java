@@ -533,11 +533,12 @@ public class NPC extends Entity {
             RegionManager.move(this);
         }
         if (collisionBehavior != behavior) refreshCollision();
-        if (respawnTick > GameWorld.getTicks()) {
-            if (respawnTick - GameWorld.getTicks() == 2) teleport(getProperties().getSpawnLocation());
+        final int tick = GameWorld.getTicks();
+        if (respawnTick > tick) {
+            if (respawnTick - tick == 2) teleport(getProperties().getSpawnLocation());
             return;
         }
-        if (isRespawning && respawnTick <= GameWorld.getTicks()) {
+        if (isRespawning) {
             behavior.onRespawn(this);
             onRespawn();
             fullRestore();

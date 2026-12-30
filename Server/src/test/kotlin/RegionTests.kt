@@ -1,7 +1,11 @@
+import core.game.node.entity.player.Player
+import core.game.world.map.Location
 import core.game.world.map.Region
+import core.game.world.map.RegionChunk
 import core.game.world.map.RegionManager
 import core.game.world.map.build.DynamicRegion
 import core.game.world.map.path.ProjectileClipping
+import core.game.world.update.MapChunkRenderer
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 
@@ -9,6 +13,52 @@ class RegionTests {
     companion object {
         init {
             TestUtils.preTestSetup()
+        }
+    }
+
+    @Test fun rendererReusesGridButStillUpdatesVisibleChunks() {
+        TestUtils.getMockPlayer("gridtest").use { player ->
+            val location = player.location
+            val plane = RegionManager.getRegionPlane(location)
+            val x = location.localX / RegionChunk.SIZE
+            val y = location.localY / RegionChunk.SIZE
+            val original = plane.getRegionChunk(x, y)
+            val tracked = object : RegionChunk(original.currentBase, 0, plane) {
+                var baseReads = 0
+                var snapshots = 0
+                var updates = 0
+
+                override fun getCurrentBase(): Location {
+                    baseReads++
+                    return super.getCurrentBase()
+                }
+
+                override fun synchronize(player: Player) { snapshots++ }
+                override fun update(player: Player) { updates++ }
+            }
+            try {
+                plane.setRegionChunk(x, y, tracked)
+                player.playerFlags.isUpdateSceneGraph = true
+                MapChunkRenderer.render(player)
+                Assertions.assertEquals(1, tracked.snapshots)
+                val reads = tracked.baseReads
+                Assertions.assertTrue(reads > 0)
+
+                player.playerFlags.isUpdateSceneGraph = false
+                MapChunkRenderer.render(player)
+                Assertions.assertEquals(reads, tracked.baseReads)
+                Assertions.assertEquals(1, tracked.updates)
+
+                player.playerFlags.isUpdateSceneGraph = true
+                MapChunkRenderer.render(player)
+                Assertions.assertEquals(2, tracked.snapshots)
+                player.playerFlags.isUpdateSceneGraph = false
+                plane.setRegionChunk(x, y, original)
+                MapChunkRenderer.render(player)
+                Assertions.assertSame(original, player.playerFlags.lastViewport[2][2])
+            } finally {
+                plane.setRegionChunk(x, y, original)
+            }
         }
     }
 

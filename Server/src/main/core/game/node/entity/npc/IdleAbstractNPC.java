@@ -53,11 +53,6 @@ public abstract class IdleAbstractNPC extends AbstractNPC {
     }
 
     @Override
-    public void init() {
-        super.init();
-    }
-
-    @Override
     public boolean isAttackable(Entity entity, CombatStyle style, boolean message) {
         if (isInvisible()) {
             return false;
@@ -87,16 +82,6 @@ public abstract class IdleAbstractNPC extends AbstractNPC {
             return true;
         }
         return false;
-    }
-
-    /**
-     * Checks if the entity can currently disturb this NPC (and returns {@code true}), or returns {@code false}.
-     *
-     * @param disturber The disturber.
-     * @return {@code True} if the entity could disturb this NPC.
-     */
-    public boolean canDisturb(Entity disturber) {
-        return idle;
     }
 
     /**

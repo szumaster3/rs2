@@ -38,18 +38,24 @@ class ImmerseWorld : StartupListener {
         fun spawnBots() {
             if (GameWorld.settings?.enable_bots != true || spawned) return
             spawned = true
+            val groups = listOf<() -> Unit>(
+                ::immerseSeersAndCatherby,
+                ::immerseLumbridgeDraynor,
+                ::immerseVarrock,
+                ::immerseWilderness,
+                ::immerseWildernessPvp,
+                ::immerseFishingGuild,
+                ::immerseAdventurer,
+                ::immerseFalador,
+                ::immerseGE
+            )
             GameWorld.Pulser.submit(object : Pulse(1) {
+                private var nextGroup = 0
+
                 override fun pulse(): Boolean {
-                    immerseSeersAndCatherby()
-                    immerseLumbridgeDraynor()
-                    immerseVarrock()
-                    immerseWilderness()
-                    immerseWildernessPvp()
-                    immerseFishingGuild()
-                    immerseAdventurer()
-                    immerseFalador()
-                    immerseGE()
-                    return true
+                    if (GameWorld.settings?.enable_bots != true) return true
+                    groups[nextGroup++]()
+                    return nextGroup == groups.size
                 }
             })
         }

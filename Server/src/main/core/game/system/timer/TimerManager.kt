@@ -43,9 +43,13 @@ class TimerManager(
      * Processes all timers: runs active timers and handles adding/removing timers.
      */
     fun processTimers() {
-        activeTimers.removeAll(toRemoveTimers.toSet())
-        newTimers.removeAll(toRemoveTimers.toSet())
-        toRemoveTimers.clear()
+        if (toRemoveTimers.isNotEmpty()) {
+            val removed = toRemoveTimers.toSet()
+            activeTimers.removeAll(removed)
+            newTimers.removeAll(removed)
+            toRemoveTimers.clear()
+        }
+        if (activeTimers.isEmpty() && newTimers.isEmpty()) return
 
         for (timer in activeTimers) {
             if (timer.nextExecution > getWorldTicks()) continue

@@ -88,6 +88,11 @@ public abstract class NodeTask {
         pulse = new Pulse(ticks, node) {
 
             @Override
+            public String getDiagnosticName() {
+                return NodeTask.this.getClass().getName();
+            }
+
+            @Override
             public void start() {
                 super.start();
                 NodeTask.this.start(node, n);

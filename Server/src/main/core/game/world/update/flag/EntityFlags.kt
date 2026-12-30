@@ -9,9 +9,12 @@ import kotlin.reflect.full.primaryConstructor
  */
 object EntityFlags {
     /**
-     * Map of tokens to flag providers.
+     * Revision-specific flag provider tables.
      */
-    private var flagProviders: HashMap<Int, EFlagProvider> = HashMap()
+    private val flagCount = EntityFlag.values().size
+    private val flagProviders = HashMap<Int, Array<EFlagProvider?>>()
+    private val initialRevision = ServerConstants.REVISION
+    private val initialProviders = arrayOfNulls<EFlagProvider>(EFlagType.values().size * flagCount)
 
     init {
         registerFlagProviders(PlayerFlags::class)
@@ -25,7 +28,9 @@ object EntityFlags {
         val clazzes = parent.sealedSubclasses
         for (clazz in clazzes) {
             val p = clazz.primaryConstructor?.call() as? EFlagProvider ?: continue
-            flagProviders[getMapToken(p.revision, p.type, p.flag)] = p
+            val providers = if (p.revision == initialRevision) initialProviders
+                else flagProviders.getOrPut(p.revision) { arrayOfNulls(initialProviders.size) }
+            providers[getIndex(p.type, p.flag)] = p
         }
     }
 
@@ -34,7 +39,8 @@ object EntityFlags {
      */
     fun getFlagFor(type: EFlagType, flag: EntityFlag): EFlagProvider? {
         val revision = ServerConstants.REVISION
-        return flagProviders[getMapToken(revision, type, flag)]
+        val providers = if (revision == initialRevision) initialProviders else flagProviders[revision]
+        return providers?.get(getIndex(type, flag))
     }
 
     /**
@@ -50,8 +56,8 @@ object EntityFlags {
     fun getPresenceFlag(type: EFlagType, flag: EntityFlag): Int = getFlagFor(type, flag)?.presenceFlag ?: 0
 
     /**
-     * Builds a unique token for revision, type, and flag.
+     * Builds an index within a revision-specific provider table.
      */
-    private fun getMapToken(revision: Int, type: EFlagType, flag: EntityFlag): Int =
-        (revision shl 8) + (type.ordinal shl 4) + flag.ordinal
+    private fun getIndex(type: EFlagType, flag: EntityFlag): Int =
+        type.ordinal * flagCount + flag.ordinal
 }

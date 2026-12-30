@@ -8,7 +8,6 @@ import core.game.system.task.Pulse;
 import core.game.node.entity.combat.CombatPulse;
 import core.game.world.GameWorld;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 
 /**
@@ -40,13 +39,12 @@ public final class PulseManager {
 	 * @param pulseType The pulse type we're trying to run.
 	 */
 	public void run(Pulse pulse, PulseType pulseType) {
-		ArrayList<PulseType> toRemove = new ArrayList<>(currentPulses.size());
-		currentPulses.forEach((key, value) -> {
-			if (value != null && !value.isRunning()) {
-				toRemove.add(key);
-			}
-		});
-		for (PulseType t : toRemove) currentPulses.remove(t);
+        for (PulseType type : PULSE_TYPES) {
+            Pulse current = currentPulses.get(type);
+            if (current != null && !current.isRunning()) {
+                currentPulses.remove(type);
+            }
+        }
 
 		if (currentPulses.get(PulseType.STRONG) != null) {
 			//strong pulses cannot be interrupted or ran alongside anything else. They are the ONLY pulse type when they are present.
@@ -124,11 +122,10 @@ public final class PulseManager {
 	 * @return {@code True} if so.
 	 */
 	public boolean isMovingPulse() {
-		if (!hasPulseRunning()) {
-			return false;
-		}
-
-		Pulse current = getCurrent();
+        Pulse current = getCurrent();
+        if (current == null || !current.isRunning()) {
+            return false;
+        }
 		return current instanceof MovementPulse || current instanceof CombatPulse;
 	}
 
@@ -137,7 +134,8 @@ public final class PulseManager {
 	 * @return {@code True} if so.
 	 */
 	public boolean hasPulseRunning() {
-		return getCurrent() != null && getCurrent().isRunning();
+		Pulse current = getCurrent();
+        return current != null && current.isRunning();
 	}
 
 	/**

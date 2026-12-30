@@ -27,15 +27,16 @@ class SkillRestore :
     val restoreTicks = IntArray(25) { 100 }
 
     override fun run(entity: Entity): Boolean {
-        var skills = entity.skills
-        if (DeathTask.isDead(entity)) CurseEffects.clear(entity)
+        val skills = entity.skills
+        val dead = DeathTask.isDead(entity)
+        if (dead) CurseEffects.clear(entity)
+        if (entity is NPC) {
+            restoreNpcSkills(entity)
+            return true
+        }
 
         for (i in 0 until 24) {
             if (i == Skills.PRAYER || i == Skills.SUMMONING) continue
-            if (i == Skills.HITPOINTS && entity is NPC) {
-                regenerateNpcHealth(entity)
-                continue
-            }
             val restoreRate = if (i == Skills.HITPOINTS && entity is Player &&
                 skills.lifepoints in 1 until skills.maximumLifepoints) {
                 when {
@@ -73,6 +74,27 @@ class SkillRestore :
     }
 
     /**
+     * Restores NPC stats without evaluating player-specific prayer and rest rules.
+     */
+    private fun restoreNpcSkills(npc: NPC) {
+        val skills = npc.skills
+        for (i in 0 until 24) {
+            if (i == Skills.PRAYER || i == Skills.SUMMONING) continue
+            if (i == Skills.HITPOINTS) {
+                regenerateNpcHealth(npc)
+                continue
+            }
+            val interval = restoreTicks[i]
+            if (++ticksSinceLastRestore[i] > interval) {
+                val max = getStatLevel(npc, i)
+                val current = getDynLevel(npc, i)
+                if (current != max) skills.updateLevel(i, if (current < max) 1 else -1, max)
+                ticksSinceLastRestore[i] -= interval + 1
+            }
+        }
+    }
+
+    /**
      * Restores one pre-Constitution hitpoint outside combat at the NPC's configured rate.
      */
     private fun regenerateNpcHealth(npc: NPC) {
@@ -81,12 +103,18 @@ class SkillRestore :
         val rate = npc.definition.getConfiguration(NPCConfigParser.REGEN_RATE, NpcRegenerationClock.DEFAULT_RATE).coerceAtLeast(1)
         val slot = Skills.HITPOINTS
         val fullHealth = skills.lifepoints >= skills.maximumLifepoints
+        if (fullHealth) {
+            ticksSinceLastRestore[slot] = NpcRegenerationClock.advance(
+                ticksSinceLastRestore[slot], rate, true, false,
+            )
+            return
+        }
         val combat = npc.properties.combatPulse
         val tick = getWorldTicks()
-        val inCombat = !fullHealth && (combat.isAttacking || combat.isInCombat ||
+        val inCombat = combat.isAttacking || combat.isInCombat ||
             NpcRegenerationClock.recentAttack(combat.lastReceivedAttack, tick) ||
-            NpcRegenerationClock.recentAttack(combat.lastSentAttack, tick))
-        val next = NpcRegenerationClock.advance(ticksSinceLastRestore[slot], rate, fullHealth, inCombat)
+            NpcRegenerationClock.recentAttack(combat.lastSentAttack, tick)
+        val next = NpcRegenerationClock.advance(ticksSinceLastRestore[slot], rate, false, inCombat)
         if (next == NpcRegenerationClock.HEAL) {
             skills.heal(1)
             ticksSinceLastRestore[slot] = 0

@@ -102,11 +102,12 @@ class Path @JvmOverloads constructor(points: Deque<Point> = ArrayDeque()) {
             movement?.onPathBlocked(this, entityBlocked)
         }
 
-        fun canTravel(level: Int, x: Int, y: Int, step: Point, size: Int): Boolean {
-            val dx = step.diffX
-            val dy = step.diffY
+        fun canTravel(level: Int, x: Int, y: Int, step: Point, size: Int): Boolean =
+            canTravel(level, x, y, step.x, step.y, step.diffX, step.diffY, size)
+
+        internal fun canTravel(level: Int, x: Int, y: Int, destX: Int, destY: Int, dx: Int, dy: Int, size: Int): Boolean {
             return level == plane && size > 0 && dx in -1..1 && dy in -1..1 &&
-                (dx != 0 || dy != 0) && x + dx == step.x && y + dy == step.y &&
+                (dx != 0 || dy != 0) && x + dx == destX && y + dy == destY &&
                 validator.canTravel(plane, x, y, dx, dy, size, 0)
         }
     }
@@ -127,9 +128,8 @@ class Path @JvmOverloads constructor(points: Deque<Point> = ArrayDeque()) {
      * Debug drawing and routes starting elsewhere use individual tiles.
      */
     fun appendTo(queue: WalkingQueue, validation: StepValidation?, drawTiles: Boolean) {
-        val tail = queue.queue.peekLast()
         val turns = waypoints
-        val segments = if (!drawTiles && turns != null && tail != null && tail.x == startX && tail.y == startY) turns else points
+        val segments = if (!drawTiles && turns != null && queue.endsAt(startX, startY)) turns else points
         for (point in segments) queue.addPath(point.x, point.y, validation)
     }
 

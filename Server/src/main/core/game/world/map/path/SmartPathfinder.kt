@@ -21,7 +21,7 @@ class SmartPathfinder : Pathfinder() {
         val destination = truncated ?: end
         val geometry = if (truncated == null) target else TargetStrategy.tile
         val movementStrategy = CollisionStrategyProvider.movement(clipMaskSupplier, smart = true)
-        val turns = ArrayDeque<Point>()
+        var turns: ArrayDeque<Point>? = null
         val route = RegionClipping.query(
             clipMaskSupplier, start.z, start.x - CENTER, start.y - CENTER, CENTER * 2, CENTER * 2
         ) { map, level, baseX, baseY ->
@@ -44,11 +44,15 @@ class SmartPathfinder : Pathfinder() {
                 limit = minOf(limit * 4, MAX_WAYPOINTS)
                 result = search(limit)
             }
-            result.mapTo(turns) { Point(baseX + it.x, baseY + it.z) }
+            if (result.success) {
+                turns = ArrayDeque<Point>(result.size).also { points ->
+                    result.mapTo(points) { Point(baseX + it.x, baseY + it.z) }
+                }
+            }
             result
         }
         val path = if (route.success) {
-            Path.fromWaypoints(start.x, start.y, turns).apply {
+            Path.fromWaypoints(start.x, start.y, checkNotNull(turns)).apply {
                 setStepValidation(start.z, LiveStepValidator(clipMaskSupplier, movementStrategy))
             }
         } else Path()

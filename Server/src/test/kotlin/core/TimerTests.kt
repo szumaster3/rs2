@@ -29,6 +29,63 @@ class TimerTests {
         TestUtils.preTestSetup()
     }
 
+    @Test fun removedTimersAreDiscardedBeforeActivationAndExecution() {
+        TestUtils.getMockPlayer("timer-removal-batch").use { p ->
+            val manager = core.game.system.timer.TimerManager(p)
+            var runs = 0
+            var removals = 0
+            fun timer() = object : RSTimer(0, isSoft = true) {
+                override fun run(entity: Entity): Boolean {
+                    runs++
+                    return true
+                }
+                override fun onRemoval(entity: Entity) {
+                    removals++
+                }
+            }
+            val active = timer()
+            manager.registerTimer(active)
+            manager.processTimers()
+            val pending = timer()
+            manager.registerTimer(pending)
+            manager.removeTimer(active)
+            manager.removeTimer(pending)
+            manager.processTimers()
+            manager.processTimers()
+            Assertions.assertEquals(0, runs)
+            Assertions.assertEquals(2, removals)
+            Assertions.assertTrue(manager.activeTimers.isEmpty())
+            Assertions.assertTrue(manager.newTimers.isEmpty())
+            Assertions.assertTrue(manager.toRemoveTimers.isEmpty())
+        }
+    }
+
+    @Test fun timerRegisteredDuringExecutionStartsOnFollowingCycle() {
+        TestUtils.getMockPlayer("timer-registration-cycle").use { p ->
+            val manager = core.game.system.timer.TimerManager(p)
+            var runs = 0
+            val child = object : RSTimer(0, isSoft = true) {
+                override fun run(entity: Entity): Boolean {
+                    runs++
+                    return false
+                }
+            }
+            manager.registerTimer(object : RSTimer(0, isSoft = true) {
+                override fun run(entity: Entity): Boolean {
+                    manager.registerTimer(child)
+                    return false
+                }
+            })
+            manager.processTimers()
+            manager.processTimers()
+            Assertions.assertEquals(0, runs)
+            manager.processTimers()
+            Assertions.assertEquals(1, runs)
+            manager.processTimers()
+            Assertions.assertEquals(1, runs)
+        }
+    }
+
     @Test fun combatTimersWaitForDialogueToClose() {
         val ticks = GameWorld.ticks
         try {

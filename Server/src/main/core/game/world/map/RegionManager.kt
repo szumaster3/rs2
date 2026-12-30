@@ -20,7 +20,9 @@ import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
 /**
- * Manages the regions.
+ * Resolves world coordinates to regions and tracks nearby entities and clipping.
+ * Moving between planes updates region membership and player view counts.
+ *
  * @author Emperor
  */
 object RegionManager {
@@ -28,6 +30,22 @@ object RegionManager {
      * The region cache mapping.
      */
     private val REGION_CACHE: MutableMap<Int, Region> = HashMap()
+    private val regionIndex = arrayOfNulls<Region>(1 shl 16)
+    private val regionCacheView: Map<Int, Region> = Collections.unmodifiableMap(REGION_CACHE)
+
+    // All index access is protected by LOCK, including dynamic region rollback.
+    private fun cachedRegion(id: Int): Region? =
+        if (id in regionIndex.indices) regionIndex[id] else REGION_CACHE[id]
+
+    private fun cacheRegion(id: Int, region: Region) {
+        REGION_CACHE[id] = region
+        if (id in regionIndex.indices) regionIndex[id] = region
+    }
+
+    private fun uncacheRegion(id: Int) {
+        REGION_CACHE.remove(id)
+        if (id in regionIndex.indices) regionIndex[id] = null
+    }
 
     private val clippingSources = HashMap<Int, SceneryClipping>()
     private val projectileSources = HashMap<Int, SceneryClipping>()
@@ -42,15 +60,17 @@ object RegionManager {
     @JvmStatic
     fun forId(regionId: Int): Region {
         if (LOCK.tryLock() || LOCK.tryLock(10000, TimeUnit.MILLISECONDS)) {
-            var region = REGION_CACHE[regionId]
-            if (region == null) {
-                region = Region((regionId shr 8) and 0xFF, regionId and 0xFF)
-                REGION_CACHE[regionId] = region
+            try {
+                return cachedRegion(regionId) ?: Region((regionId shr 8) and 0xFF, regionId and 0xFF).also {
+                    cacheRegion(regionId, it)
+                }
+            } finally {
+                LOCK.unlock()
             }
-            LOCK.unlock()
-            return region
         }
         log(this::class.java, Log.ERR, "UNABLE TO OBTAIN LOCK WHEN GETTING REGION BY ID. RETURNING BLANK REGION.")
+        // A viewport built with this temporary region must retry on its next refresh.
+        Viewport.invalidateChunks()
         return Region(0, 0)
     }
 
@@ -62,7 +82,7 @@ object RegionManager {
         if (regionX !in 0..255 || regionY !in 0..255) return null
         LOCK.lock()
         try {
-            return REGION_CACHE[(regionX shl 8) or regionY]
+            return cachedRegion((regionX shl 8) or regionY)
         } finally {
             LOCK.unlock()
         }
@@ -86,8 +106,11 @@ object RegionManager {
                 while (iterator.hasNext()) {
                     val entry = iterator.next()
                     if (entry.value is DynamicRegion && (entry.value as DynamicRegion).isRetired) {
-                        resetFlags(entry.key)
+                        val id = entry.key
+                        resetFlags(id)
                         iterator.remove()
+                        if (id in regionIndex.indices) regionIndex[id] = null
+                        Viewport.invalidateChunks()
                     }
                 }
             } finally {
@@ -521,7 +544,7 @@ object RegionManager {
         val current = forId(regionId)
         val z = entity.location.z
         val plane = current.planes[z]
-        viewport.updateViewport(entity)
+        viewport.updateViewportIfNeeded(entity)
         if (plane == viewport.currentPlane) {
             entity.zoneMonitor.updateLocation(entity.walkingQueue.footPrint)
             return
@@ -619,6 +642,18 @@ object RegionManager {
             }
         }
         return npcs
+    }
+
+    /**
+     * Visits local NPCs without materializing a temporary list.
+     * The visitor may stop the search with a non-local return.
+     */
+    internal inline fun forEachLocalNpc(entity: Entity, distance: Int, action: (NPC) -> Unit) {
+        for (plane in entity.viewport.viewingPlanes) {
+            for (npc in plane.npcs) {
+                if (npc.location.withinDistance(entity.location, distance)) action(npc)
+            }
+        }
     }
 
     /**
@@ -1078,8 +1113,12 @@ object RegionManager {
     @JvmStatic
     fun addRegion(id: Int, region: Region) {
         if (lock.tryLock() || LOCK.tryLock(10000, TimeUnit.MILLISECONDS)) {
-            REGION_CACHE[id] = region
-            LOCK.unlock()
+            try {
+                cacheRegion(id, region)
+                Viewport.invalidateChunks()
+            } finally {
+                LOCK.unlock()
+            }
         }
     }
 
@@ -1090,14 +1129,15 @@ object RegionManager {
     @JvmStatic
     fun snapshotRegionSlot(id: Int): Runnable {
         check(LOCK.isHeldByCurrentThread)
-        val region = REGION_CACHE[id]
+        val region = cachedRegion(id)
         val restoreFlags = RegionClipping.snapshot(id)
         val sources = clippingSources[id]
         val projectileContributions = projectileSources[id]
         return Runnable {
             check(LOCK.isHeldByCurrentThread)
             restoreFlags.run()
-            if (region == null) REGION_CACHE.remove(id) else REGION_CACHE[id] = region
+            if (region == null) uncacheRegion(id) else cacheRegion(id, region)
+            Viewport.invalidateChunks()
             if (sources == null) clippingSources.remove(id) else clippingSources[id] = sources
             if (projectileContributions == null) projectileSources.remove(id) else projectileSources[id] = projectileContributions
         }
@@ -1107,7 +1147,7 @@ object RegionManager {
     fun releaseDynamicReservation(region: DynamicRegion) {
         LOCK.lock()
         try {
-            if (REGION_CACHE[region.id] !== region) return
+            if (cachedRegion(region.id) !== region) return
             val border = region.borders ?: return
             if (REGION_CACHE.values.any { it is DynamicRegion && it.borders === border && !it.isRetired }) return
             DynamicRegion.releaseReservation(border)
@@ -1120,11 +1160,12 @@ object RegionManager {
     fun removeRegion(id: Int) {
         if (lock.tryLock() || LOCK.tryLock(10000, TimeUnit.MILLISECONDS)) {
             try {
-                val r = REGION_CACHE[id] ?: return
+                val r = cachedRegion(id) ?: return
                 if (!r.flagInactive(true)) return
                 if (r is DynamicRegion && !r.isRetired) return
-                if (REGION_CACHE[id] === r) {
-                    REGION_CACHE.remove(id)
+                if (cachedRegion(id) === r) {
+                    uncacheRegion(id)
+                    Viewport.invalidateChunks()
                     resetFlags(id)
                 }
             } finally {
@@ -1139,7 +1180,7 @@ object RegionManager {
      */
     val regionCache: Map<Int, Region>
         @JvmStatic get() {
-            return REGION_CACHE
+            return regionCacheView
         }
 
     val lock: ReentrantLock

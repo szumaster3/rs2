@@ -70,6 +70,7 @@ import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.map.RegionManager.getRegionChunk
+import core.game.world.map.path.CollisionStrategyProvider
 import core.game.world.map.path.Pathfinder
 import core.game.world.map.path.PathRange
 import core.game.world.map.path.ProjectileClipping
@@ -515,7 +516,9 @@ fun addItemOrBank(
     }
 }
 
-/** Allows a batch of inventory replacements to notify listeners on the last change. */
+/**
+ * Allows a batch of inventory replacements to notify listeners on the last change.
+ */
 fun replaceSlot(player: Player, slot: Int, item: Item, refresh: Boolean): Item? =
     player.inventory.replace(if (item.id == 65535 || item.amount <= 0) null else item, slot, refresh)
 
@@ -2391,9 +2394,7 @@ private fun forceMoveInternal(
         if (player.updateMasks.isUpdating() || player.updateMasks.isForceMoveActive() ||
             player.properties.teleportLocation != null) return false
         // Some shortcuts deliberately queue a normal approach to the start tile.
-        val next = player.walkingQueue.queue.peekLast()
-        if (player.location != startLoc && next != null && next.direction != null &&
-            next.x == startLoc.x && next.y == startLoc.y) return false
+        if (player.location != startLoc && player.walkingQueue.endsAt(startLoc.x, startLoc.y, requireStep = true)) return false
         if (!context.isEncodableFrom(player.location)) {
             log(ContentAPI::class.java, Log.WARN, "Invalid force movement from ${player.location}: $context")
             rejected = true
@@ -4153,7 +4154,7 @@ fun canReach(entity: Entity, target: Node): Boolean {
 private fun canReachFrom(entity: Entity, origin: Location, target: Node): Boolean {
     if (!target.isActive || target.location == null) return false
     val path = Pathfinder.find(origin, entity.size(), target, false, Pathfinder.SMART,
-        Pathfinder.clippingSupplier(entity))
+        CollisionStrategyProvider.source(entity))
     return path.isSuccessful && !path.isMoveNear
 }
 

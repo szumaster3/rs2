@@ -80,10 +80,8 @@ class NPCListener : InteractionListener {
          */
 
         on(IntType.NPC, "disturb") { player, node ->
-            if (node is IdleAbstractNPC) {
-                if (node.canDisturb(player)) {
-                    node.disturb(player)
-                }
+            if (node is IdleAbstractNPC && node.isIdle) {
+                node.disturb(player)
             }
             return@on true
         }

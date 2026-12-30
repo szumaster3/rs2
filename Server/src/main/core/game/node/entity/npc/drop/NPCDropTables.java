@@ -188,14 +188,20 @@ public final class NPCDropTables {
      * @param item   the item.
      */
     private void sendDropMessage(Player killer, int npcId, Item item) {
-        if (!item.getName().toLowerCase().contains("bone") && !item.getName().toLowerCase().contains("ashes")) {
-            for (int id : MESSAGE_NPCS) {
-                if (npcId == id) {
-                    for (Player player : Repository.getPlayers()) {
-                        if (player.getLocation().getDistance(killer.getLocation()) <= 10) {
-                            player.sendMessage((player.getInterfaceManager().isResizable() ? "<col=32CD32>" : "<col=005F00>") + (player == killer ? "You received: " : killer.getUsername() + " received a drop: ") + (item.getAmount() > 1 ? StringUtils.getFormattedNumber(item.getAmount()) + " x " + item.getName() : item.getName()) + "</col>");
-                        }
-                    }
+        String name = null;
+        for (int id : MESSAGE_NPCS) {
+            if (npcId != id) {
+                continue;
+            }
+            if (name == null) {
+                name = item.getName().toLowerCase();
+                if (name.contains("bone") || name.contains("ashes")) {
+                    return;
+                }
+            }
+            for (Player player : Repository.getPlayers()) {
+                if (player.getLocation().getDistance(killer.getLocation()) <= 10) {
+                    player.sendMessage((player.getInterfaceManager().isResizable() ? "<col=32CD32>" : "<col=005F00>") + (player == killer ? "You received: " : killer.getUsername() + " received a drop: ") + (item.getAmount() > 1 ? StringUtils.getFormattedNumber(item.getAmount()) + " x " + item.getName() : item.getName()) + "</col>");
                 }
             }
         }

@@ -9,7 +9,6 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.world.map.Direction
 import core.game.world.map.Location
-import core.game.world.map.Point
 import core.game.world.map.RegionManager
 import core.game.world.map.path.SmartPathfinder
 import core.game.world.map.path.Pathfinder
@@ -78,40 +77,44 @@ internal class MovementTarget(
         val queue = target.walkingQueue
         val combat = target.properties.combatPulse
         if (!queue.hasSteps() || !combat.isRunning || combat.getVictim() !== mover) return true
-        val point = queue.queue.peek()
-        return queue.queue.size == 1 && point != null && point.x == target.location.x && point.y == target.location.y
+        return queue.queuedCount == 1 && queue.endsAt(target.location.x, target.location.y)
     }
 
     private fun intercept(loc: Location, target: Entity): Location {
         val queue = target.walkingQueue
         if (!queue.hasSteps()) return loc
-        val points = queue.queue
-        var selected = points.firstOrNull { it.direction != null } ?: return loc
+        var selectedX = 0
+        var selectedY = 0
         val current = mover.location
         val stepsPerTick = if (mover.walkingQueue.isRunningBoth) 2 else 1
         val targetStepsPerTick = if (queue.isRunningBoth) 2 else 1
         var steps = 0
-        for (point in points) {
-            if (point.direction == null) continue
+        queue.visitQueuedTiles { x, y ->
+            if (steps == 0) {
+                selectedX = x
+                selectedY = y
+            }
             steps++
-            val closest = getClosestBorderToPoint(point, loc.z, target)
-            if (!RegionManager.isTeleportPermitted(closest)) continue
+            val closest = getClosestBorderToPoint(x, y, loc.z, target)
+            if (!RegionManager.isTeleportPermitted(closest)) return@visitQueuedTiles true
             val distance = maxOf(abs(current.x - closest.x), abs(current.y - closest.y))
             val ticks = (steps + targetStepsPerTick - 1) / targetStepsPerTick
-            if (distance.toLong() <= ticks.toLong() * stepsPerTick) {
-                selected = point
-                break
+            val reachable = distance.toLong() <= ticks.toLong() * stepsPerTick
+            if (reachable || distance <= stepsPerTick) {
+                selectedX = x
+                selectedY = y
             }
-            if (distance <= stepsPerTick) selected = point
+            !reachable
         }
-        val end = getClosestBorderToPoint(selected, loc.z, target)
+        if (steps == 0) return loc
+        val end = getClosestBorderToPoint(selectedX, selectedY, loc.z, target)
         return if (RegionManager.isTeleportPermitted(end)) end else loc
     }
 
-    private fun getClosestBorderToPoint(point: Point, plane: Int, target: Entity): Location {
+    private fun getClosestBorderToPoint(x: Int, y: Int, plane: Int, target: Entity): Location {
         val targetLocation = target.location
-        val differenceX = (point.x - targetLocation.x).toDouble()
-        val differenceY = (point.y - targetLocation.y).toDouble()
+        val differenceX = (x - targetLocation.x).toDouble()
+        val differenceY = (y - targetLocation.y).toDouble()
         val center = target.mathematicalCenter
         val predicted = Location.create(floor(center.x + differenceX).toInt(), floor(center.y + differenceY).toInt(), plane)
         val moverCenter = mover.centerLocation
@@ -133,7 +136,7 @@ internal class MovementTarget(
         val center = current.transform(mover.size() shr 1, mover.size() shr 1, 0)
         var direction = Direction.getLogicalDirection(centerDest, center)
         val delta = Location.getDelta(target.location, current)
-        val supplier = Pathfinder.clippingSupplier(mover)
+        val supplier = CollisionStrategyProvider.source(mover)
         val collision = CollisionStrategyProvider.movement(supplier, smart = pathfinder is SmartPathfinder)
         val validator = LiveStepValidator(supplier, collision)
         val moverSize = mover.size()

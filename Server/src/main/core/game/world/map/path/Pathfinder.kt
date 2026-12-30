@@ -65,7 +65,7 @@ abstract class Pathfinder {
 
         internal fun canStep(entity: Entity, direction: Direction): Boolean {
             val origin = entity.location ?: return false
-            val flags = clippingSupplier(entity)
+            val flags = CollisionStrategyProvider.source(entity)
             val validator = LiveStepValidator(flags, CollisionStrategyProvider.movement(flags, smart = true))
             if (!validator.canTravel(origin.z, origin.x, origin.y, direction.stepX, direction.stepY, entity.size(), 0)) return false
             val x = origin.x + direction.stepX
@@ -80,20 +80,14 @@ abstract class Pathfinder {
 
         @JvmStatic
         fun find(mover: Entity, destination: Node, near: Boolean, finder: Pathfinder): Path =
-            find(mover, destination, near, finder, clippingSupplier(mover))
-
-        /**
-         * Resolves the collision provider used by an entity's routing and reach checks.
-         */
-        internal fun clippingSupplier(mover: Entity): ClipMaskSupplier =
-            CollisionStrategyProvider.source(mover)
+            find(mover, destination, near, finder, CollisionStrategyProvider.source(mover))
 
         /**
          * Finds a replacement RSMod route around blocking NPCs using a temporary collision snapshot.
          */
         @JvmStatic
         fun findAvoidingEntities(mover: Entity, destination: Node, near: Boolean, finder: Pathfinder): Path {
-            val supplier = clippingSupplier(mover)
+            val supplier = CollisionStrategyProvider.source(mover)
             if (finder !is SmartPathfinder) return find(mover, destination, near, finder, supplier)
             val start = mover.location
             val detour = EntityCollision.movementDetourSupplier(mover, supplier)

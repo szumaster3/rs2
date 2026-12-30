@@ -317,7 +317,9 @@ class ItemDefinition : Definition<Item>() {
 
     fun hasAction(optionName: String?): Boolean = options.any { it?.equals(optionName, ignoreCase = true) == true }
 
-    fun hasDestroyAction(): Boolean = hasAction("destroy") || hasAction("dissolve")
+    fun hasDestroyAction(): Boolean = options.any { option ->
+        option.equals("destroy", ignoreCase = true) || option.equals("dissolve", ignoreCase = true)
+    }
 
     fun hasWearAction(): Boolean = options.any { option ->
         option.equals("wield", ignoreCase = true) || option.equals("wear", ignoreCase = true) || option.equals("equip", ignoreCase = true)

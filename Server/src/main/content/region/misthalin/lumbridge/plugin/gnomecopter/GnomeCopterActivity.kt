@@ -192,7 +192,7 @@ class GnomeCopterActivity : ActivityPlugin("Gnome copters", false, false, true) 
                         player.walkingQueue.addPath(base.x - (pad shl 1), base.y - 16, true)
                     }
 
-                    tick = stage + player.walkingQueue.queue.size
+                    tick = stage + player.walkingQueue.queuedCount
 
                 } else if (stage == tick) {
                     player.animate(Animation.create(Animations.GLOMEM_MYTHICAL_BEAST_DEFEND_8957))

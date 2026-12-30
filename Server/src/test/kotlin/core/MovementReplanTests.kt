@@ -5,6 +5,7 @@ import core.ServerConstants
 import core.game.interaction.MovementPulse
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
+import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.Point
 import core.game.world.map.path.Path
@@ -98,7 +99,7 @@ class MovementReplanTests {
             val queue = mover.walkingQueue
             assertTrue(core.api.walkTo(mover, start.transform(3, 0, 0)))
             val first = queue.queue.first { it.direction != null }
-            assertNotNull(first.getStepValidation())
+            assertNotNull(first.stepValidation)
             closed = true
             assertFalse(core.api.walkTo(mover, start.transform(0, 3, 0)))
             assertSame(first, queue.queue.first { it.direction != null })
@@ -128,14 +129,14 @@ class MovementReplanTests {
             val first = queue.queue.first { it.direction != null }
             assertEquals(blocker.location.x, first.x)
             assertEquals(blocker.location.y, first.y)
-            val original = requireNotNull(first.getStepValidation())
+            val original = requireNotNull(first.stepValidation)
             queue.update()
             assertFalse(queue.hasPath())
             pulse.updatePath()
             val replacement = queue.queue.filter { it.direction != null }
             assertTrue(replacement.isNotEmpty())
             assertTrue(replacement.none { it.x == blocker.location.x && it.y == blocker.location.y })
-            assertNotSame(original, replacement.first().getStepValidation())
+            assertNotSame(original, replacement.first().stepValidation)
             // A stale validation must not consume the replacement route's retry state.
             original.notifyBlocked(true)
             assertTrue(queue.hasPath())
@@ -177,6 +178,91 @@ class MovementReplanTests {
         } finally {
             pulse.stop()
             EntityCollision.unregister(mover)
+        }
+    }
+
+    @Test
+    fun waypointDirectionDoesNotImplyMovementOrValueEquality() {
+        val waypoint = Point(10, 20, Direction.EAST)
+        assertEquals(Direction.EAST, waypoint.direction)
+        assertEquals(0, waypoint.diffX)
+        assertEquals(0, waypoint.diffY)
+        assertNull(waypoint.stepValidation)
+        assertFalse(waypoint.isRunDisabled)
+        val other = Point(10, 20, Direction.EAST)
+        assertNotEquals(waypoint, other)
+        waypoint.isRunDisabled = true
+        assertTrue(waypoint.isRunDisabled)
+        assertFalse(other.isRunDisabled)
+    }
+
+    @Test
+    fun runningConsumesTilesAcrossTurnsAndStopsBeforeWalkOnlySteps() {
+        val home = requireNotNull(ServerConstants.HOME_LOCATION)
+        val npc = mover(home, ClipMaskSupplier { _, _, _ -> 0 })
+        try {
+            val queue = npc.walkingQueue
+            queue.reset(true)
+            queue.addPath(home.x + 1, home.y, false)
+            queue.addPath(home.x + 1, home.y + 2, false)
+            assertEquals(4, queue.queuedCount)
+            queue.update()
+            assertEquals(home.transform(1, 1, 0), npc.location)
+            assertEquals(1, queue.queuedCount)
+            queue.addPath(home.x + 2, home.y + 2, true)
+            queue.update()
+            assertEquals(home.transform(1, 2, 0), npc.location)
+            assertEquals(-1, queue.runDir)
+            queue.update()
+            assertEquals(home.transform(2, 2, 0), npc.location)
+            assertFalse(queue.hasPath())
+        } finally {
+            npc.clear()
+        }
+    }
+
+    @Test
+    fun longRoutesPreserveTileCountsAndMutableDequeAcrossResets() {
+        val npc = mover(start, ClipMaskSupplier { _, _, _ -> 0 })
+        try {
+            val queue = npc.walkingQueue
+            queue.reset()
+            repeat(40) { queue.addPath(start.x + it + 1, start.y + (it and 1), false) }
+            queue.addPath(start.x + 80, start.y + 1, true)
+            assertEquals(81, queue.queuedCount)
+            val tiles = mutableListOf<Pair<Int, Int>>()
+            queue.visitQueuedTiles { x, y -> tiles.add(x to y) }
+            assertEquals(80, tiles.size)
+            assertEquals(start.x + 80 to start.y + 1, tiles.last())
+            var visited = 0
+            queue.visitQueuedTiles { _, _ -> ++visited < 3 }
+            assertEquals(3, visited)
+            assertEquals(81, queue.queuedCount)
+            val points = queue.queue
+            assertEquals(tiles, points.drop(1).map { it.x to it.y })
+            assertTrue(points.last.isRunDisabled)
+            queue.reset()
+            assertSame(points, queue.queue)
+            assertEquals(1, points.size)
+            points.clear()
+            assertFalse(queue.hasPath())
+        } finally {
+            EntityCollision.unregister(npc)
+        }
+    }
+
+    @Test
+    fun scriptedCoordinatesOutsidePackedRangeAreNotTruncated() {
+        val npc = mover(start, ClipMaskSupplier { _, _, _ -> 0 })
+        try {
+            val queue = npc.walkingQueue
+            queue.reset()
+            queue.addPath(16383, start.y, false)
+            queue.addPath(16385, start.y, false)
+            assertEquals(16385, queue.queue.last.x)
+            assertEquals(16385 - start.x + 1, queue.queuedCount)
+        } finally {
+            EntityCollision.unregister(npc)
         }
     }
 

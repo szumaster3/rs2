@@ -32,13 +32,30 @@ class Viewport {
      */
     var viewingPlanes: List<RegionPlane> = LinkedList()
 
+    private var chunkX = -1
+    private var chunkY = -1
+    private var height = -1
+    private var revision = -1L
+
+    /**
+     * Updates the chunk grid only when movement or map changes invalidate it.
+     */
+    internal fun updateViewportIfNeeded(entity: Entity) {
+        val location = entity.location
+        if (chunkX == (location.x shr 3) && chunkY == (location.y shr 3) &&
+            height == location.z && revision == mapRevision.get()) return
+        updateViewport(entity)
+    }
+
     /**
      * Updates the entity's viewport.
      *
      * @param entity The entity.
      */
     fun updateViewport(entity: Entity) {
-        val chunk = getRegionChunk(entity.location)
+        val version = mapRevision.get()
+        val location = entity.location
+        val chunk = getRegionChunk(location)
         val center = chunks.size shr 1
         val offset = center * -8
         val l = chunk.getCurrentBase()
@@ -48,6 +65,10 @@ class Viewport {
                 chunks[x][y] = if (tile.x in 0..16383 && tile.y in 0..16383) getRegionChunk(tile) else null
             }
         }
+        chunkX = location.x shr 3
+        chunkY = location.y shr 3
+        height = location.z
+        revision = version
     }
 
     /**
@@ -56,6 +77,7 @@ class Viewport {
      * @param entity The entity.
      */
     fun remove(entity: Entity?) {
+        revision = -1L
         if (region == null) {
             return
         }
@@ -71,6 +93,16 @@ class Viewport {
     }
 
     companion object {
+        private val mapRevision = java.util.concurrent.atomic.AtomicLong()
+
+        /**
+         * Invalidates cached chunk grids after structural map changes.
+         */
+        @JvmStatic
+        fun invalidateChunks() {
+            mapRevision.incrementAndGet()
+        }
+
         /**
          * The amount of chunks in a viewport.
          */

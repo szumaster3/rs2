@@ -44,4 +44,21 @@ class NpcRegenerationClockTests {
         assertEquals(4, NpcRegenerationClock.advance(4, 10, false, true))
         assertEquals(5, NpcRegenerationClock.advance(4, 10, false, false))
     }
+    @Test
+    fun fullHealthIgnoresCombatAndClampsChangedRate() {
+        for (rate in listOf(1, 25, 100)) {
+            for (counter in 0..120) {
+                val expected = minOf(counter + 1, rate)
+                assertEquals(expected, NpcRegenerationClock.advance(counter, rate, true, false))
+                assertEquals(expected, NpcRegenerationClock.advance(counter, rate, true, true))
+            }
+        }
+    }
+
+    @Test
+    fun injuredNpcRetainsCounterWhenCombatPausesRegeneration() {
+        for (counter in 0..30) {
+            assertEquals(counter, NpcRegenerationClock.advance(counter, 25, false, true))
+        }
+    }
 }

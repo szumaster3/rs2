@@ -44,6 +44,45 @@ class EntityCollisionTests {
         }
 
     @Test
+    fun localNpcTraversalMatchesExistingLookupAndCanStopEarly() {
+        val mover = npc(start)
+        val near = npc(start.transform(1, 0, 0))
+        val edge = npc(start.transform(3, 4, 0))
+        val outside = npc(start.transform(4, 4, 0))
+        val otherPlane = npc(Location.create(start.x, start.y, 1))
+        val region = RegionManager.forId(start.regionId)
+        val plane = region.planes[0]
+        val upper = region.planes[1]
+        mover.viewport.viewingPlanes = listOf(plane, upper)
+        val occupants = listOf(mover, near, edge, outside)
+        try {
+            plane.npcs.addAll(occupants)
+            upper.npcs.add(otherPlane)
+            val expected = RegionManager.getLocalNpcs(mover, 5)
+            val actual = mutableListOf<NPC>()
+            RegionManager.forEachLocalNpc(mover, 5) { actual.add(it) }
+            assertEquals(expected, actual)
+            assertTrue(actual.containsAll(listOf(mover, near, edge)))
+            assertFalse(actual.contains(outside))
+            assertFalse(actual.contains(otherPlane))
+            var visited = 0
+            fun first(): NPC? {
+                RegionManager.forEachLocalNpc(mover, 5) {
+                    visited++
+                    return it
+                }
+                return null
+            }
+            assertSame(expected.first(), first())
+            assertEquals(1, visited)
+        } finally {
+            plane.npcs.removeAll(occupants.toSet())
+            upper.npcs.remove(otherPlane)
+            (occupants + otherPlane).forEach { EntityCollision.unregister(it) }
+        }
+    }
+
+    @Test
     fun blockingOptionsAreOptIn() {
         assertFalse(NPCBehavior().fullBlock)
         assertFalse(NPCBehavior().blockLineOfSight)
@@ -102,11 +141,11 @@ class EntityCollisionTests {
             val path: Path = Pathfinder.SMART.find(start, 1, dest, 0, 0, 0, 0, 0, false, flags)
             assertTrue(path.isSuccessful)
             path.walk(mover)
-            assertTrue(mover.walkingQueue.queue.filter { it.direction != null }.all { it.getStepValidation() == null })
+            assertTrue(mover.walkingQueue.queue.filter { it.direction != null }.all { it.stepValidation == null })
             path.walkValidated(mover)
             val steps = mover.walkingQueue.queue.filter { it.direction != null }
             assertEquals(3, steps.size)
-            assertTrue(steps.all { it.getStepValidation() === path.getStepValidation() })
+            assertTrue(steps.all { it.stepValidation === path.getStepValidation() })
             blocked = true
             mover.walkingQueue.update()
             assertEquals(start, mover.location)

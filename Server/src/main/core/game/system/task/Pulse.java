@@ -118,6 +118,15 @@ public abstract class Pulse implements Runnable {
     public abstract boolean pulse();
 
     /**
+     * Gets the task name used by pulse diagnostics and metrics.
+     *
+     * @return The diagnostic task name.
+     */
+    public String getDiagnosticName() {
+        return getClass().getName();
+    }
+
+    /**
      * Determines if the pulse should be removed for a given reason.
      *
      * @param pulse The removal pulse.

@@ -3,6 +3,8 @@ package core.game.world.repository;
 import core.game.node.Node;
 
 import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Collection;
 import java.util.Iterator;
 
@@ -211,6 +213,22 @@ public class NodeList<E extends Node> implements Collection<E>, Iterable<E> {
 
     public int length() {
         return nodes.length;
+    }
+
+    /**
+     * Returns an independent snapshot in repository index order.
+     */
+    @SuppressWarnings("unchecked")
+    public List<E> snapshot() {
+        synchronized (this) {
+            List<E> snapshot = new ArrayList<>(size);
+            for (int i = 1; i < nodes.length; i++) {
+                if (nodes[i] != null) {
+                    snapshot.add((E) nodes[i]);
+                }
+            }
+            return snapshot;
+        }
     }
 
     @Override

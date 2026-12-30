@@ -7,7 +7,9 @@ import core.net.packet.out.Encoders578
 import core.net.packet.out.PacketContext.ClearChunkContext
 
 /**
- * Handles the rendering of the player's surrounding map chunks.
+ * Synchronizes newly visible 8x8 chunks and sends pending zone updates for
+ * chunks already in the players scene.
+ *
  * @author Emperor
  */
 object MapChunkRenderer {
@@ -19,7 +21,8 @@ object MapChunkRenderer {
     @JvmStatic
     fun render(player: Player) {
         val v = player.viewport
-        v.updateViewport(player)
+        if (player.playerFlags.isUpdateSceneGraph) v.updateViewport(player)
+        else v.updateViewportIfNeeded(player)
         val last = player.playerFlags.lastViewport
         val updated: MutableList<RegionChunk> = ArrayList()
         val current = v.chunks

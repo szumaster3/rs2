@@ -158,31 +158,43 @@ internal object RegionClipping {
         return region.isLoaded && regions[id]?.arrays == null
     }
 
-    fun <T> query(
+    /**
+     * Acquires the world read lock only when all regions can use shared collision flags.
+     */
+    private fun lockWorld(plane: Int, x: Int, y: Int, width: Int, height: Int): Boolean {
+        if (plane !in 0..3 || x < 0 || y < 0 || x + width > 16384 || y + height > 16384) return false
+        return RegionManager.LOCK.withLock {
+            for (rx in (x shr 6)..((x + width - 1) shr 6)) {
+                for (ry in (y shr 6)..((y + height - 1) shr 6)) {
+                    if (!prepare((rx shl 8) or ry)) return@withLock false
+                }
+            }
+            access.readLock().lock()
+            true
+        }
+    }
+
+    /**
+     * Keeps the collision callback inline so live steps pass coordinates as primitive values.
+     */
+    inline fun <T> query(
         source: ClipMaskSupplier, plane: Int, x: Int, y: Int, width: Int, height: Int,
         useWorld: Boolean = source === WorldClipMaskSupplier,
         action: (RoutingMap, Int, Int, Int) -> T
     ): T {
-        if (useWorld && plane in 0..3 && x >= 0 && y >= 0 && x + width <= 16384 && y + height <= 16384) {
-            val ready = RegionManager.LOCK.withLock {
-                for (rx in (x shr 6)..((x + width - 1) shr 6)) {
-                    for (ry in (y shr 6)..((y + height - 1) shr 6)) {
-                        if (!prepare((rx shl 8) or ry)) return@withLock false
-                    }
-                }
-                access.readLock().lock()
-                true
-            }
-            if (ready) try {
+        if (useWorld && lockWorld(plane, x, y, width, height)) {
+            try {
                 return action(world, plane, 0, 0)
             } finally {
                 access.readLock().unlock()
             }
         }
         // Never apply NPC-specific masks or temporary detours to the shared world.
-        return withLocalMap(height) { map ->
-            map.load(source, plane, x, y, width, height)
+        val map = loadLocalMap(source, plane, x, y, width, height)
+        return try {
             action(map, 0, x, y)
+        } finally {
+            if (height <= WINDOW) returnLocalMap(map)
         }
     }
 }
@@ -197,13 +209,32 @@ internal open class RoutingMap(val flags: CollisionFlagMap) {
     val finder: RsmodSearch get() = searches.get()
 }
 
-private val available = ThreadLocal<LocalClipping>()
+private class LocalClippingSlot {
+    var available: LocalClipping? = null
+}
 
-private fun <T> withLocalMap(height: Int, action: (LocalClipping) -> T): T {
-    if (height > WINDOW) return action(LocalClipping(height))
-    val map = available.get() ?: LocalClipping(WINDOW)
-    available.remove()
-    return try { action(map) } finally { available.set(map) }
+private val localSlot = ThreadLocal.withInitial { LocalClippingSlot() }
+
+/**
+ * Borrows a map before reading NPC-specific flags so nested checks use a separate buffer.
+ */
+private fun loadLocalMap(
+    source: ClipMaskSupplier, plane: Int, x: Int, y: Int, width: Int, height: Int
+): RoutingMap {
+    val slot = if (height <= WINDOW) localSlot.get() else null
+    val map = slot?.available ?: LocalClipping(maxOf(height, WINDOW))
+    slot?.available = null
+    try {
+        map.load(source, plane, x, y, width, height)
+    } catch (failure: Throwable) {
+        slot?.available = map
+        throw failure
+    }
+    return map
+}
+
+private fun returnLocalMap(map: RoutingMap) {
+    localSlot.get().available = map as LocalClipping
 }
 
 // RSMod uses 2048 zones per row. Only allocate rows needed for the local rectangle.
@@ -219,6 +250,9 @@ private class LocalClipping(height: Int) :
     }
 }
 
+/**
+ * Checks each queued step against current collision flags and the mover's footprint.
+ */
 class LiveStepValidator @JvmOverloads constructor(
     source: ClipMaskSupplier,
     private val strategy: CollisionStrategy = CollisionStrategyProvider.movement(source, smart = false)
@@ -231,9 +265,11 @@ class LiveStepValidator @JvmOverloads constructor(
     ): Boolean {
         require((offsetX == 0 && (offsetY == -1 || offsetY == 1)) ||
             (offsetY == 0 && (offsetX == -1 || offsetX == 1)))
-        return steps > 0 && (0 until steps).all { i ->
-            canTravel(level, x + i * offsetX, y + i * offsetY, offsetX, offsetY, size, 0)
+        if (steps <= 0) return false
+        for (i in 0 until steps) {
+            if (!canTravel(level, x + i * offsetX, y + i * offsetY, offsetX, offsetY, size, 0)) return false
         }
+        return true
     }
 
     fun canTravel(

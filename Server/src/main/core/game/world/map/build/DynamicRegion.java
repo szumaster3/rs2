@@ -364,6 +364,7 @@ public final class DynamicRegion extends Region {
         if (chunk != null) {
             chunk.setCurrentBase(getBaseLocation().transform(x << 3, y << 3, z));
         }
+        Viewport.invalidateChunks();
     }
 
     /**

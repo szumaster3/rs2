@@ -103,7 +103,7 @@ object EntityCollision {
 
     private inline fun forEachStackingBlocker(mover: Entity, action: (NPC) -> Unit) {
         if (mover.properties.isNPCWalkable) return
-        for (npc in RegionManager.getLocalNpcs(mover, MapDistance.RENDERING.distance / 2)) {
+        RegionManager.forEachLocalNpc(mover, MapDistance.RENDERING.distance / 2) { npc ->
             if (npc !== mover && !npc.isInvisible && npc.definition.hasAttackOption() &&
                 npc.behavior.blocksStacking(npc, mover)) action(npc)
         }

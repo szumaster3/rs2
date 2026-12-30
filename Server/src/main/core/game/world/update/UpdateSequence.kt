@@ -27,7 +27,7 @@ class UpdateSequence {
     fun start() {
         lobbyList = Repository.lobbyPlayers
         playersList = renderablePlayers
-        npcList = Repository.npcs.toList()
+        npcList = Repository.npcs.snapshot()
         // Welcome screen has no active scene UI; reset inbound throttling without ticking gameplay.
         lobbyList!!.forEach { java.util.Arrays.fill(it.opCounts, 0.toByte()) }
 

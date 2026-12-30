@@ -11,7 +11,6 @@ import core.game.world.update.flag.chunk.ItemUpdateFlag
 import core.net.packet.PacketRepository.send
 import core.net.packet.out.Encoders578
 import core.net.packet.out.PacketContext.BuildItemContext
-import java.util.*
 import java.util.concurrent.CopyOnWriteArrayList
 
 
@@ -160,6 +159,7 @@ class RegionPlane(
 
     fun setRegionChunk(chunkX: Int, chunkY: Int, chunk: RegionChunk) {
         chunks[chunkX][chunkY] = chunk
+        Viewport.invalidateChunks()
     }
 
     /**
@@ -182,15 +182,7 @@ class RegionPlane(
         }
         if (chunk == null) return
         val oldObject = chunk.findLayered(offsetX, offsetY, objectId) ?: return
-        val remove = Scenery(
-            0, region.baseLocation.transform(
-                x, y,
-                plane
-            ), oldObject.type, oldObject.rotation
-        )
-        remove.isRenderable = false
-
-        chunk.storeLayer(offsetX, offsetY, remove)
+        chunk.storeLayer(offsetX, offsetY, Scenery.removalMarker(oldObject))
     }
 
     /**
@@ -228,6 +220,7 @@ class RegionPlane(
         chunks = Array(CHUNK_SIZE) { arrayOfNulls(CHUNK_SIZE) }
         staticObjects = null
         staticStorageAvailable = true
+        Viewport.invalidateChunks()
     }
 
     /**
@@ -244,6 +237,7 @@ class RegionPlane(
         if (dynamic) {
             staticObjects = null
             staticStorageAvailable = false
+            Viewport.invalidateChunks()
         }
     }
 
@@ -357,23 +351,13 @@ class RegionPlane(
     /**
      * Gets an object from a region chunk.
      *
-     * @param x The region x-coordinate.
-     * @param y The region y-coordinate.
-     * @return The scenery.
-     */
-    fun getChunkObject(x: Int, y: Int): Scenery? {
-        return getChunkObject(x, y, -1)
-    }
-
-    /**
-     * Gets an object from a region chunk.
-     *
      * @param x        The region x-coordinate.
      * @param y        The region y-coordinate.
-     * @param objectId The object id.
+     * @param objectId The object id, or -1 to match any id.
      * @return The scenery.
      */
-    fun getChunkObject(x: Int, y: Int, objectId: Int): Scenery? {
+    @JvmOverloads
+    fun getChunkObject(x: Int, y: Int, objectId: Int = -1): Scenery? {
         if (x !in 0 until REGION_SIZE || y !in 0 until REGION_SIZE) return null
         val chunk = chunks[x / CHUNK_SIZE][y / CHUNK_SIZE]
         val offsetX = x % CHUNK_SIZE

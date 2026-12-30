@@ -160,7 +160,7 @@ object AgilityHandler {
         player.walkingQueue.reset()
         player.walkingQueue.addPath(end.x, end.y, !infiniteRun)
 
-        val ticks = player.walkingQueue.queue.size
+        val ticks = player.walkingQueue.queuedCount
         player.impactHandler.disabledTicks = ticks
         lock(player, 1 + ticks)
 

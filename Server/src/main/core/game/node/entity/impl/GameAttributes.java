@@ -35,7 +35,7 @@ public final class GameAttributes {
     /**
      * A map that tracks the expiration times of specific attributes.
      */
-    public final HashMap<String, Long> keyExpirations = new HashMap<>(250);
+    public final HashMap<String, Long> keyExpirations = new HashMap<>();
 
     /**
      * Constructs a new {@code GameAttributes} instance.

@@ -198,11 +198,12 @@ class UpdateMasks(val owner: Entity) {
                 getWorldTicks() + movement.durationTicks)
             clearFaceLocation()
         }
+        val element = MaskElement(provider, queuedContext)
         if (synced) {
-            syncedElements[provider.ordinal] = MaskElement(provider, queuedContext)
+            syncedElements[provider.ordinal] = element
             syncedPresenceFlags = syncedPresenceFlags or provider.presenceFlag
         }
-        elements[provider.ordinal] = MaskElement(provider, queuedContext)
+        elements[provider.ordinal] = element
         if (flag == EntityFlag.FaceEntity) {
             if (context != null) cancelDeferredPlayerFacing()
             lastFaceEntityIndex = faceEntityIndex(context as Entity?)
@@ -459,10 +460,10 @@ class UpdateMasks(val owner: Entity) {
      * Resets the update masks.
      */
     fun reset() {
-        for (i in elements.indices) {
-            elements[i] = null
+        if (presenceFlags != 0) {
+            elements.fill(null)
+            presenceFlags = 0
         }
-        presenceFlags = 0
         forceMoveLanding = null
         forceMoveCancellation = null
         updating.set(false)

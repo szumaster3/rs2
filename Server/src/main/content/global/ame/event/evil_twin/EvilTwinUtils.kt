@@ -169,7 +169,7 @@ object EvilTwinUtils {
     fun locationUpdate(player: Player, entity: Entity, last: Location?) {
         when (entity) {
             craneNPCs[player] -> {
-                if (entity.walkingQueue.queue.size > 1 && player.interfaceManager.singleTab != null) {
+                if (entity.walkingQueue.queuedCount > 1 && player.interfaceManager.singleTab != null) {
                     val l = entity.location
                     PacketRepository.send(
                         Encoders578.CAMERA_VIEW_PACKET,

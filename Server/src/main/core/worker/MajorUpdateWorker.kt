@@ -70,11 +70,13 @@ class MajorUpdateWorker {
     /**
      * Indicates whether the worker loop is currently running.
      */
+    @Volatile
     var running: Boolean = false
 
     /**
      * Indicates whether the worker thread has been started at least once.
      */
+    @Volatile
     var started = false
 
     /**

@@ -367,18 +367,9 @@ class ScriptAPI(private val bot: Player) {
      */
     fun attackNpcsInRadius(bot: Player, radius: Int): Boolean {
         if (bot.inCombat()) return true
-        var creatures: List<Entity>? = findTargets(bot, radius) ?: return false
-        bot.attack(creatures!![RandomFunction.getRandom(creatures.size - 1)])
-        return if (creatures.isNotEmpty()) {
-            true
-        } else {
-            creatures = findTargets(bot, radius)
-            if (!creatures!!.isEmpty()) {
-                bot.attack(creatures[RandomFunction.getRandom(creatures.size - 1)])
-                return true
-            }
-            false
-        }
+        val creatures = findTargets(bot, radius) ?: return false
+        bot.attack(creatures[RandomFunction.getRandom(creatures.size - 1)])
+        return true
     }
 
     /**
@@ -472,18 +463,9 @@ class ScriptAPI(private val bot: Player) {
      */
     fun attackNpcInRadius(bot: Player, name: String, radius: Int): Boolean {
         if (bot.inCombat()) return true
-        var creatures: List<Entity>? = findTargets(bot, radius, name) ?: return false
-        bot.attack(creatures!![RandomFunction.getRandom(creatures.size - 1)])
-        return if (creatures.isNotEmpty()) {
-            true
-        } else {
-            creatures = findTargets(bot, radius, name)
-            if (!creatures!!.isEmpty()) {
-                bot.attack(creatures.random())
-                return true
-            }
-            false
-        }
+        val creatures = findTargets(bot, radius, name) ?: return false
+        bot.attack(creatures[RandomFunction.getRandom(creatures.size - 1)])
+        return true
     }
 
     /**

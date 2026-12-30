@@ -3,7 +3,7 @@ package core.game.interaction
 import core.game.node.Node
 import core.game.node.entity.Entity
 import core.game.node.scenery.Scenery
-import core.game.world.map.path.Pathfinder
+import core.game.world.map.path.CollisionStrategyProvider
 import core.game.world.map.path.ProjectileClipping
 import core.game.world.map.path.target.TargetStrategy
 
@@ -27,7 +27,7 @@ internal object InteractionReach {
         val to = target.location ?: return false
         if (from.z != to.z || source.size() < 1) return false
         if (source === target) return true
-        val flags = Pathfinder.clippingSupplier(source)
+        val flags = CollisionStrategyProvider.source(source)
         return TargetStrategy.forNode(target).reached(flags, from.x, from.y, from.z, to.x, to.y, source.size())
     }
 }
