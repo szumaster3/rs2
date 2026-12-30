@@ -1,7 +1,6 @@
 package content.global.activity.godwars
 
 import core.api.*
-import core.game.component.Component
 import core.game.global.action.ClimbActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -91,9 +90,9 @@ class GodwarsDungeon : MapArea, InteractionListener {
                     sendMessage(player, "You already have full Prayer points.")
                     return@on true
                 }
-                player.lock(2)
+                lock(player, 2)
                 val total = player.skills.getStaticLevel(Skills.PRAYER) + GodWarsFaction.getProtectionItemAmount(player, altar.first.getGod())
-                player.animate(Animation(Animations.HUMAN_PRAY_645))
+                animate(player, Animations.HUMAN_PRAY_645)
                 player.skills.decrementPrayerPoints(player.skills.prayerPoints - total)
                 sendMessage(player, "You recharge your Prayer points.")
                 setAttribute(player, "/save:gwd:altar-recharge", System.currentTimeMillis() + 600_000L)
@@ -114,7 +113,7 @@ class GodwarsDungeon : MapArea, InteractionListener {
 
         on(intArrayOf(shared.consts.Scenery.ROCK_26295, shared.consts.Scenery.ROCK_26299), IntType.SCENERY, "climb-down") { player, node ->
             if (!inZone(player, ZONE_NAME)) return@on false
-            val destination = if (node.id == 26295) Location.create(2915, 5300, 1) else Location.create(2919, 5274, 0)
+            val destination = if (node.id == shared.consts.Scenery.ROCK_26295) Location.create(2915, 5300, 1) else Location.create(2919, 5274, 0)
             ClimbActionHandler.climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), destination)
             return@on true
         }
@@ -129,7 +128,8 @@ class GodwarsDungeon : MapArea, InteractionListener {
                 sendMessage(player, "You don't have a rope to tie on this rock.")
                 return@on true
             }
-            setRopeSetting(player, if (node.id == 26296) 1 else 2)
+            setVarbit(player, if (node.id == shared.consts.Scenery.ROCK_26296) 3933 else 3934, 1, true)
+            GodWarsFaction.refreshKillCounts(player)
             return@on true
         }
 
@@ -141,6 +141,7 @@ class GodwarsDungeon : MapArea, InteractionListener {
         }
 
         on(shared.consts.Scenery.BIG_DOOR_26384, IntType.SCENERY, "bang") { player, node ->
+            if (!inZone(player, ZONE_NAME)) return@on false
             if (getStatLevel(player, Skills.STRENGTH) < 70) {
                 sendMessage(player, "You need a Strength level of 70 to enter here.")
                 return@on true
@@ -159,6 +160,7 @@ class GodwarsDungeon : MapArea, InteractionListener {
                 when (stage) {
                     0 -> {
                         if (!finishedMoving(player)) {
+                            setCurrentScriptState(player, 0)
                             return@queueScript keepRunning(player)
                         }
 
@@ -189,13 +191,13 @@ class GodwarsDungeon : MapArea, InteractionListener {
                 sendMessage(player, "You need 70 Hitpoints to cross this bridge.")
                 return@on true
             }
-            player.lock(7)
+            lock(player, 7)
             GameWorld.Pulser.submit(object : Pulse(1, player) {
                 override fun pulse(): Boolean {
                     player.visualize(Animation.create(Animations.GODWARS_HUMAN_SWIM_DOUBLE_6988), Graphics.create(shared.consts.Graphics.WATERSPLASH_1_68))
                     val diffY = if (scenery.location.y == 5344) -2 else 2
                     player.properties.teleportLocation = player.location.transform(0, diffY, 0)
-                    player.interfaceManager.openOverlay(Component(115))
+                    openOverlay(player, 115)
                     setAttribute(player, "cross_bridge_loc", player.location)
                     GameWorld.Pulser.submit(object : Pulse(1, player) {
                         private var counter = 0
@@ -228,14 +230,6 @@ class GodwarsDungeon : MapArea, InteractionListener {
         }
     }
 
-    /**
-     * Sets the persistent rope setting.
-     */
-    private fun setRopeSetting(player: Player, setting: Int) {
-        setVarbit(player, if (setting == 1) 3933 else 3934, 1, true)
-        GodWarsFaction.refreshKillCounts(player)
-    }
-
     private fun killCountOverlay(player: Player): Int {
         val resizable = player.interfaceManager.isResizable
         if (ZAMORAK_FORTRESS.insideBorder(player.location.x, player.location.y)) {
@@ -250,7 +244,7 @@ class GodwarsDungeon : MapArea, InteractionListener {
     }
 
     private companion object {
-        const val ZONE_NAME = "GodwarsDungeon"
+        const val ZONE_NAME = "GodwarsDungeonMapArea"
 
         val ALTARS = mapOf(
             shared.consts.Scenery.ZAMORAK_ALTAR_26286   to (GodWarsFaction.ZAMORAK   to Location.create(2925, 5332, 2)),
