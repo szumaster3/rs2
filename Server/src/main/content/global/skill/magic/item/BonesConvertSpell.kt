@@ -81,13 +81,19 @@ class BonesConvertSpell : SpellListener("modern") {
             Bones.values().map { it.itemId }.toIntArray()
         }
 
+        if(!anyInInventory(player, *bones)){
+            //https://youtu.be/8S0wo9yxLjU?si=G9yD0Dblu-0rQ4NS&t=33
+            sendMessage(player, "You aren't holding any bones!")
+        }
+
         val product = if (bananas) Items.BANANA_1963 else Items.PEACH_6883
 
-        val materials = player.inventory.toArray()
-            .filterNotNull()
-            .filter { it.id in bones }
-            .groupBy { it.id }
-            .mapValues { (_, items) -> items.sumOf { it.amount } }
+        val materials = mutableMapOf<Int, Int>()
+
+        for (item in player.inventory.toArray()) {
+            if (item == null || item.id !in bones) continue
+            materials.merge(item.id, item.amount, Int::plus)
+        }
 
         var amount = 0
 
@@ -115,9 +121,9 @@ class BonesConvertSpell : SpellListener("modern") {
         }
 
         if (tablet) {
+            lock(player, 5)
             playAudio(player, Sounds.POH_TABLET_BREAK_979)
-            player.animator.forceAnimation(Animation(Animations.POH_SMASH_MAGIC_TABLET_4069))
-            player.lock(5)
+            animate(player, Animations.POH_SMASH_MAGIC_TABLET_4069)
         }
 
         visualizeSpell(player, boneConvertAnimation, boneConvertGraphics)
