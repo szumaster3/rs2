@@ -54,15 +54,16 @@ object LostAndFoundUtils {
 
         if (!getAttribute(player, essenceMineKey, false)) {
             if (runes.isNotEmpty()) {
-                runes.forEach { rune ->
-                    addItem(player, rune.id, rune.amount)
+                removeAttribute(player, "teleport:items")
+                if (!inventoryTransaction(player) { runes.all { addItem(it) } }) {
+                    runes.forEach { addItemOrDrop(player, it.id, it.amount) }
                 }
-                sendDoubleItemDialogue(
-                    player,
-                    runes[0],
-                    runes[1],
-                    "Abyssal Services apologize for any inconvenience. Please accept these runes as recompense.",
-                )
+                val message = "Abyssal Services apologize for any inconvenience. Please accept these runes as recompense."
+                if (runes.size == 1) {
+                    sendItemDialogue(player, runes[0], message)
+                } else {
+                    sendDoubleItemDialogue(player, runes[0], runes[1], message)
+                }
             }
         } else {
             if (!GameWorld.settings!!.isMembers) {

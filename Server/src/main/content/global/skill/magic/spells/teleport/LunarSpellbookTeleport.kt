@@ -109,8 +109,8 @@ class LunarSpellbookTeleport : SpellListener("lunar") {
     private fun sendTeleport(player: Player, xp: Double, loc: Location) {
         if (player.teleporter.send(loc, TeleportManager.TeleportType.LUNAR)) {
             if (loc == Location.create(2469, 3247, 0)) finishDiaryTask(player, DiaryType.ARDOUGNE, 2, 5)
-            addXP(player, xp)
             removeRunes(player)
+            addXP(player, xp)
             setDelay(player, true)
         }
     }

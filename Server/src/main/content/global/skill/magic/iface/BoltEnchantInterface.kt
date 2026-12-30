@@ -38,22 +38,17 @@ class BoltEnchantInterface : InterfaceListener {
                     return@queueScript stopExecuting(player)
                 }
                 val enchanted = Item(bolts.enchanted, count)
-                if (owned > count && !hasSpaceFor(player, enchanted)) {
+                val runes = SpellUtils.runeCost(player, bolts.runes, true)
+                    ?: return@queueScript stopExecuting(player)
+                if (!inventoryTransaction(player) {
+                        runes.all { removeItem(it) } &&
+                            removeItem(bolts.bolt, count) && addItem(enchanted)
+                    }) {
                     sendMessage(player, "Not enough space in your inventory.")
                     return@queueScript stopExecuting(player)
                 }
 
-                val runes = mutableListOf<Item?>()
-                if (!bolts.runes.all { SpellUtils.hasRune(player, it, runes, message = true) }) {
-                    return@queueScript stopExecuting(player)
-                }
-                val inputs = (runes.filterNotNull() + Item(bolts.bolt, count)).toTypedArray()
-                if (!player.inventory.containsItems(*inputs) || !player.inventory.remove(*inputs)) {
-                    return@queueScript stopExecuting(player)
-                }
-
                 visualize(player, Animations.HUMAN_XBOW_ENCHANT_ARROWTIP_4462, 759)
-                addItemOrDrop(player, enchanted.id, enchanted.amount)
                 rewardXP(player, Skills.MAGIC, bolts.exp)
                 playAudio(player, Sounds.ENCHANTED_TIPPING_2921)
                 sendMessage(player, "The magic of the runes coaxes out the true nature of the gem tips.")

@@ -12,7 +12,7 @@ import shared.consts.Items
  * Plugin handling item coloring (dyeing), including mixing dyes,
  * dyeing capes, and dyeing goblin armor.
  */
-class ItemColoringPlugin : InteractionListener {
+class DyeInteractionPlugin : InteractionListener {
 
     companion object {
         private val DYES = Dyes.values().map { it.dyeId }.toIntArray()

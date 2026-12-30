@@ -167,9 +167,8 @@ class ModernSpellbookTeleport : SpellListener("modern") {
         val teleType = TeleportManager.TeleportType.NORMAL
 
         if (player.teleporter.send(location, teleType)) {
-            player.dispatch(TeleportEvent(teleType, TeleportMethod.SPELL, -1, location))
-
             removeRunes(player)
+            player.dispatch(TeleportEvent(teleType, TeleportMethod.SPELL, -1, location))
             addXP(player, xp)
             if (diaryLevel >= 0) player.achievementDiaryManager.finishTask(player, DiaryType.ARDOUGNE, diaryLevel, diaryTask)
             setDelay(player, true)

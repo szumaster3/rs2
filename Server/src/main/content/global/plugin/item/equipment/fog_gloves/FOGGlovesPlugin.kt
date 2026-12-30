@@ -13,7 +13,7 @@ private val MAX_CHARGES = intArrayOf(100, 100, 100, 100, 1000, 1000, 1000, 1000,
 /**
  * @author RiL
  */
-class FOGGlovesListener : InteractionListener {
+class FOGGlovesPlugin : InteractionListener {
 
     override fun defineListeners() {
         on(FOG_GLOVES, IntType.ITEM, "inspect") { player, node ->

@@ -44,19 +44,16 @@ class MTASpellPlugin : SpellListener("modern") {
                 requires(player, 55, arrayOf(Item(Items.FIRE_RUNE_554, 5), Item(Items.NATURE_RUNE_561, 1)))
             }
 
+            if (!transactRunes(player) {
+                    removeFromSlot(item) && (coins.amount == 0 || addItem(coins))
+                }) return@onCast
+
             lock(player, 3)
             visualize(player, highAlchemyAnimation, highAlchemyGraphics)
-            if (removeItem(player, Item(item.id, 1))) {
-                playAudio(player, Sounds.HIGH_ALCHEMY_97)
-                if (coins.amount != 0) {
-                    player.inventory.add(coins)
-                }
-            }
-
+            playAudio(player, Sounds.HIGH_ALCHEMY_97)
             showMagicTab(player)
             addXP(player, 65.0)
             setDelay(player, false)
-            removeRunes(player)
         }
 
         onCast(ModernSpells.LOW_ALCHEMY, ITEM, *mtaAlchemyItems) { player: Player, node ->
@@ -79,19 +76,16 @@ class MTASpellPlugin : SpellListener("modern") {
                 requires(player, 21, arrayOf(Item(Items.FIRE_RUNE_554, 3), Item(Items.NATURE_RUNE_561, 1)))
             }
 
+            if (!transactRunes(player) {
+                    removeFromSlot(item) && (coins.amount == 0 || addItem(coins))
+                }) return@onCast
+
             lock(player, 3)
             visualize(player, lowAlchemyAnimation, lowAlchemyGraphics)
-            if (removeItem(player, Item(item.id, 1))) {
-                playAudio(player, Sounds.LOW_ALCHEMY_98)
-                if (coins.amount != 0) {
-                    player.inventory.add(coins)
-                }
-            }
-
+            playAudio(player, Sounds.LOW_ALCHEMY_98)
             showMagicTab(player)
             addXP(player, 31.0)
             setDelay(player, false)
-            removeRunes(player)
         }
     }
 }

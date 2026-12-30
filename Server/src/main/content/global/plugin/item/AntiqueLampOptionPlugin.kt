@@ -15,7 +15,7 @@ import shared.consts.Items
 /**
  * @author 'Vexia (original LampPlugin)
  */
-class AntiqueLampOptionPlugin : InteractionListener {
+class AntiqueLampPlugin : InteractionListener {
     private val xpGainItems = Lamps.values().map { it.item }.toIntArray()
 
     override fun defineListeners() {

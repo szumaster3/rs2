@@ -6,7 +6,7 @@ import core.game.interaction.InteractionListener
 import core.game.node.entity.skill.Skills
 import shared.consts.Items
 
-class ScarecrowListener : InteractionListener {
+class ScarecrowPlugin : InteractionListener {
 
     override fun defineListeners() {
 

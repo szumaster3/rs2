@@ -12,36 +12,46 @@ import kotlin.math.roundToInt
 class InoculationBraceOptionPlugin : InteractionListener, Commands {
 
     companion object {
-        private const val maxProtection = 275.0
-        private const val maxCharges = 1000
-        private const val chargePerDamage = maxCharges / maxProtection
+        private const val MAX_PROTECTION = 275.0
+        private const val MAX_CHARGES = 1000
+        private const val CHARGE_PER_DAMAGE = MAX_CHARGES / MAX_PROTECTION
 
-        /**
-         * Absorbs disease damage using the equipped bracelet's remaining charges.
-         */
         fun applyDiseaseAbsorption(player: Player, incomingDamage: Int): Int {
+            if (incomingDamage <= 0) return 0
+
             val bracelet = player.equipment.get(EquipmentSlot.HANDS.ordinal) ?: return 0
             if (bracelet.id != Items.INOCULATION_BRACE_11088) return 0
 
-            var charges = getCharge(bracelet)
-            if (charges <= 0) {
-                sendMessage(player, "Your inoculation bracelet crumbles to dust.")
-                removeItem(player, bracelet, Container.EQUIPMENT)
+            val charges = getCharge(bracelet).coerceIn(0, MAX_CHARGES)
+            val protection = (charges / CHARGE_PER_DAMAGE).roundToInt()
+
+            if (protection <= 0) {
+                setCharge(bracelet, 0)
+
+                if (removeItem(player, bracelet, Container.EQUIPMENT)) {
+                    sendMessage(player, "Your inoculation bracelet crumbles to dust.")
+                }
+
                 return 0
             }
 
-            val availableProtection = (charges / chargePerDamage).coerceAtLeast(0.0)
-            val blocked = incomingDamage.coerceAtMost(availableProtection.roundToInt())
-            val usedCharges = (blocked * chargePerDamage).roundToInt()
-            charges -= usedCharges
-            setCharge(bracelet, charges.coerceAtLeast(0))
+            val blocked = incomingDamage.coerceAtMost(protection)
+            val usedCharges = (blocked * CHARGE_PER_DAMAGE)
+                .roundToInt()
+                .coerceAtMost(charges)
 
-            if (charges <= 0) {
-                sendMessage(player, "Your bracelet crumbles to dust after absorbing disease damage.")
-                removeItem(player, bracelet, Container.EQUIPMENT)
-            } else if (blocked > 0) {
-                val remaining = (charges / chargePerDamage).roundToInt()
-                sendMessage(player, "Your bracelet absorbs $blocked points of disease damage. Remaining protection: $remaining.")
+            val remainingCharges = charges - usedCharges
+            val remainingProtection = (remainingCharges / CHARGE_PER_DAMAGE).roundToInt()
+
+            if (remainingProtection <= 0) {
+                setCharge(bracelet, 0)
+
+                if (removeItem(player, bracelet, Container.EQUIPMENT)) {
+                    sendMessage(player, "Your bracelet crumbles to dust after absorbing disease damage.")
+                }
+            } else {
+                setCharge(bracelet, remainingCharges)
+                sendMessage(player, "Your bracelet absorbs $blocked points of disease damage. Remaining protection: $remainingProtection.")
             }
 
             return blocked
@@ -49,25 +59,35 @@ class InoculationBraceOptionPlugin : InteractionListener, Commands {
     }
 
     override fun defineListeners() {
-        on(Items.INOCULATION_BRACE_11088, IntType.ITEM, "operate") { player, node ->
-            val item = node.asItem()
-            val charges = getCharge(item)
-            val remainingProtection = (charges / chargePerDamage).coerceAtLeast(0.0).roundToInt()
+        on(Items.INOCULATION_BRACE_11088, IntType.ITEM, "check") { player, node ->
+            val charges = getCharge(node.asItem()).coerceIn(0, MAX_CHARGES)
+            val protection = (charges / CHARGE_PER_DAMAGE).roundToInt()
+
             sendMessage(
                 player,
-                "Your bracelet will protect you from $remainingProtection more points of disease damage."
+                "Your bracelet will protect you from $protection more points of disease damage."
             )
+
             return@on true
         }
 
         onEquip(Items.INOCULATION_BRACE_11088) { player, node ->
-            val charges = getCharge(node)
-            if (charges <= 0) {
-                if (inventoryTransaction(player) { removeFromSlot(node.asItem()) }) {
+            val item = node.asItem()
+            val charges = getCharge(item).coerceIn(0, MAX_CHARGES)
+            val protection = (charges / CHARGE_PER_DAMAGE).roundToInt()
+
+            if (protection <= 0) {
+                if (inventoryTransaction(player) {
+                        removeFromSlot(item)
+                    }
+                ) {
                     sendMessage(player, "Your inoculation bracelet has no remaining protection and crumbles to dust.")
                 }
+
                 return@onEquip false
             }
+
+            setCharge(item, charges)
             return@onEquip true
         }
     }
@@ -88,8 +108,12 @@ class InoculationBraceOptionPlugin : InteractionListener, Commands {
             val targetPlayer = Repository.getPlayerByName(targetName)
 
             when {
-                targetPlayer == null -> sendMessage(player, "Player '$targetName' does not exist.")
-                damage == null -> sendMessage(player, "Hits must be a valid number.")
+                targetPlayer == null ->
+                    sendMessage(player, "Player '$targetName' does not exist.")
+
+                damage == null || damage <= 0 ->
+                    sendMessage(player, "Hits must be a positive number.")
+
                 else -> {
                     applyDisease(player, targetPlayer, damage)
                     sendMessage(player, "Applied $damage disease hits to $targetName.")

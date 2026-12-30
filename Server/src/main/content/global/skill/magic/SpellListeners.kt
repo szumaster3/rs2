@@ -15,6 +15,14 @@ import shared.consts.Items
  * Manages magic spell casting listeners.
  */
 object SpellListeners {
+
+    private val TARGETED_TYPES = setOf(
+        SpellListener.NPC,
+        SpellListener.OBJECT,
+        SpellListener.PLAYER,
+        SpellListener.GROUND_ITEM,
+    )
+
     /**
      * Maps spell ids to their casting method.
      */
@@ -102,37 +110,33 @@ object SpellListeners {
         var (range, method) = get(button, type, node?.id ?: 0, book)
 
         if (method == null) {
-            var next = get(button, type, book)
+            val next = get(button, type, book)
             range = next.first
             method = next.second ?: return
         }
 
-        if (type in intArrayOf(
-                SpellListener.NPC,
-                SpellListener.OBJECT,
-                SpellListener.PLAYER,
-                SpellListener.GROUND_ITEM,
-            )
-        ) {
+        if (type in TARGETED_TYPES) {
+            val target = node ?: return
             player.pulseManager.run(
-                object : MovementPulse(player, node, Pathfinder.SMART) {
+                object : MovementPulse(player, target, Pathfinder.SMART) {
                     override fun pulse(): Boolean {
                         try {
-                            method.invoke(player, node)
+                            method.invoke(player, target)
                         } catch (e: IllegalStateException) {
-                            player.removeAttribute("spell:runes")
                             return true
+                        } finally {
+                            player.removeAttribute("spell:runes")
                         }
                         return true
                     }
 
                     override fun update(): Boolean {
                         if (player.location.withinMaxnormDistance(
-                                node!!.centerLocation,
+                                target.centerLocation,
                                 range,
-                            ) && hasLineOfSight(player, node)
+                            ) && hasLineOfSight(player, target)
                         ) {
-                            player.faceLocation(node.getFaceLocation(player.location))
+                            player.faceLocation(target.getFaceLocation(player.location))
                             player.walkingQueue.reset()
                             pulse()
                             stop()
@@ -146,10 +150,15 @@ object SpellListeners {
             try {
                 SpellbookSwapSpell.onCastDuringSwap(player)
                 method.invoke(player, node)
-                player.dispatch(SpellCastEvent(SpellBookManager.SpellBook.valueOf(book.uppercase()), button, node))
+                val spellBook = enumValues<SpellBookManager.SpellBook>()
+                    .firstOrNull { it.name.equals(book, ignoreCase = true) }
+                if (spellBook != null) {
+                    player.dispatch(SpellCastEvent(spellBook, button, node))
+                }
             } catch (e: IllegalStateException) {
-                removeAttribute(player, "spell:runes")
                 return
+            } finally {
+                player.removeAttribute("spell:runes")
             }
         }
     }

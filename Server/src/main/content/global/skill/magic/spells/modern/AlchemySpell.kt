@@ -89,16 +89,17 @@ class AlchemySpell : SpellListener("modern") {
             }
         }
 
-        if (!player.inventory.remove(Item(item.id), item.slot, true)) return false
+        val cost = if (explorersRing) emptyList() else player.getAttribute("spell:runes", ArrayList<Item>())
+        if (!inventoryTransaction(player) {
+                removeFromSlot(target) &&
+                    cost.all { removeItem(it) } &&
+                    (coins.amount <= 0 || addItem(coins))
+            }) return false
+        player.removeAttribute("spell:runes")
+
         playAudio(player, if (high) Sounds.HIGH_ALCHEMY_97 else Sounds.LOW_ALCHEMY_98)
         visualize(player, animation, graphics)
-
         player.dispatch(ItemAlchemizationEvent(item.id, high))
-        if (coins.amount > 0) {
-            player.inventory.add(coins)
-        }
-
-        removeRunes(player)
         addXP(player, if (high) 65.0 else 31.0)
         showMagicTab(player)
         setDelay(player, if (high) 5 else 3)

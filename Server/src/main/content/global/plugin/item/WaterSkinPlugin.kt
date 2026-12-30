@@ -1,42 +1,49 @@
 package content.global.plugin.item
 
-import core.api.inInventory
 import content.global.plugin.item.with_scenery.WaterSourcePlugin.WaterVessel
-import core.api.replaceSlot
-import core.game.interaction.NodeUsageEvent
-import core.game.interaction.UseWithHandler
+import core.api.inventoryTransaction
+import core.game.interaction.IntType
+import core.game.interaction.InteractionListener
 import core.game.node.item.Item
-import core.plugin.Initializable
-import core.plugin.Plugin
 import shared.consts.Items
 
 /**
  * @author 'Vexia
  */
-@Initializable
-class WaterSkinPlugin :
-    UseWithHandler(Items.WATERSKIN_3_1825, Items.WATERSKIN_2_1827, Items.WATERSKIN_1_1829, Items.WATERSKIN_0_1831) {
+class WaterSkinPlugin : InteractionListener {
 
-    private val waterSkinId = Item(Items.WATERSKIN_4_1823)
-    private val data = arrayOf(WaterVessel.JUG, WaterVessel.BUCKET, WaterVessel.BOWL, WaterVessel.VIAL)
+    override fun defineListeners() {
+        onUseWith(IntType.ITEM, WATERSKINS, *VESSELS.keys.toIntArray()) { player, used, with ->
+            val skin = used.asItem()
+            val vessel = with.asItem()
 
-    override fun newInstance(arg: Any?): Plugin<Any> {
-        for (i in data.indices) {
-            addHandler(data[i].output, ITEM_TYPE, this)
+            val empty = VESSELS[vessel.id]?.inputs?.single() ?: return@onUseWith false
+            val filled = if (vessel.id == Items.VIAL_OF_WATER_227) {
+                skin.id - 2
+            } else {
+                Items.WATERSKIN_4_1823
+            }
+
+            return@onUseWith inventoryTransaction(player) {
+                replaceItem(vessel, Item(empty)) &&
+                        replaceItem(skin, Item(filled))
+            }
         }
-        return this
     }
 
-    override fun handle(event: NodeUsageEvent): Boolean {
-        val player = event.player
-        val used = event.usedItem ?: return false
-        val base = event.baseItem ?: return false
-        val (vessel, skin) = if (data.any { it.output == used.id }) used to base else base to used
-        val empty = data.firstOrNull { it.output == vessel.id }?.inputs?.single() ?: return false
-        if (!inInventory(player, skin) || !inInventory(player, vessel)) return false
-        val filled = if (vessel.id == Items.VIAL_OF_WATER_227) Item(skin.id - 2) else waterSkinId
-        replaceSlot(player, vessel.slot, Item(empty), refresh = false)
-        replaceSlot(player, skin.slot, filled)
-        return true
+    private companion object {
+        private val WATERSKINS = intArrayOf(
+            Items.WATERSKIN_3_1825,
+            Items.WATERSKIN_2_1827,
+            Items.WATERSKIN_1_1829,
+            Items.WATERSKIN_0_1831
+        )
+
+        private val VESSELS = arrayOf(
+            WaterVessel.JUG,
+            WaterVessel.BUCKET,
+            WaterVessel.BOWL,
+            WaterVessel.VIAL
+        ).associateBy { it.output }
     }
 }

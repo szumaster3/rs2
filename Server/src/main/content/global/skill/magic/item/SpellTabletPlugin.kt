@@ -3,39 +3,34 @@ package content.global.skill.magic.item
 import content.global.skill.magic.SpellListener
 import content.global.skill.magic.SpellListeners
 import content.global.skill.magic.spells.ModernSpells
-import core.api.playAudio
-import core.api.setAttribute
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
-import core.game.world.update.flag.context.Animation
-import shared.consts.Animations
 import shared.consts.Items
-import shared.consts.Sounds
 
 class SpellTabletPlugin : InteractionListener {
     override fun defineListeners() {
         on(B2B_TABLET, IntType.ITEM, "break") { player, node ->
-            breakTablet(player)
-            SpellListeners.run(ModernSpells.BONES_TO_BANANAS, SpellListener.NONE, "modern", player)
-            player.inventory.remove(Item(node.id))
+            breakTablet(player, node.asItem(), ModernSpells.BONES_TO_BANANAS)
             return@on true
         }
 
         on(B2P_TABLET, IntType.ITEM, "break") { player, node ->
-            breakTablet(player)
-            SpellListeners.run(ModernSpells.BONES_TO_PEACHES, SpellListener.NONE, "modern", player)
-            player.inventory.remove(Item(node.id))
+            breakTablet(player, node.asItem(), ModernSpells.BONES_TO_PEACHES)
             return@on true
         }
     }
 
-    private fun breakTablet(player: Player) {
-        playAudio(player, Sounds.POH_TABLET_BREAK_979)
-        player.animator.forceAnimation(Animation(Animations.POH_SMASH_MAGIC_TABLET_4069))
-        player.lock(5)
-        setAttribute(player, "tablet-spell", true)
+    private fun breakTablet(player: Player, tablet: Item, spell: Int) {
+        player.setAttribute("tablet-spell", true)
+        player.setAttribute("spell:tablet-item", tablet)
+        try {
+            SpellListeners.run(spell, SpellListener.NONE, "modern", player)
+        } finally {
+            player.removeAttribute("spell:tablet-item")
+            player.removeAttribute("tablet-spell")
+        }
     }
 
     companion object{

@@ -22,72 +22,68 @@ import shared.consts.Components
  */
 class AncientSpellbookTeleport : SpellListener("ancient") {
 
-    private var castRunes: Array<Item> = emptyArray()
-
     override fun defineListeners() {
         onCast(AncientSpells.EDGEVILLE_TELEPORT, NONE) { player, _ ->
             val runes = emptyArray<Item>()
             requires(player, 0, runes)
-            sendTeleport(player, 0.0, "Edgeville", Location.create(3095, 3513, 0), runes, isHome = true)
+            sendTeleport(player, 0.0, "Edgeville", Location.create(3095, 3513, 0), isHome = true)
             finishDiaryTask(player, DiaryType.VARROCK, 2,11)
         }
 
         onCast(AncientSpells.PADDEWWA_TELEPORT, NONE) { player, _ ->
             val runes = arrayOf(Item(Runes.AIR_RUNE.id, 1), Item(Runes.FIRE_RUNE.id, 1), Item(Runes.LAW_RUNE.id, 2))
             requires(player, 54, runes)
-            sendTeleport(player, 64.0, "Paddewwa", Location.create(3098, 9883, 0), runes)
+            sendTeleport(player, 64.0, "Paddewwa", Location.create(3098, 9883, 0))
         }
 
         onCast(AncientSpells.SENNTISTEN_TELEPORT, NONE) { player, _ ->
             val runes = arrayOf(Item(Runes.LAW_RUNE.id, 2), Item(Runes.SOUL_RUNE.id, 1))
             requires(player, 60, runes)
-            sendTeleport(player, 70.0, "Senntisten", Location.create(3321, 3336, 0), runes)
+            sendTeleport(player, 70.0, "Senntisten", Location.create(3321, 3336, 0))
         }
 
         onCast(AncientSpells.KHARYRLL_TELEPORT, NONE) { player, _ ->
             val runes = arrayOf(Item(Runes.BLOOD_RUNE.id, 1), Item(Runes.LAW_RUNE.id, 2))
             requires(player, 66, runes)
-            sendTeleport(player, 76.0, "Kharyrll", Location.create(3494, 3471, 0), runes)
+            sendTeleport(player, 76.0, "Kharyrll", Location.create(3494, 3471, 0))
         }
 
         onCast(AncientSpells.LASSAR_TELEPORT, NONE) { player, _ ->
             val runes = arrayOf(Item(Runes.WATER_RUNE.id, 4), Item(Runes.LAW_RUNE.id, 2))
             requires(player, 72, runes)
-            sendTeleport(player, 82.0, "Lassar", Location.create(3005, 3473, 0), runes)
+            sendTeleport(player, 82.0, "Lassar", Location.create(3005, 3473, 0))
         }
 
         onCast(AncientSpells.DAREEYAK_TELEPORT, NONE) { player, _ ->
             val runes = arrayOf(Item(Runes.AIR_RUNE.id, 2), Item(Runes.FIRE_RUNE.id, 3), Item(Runes.LAW_RUNE.id, 2))
             requires(player, 78, runes)
-            sendTeleport(player, 88.0, "Dareeyak", Location.create(2965, 3695, 0), runes)
+            sendTeleport(player, 88.0, "Dareeyak", Location.create(2965, 3695, 0))
         }
 
         onCast(AncientSpells.CARRALLANGER_TELEPORT, NONE) { player, _ ->
             val runes = arrayOf(Item(Runes.LAW_RUNE.id, 2), Item(Runes.SOUL_RUNE.id, 2))
             requires(player, 84, runes)
-            sendTeleport(player, 94.0, "Carrallanger", Location.create(3218, 3678, 0), runes)
+            sendTeleport(player, 94.0, "Carrallanger", Location.create(3218, 3678, 0))
         }
 
         onCast(AncientSpells.ANNAKARL_TELEPORT, NONE) { player, _ ->
             val runes = arrayOf(Item(Runes.BLOOD_RUNE.id, 2), Item(Runes.LAW_RUNE.id, 2))
             requires(player, 90, runes)
-            sendTeleport(player, 100.0, "Annakarl", Location.create(3288, 3886, 0), runes)
+            sendTeleport(player, 100.0, "Annakarl", Location.create(3288, 3886, 0))
         }
 
         onCast(AncientSpells.GHORROCK_TELEPORT, NONE) { player, _ ->
             val runes = arrayOf(Item(Runes.WATER_RUNE.id, 8), Item(Runes.LAW_RUNE.id, 2))
             requires(player, 96, runes)
-            sendTeleport(player, 106.0, "Ghorrock", Location.create(2975, 3877, 0), runes)
+            sendTeleport(player, 106.0, "Ghorrock", Location.create(2975, 3877, 0))
         }
     }
 
-    private fun sendTeleport(player: Player, xp: Double, destName: String, loc: Location, runes: Array<Item>, isHome: Boolean = false) {
+    private fun sendTeleport(player: Player, xp: Double, destName: String, loc: Location, isHome: Boolean = false) {
         if (player.isTeleBlocked) {
             sendMessage(player, "A magical force has stopped you from teleporting.")
             return
         }
-
-        castRunes = runes
 
         val dest = Location.getRandomLocation(loc,1,true)
         val teleportType = if (isHome) TeleportManager.TeleportType.HOME else TeleportManager.TeleportType.ANCIENT
@@ -101,10 +97,11 @@ class AncientSpellbookTeleport : SpellListener("ancient") {
         }
 
         if (player.teleporter.send(dest, teleportType)) {
-            player.setAttribute("teleport:items", runes)
+            val paid = player.getAttribute("spell:runes", ArrayList<Item>()).toTypedArray()
+            removeRunes(player)
+            player.setAttribute("teleport:items", paid)
             player.setAttribute("magic-delay", GameWorld.ticks + 5)
             addXP(player, xp)
-            removeRunes(player)
             setDelay(player, true)
         }
     }

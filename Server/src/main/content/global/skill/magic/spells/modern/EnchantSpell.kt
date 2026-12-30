@@ -1,5 +1,6 @@
 package content.global.skill.magic.spells.modern
 
+import content.global.skill.magic.SpellUtils
 import content.global.skill.magic.spells.ModernSpells
 import content.minigame.mage_training.plugin.MTARoomType
 import content.minigame.mage_training.plugin.rooms.EnchantmentChamberPlugin
@@ -37,14 +38,16 @@ class EnchantSpell(
             return false
         }
 
-        if (!meetsRequirements(caster = entity, message = true, remove = true)) return false
+        if (!meetsRequirements(caster = entity, message = true, remove = false)) return false
         val effect = EnchantSpellEffect.fromItemId(target.id) ?: return false
+        val cost = SpellUtils.runeCost(entity, castRunes ?: emptyArray(), true) ?: return false
 
-        if (removeItem(entity, target)) {
-            playAudio(entity, effect.sound)
-            visualize(entity, effect.animation, Graphics(effect.graphic, 92))
-            entity.inventory.add(enchanted)
-        }
+        if (!inventoryTransaction(entity) {
+                removeFromSlot(target) && cost.all { removeItem(it) } && addItem(enchanted)
+            }) return false
+
+        playAudio(entity, effect.sound)
+        visualize(entity, effect.animation, Graphics(effect.graphic, 92))
 
         if (inZone(entity, "Enchantment Chamber")) {
             entity.graphics(Graphics.create(Gfx.DART_LAUNCH_6_237, 110))

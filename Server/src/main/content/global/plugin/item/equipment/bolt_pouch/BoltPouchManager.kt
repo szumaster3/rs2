@@ -2,6 +2,7 @@ package content.global.plugin.item.equipment.bolt_pouch
 
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import core.api.inventoryTransaction
 import core.game.container.Container
 import core.game.container.ContainerType
 import core.game.container.impl.EquipmentContainer
@@ -83,14 +84,14 @@ class BoltPouchManager(private val player: Player) {
 
     private val container = Container(SLOTS, ContainerType.NEVER_STACK)
 
-    fun hasBolts(slot: Int) =
-        (container.get(slot)?.amount ?: 0) > 0
+    fun hasBolts(slot: Int): Boolean =
+        getAmount(slot) > 0
 
-    fun getBolt(slot: Int) =
-        container.get(slot)?.id ?: -1
+    fun getBolt(slot: Int): Int =
+        if (slot in 0 until SLOTS) container.get(slot)?.id ?: -1 else -1
 
-    fun getAmount(slot: Int) =
-        container.get(slot)?.amount ?: 0
+    fun getAmount(slot: Int): Int =
+        if (slot in 0 until SLOTS) container.get(slot)?.amount ?: 0 else 0
 
     private fun clearSlot(slot: Int) {
         container.replace(null, slot)
@@ -98,94 +99,128 @@ class BoltPouchManager(private val player: Player) {
     }
 
     fun clearAll() {
-        for (i in 0 until container.capacity()) {
-            container.replace(null, i)
+        for (slot in 0 until container.capacity()) {
+            container.replace(null, slot)
         }
         container.update()
     }
 
-    fun addBolts(id: Int, amount: Int): Int
-    {
-        if (id !in ALLOWED_BOLT_IDS) return 0
+    fun addBolts(id: Int, amount: Int): Int {
+        if (id !in ALLOWED_BOLT_IDS || amount <= 0) return 0
 
-        for (i in 0 until container.capacity())
-        {
-            val item = container.get(i)
-            if (item != null && item.id == id)
-            {
-                val space = SIZE - item.amount
-                if (space <= 0) return 0
-                val add = minOf(space, amount)
-                container.replace(Item(id,item.amount+add),i)
-                container.update()
-                return add
+        for (slot in 0 until container.capacity()) {
+            val item = container.get(slot) ?: continue
+            if (item.id != id) continue
+
+            val space = SIZE - item.amount
+            if (space <= 0) return 0
+
+            val added = minOf(space, amount)
+
+            if (!inventoryTransaction(player) {
+                    removeItem(id, added)
+                }
+            ) {
+                return 0
             }
+
+            container.replace(Item(id, item.amount + added), slot)
+            container.update()
+            return added
         }
 
-        for (i in 0 until container.capacity())
-        {
-            if (container.get(i) == null)
-            {
-                val add = minOf(SIZE, amount)
-                container.replace(Item(id, add), i)
-                container.update()
-                return add
+        for (slot in 0 until container.capacity()) {
+            if (container.get(slot) != null) continue
+
+            val added = minOf(SIZE, amount)
+
+            if (!inventoryTransaction(player) {
+                    removeItem(id, added)
+                }
+            ) {
+                return 0
             }
+
+            container.replace(Item(id, added), slot)
+            container.update()
+            return added
         }
 
         return 0
     }
 
-    fun wieldBolts(slot: Int): Boolean
-    {
+    fun wieldBolts(slot: Int): Boolean {
+        if (slot !in 0 until SLOTS) return false
+
         val item = container.get(slot) ?: return false
+        if (item.amount <= 0 || item.id !in ALLOWED_BOLT_IDS) return false
+
         val arrowSlot = EquipmentContainer.SLOT_ARROWS
         val current = player.equipment.get(arrowSlot)
+
         if (current != null && current.amount > 0) return false
-        if (!player.equipment.add(item, true, arrowSlot))
+
+        if (!player.equipment.add(Item(item.id, item.amount), true, arrowSlot)) {
             return false
+        }
 
         clearSlot(slot)
         return true
     }
 
-    fun removeBolts(slot: Int): Boolean
-    {
+    fun removeBolts(slot: Int): Boolean {
+        if (slot !in 0 until SLOTS) return false
+
         val item = container.get(slot) ?: return false
-        if (!player.inventory.hasSpaceFor(item)) return false
-        player.inventory.add(item)
+        if (item.amount <= 0 || item.id !in ALLOWED_BOLT_IDS) return false
+
+        if (!inventoryTransaction(player) {
+                addItem(item.id, item.amount)
+            }
+        ) {
+            return false
+        }
+
         clearSlot(slot)
         return true
     }
 
-    fun save(root: JsonObject)
-    {
+    fun save(root: JsonObject) {
         val arr = JsonArray()
-        for (i in 0 until container.capacity())
-        {
-            val item = container.get(i)
+
+        for (slot in 0 until container.capacity()) {
+            val item = container.get(slot)
             val obj = JsonObject()
-            obj.addProperty("slot", i)
+
+            obj.addProperty("slot", slot)
             obj.addProperty("id", item?.id ?: 0)
             obj.addProperty("amount", item?.amount ?: 0)
+
             arr.add(obj)
         }
 
         root.add("boltPouch", arr)
     }
 
-    fun parse(data: JsonArray)
-    {
+    fun parse(data: JsonArray) {
         clearAll()
-        data.forEach {
-            val obj = it.asJsonObject
-            val slot = obj["slot"].asInt
-            val id = obj["id"].asInt
-            val amount = obj["amount"].asInt
-            if (id > 0 && amount > 0)
-            {
-                container.replace(Item(id, amount), slot)
-            }
+
+        for (element in data) {
+            if (!element.isJsonObject) continue
+
+            val obj = element.asJsonObject
+            val slot = runCatching { obj["slot"].asInt }.getOrNull() ?: continue
+            val id = runCatching { obj["id"].asInt }.getOrNull() ?: continue
+            val amount = runCatching { obj["amount"].asInt }.getOrNull() ?: continue
+
+            if (slot !in 0 until SLOTS) continue
+            if (id !in ALLOWED_BOLT_IDS) continue
+            if (amount !in 1..SIZE) continue
+            if (container.get(slot) != null) continue
+
+            container.replace(Item(id, amount), slot)
         }
+
+        container.update()
     }
 }

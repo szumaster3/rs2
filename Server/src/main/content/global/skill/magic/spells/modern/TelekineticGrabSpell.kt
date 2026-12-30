@@ -104,7 +104,10 @@ class TelekineticGrabSpell :
                 playAudio(player, Sounds.VULNERABILITY_IMPACT_3008)
 
                 if (!teleZone) {
-                    player.inventory.add(Item(g.id, g.amount, g.charge))
+                    if (!inventoryTransaction(player) { addItem(Item(g.id, g.amount, g.charge)) }) {
+                        sendMessage(player, "You don't have enough inventory space.")
+                        return true
+                    }
                 } else {
                     TelekineticTheatrePlugin.getZone(player).moveStatue()
                     player.lock(delay)

@@ -7,7 +7,7 @@ import core.game.interaction.InteractionListener
 import core.game.node.item.Item
 import shared.consts.Items
 
-class HangoverCureListener : InteractionListener {
+class HangoverCurePlugin : InteractionListener {
 
     override fun defineListeners() {
 

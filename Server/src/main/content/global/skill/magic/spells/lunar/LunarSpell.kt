@@ -42,7 +42,8 @@ class LunarSpell : SpellListener("lunar") {
          */
 
         onCast(LunarSpells.BAKE_PIE, NONE) { player, _ ->
-            requires(player,65, arrayOf(Item(Items.ASTRAL_RUNE_9075), Item(Items.FIRE_RUNE_554,5), Item(Items.WATER_RUNE_555,4)))
+            val runes = arrayOf(Item(Items.ASTRAL_RUNE_9075), Item(Items.FIRE_RUNE_554,5), Item(Items.WATER_RUNE_555,4))
+            requires(player, 65, runes)
             val playerPies = ArrayList<Item>()
 
             for(item in player.inventory.toArray()){
@@ -62,28 +63,27 @@ class LunarSpell : SpellListener("lunar") {
                 var counter = 0
                 override fun pulse(): Boolean {
                     if (playerPies.isEmpty()) return true
-                    if (counter == 0) {
-                        delay = animationDuration(Animation(Animations.LUNAR_HUMAN_MAGIC_SUMMON2_4413)) + 1
-                        counter++
+                    try {
+                        requires(player, 65, runes)
+                    } catch (_: IllegalStateException) {
+                        return true
                     }
                     val item = playerPies[0]
                     val pie = Cookable.forId(item.id) ?: return true
+                    if (player.skills.getLevel(Skills.COOKING) < pie.level) return true
+                    if (!transactRunes(player) { replaceItem(item, Item(pie.cooked)) }) return true
+
+                    if (counter == 0) delay = animationDuration(Animation(Animations.LUNAR_HUMAN_MAGIC_SUMMON2_4413)) + 1
+                    counter++
                     visualizeSpell(player, 4413, 746, 75, Sounds.LUNAR_BAKE_PIE_2879)
                     addXP(player, 60.0)
                     rewardXP(player, Skills.COOKING, pie.experience)
                     setDelay(player, false)
-                    player.inventory.remove(item)
-                    player.inventory.add(Item(pie.cooked))
                     playerPies.remove(item)
-                    if (playerPies.isNotEmpty()) {
-                        removeRunes(player, false)
-                    } else {
-                        removeRunes(player, true)
-                    }
                     if (!hasDiaryTaskComplete(player, DiaryType.FREMENNIK, 2, 6)) {
-                        finishDiaryTask(player, DiaryType.FREMENNIK, 2 , 6)
+                        finishDiaryTask(player, DiaryType.FREMENNIK, 2, 6)
                     }
-                    return false
+                    return playerPies.isEmpty()
                 }
             })
         }
@@ -206,8 +206,8 @@ class LunarSpell : SpellListener("lunar") {
                 return@onCast
             }
 
-            patch.cureDisease()
             removeRunes(player)
+            patch.cureDisease()
             addXP(player, 60.0)
             visualizeSpell(player, Animations.QUEST_LUNAR_SPELL_CAST_SPELL_ON_GROUP_4409, 748, 100, Sounds.LUNAR_CURE_GROUP_2882)
             setDelay(player, false)
@@ -278,6 +278,7 @@ class LunarSpell : SpellListener("lunar") {
                 visualizeSpell(player, Animations.QUEST_LUNAR_PUSHING_MAGIC_ANIMATION_4411, 738, 90, Sounds.LUNAR_ENERGY_TRANSFER_2885)
                 visualize(p, -1, 738)
 
+                removeRunes(player, true)
                 val hp = floor(player.skills.lifepoints * 0.10)
                 var r = hp
                 if (r > (100 - p.settings.runEnergy)) {
@@ -299,7 +300,6 @@ class LunarSpell : SpellListener("lunar") {
                 }
                 p.settings.specialEnergy += e
                 player.settings.specialEnergy -= e
-                removeRunes(player, true)
                 addXP(player, 100.0)
             }
         }
@@ -416,13 +416,15 @@ class LunarSpell : SpellListener("lunar") {
                 throw IllegalStateException()
             }
 
-            removeRunes(player)
+            if (!transactRunes(player) {
+                    playerEmpties.all { item ->
+                        val filled = WaterVessel.humidifyOutput(item.id) ?: return@all false
+                        removeFromSlot(item, item.amount) && addItem(filled, item.amount)
+                    }
+                }) return@onCast
+
             delayEntity(player, Animation(Animations.DREAM_PLAYER_HUMIDIFY_SPELL_6294).duration)
             visualizeSpell(player, Animations.DREAM_PLAYER_HUMIDIFY_SPELL_6294, Gfx.DREAM_HUMIDIFY_SPELL_SPOTANIM_1061, 20, Sounds.LUNAR_HUMIDIFY_3614)
-            for (item in playerEmpties) {
-                val filled = WaterVessel.humidifyOutput(item.id) ?: continue
-                removeItem(player, item.id) && addItem(player, filled)
-            }
             addXP(player, 65.0)
         }
 
@@ -437,9 +439,7 @@ class LunarSpell : SpellListener("lunar") {
                 return@onCast
             }
 
-            removeRunes(player, true)
-
-            if (!addItem(player, Items.HUNTER_KIT_11159)) {
+            if (!transactRunes(player) { addItem(Items.HUNTER_KIT_11159) }) {
                 sendMessage(player, "You don't have enough inventory space for the hunter kit.")
                 return@onCast
             }
@@ -508,16 +508,14 @@ class LunarSpell : SpellListener("lunar") {
                 return@onCast
             }
 
-            if (!removeItem(player, Item(Items.COINS_995, coinsNeeded))) {
-                sendMessage(player, "Failed to remove coins.")
-                return@onCast
-            }
+            if (!transactRunes(player) {
+                    (coinsNeeded == 0 || removeItem(Items.COINS_995, coinsNeeded)) &&
+                        replaceItem(node.asItem(), Item(planks.plank))
+                }) return@onCast
 
             lock(player, 3)
             setDelay(player, false)
             visualizeSpell(player, Animations.DREAM_PLAYER_MAKE_PLANK_SPELL_6298, Gfx.DREAM_PLANK_MAKE_SPELL_SPOTANIM_1063, 100, Sounds.LUNAR_MAKE_PLANK_3617)
-            removeRunes(player)
-            replaceSlot(player, node.asItem().slot, Item(planks.plank))
             addXP(player, 90.0)
             showMagicTab(player)
         }
@@ -596,7 +594,8 @@ class LunarSpell : SpellListener("lunar") {
          */
 
         onCast(LunarSpells.STRING_JEWELLERY, NONE) { player, _ ->
-            requires(player, 80, arrayOf(Item(Items.ASTRAL_RUNE_9075, 2), Item(Items.EARTH_RUNE_557, 10), Item(Items.WATER_RUNE_555, 5)))
+            val runes = arrayOf(Item(Items.ASTRAL_RUNE_9075, 2), Item(Items.EARTH_RUNE_557, 10), Item(Items.WATER_RUNE_555, 5))
+            requires(player, 80, runes)
             val playerJewellery = ArrayDeque<Item>()
 
             for(item in player.inventory.toArray()) {
@@ -608,22 +607,22 @@ class LunarSpell : SpellListener("lunar") {
             player.pulseManager.run(object : Pulse() {
                 var counter = 0
                 override fun pulse(): Boolean {
-                    removeAttribute(player, "spell:runes")
-                    if (playerJewellery.isEmpty())
+                    if (playerJewellery.isEmpty()) return true
+                    try {
+                        requires(player, 80, runes)
+                    } catch (_: IllegalStateException) {
                         return true
-                    requires(player, 80, arrayOf(Item(Items.ASTRAL_RUNE_9075, 2), Item(Items.EARTH_RUNE_557, 10), Item(Items.WATER_RUNE_555, 5)))
-                    if(counter == 0) delay = animationDuration(Animation(Animations.LUNAR_HUMAN_MAGIC_SUMMON1_4412)) + 1
-                    val item = playerJewellery[0]
-                    val strung = JewelleryCraftingPlugin.strungProductFor(item.id)!!
-                    setDelay(player,false)
-                    if(removeItem(player, item) && addItem(player, strung)) {
-                        removeRunes(player, true)
-                        visualizeSpell(player, Animations.LUNAR_HUMAN_MAGIC_SUMMON1_4412, 730, 100, Sounds.LUNAR_STRING_AMULET_2903)
-                        rewardXP(player, Skills.CRAFTING, 4.0)
-                        addXP(player, 83.0)
-                        playerJewellery.remove(item)
-                        if(playerJewellery.isNotEmpty()) removeRunes(player,false) else removeRunes(player,true)
                     }
+                    val item = playerJewellery[0]
+                    val strung = JewelleryCraftingPlugin.strungProductFor(item.id) ?: return true
+                    if (!transactRunes(player) { replaceItem(item, Item(strung)) }) return true
+
+                    if (counter == 0) delay = animationDuration(Animation(Animations.LUNAR_HUMAN_MAGIC_SUMMON1_4412)) + 1
+                    setDelay(player, false)
+                    visualizeSpell(player, Animations.LUNAR_HUMAN_MAGIC_SUMMON1_4412, 730, 100, Sounds.LUNAR_STRING_AMULET_2903)
+                    rewardXP(player, Skills.CRAFTING, 4.0)
+                    addXP(player, 83.0)
+                    playerJewellery.remove(item)
                     counter++
                     return playerJewellery.isEmpty()
                 }
@@ -666,32 +665,23 @@ class LunarSpell : SpellListener("lunar") {
                 return@onCast
             }
 
-            var shared = 0
-
-            for (p in nearby) {
-                if (shared >= doses) break
-                sendGraphics(733, p.location)
-                playGlobalAudio(p.location, Sounds.LUNAR_STRENGTH_SHARE2_2902)
-                potion.effect.activate(p)
-                shared++
-            }
-
-            if (shared == 0) {
+            val targets = nearby.take(doses.coerceAtLeast(0))
+            if (targets.isEmpty()) {
                 sendMessage(player, "Nobody nearby has accept aid enabled.")
                 return@onCast
             }
 
-            removeRunes(player, true)
+            val newIndex = (potion.ids.size - doses) + targets.size
+            val replacement = if (newIndex > potion.ids.lastIndex) Items.VIAL_229 else potion.ids[newIndex]
+            if (!transactRunes(player) { replaceItem(item, Item(replacement)) }) return@onCast
+
+            for (p in targets) {
+                sendGraphics(733, p.location)
+                playGlobalAudio(p.location, Sounds.LUNAR_STRENGTH_SHARE2_2902)
+                potion.effect.activate(p)
+            }
             potion.effect.activate(player)
             visualizeSpell(player, Animations.LUNAR_HUMAN_MAGIC_SUMMON2_4413, 733, 130, Sounds.LUNAR_STRENGTH_SHARE_2901)
-            player.inventory.remove(item)
-            val newIndex = (potion.ids.size - doses) + shared
-
-            if (newIndex > potion.ids.lastIndex) {
-                player.inventory.add(Item(Items.VIAL_229))
-            } else {
-                player.inventory.add(Item(potion.ids[newIndex]))
-            }
 
             addXP(player, 88.0)
         }
@@ -726,32 +716,23 @@ class LunarSpell : SpellListener("lunar") {
                 return@onCast
             }
 
-            var shared = 0
-
-            for (p in nearby) {
-                if (shared >= doses) break
-                sendGraphics(733, p.location)
-                playGlobalAudio(p.location, Sounds.LUNAR_STAT_SHARE_2899)
-                potion.effect.activate(p)
-                shared++
-            }
-
-            if (shared == 0) {
+            val targets = nearby.take(doses.coerceAtLeast(0))
+            if (targets.isEmpty()) {
                 sendMessage(player, "There is nobody around that has accept aid on to share the potion with you.")
                 return@onCast
             }
 
-            removeRunes(player, true)
+            val newIndex = (potion.ids.size - doses) + targets.size
+            val replacement = if (newIndex > potion.ids.lastIndex) Items.VIAL_229 else potion.ids[newIndex]
+            if (!transactRunes(player) { replaceItem(item, Item(replacement)) }) return@onCast
+
+            for (p in targets) {
+                sendGraphics(733, p.location)
+                playGlobalAudio(p.location, Sounds.LUNAR_STAT_SHARE_2899)
+                potion.effect.activate(p)
+            }
             potion.effect.activate(player)
             visualizeSpell(player, Animations.LUNAR_HUMAN_MAGIC_SUMMON2_4413, 733, 130, Sounds.LUNAR_STAT_SHARE_2899)
-            player.inventory.remove(item)
-            val newIndex = (potion.ids.size - doses) + shared
-
-            if (newIndex > potion.ids.lastIndex) {
-                player.inventory.add(Item(Items.VIAL_229))
-            } else {
-                player.inventory.add(Item(potion.ids[newIndex]))
-            }
 
             addXP(player, 84.0)
         }
@@ -772,27 +753,27 @@ class LunarSpell : SpellListener("lunar") {
                 return@onCast
             }
 
-            var remainingSand = amount
-            for (sand in SAND_SOURCES) {
-                while (remainingSand > 0 && amountInInventory(player, sand) > 0) {
-                    removeItem(player, Item(sand))
-                    remainingSand--
-                }
-            }
-
-            var remainingWeed = amount
-            for (weed in GLASS_WEEDS) {
-                while (remainingWeed > 0 && amountInInventory(player, weed) > 0) {
-                    removeItem(player, Item(weed))
-                    remainingWeed--
-                }
-            }
-
             val bonus = RandomFunction.random(0, amount / 2)
             val output = amount + bonus
+            var remainingSand = amount
+            var remainingWeed = amount
+            if (!transactRunes(player) {
+                    SAND_SOURCES.all { id ->
+                        val quantity = minOf(remainingSand, amountInInventory(player, id))
+                        remainingSand -= quantity
+                        quantity == 0 || removeItem(id, quantity)
+                    } && GLASS_WEEDS.all { id ->
+                        val quantity = minOf(remainingWeed, amountInInventory(player, id))
+                        remainingWeed -= quantity
+                        quantity == 0 || removeItem(id, quantity)
+                    } && remainingSand == 0 && remainingWeed == 0 &&
+                        addItem(Items.MOLTEN_GLASS_1775, output)
+                }) {
+                sendMessage(player, "You don't have enough space in your inventory.")
+                return@onCast
+            }
+
             lock(player, secondsToTicks(3))
-            addItem(player, Items.MOLTEN_GLASS_1775, output)
-            removeRunes(player, true)
             visualizeSpell(player, Animations.LUNAR_HUMAN_MAGIC_SUMMON2_4413, 729, 120, Sounds.LUNAR_HEATGLASS_2896)
             addXP(player, 78.0)
             rewardXP(player, Skills.CRAFTING, output * 10.0)

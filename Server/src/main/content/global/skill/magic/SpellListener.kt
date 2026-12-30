@@ -1,9 +1,6 @@
 package content.global.skill.magic
 
-import core.api.playAudio
-import core.api.playGlobalAudio
-import core.api.sendMessage
-import core.api.setAttribute
+import core.api.*
 import core.cache.def.impl.ItemDefinition
 import core.game.interaction.Listener
 import core.game.node.Node
@@ -52,40 +49,69 @@ abstract class SpellListener(
      * Checks if the player meets the requirements for casting a spell.
      * Throws [IllegalStateException] if requirements are not met.
      */
-    fun requires(player: Player, magicLevel: Int = 0, runes: Array<Item> = arrayOf(), specialEquipment: IntArray = intArrayOf()) {
+    fun requires(
+        player: Player,
+        magicLevel: Int = 0,
+        runes: Array<Item> = arrayOf(),
+        specialEquipment: IntArray = intArrayOf(),
+    ) {
+        player.removeAttribute("spell:runes")
         if (player.getAttribute("magic-delay", 0) > GameWorld.ticks) {
             throw IllegalStateException("You are currently delayed from casting spells.")
         }
         if (player.getAttribute("tablet-spell", false)) return
 
-        if (player.skills.getLevel(Skills.MAGIC) < magicLevel) {
+        if (getDynLevel(player, Skills.MAGIC) < magicLevel) {
             sendMessage(player, "You need a Magic level of $magicLevel to cast this spell.")
             throw IllegalStateException("Insufficient magic level.")
         }
 
-        for (rune in runes) {
-            if (!SpellUtils.hasRune(player, rune)) {
-                sendMessage(player, "You don't have enough ${rune.definition.name.lowercase()}s to cast this spell.")
-                throw IllegalStateException("Not enough runes.")
-            }
-        }
+        val cost = SpellUtils.runeCost(player, runes, true)
+            ?: throw IllegalStateException("Not enough runes.")
 
         for (item in specialEquipment) {
             if (!player.equipment.contains(item, 1)) {
-                sendMessage(player, "You need a ${ItemDefinition.forId(item).name} to cast this.")
+                val itemName = ItemDefinition.forId(item)?.name ?: "required item"
+                sendMessage(player, "You need a $itemName to cast this.")
                 throw IllegalStateException("Missing special equipment.")
             }
         }
+        player.setAttribute("spell:runes", ArrayList(cost))
     }
 
     /**
      * Removes runes used for the current spell cast from the inventory.
      */
     fun removeRunes(player: Player, removeAttr: Boolean = true) {
-        player.inventory.remove(*player.getAttribute("spell:runes", ArrayList<Item>()).toTypedArray())
+        val cost = player.getAttribute("spell:runes", ArrayList<Item>())
+        if (!transactRunes(player, clearAttr = removeAttr)) {
+            throw IllegalStateException("Unable to consume spell runes.")
+        }
         if (removeAttr) {
-            player.removeAttribute("spell:runes")
             player.removeAttribute("tablet-spell")
+        } else {
+            player.setAttribute("spell:runes", cost)
+        }
+    }
+
+    internal fun transactRunes(
+        player: Player,
+        clearAttr: Boolean = true,
+        action: InventoryOps.() -> Boolean = { true },
+    ): Boolean {
+        val cost = if (player.getAttribute("tablet-spell", false)) {
+            emptyList()
+        } else {
+            player.getAttribute("spell:runes", ArrayList<Item>())
+        }
+        return try {
+            inventoryTransaction(player) {
+                cost.all { removeItem(it) } && action()
+            }
+        } finally {
+            if (clearAttr) {
+                player.removeAttribute("spell:runes")
+            }
         }
     }
 

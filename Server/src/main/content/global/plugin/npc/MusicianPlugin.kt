@@ -12,7 +12,7 @@ import shared.consts.NPCs
 /**
  * Handles resting near musicians and their temporary music tracks.
  */
-class MusicianListener : InteractionListener {
+class MusicianPlugin : InteractionListener {
     override fun defineListeners() {
         val ids = tracks.keys.toIntArray()
         on(ids, IntType.NPC, "listen-to") { player, node ->

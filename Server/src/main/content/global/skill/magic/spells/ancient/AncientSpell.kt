@@ -122,13 +122,18 @@ class AncientSpell private constructor(
         return definition.type.getImpactAmount(entity, victim, add)
     }
 
+    override fun meetsRequirements(caster: Entity, message: Boolean, remove: Boolean): Boolean {
+        if (caster is Player && definition.name.startsWith("MIASMIC") && !hasRequiredWeapon(caster, message)) return false
+        return super.meetsRequirements(caster, message, remove)
+    }
+
     override fun cast(entity: Entity, target: Node): Boolean {
-        if (definition.name.startsWith("MIASMIC") && !hasRequiredWeapon(entity as? Player)) return false
+        if (definition.name.startsWith("MIASMIC") && entity !is Player) return false
         if (!meetsRequirements(entity, true, false)) return false
         return super.cast(entity, target)
     }
 
-    private fun hasRequiredWeapon(player: Player?): Boolean {
+    private fun hasRequiredWeapon(player: Player?, message: Boolean): Boolean {
         val weaponId = player?.equipment?.getAsId(EquipmentContainer.SLOT_WEAPON) ?: return false
         val validWeapons = setOf(
             Items.ZURIELS_STAFF_13867,
@@ -137,7 +142,7 @@ class AncientSpell private constructor(
         return if (weaponId in validWeapons || core.game.world.GameWorld.settings?.isDevMode == true) {
             true
         } else {
-            sendMessage(player, "You need to be wielding Zuriel's staff in order to cast this spell.")
+            if (message) sendMessage(player, "You need to be wielding Zuriel's staff in order to cast this spell.")
             false
         }
     }

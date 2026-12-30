@@ -98,8 +98,8 @@ class LunarGroupTeleport : SpellListener("lunar") {
             it.packetDispatch.sendString(destName, Components.TELEPORT_OTHER_326, 3)
         }
         if (player.teleporter.send(loc, TeleportManager.TeleportType.LUNAR)) {
-            addXP(player, xp)
             removeRunes(player)
+            addXP(player, xp)
             setDelay(player, true)
         }
     }

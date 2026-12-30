@@ -84,7 +84,7 @@ private class BarbarianSmithingTask(
     private val weapon: BarbarianWeapon,
     private val productId: Int,
     private var remaining: Int,
-) : SkillingTask<Item>(player, cycleTicks = 1, strength = QueueStrength.WEAK) {
+) : SkillingTask<Item>(player, cycleTicks = 4, strength = QueueStrength.WEAK) {
     private val attribute = if (productId == weapon.spearId) BarbarianTraining.SPEAR_FULL else BarbarianTraining.HASTA_FULL
 
     override fun canContinue(): Boolean {

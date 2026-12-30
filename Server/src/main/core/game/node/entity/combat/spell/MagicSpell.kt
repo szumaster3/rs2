@@ -1,13 +1,14 @@
 package core.game.node.entity.combat.spell
 
+import content.global.skill.magic.SpellUtils
 import content.global.skill.magic.spells.ModernSpells
+import core.api.inventoryTransaction
 import core.api.playGlobalAudio
 import core.game.event.SpellCastEvent
 import core.game.node.Node
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.combat.equipment.WeaponInterface
-import core.game.node.entity.combat.spell.MagicStaff.Companion.forId
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.SpellBookManager.SpellBook
 import core.game.node.entity.player.link.audio.Audio
@@ -72,13 +73,6 @@ abstract class MagicSpell @JvmOverloads constructor(
         playGlobalAudio(entity.location, audio!!.id, 20)
     }
 
-    // Checks if the player is using a staff that substitutes for a rune.
-    private fun usingStaff(p: Player, rune: Int): Boolean {
-        val weapon = p.equipment[3] ?: return false
-        val staff = forId(rune) ?: return false
-        return staff.staves.contains(weapon.id)
-    }
-
     /**
      * Checks if the caster meets all requirements to cast this spell,
      * including level, cooldowns, and runes.
@@ -110,11 +104,8 @@ abstract class MagicSpell @JvmOverloads constructor(
 
             if (castRunes == null) return true
 
-            val toRemove = mutableListOf<Item?>()
-            for (item in castRunes) {
-                if (!hasRune(caster, item, toRemove, message)) return false
-            }
-            if (remove) toRemove.forEach { caster.inventory.remove(it) }
+            val cost = SpellUtils.runeCost(caster, castRunes, message) ?: return false
+            if (remove && cost.isNotEmpty() && !inventoryTransaction(caster) { cost.all { removeItem(it) } }) return false
         }
         return true
     }
@@ -126,38 +117,6 @@ abstract class MagicSpell @JvmOverloads constructor(
             return false
         }
         return true
-    }
-
-    // Checks and accumulates runes to be removed for the spell.
-    private fun hasRune(p: Player, item: Item?, toRemove: MutableList<Item?>, message: Boolean): Boolean {
-        if (usingStaff(p, item!!.id)) return true
-
-        val hasBase = p.inventory.contains(item.id, item.amount)
-        if (hasBase) {
-            toRemove.add(item)
-            return true
-        }
-
-        val baseAmt = p.inventory.getAmount(item.id)
-        if (baseAmt > 0) toRemove.add(Item(item.id, baseAmt))
-
-        var amtRemaining = item.amount - baseAmt
-        val combos = CombinationRune.eligibleFor(Runes.forId(item.id)!!)
-
-        for (r in combos) {
-            if (amtRemaining <= 0) break
-            val amt = p.inventory.getAmount(r.id)
-            if (amt > 0) {
-                val toTake = amtRemaining.coerceAtMost(amt)
-                toRemove.add(Item(r.id, toTake))
-                amtRemaining -= toTake
-            }
-        }
-
-        if (amtRemaining <= 0) return true
-
-        if (message) p.packetDispatch.sendMessage("You don't have enough ${item.name}s to cast this spell.")
-        return false
     }
 
     /**

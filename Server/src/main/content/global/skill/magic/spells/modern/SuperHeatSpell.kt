@@ -67,26 +67,29 @@ class SuperHeatSpell : SpellListener("modern") {
             val fromTablet = player.getAttribute("tablet-spell", false)
             player.removeAttribute("tablet-spell")
             showMagicTab(player)
-            SmeltingTask(player, item, bar, 1) { completeCast(player, fromTablet) }.start()
+            SmeltingTask(player, item, bar, 1, prepareSuperheat = {
+                prepareCast(player, fromTablet)
+            }, completeSuperheat = {
+                completeCast(player, fromTablet)
+            }).start()
         }
     }
 
-    private fun completeCast(player: Player, fromTablet: Boolean): Boolean {
-        if (player.getAttribute("magic-delay", 0) > getWorldTicks()) return false
-        if (!fromTablet) {
-            if (player.skills.getLevel(Skills.MAGIC) < 43) {
-                sendMessage(player, "You need a Magic level of 43 to cast this spell.")
-                return false
-            }
-            val cost = mutableListOf<Item?>()
-            if (!requiredRunes.all { SpellUtils.hasRune(player, it, cost, true) }) return false
-            if (!player.inventory.remove(*cost.filterNotNull().toTypedArray())) return false
-            player.skills.addExperience(Skills.MAGIC, 53.0)
+    private fun prepareCast(player: Player, fromTablet: Boolean): List<Item>? {
+        if (player.getAttribute("magic-delay", 0) > getWorldTicks()) return null
+        if (fromTablet) return emptyList()
+        if (player.skills.getLevel(Skills.MAGIC) < 43) {
+            sendMessage(player, "You need a Magic level of 43 to cast this spell.")
+            return null
         }
+        return SpellUtils.runeCost(player, requiredRunes, true)
+    }
+
+    private fun completeCast(player: Player, fromTablet: Boolean) {
+        if (!fromTablet) player.skills.addExperience(Skills.MAGIC, 53.0)
         lock(player, 3)
         playAudio(player, Sounds.SUPERHEAT_ALL_190)
         setDelay(player)
-        return true
     }
 
     companion object {

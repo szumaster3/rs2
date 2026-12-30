@@ -1,7 +1,7 @@
 package content.global.plugin.iface
 
 import content.data.GameAttributes
-import content.global.plugin.npc.MusicianListener
+import content.global.plugin.npc.MusicianPlugin
 import core.api.getAttribute
 import core.api.openInterface
 import core.api.sendMessage
@@ -34,7 +34,7 @@ class MainGameInterface : InterfaceListener {
         onNative(RUN_BUTTON){player, _, operation, buttonID, _, _ ->
             if (buttonID == 1) when (operation) {
                 InterfaceOperation.OP1 -> player.settings.toggleRun()
-                InterfaceOperation.OP2 -> MusicianListener.rest(player)
+                InterfaceOperation.OP2 -> MusicianPlugin.rest(player)
             }
             return@onNative true
         }

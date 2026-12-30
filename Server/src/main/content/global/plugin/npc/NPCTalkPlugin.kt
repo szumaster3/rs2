@@ -29,7 +29,7 @@ import shared.consts.Items
 /**
  * @author Ceikry (original NPCTalkListener)
  */
-class NPCListener : InteractionListener {
+class NPCTalkPlugin : InteractionListener {
 
     private val PEER_THE_SEER = NPCs.VIKING_PEER_1288
     private val BARCRAWL_NPC = intArrayOf(NPCs.BLUEMOON_BARTENDER_733, NPCs.BLURBERRY_848, NPCs.DEADMANS_BARTENDER_735, NPCs.DRAGON_BARTENDER_739, NPCs.FORESTERS_BARTENDER_737, NPCs.FLYINGHORSE_BARTENDER_738, NPCs.JOLLYBOAR_BARTENDER_731, NPCs.ZAMBO_568, NPCs.KAYLEE_3217, NPCs.EMILY_736, NPCs.RUSTYANCHOR_BARTENDER_734)

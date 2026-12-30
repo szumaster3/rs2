@@ -213,7 +213,7 @@ class SmeltingPlugin : InteractionListener, InterfaceListener {
                 }
                 return@onUseWith false
             }
-            openChatbox(player, Components.SMELTING_311)
+            openInterface(player, Components.SMELTING_311)
             return@onUseWith true
         }
 
@@ -304,7 +304,6 @@ class SmeltingPlugin : InteractionListener, InterfaceListener {
             if (index !in 0 until bars.size * amounts.size) return@onNative false
             val bar = bars[index / amounts.size]
             val amount = amounts[index % amounts.size]
-            closeChatBox(player)
             if (amount == CUSTOM_AMOUNT) {
                 sendInputDialogue(player, InputType.AMOUNT, "Enter the amount:") { value ->
                     val requested = value as? Int ?: return@sendInputDialogue
@@ -380,14 +379,16 @@ internal class SmeltingTask(
     private val bar: Bar?,
     private var amount: Int,
     private val castSuperheat: (() -> Boolean)? = null,
+    private val prepareSuperheat: (() -> List<Item>?)? = null,
+    private val completeSuperheat: (() -> Unit)? = null,
 ) : SkillingTask<Item>(
     player, node,
-    cycleTicks = if (castSuperheat != null) 1 else 5,
-    strength = if (castSuperheat != null) QueueStrength.NORMAL else QueueStrength.WEAK,
-    processDelay = if (castSuperheat != null) 0 else 4,
-    resetAnimation = castSuperheat == null,
+    cycleTicks = if (castSuperheat != null || prepareSuperheat != null) 1 else 5,
+    strength = if (castSuperheat != null || prepareSuperheat != null) QueueStrength.NORMAL else QueueStrength.WEAK,
+    processDelay = if (castSuperheat != null || prepareSuperheat != null) 0 else 4,
+    resetAnimation = castSuperheat == null && prepareSuperheat == null,
 ) {
-    private val superHeat = castSuperheat != null
+    private val superHeat = castSuperheat != null || prepareSuperheat != null
     private var ringDepleted = false
 
     override fun canStart(): Boolean = amount > 0
@@ -430,14 +431,9 @@ internal class SmeltingTask(
     }
 
     override fun process(): Boolean {
-        if (castSuperheat != null) {
-            if (!castSuperheat.invoke()) return true
-            visualize(
-                player,
-                Animations.HUMAN_CASTSUPERHEATITEM_725,
-                Graphics(shared.consts.Graphics.SUPERHEAT_REWORK_SPOTANIM_1_148, 96),
-            )
-        } else {
+        if (castSuperheat != null && !castSuperheat.invoke()) return true
+        val spellCost = if (prepareSuperheat != null) prepareSuperheat.invoke() ?: return true else emptyList()
+        if (!superHeat) {
             sendMessage(
                 player,
                 "You place a lump of " + StringUtils.formatDisplayName(bar.toString()).lowercase() + " in the furnace.",
@@ -453,10 +449,19 @@ internal class SmeltingTask(
             RandomFunction.random(100) <= 10
         val amt = if (doubleBar) 2 else 1
         val processed = inventoryTransaction(player) {
-            bar.ores.all { removeItem(it.id, it.amount * amt) } &&
+            spellCost.all { removeItem(it) } &&
+                bar.ores.all { removeItem(it.id, it.amount * amt) } &&
                 (!refined || addItem(bar.product.id, amt))
         }
         if (!processed) return true
+        if (superHeat) {
+            completeSuperheat?.invoke()
+            visualize(
+                player,
+                Animations.HUMAN_CASTSUPERHEATITEM_725,
+                Graphics(shared.consts.Graphics.SUPERHEAT_REWORK_SPOTANIM_1_148, 96),
+            )
+        }
         if (refined) {
             if (doubleBar) {
                 sendMessage(player, "The magic of the Varrock armour enables you to smelt 2 bars at the same time.")
