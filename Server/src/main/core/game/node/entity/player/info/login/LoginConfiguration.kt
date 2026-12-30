@@ -11,7 +11,7 @@ import core.game.interaction.InteractionListeners
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.SpellBookManager
 import core.game.node.entity.player.link.emote.Emotes
-import core.game.system.adventure.AdventurerLog
+import core.integration.web.AdventurerLog
 import core.game.world.GameWorld
 import core.game.world.map.RegionManager
 import core.game.world.repository.Repository

@@ -1,4 +1,4 @@
-package core.game.system.adventure
+package core.integration.web
 
 import com.google.gson.Gson
 import com.google.gson.JsonArray

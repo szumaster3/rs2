@@ -16,6 +16,7 @@ import core.game.world.map.Location
 import core.game.world.map.Region
 import core.game.world.map.RegionManager
 import core.game.world.repository.Repository
+import core.integration.web.AdventurerLog
 import core.plugin.ClassScanner
 import core.plugin.type.StartupPlugin
 import core.storage.AccountStorageProvider
@@ -186,7 +187,7 @@ object GameWorld {
         configParser.postPlugin()
         startupListeners.forEach { it.startup() }
         if (run) {
-            core.game.system.adventure.AdventurerLog.start()
+            AdventurerLog.start()
             SystemManager.flag(if (settings?.isDevMode == true) SystemState.PRIVATE else SystemState.ACTIVE)
         }
         SceneryDefinition.getDefinitions().values.forEach(Consumer { obj: SceneryDefinition -> obj.examine })
