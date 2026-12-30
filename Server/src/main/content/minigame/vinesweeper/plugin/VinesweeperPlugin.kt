@@ -596,7 +596,7 @@ class VinesweeperPlugin :
                 }
                 when (npc.id) {
                     NPCs.TECLYN_2861 -> visualize(npc, Animations.HUMAN_SCYTHE_SLASH_437, shared.consts.Graphics.CURSE_CASTING_108)
-                    else -> visualize(npc, Animations.GNOME_THROW_201, shared.consts.Graphics.CURSE_CASTING_108)
+                    else -> visualize(npc, Animations.LEPRECHAUN_UPDATE_TELEPORT_PLAYER_1718, shared.consts.Graphics.CURSE_CASTING_108)
                 }
                 stopWalk(npc)
                 npc.faceTemporary(player, 1)
