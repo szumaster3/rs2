@@ -140,9 +140,14 @@ private enum class SilverRecipe(
         return count
     }
 
-    fun hasExtras(player: Player): Boolean {
+    fun hasExtras(player: Player, hasProcessed: Boolean = false): Boolean {
         val missing = extras.firstOrNull { !inInventory(player, it) } ?: return true
-        sendMessage(player, if (missing == Items.MITHRIL_BAR_2359) "You have run out of mithril bars." else "You have run out of sapphires.")
+        val message = if (missing == Items.MITHRIL_BAR_2359) {
+            if (hasProcessed) "You have run out of mithril bars." else "You need a mithril bar to make this."
+        } else {
+            if (hasProcessed) "You have run out of sapphires." else "You need a sapphire to make this."
+        }
+        sendMessage(player, message)
         return false
     }
 
@@ -163,6 +168,8 @@ private class SilverTask(
     strength = QueueStrength.WEAK,
     waitForSkillingClock = false
 ) {
+    private val initialAmount = remaining
+
     override fun canContinue(): Boolean {
         if (getDynLevel(player, Skills.CRAFTING) < recipe.level) {
             sendMessage(player, "You need a Crafting level of ${recipe.level} to make this.")
@@ -173,10 +180,10 @@ private class SilverTask(
             return false
         }
         if (!inInventory(player, Items.SILVER_BAR_2355)) {
-            sendMessage(player, "You have run out of silver bars.")
+            sendMessage(player, if (remaining == initialAmount) "You need a silver bar to make this." else "You have run out of silver bars.")
             return false
         }
-        return recipe.hasExtras(player)
+        return recipe.hasExtras(player, hasProcessed = remaining < initialAmount)
     }
 
     override fun process(): Boolean {

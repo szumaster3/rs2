@@ -96,10 +96,12 @@ private class GemTask(
 ) {
     private val cutting = toolId == Items.CHISEL_1755
 
+    private val initialAmount = remaining
+
     override fun canContinue(): Boolean {
         if (!inInventory(player, toolId)) return false
         if (!inInventory(player, gem.uncut)) {
-            sendMessage(player, "You have run out of gems.")
+            sendMessage(player, if (remaining == initialAmount) "You don't have the required gem." else "You have run out of gems.")
             return false
         }
         if (cutting && getDynLevel(player, Skills.CRAFTING) < gem.level) {

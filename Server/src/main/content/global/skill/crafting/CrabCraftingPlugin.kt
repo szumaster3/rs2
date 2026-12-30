@@ -69,10 +69,13 @@ private class CrabTask(
     strength = QueueStrength.WEAK,
     waitForSkillingClock = false
 ) {
+    private val initialAmount = remaining
+
     override fun canContinue(): Boolean {
         if (!inInventory(player, Items.CHISEL_1755)) return false
         if (recipe.available(player) > 0) return true
-        sendMessage(player, "You have run out of ${getItemName(recipe.materialId).lowercase()}.")
+        val name = getItemName(recipe.materialId).lowercase()
+        sendMessage(player, if (remaining == initialAmount) "You do not have enough $name to craft this." else "You have run out of $name.")
         return false
     }
 

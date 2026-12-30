@@ -140,6 +140,7 @@ private class LeatherTask(
     strength = QueueStrength.WEAK,
     waitForSkillingClock = false,
 ) {
+    private val initialAmount = remaining
     private val product = getItemName(recipe.productId).lowercase()
     private val article = if (StringUtils.isPlusN(product)) "an" else "a"
 
@@ -169,7 +170,11 @@ private class LeatherTask(
         }
         if (inInventory(player, recipe.materialId, recipe.amount)) return true
         val name = getItemName(recipe.materialId).lowercase()
-        sendMessage(player, "You have run out of ${if (recipe.amount == 1) name else "${name}s"}.")
+        sendMessage(
+            player,
+            if (remaining == initialAmount) "You do not have enough $name to make this."
+            else "You have run out of ${if (recipe.amount == 1) name else "${name}s"}."
+        )
         return false
     }
 

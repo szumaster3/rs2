@@ -82,11 +82,13 @@ private class StoneTask(
     private val recipe: StoneRecipe,
     private var remaining: Int,
 ) : SkillingTask<Item>(player, cycleTicks = 2, strength = QueueStrength.WEAK, waitForSkillingClock = false) {
+    private val initialAmount = remaining
+
     override fun canContinue(): Boolean {
         if (!inInventory(player, Items.CHISEL_1755)) return false
         if (!inInventory(player, recipe.materialId)) {
             val material = if (recipe == StoneRecipe.LIMESTONE) "limestone" else "granite"
-            sendMessage(player, "You have run out of $material.")
+            sendMessage(player, if (remaining == initialAmount) "You need $material to do this." else "You have run out of $material.")
             return false
         }
         // Four pieces replace one block, reusing its slot.

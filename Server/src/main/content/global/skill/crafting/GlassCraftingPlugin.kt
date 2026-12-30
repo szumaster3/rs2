@@ -122,10 +122,12 @@ private class GlassblowingTask(
     private val recipe: GlassRecipe,
     private var remaining: Int,
 ) : SkillingTask<Item>(player, cycleTicks = 3, strength = QueueStrength.WEAK) {
+    private val initialAmount = remaining
+
     override fun canContinue(): Boolean {
         if (!hasPipe(player)) return false
         if (inInventory(player, Items.MOLTEN_GLASS_1775)) return true
-        sendMessage(player, "You have run out of molten glass.")
+        sendMessage(player, if (remaining == initialAmount) "You need molten glass to do this." else "You have run out of molten glass.")
         return false
     }
 
@@ -154,13 +156,15 @@ private class MoltenGlassTask(
     furnace: Scenery,
     private var remaining: Int,
 ) : SkillingTask<Scenery>(player, furnace, cycleTicks = 2, strength = QueueStrength.WEAK) {
+    private val initialAmount = remaining
+
     override fun canContinue(): Boolean {
         if (!inInventory(player, Items.SODA_ASH_1781)) {
-            sendMessage(player, "You have run out of soda ash.")
+            sendMessage(player, if (remaining == initialAmount) "You need soda ash and sand to make molten glass." else "You have run out of soda ash.")
             return false
         }
         if (anyInInventory(player, Items.BUCKET_OF_SAND_1783, Items.SANDBAG_9943)) return true
-        sendMessage(player, "You have run out of sand.")
+        sendMessage(player, if (remaining == initialAmount) "You need soda ash and sand to make molten glass." else "You have run out of sand.")
         return false
     }
 

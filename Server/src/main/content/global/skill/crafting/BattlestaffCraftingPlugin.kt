@@ -75,10 +75,12 @@ private class BattlestaffTask(
     strength = QueueStrength.WEAK,
     waitForSkillingClock = false,
 ) {
+    private val initialAmount = remaining
+
     override fun canContinue(): Boolean {
         if (recipe.availablePairs(player) > 0) return true
 
-        sendMessage(player, "You have run out of battlestaves or orbs.")
+        sendMessage(player, if (remaining == initialAmount) "You don't have the required materials." else "You have run out of battlestaves or orbs.")
         return false
     }
 

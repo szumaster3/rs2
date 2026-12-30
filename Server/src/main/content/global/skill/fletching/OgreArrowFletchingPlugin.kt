@@ -119,13 +119,13 @@ private enum class OgreArrowRecipe(
         return minOf(amountInInventory(player, baseId), available)
     }
 
-    fun reportMissingMaterials(player: Player) {
+    fun reportMissingMaterials(player: Player, hasProcessed: Boolean = false) {
         val hasBase = amountInInventory(player, baseId) > 0
         val message = when {
-            this == FLIGHTED && !hasBase -> "You have run out of ogre arrow shafts."
+            this == FLIGHTED && !hasBase -> if (hasProcessed) "You have run out of ogre arrow shafts." else "You need ogre arrow shafts to do this."
             this == FLIGHTED -> "You need four feathers for each ogre arrow shaft."
-            !hasBase -> "You have run out of flighted ogre arrows."
-            else -> "You have run out of wolfbone arrowtips."
+            !hasBase -> if (hasProcessed) "You have run out of flighted ogre arrows." else "You need flighted ogre arrows to do this."
+            else -> if (hasProcessed) "You have run out of wolfbone arrowtips." else "You need wolfbone arrowtips to do this."
         }
         sendMessage(player, message)
     }
@@ -149,6 +149,7 @@ private class OgreArrowTask(
     strength = QueueStrength.WEAK,
     waitForSkillingClock = false,
 ) {
+    private val initialAmount = remaining
     private var batch = 0
 
     override fun canContinue(): Boolean {
@@ -159,7 +160,7 @@ private class OgreArrowTask(
 
         batch = minOf(BATCH_SIZE, remaining, recipe.availableArrows(player))
         if (batch > 0) return true
-        recipe.reportMissingMaterials(player)
+        recipe.reportMissingMaterials(player, hasProcessed = remaining < initialAmount)
         return false
     }
 

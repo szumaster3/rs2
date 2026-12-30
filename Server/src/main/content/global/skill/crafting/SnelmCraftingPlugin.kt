@@ -75,10 +75,13 @@ private class SnelmTask(
     strength = QueueStrength.WEAK,
     waitForSkillingClock = false
 ) {
+    private val initialAmount = remaining
+
     override fun canContinue(): Boolean {
         if (!inInventory(player, Items.CHISEL_1755)) return false
         if (inInventory(player, recipe.shellId)) return true
-        sendMessage(player, "You have run out of ${getItemName(recipe.shellId).lowercase()}.")
+        val name = getItemName(recipe.shellId).lowercase()
+        sendMessage(player, if (remaining == initialAmount) "You do not have enough $name to make this." else "You have run out of $name.")
         return false
     }
 

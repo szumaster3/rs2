@@ -33,31 +33,54 @@ class SmeltingPlugin : InteractionListener, InterfaceListener {
 
     override fun defineListeners() {
 
-        /*
-         * Handles perfect gold smelting (Family crest quest special interaction).
-         */
+        onUseWith(IntType.SCENERY, Items.PERFECT_GOLD_ORE_446, *FURNACES) { player, _, _ ->
+            if (!clockReady(player, Clocks.SKILLING)) return@onUseWith true
 
-        onUseWith(IntType.SCENERY, Items.PERFECT_GOLD_ORE_446, *FURNACES) { player, used, _ ->
-            queueScript(player, 1, QueueStrength.NORMAL) { stage: Int ->
-                when (stage) {
-                    0 -> {
-                        if (removeItem(player, used.asItem())) {
-                            sendMessage(player, "You place a lump of gold in the furnace.")
-                            animate(player, Animations.DUNGEON_ULTHVEN_CRASSIAN_LEVIATHAN_BITE_ATTACK_LEFT_3243)
+            sendSkillDialogue(player) {
+                withItems(Items.PERFECT_GOLD_BAR_2365)
+
+                create { _, amount ->
+                    var remaining = amount
+
+                    queueScript(player, 0, QueueStrength.WEAK) { stage ->
+                        if (stage > 0 && inInventory(player, Items.PERFECT_GOLD_ORE_446)) {
+                            val smelted = inventoryTransaction(player) {
+                                removeItem(Items.PERFECT_GOLD_ORE_446) &&
+                                        addItem(Items.PERFECT_GOLD_BAR_2365)
+                            }
+
+                            if (!smelted) return@queueScript stopExecuting(player)
+
+                            sendMessage(player, "You retrieve a bar of gold from the furnace.")
+                            rewardXP(player, Skills.SMITHING, 22.5)
+
+                            remaining--
                         }
-                        return@queueScript delayScript(player, 2)
-                    }
 
-                    1 -> {
-                        sendMessage(player, "You retrieve a bar of gold from the furnace.")
-                        addItem(player, Items.PERFECT_GOLD_BAR_2365)
-                        rewardXP(player, Skills.SMITHING, 22.5)
-                        return@queueScript stopExecuting(player)
-                    }
+                        if (remaining <= 0) return@queueScript stopExecuting(player)
 
-                    else -> return@queueScript stopExecuting(player)
+                        if (!inInventory(player, Items.PERFECT_GOLD_ORE_446)) {
+                            sendMessage(
+                                player,
+                                if (remaining == amount) "You do not have any gold ore to smelt."
+                                else "You have run out of gold ore."
+                            )
+                            return@queueScript stopExecuting(player)
+                        }
+
+                        sendMessage(player, "You place a lump of gold in the furnace.")
+                        playAudio(player, Sounds.FURNACE_2725)
+                        animate(player, 3243)
+
+                        return@queueScript delayScript(player, 4)
+                    }
+                }
+
+                calculateMaxAmount {
+                    amountInInventory(player, Items.PERFECT_GOLD_ORE_446)
                 }
             }
+
             return@onUseWith true
         }
 
@@ -89,14 +112,20 @@ class SmeltingPlugin : InteractionListener, InterfaceListener {
             }
 
             sendSkillDialogue(player) {
-                withItems(Items.STEEL_BAR_2353)
+                withItems(Items.STEEL_BAR_2353) // https://youtu.be/DCXEX2eMReA?si=AADJTBRiVCiFFJ0N&t=157
 
                 create { _, amount ->
                     var remaining = amount
-                    queueScript(player, 0, QueueStrength.NORMAL) { stage: Int ->
+
+                    queueScript(player, 0, QueueStrength.WEAK) { stage: Int ->
                         if (remaining <= 0) return@queueScript stopExecuting(player)
+
                         if (!inInventory(player, Items.STEEL_BAR_2353)) {
-                            sendMessage(player, "You have run out of steel bars.")
+                            sendMessage(
+                                player,
+                                if (remaining == amount) "You need a steel bar to make cannonballs."
+                                else "You have run out of steel bars."
+                            )
                             return@queueScript stopExecuting(player)
                         }
 
@@ -107,32 +136,41 @@ class SmeltingPlugin : InteractionListener, InterfaceListener {
                                 animate(player, Animations.DUNGEON_ULTHVEN_CRASSIAN_LEVIATHAN_BITE_ATTACK_LEFT_3243)
                                 return@queueScript delayScript(player, 3)
                             }
+
                             1 -> {
                                 sendMessage(player, "You pour the molten metal into your cannonball mould.")
                                 animate(player, Animations.HUMAN_PICKUPFLOOR_827)
                                 return@queueScript delayScript(player, 1)
                             }
+
                             2 -> {
                                 sendMessage(player, "The molten metal cools slowly to form 4 cannonballs.")
                                 return@queueScript delayScript(player, 3)
                             }
+
                             3 -> {
                                 if (removeItem(player, Item(Items.STEEL_BAR_2353, 1))) {
                                     addItem(player, Items.CANNONBALL_2, 4)
                                     rewardXP(player, Skills.SMITHING, 25.6)
+                                } else {
+                                    return@queueScript stopExecuting(player)
                                 }
+
                                 animate(player, Animations.HUMAN_PICKUPFLOOR_827)
 
                                 remaining--
 
                                 return@queueScript delayClock(player, Clocks.SKILLING, 3, true)
                             }
+
                             else -> return@queueScript stopExecuting(player)
                         }
                     }
                 }
 
-                calculateMaxAmount { amountInInventory(player, Items.STEEL_BAR_2353) }
+                calculateMaxAmount {
+                    amountInInventory(player, Items.STEEL_BAR_2353)
+                }
             }
 
             return@onUseWith true
@@ -172,23 +210,21 @@ class SmeltingPlugin : InteractionListener, InterfaceListener {
          */
 
         on(Scenery.FURNACE_3044, IntType.SCENERY, "use") { player, _ ->
-            fun tutorialMessage() = sendChatboxMessage(player, "This is a furnace for smelting metal. To use it simply click on the ore you wish to smelt then click on the furnace you would like to use.")
-
-            when {
-                inBorders(player, getRegionBorders(TUTORIAL_REGION)) -> {
-                    if (!anyInInventory(player, *tutorialOres)) {
-                        tutorialMessage()
-                    } else if (!inInventory(player, Items.TIN_ORE_438) || !inInventory(player, Items.COPPER_ORE_436)) {
-                        sendChatboxMessage(
-                            player,
-                            "You do not have the required ores to make this bar.",
-                        )
-                    } else {
-                        tutorialMessage()
-                    }
-                }
-                else -> openChatbox(player, Components.SMELTING_311)
+            if (!inBorders(player, getRegionBorders(TUTORIAL_REGION))) {
+                openChatbox(player, Components.SMELTING_311)
+                return@on true
             }
+
+            val hasTin = inInventory(player, Items.TIN_ORE_438)
+            val hasCopper = inInventory(player, Items.COPPER_ORE_436)
+
+            val message = if (hasTin != hasCopper) {
+                "You do not have the required ores to make this bar."
+            } else {
+                "This is a furnace for smelting metal. To use it simply click on the ore you wish to smelt then click on the furnace you would like to use."
+            }
+
+            sendChatboxMessage(player, message)
             return@on true
         }
 
@@ -197,23 +233,23 @@ class SmeltingPlugin : InteractionListener, InterfaceListener {
          */
 
         onUseWith(IntType.SCENERY, getOreIds(), *FURNACES) { player, _, with ->
-            if (with.asScenery().id == Scenery.FURNACE_26814 && !isDiaryComplete(player, DiaryType.VARROCK, 0)) {
-                if (!GameWorld.settings!!.isMembers) {
-                    sendNPCDialogue(player, NPCs.JEFFERY_6298, "Keep away from that! It's dangerous!")
-                } else {
-                    sendNPCDialogue(player, NPCs.JEFFERY_6298, "You want to use my furnace?", Chathead.HALF_ASKING)
-                    addDialogueAction(player) { _, _ ->
-                        sendNPCDialogue(
-                            player,
-                            NPCs.JEFFERY_6298,
-                            "No one can use my furnace! Only I can use my furnace!",
-                            Chathead.ANNOYED
-                        )
-                    }
-                }
-                return@onUseWith false
+            if (with.id != Scenery.FURNACE_26814 || isDiaryComplete(player, DiaryType.VARROCK, 0)) {
+                openChatbox(player, Components.SMELTING_311)
+                return@onUseWith true
             }
-            openInterface(player, Components.SMELTING_311)
+
+            if (!GameWorld.settings!!.isMembers) {
+                sendNPCDialogue(player, NPCs.JEFFERY_6298, "Keep away from that! It's dangerous!")
+                return@onUseWith true
+            }
+
+            findLocalNPC(player, NPCs.JEFFERY_6298)?.let { face(it, player, 3) }
+
+            sendNPCDialogue(player, NPCs.JEFFERY_6298, "You want to use my furnace?", Chathead.HALF_ASKING)
+            addDialogueAction(player) { _, _ ->
+                sendNPCDialogue(player, NPCs.JEFFERY_6298, "No one can use my furnace! Only I can use my furnace!", Chathead.ANNOYED)
+            }
+
             return@onUseWith true
         }
 
@@ -254,7 +290,7 @@ class SmeltingPlugin : InteractionListener, InterfaceListener {
     companion object {
         private const val FIRST_MODEL = 3
         private const val FIRST_ACTION = 12
-        private const val BLURITE_LABEL = 19
+        private const val FIRST_LABEL = 15
         private const val CUSTOM_AMOUNT = -1
         private val amounts = intArrayOf(CUSTOM_AMOUNT, 10, 5, 1)
         private val bars = listOf(
@@ -287,13 +323,13 @@ class SmeltingPlugin : InteractionListener, InterfaceListener {
             // The nine models in interface_311 line up with the nine labelled button groups.
             bars.forEachIndexed { index, bar ->
                 sendItemZoomOnInterface(player, component.id, FIRST_MODEL + index, bar.product.id, 160)
+                val canSmelt = getDynLevel(player, Skills.SMITHING) >= bar.level &&
+                    bar.ores.all { player.inventory.contains(it.id, it.amount) } &&
+                    (bar != Bar.BLURITE || isQuestComplete(player, Quests.THE_KNIGHTS_SWORD.questName))
+                val color = if (canSmelt) "000000" else "a00000"
+                val name = if (bar == Bar.RUNITE) "Rune" else StringUtils.formatDisplayName(bar.name)
+                sendString(player, "<br><br><br><br><col=$color>$name", component.id, FIRST_LABEL + index * amounts.size)
             }
-            val blurite = Bar.BLURITE
-            val canSmeltBlurite = isQuestComplete(player, Quests.THE_KNIGHTS_SWORD.questName) &&
-                getDynLevel(player, Skills.SMITHING) >= blurite.level &&
-                blurite.ores.all { player.inventory.contains(it.id, it.amount) }
-            val color = if (canSmeltBlurite) "000000" else "a00000"
-            sendString(player, "<br><br><br><br><col=$color>Blurite", component.id, BLURITE_LABEL)
             true
         }
 
@@ -304,6 +340,7 @@ class SmeltingPlugin : InteractionListener, InterfaceListener {
             if (index !in 0 until bars.size * amounts.size) return@onNative false
             val bar = bars[index / amounts.size]
             val amount = amounts[index % amounts.size]
+            closeChatBox(player)
             if (amount == CUSTOM_AMOUNT) {
                 sendInputDialogue(player, InputType.AMOUNT, "Enter the amount:") { value ->
                     val requested = value as? Int ?: return@sendInputDialogue
@@ -390,6 +427,7 @@ internal class SmeltingTask(
 ) {
     private val superHeat = castSuperheat != null || prepareSuperheat != null
     private var ringDepleted = false
+    private var hasProcessedOre = false
 
     override fun canStart(): Boolean = amount > 0
 
@@ -413,9 +451,13 @@ internal class SmeltingTask(
         }
 
         for (item in bar.ores) {
-            val itemName = getItemName(item.id).lowercase()
             if (!player.inventory.contains(item.id, item.amount)) {
-                sendMessage(player, "You have run out of $itemName to smelt.")
+                if (hasProcessedOre) {
+                    val itemName = getItemName(item.id).lowercase()
+                    sendMessage(player, "You have run out of $itemName to smelt.")
+                } else {
+                    sendMessage(player, "You do not have the required ores to make this bar.")
+                }
                 return false
             }
         }
@@ -454,6 +496,7 @@ internal class SmeltingTask(
                 (!refined || addItem(bar.product.id, amt))
         }
         if (!processed) return true
+        hasProcessedOre = true
         if (superHeat) {
             completeSuperheat?.invoke()
             visualize(

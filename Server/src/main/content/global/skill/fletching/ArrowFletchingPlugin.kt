@@ -89,6 +89,7 @@ private class ArrowTask(
     strength = QueueStrength.WEAK,
     waitForSkillingClock = false,
 ) {
+    private val initialAmount = remaining
     private var batch = 0
 
     override fun canContinue(): Boolean {
@@ -109,7 +110,7 @@ private class ArrowTask(
             recipe == ArrowRecipe.HEADLESS -> if (hasBase) "feathers" else "arrow shafts"
             else -> if (hasBase) "arrowheads" else "headless arrows"
         }
-        sendMessage(player, "You have run out of $missing.")
+        sendMessage(player, if (remaining == initialAmount) "You need $missing to do this." else "You have run out of $missing.")
         return false
     }
 

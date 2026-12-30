@@ -52,6 +52,8 @@ private class KebbitBoltTask(
     strength = QueueStrength.WEAK,
     waitForSkillingClock = false,
 ) {
+    private val initialAmount = remaining
+
     override fun canContinue(): Boolean {
         if (getDynLevel(player, Skills.FLETCHING) < recipe.level) {
             sendDialogue(player, "You need a Fletching level of ${recipe.level} or above to do that.")
@@ -59,7 +61,7 @@ private class KebbitBoltTask(
         }
         if (!inInventory(player, Items.CHISEL_1755)) return false
         if (!inInventory(player, recipe.spike)) {
-            sendMessage(player, "You have run out of kebbit spikes.")
+            sendMessage(player, if (remaining == initialAmount) "You need kebbit spikes to do this." else "You have run out of kebbit spikes.")
             return false
         }
         return true

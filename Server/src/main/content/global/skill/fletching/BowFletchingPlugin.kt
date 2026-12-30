@@ -237,6 +237,7 @@ private class BowTask(
     strength = QueueStrength.WEAK,
     waitForSkillingClock = false,
 ) {
+    private val initialAmount = remaining
     private var currentKnife = tool as? Item
 
     override fun canContinue(): Boolean {
@@ -253,7 +254,8 @@ private class BowTask(
         if (tool is Item && !inInventory(player, currentKnife ?: return false)) return false
         if (tool is BeaverNPC && !tool.canFletchFor(player)) return false
         if (!inInventory(player, step.base)) {
-            sendMessage(player, "You have run out of ${getItemName(step.base).lowercase()}.")
+            val name = getItemName(step.base).lowercase()
+            sendMessage(player, if (remaining == initialAmount) "You need $name to do this." else "You have run out of $name.")
             return false
         }
         val extra = step.extra

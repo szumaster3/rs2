@@ -94,6 +94,7 @@ private class BoltTask(
     strength = QueueStrength.WEAK,
     waitForSkillingClock = false,
 ) {
+    private val initialAmount = remaining
     private var batch = 0
 
     override fun canContinue(): Boolean {
@@ -114,7 +115,7 @@ private class BoltTask(
             BoltRecipe.BARBED -> if (hasBase) "barbed bolt tips" else "bronze bolts"
             else -> if (hasBase) "feathers" else "unfinished bolts"
         }
-        sendMessage(player, "You have run out of $missing.")
+        sendMessage(player, if (remaining == initialAmount) "You need $missing to do this." else "You have run out of $missing.")
         return false
     }
 

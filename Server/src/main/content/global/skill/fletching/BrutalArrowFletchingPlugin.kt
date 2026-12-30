@@ -77,6 +77,7 @@ private class BrutalArrowTask(
     strength = QueueStrength.WEAK,
     waitForSkillingClock = false,
 ) {
+    private val initialAmount = remaining
     private var batch = 0
 
     override fun canContinue(): Boolean {
@@ -97,7 +98,7 @@ private class BrutalArrowTask(
         } else {
             getItemName(recipe.nailId).lowercase()
         }
-        sendMessage(player, "You have run out of $missing.")
+        sendMessage(player, if (remaining == initialAmount) "You need $missing to do this." else "You have run out of $missing.")
         return false
     }
 

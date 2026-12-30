@@ -120,13 +120,14 @@ private class PotteryTask(
     private val firing: Boolean,
     private var remaining: Int,
 ) : SkillingTask<Scenery>(player, station, cycleTicks = 5, strength = QueueStrength.WEAK) {
+    private val initialAmount = remaining
     private val inputId = if (firing) recipe.unfiredId else Items.SOFT_CLAY_1761
     private val outputId = if (firing) recipe.productId else recipe.unfiredId
     private val unfiredName = getItemName(recipe.unfiredId)
 
     override fun canContinue(): Boolean {
         if (inInventory(player, inputId)) return true
-        sendMessage(player, "You have run out of materials.")
+        sendMessage(player, if (remaining == initialAmount) "You don't have the required item." else "You have run out of materials.")
         return false
     }
 

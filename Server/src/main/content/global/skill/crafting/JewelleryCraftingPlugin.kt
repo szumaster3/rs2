@@ -289,6 +289,8 @@ private class JewelleryTask(
     strength = QueueStrength.WEAK,
     waitForSkillingClock = false
 ) {
+    private val initialAmount = remaining
+
     override fun canContinue(): Boolean {
         if (!inInventory(player, recipe.mould)) {
             sendMessage(player, "You don't have the required mould to make this.")
@@ -299,7 +301,7 @@ private class JewelleryTask(
             return false
         }
         if (!allInInventory(player, *recipe.items)) {
-            sendMessage(player, "You have run out of materials.")
+            sendMessage(player, if (remaining == initialAmount) "You don't have the required items to make this item." else "You have run out of materials.")
             return false
         }
         return true
