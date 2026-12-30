@@ -1,17 +1,17 @@
 package content.global.activity.godwars
 
 import core.api.*
-import core.cache.def.impl.SceneryDefinition
 import core.game.component.Component
+import core.game.global.action.ClimbActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
-import core.game.interaction.MovementPulse
+import core.game.global.action.DoorActionHandler
+import core.game.interaction.QueueStrength
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.Rights
 import core.game.node.entity.skill.Skills
-import core.game.node.scenery.Scenery
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.map.Direction
@@ -79,7 +79,24 @@ class GodwarsDungeon : MapArea, InteractionListener {
         for ((id, altar) in ALTARS) {
             on(id, IntType.SCENERY, "pray-at") { player, _ ->
                 if (!inZone(player, ZONE_NAME)) return@on false
-                handleAltar(player, altar.first)
+                if (getAttribute(player, "gwd:altar-recharge", 0L) > System.currentTimeMillis()) {
+                    sendMessage(player, "The gods blessed you recently - this time they ignore your prayers.")
+                    return@on true
+                }
+                if (player.inCombat()) {
+                    sendMessage(player, "You can't use the altar while in combat.")
+                    return@on true
+                }
+                if (player.skills.prayerPoints >= getStatLevel(player, Skills.PRAYER)) {
+                    sendMessage(player, "You already have full Prayer points.")
+                    return@on true
+                }
+                player.lock(2)
+                val total = player.skills.getStaticLevel(Skills.PRAYER) + GodWarsFaction.getProtectionItemAmount(player, altar.first.getGod())
+                player.animate(Animation(Animations.HUMAN_PRAY_645))
+                player.skills.decrementPrayerPoints(player.skills.prayerPoints - total)
+                sendMessage(player, "You recharge your Prayer points.")
+                setAttribute(player, "/save:gwd:altar-recharge", System.currentTimeMillis() + 600_000L)
                 return@on true
             }
             on(id, IntType.SCENERY, "teleport") { player, _ ->
@@ -91,37 +108,122 @@ class GodwarsDungeon : MapArea, InteractionListener {
 
         on(shared.consts.Scenery.ROPE_26293, IntType.SCENERY, "climb") { player, _ ->
             if (!inZone(player, ZONE_NAME)) return@on false
-            handleRopeClimb(player, Location.create(2915, 3746, 0))
+            ClimbActionHandler.climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location.create(2915, 3746, 0))
             return@on true
         }
 
         on(intArrayOf(shared.consts.Scenery.ROCK_26295, shared.consts.Scenery.ROCK_26299), IntType.SCENERY, "climb-down") { player, node ->
             if (!inZone(player, ZONE_NAME)) return@on false
-            handleRopeClimb(player, if (node.id == 26295) Location.create(2915, 5300, 1) else Location.create(2919, 5274, 0))
+            val destination = if (node.id == 26295) Location.create(2915, 5300, 1) else Location.create(2919, 5274, 0)
+            ClimbActionHandler.climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), destination)
             return@on true
         }
 
         on(intArrayOf(shared.consts.Scenery.ROCK_26296, shared.consts.Scenery.ROCK_26300), IntType.SCENERY, "tie-rope") { player, node ->
             if (!inZone(player, ZONE_NAME)) return@on false
-            handleRopeTie(player, if (node.id == 26296) 1 else 2)
+            if (getStatLevel(player, Skills.AGILITY) < 70) {
+                sendMessage(player, "You need an agility level of 70 to enter here.")
+                return@on true
+            }
+            if (!removeItem(player, Items.ROPE_954)) {
+                sendMessage(player, "You don't have a rope to tie on this rock.")
+                return@on true
+            }
+            setRopeSetting(player, if (node.id == 26296) 1 else 2)
             return@on true
         }
 
         on(shared.consts.Scenery.ROPE_26297, IntType.SCENERY, "climb-up") { player, node ->
             if (!inZone(player, ZONE_NAME)) return@on false
-            handleRopeClimb(player, if (node.location.y == 5300) Location.create(2912, 5300, 2) else Location.create(2920, 5276, 1))
+            val destination = if (node.location.y == 5300) Location.create(2912, 5300, 2) else Location.create(2920, 5276, 1)
+            ClimbActionHandler.climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), destination)
             return@on true
         }
 
-        on(shared.consts.Scenery.BIG_DOOR_26384, IntType.SCENERY, "bang", "open") { player, node ->
-            if (!inZone(player, ZONE_NAME)) return@on false
-            handleBigDoor(player, node.asScenery(), true)
+        on(shared.consts.Scenery.BIG_DOOR_26384, IntType.SCENERY, "bang") { player, node ->
+            if (getStatLevel(player, Skills.STRENGTH) < 70) {
+                sendMessage(player, "You need a Strength level of 70 to enter here.")
+                return@on true
+            }
+
+            if (!inInventory(player, Items.HAMMER_2347, 1)) {
+                sendMessage(player, "You need a hammer to bang on the door.")
+                return@on true
+            }
+
+            val scenery = node.asScenery()
+            val animation = Animation(Animations.GODWARS_HAMMER_GONG_7002)
+            val animDelay = animationDuration(animation)
+
+            queueScript(player, 1, QueueStrength.SOFT) { stage ->
+                when (stage) {
+                    0 -> {
+                        if (!finishedMoving(player)) {
+                            return@queueScript keepRunning(player)
+                        }
+
+                        face(player, scenery)
+                        lock(player, animDelay)
+                        sendMessage(player, "You bang on the big door.")
+                        animate(player, Animations.GODWARS_HAMMER_GONG_7002)
+
+                        return@queueScript delayScript(player, animDelay)
+                    }
+
+                    1 -> {
+                        DoorActionHandler.handleDoor(player, scenery)
+                        return@queueScript stopExecuting(player)
+                    }
+
+                    else -> return@queueScript stopExecuting(player)
+                }
+            }
+
             return@on true
         }
 
         on(shared.consts.Scenery.ICE_BRIDGE_26439, IntType.SCENERY, "climb-off") { player, node ->
             if (!inZone(player, ZONE_NAME)) return@on false
-            handleIceBridge(player, node.asScenery())
+            val scenery = node.asScenery()
+            if (getStatLevel(player, Skills.HITPOINTS) < 70) {
+                sendMessage(player, "You need 70 Hitpoints to cross this bridge.")
+                return@on true
+            }
+            player.lock(7)
+            GameWorld.Pulser.submit(object : Pulse(1, player) {
+                override fun pulse(): Boolean {
+                    player.visualize(Animation.create(Animations.GODWARS_HUMAN_SWIM_DOUBLE_6988), Graphics.create(shared.consts.Graphics.WATERSPLASH_1_68))
+                    val diffY = if (scenery.location.y == 5344) -2 else 2
+                    player.properties.teleportLocation = player.location.transform(0, diffY, 0)
+                    player.interfaceManager.openOverlay(Component(115))
+                    setAttribute(player, "cross_bridge_loc", player.location)
+                    GameWorld.Pulser.submit(object : Pulse(1, player) {
+                        private var counter = 0
+
+                        override fun pulse(): Boolean {
+                            when (counter++) {
+                                4 -> {
+                                    player.properties.teleportLocation = if (scenery.location.y == 5333) Location.create(2885, 5345, 2) else Location.create(2885, 5332, 2)
+                                    player.direction = Direction.get((player.direction.toInteger() + 2) % 4)
+                                }
+                                5 -> {
+                                    setMinimapState(player, 0)
+                                    player.interfaceManager.close()
+                                    removeAttribute(player, "cross_bridge_loc")
+                                    sendMessage(player, "Dripping, you climb out of the water.")
+                                    if (player.location.y > 5340) {
+                                        player.skills.decrementPrayerPoints(100.0)
+                                        sendMessage(player, "The extreme evil of this area leaves your Prayer drained.")
+                                    }
+                                    return true
+                                }
+                            }
+                            return false
+                        }
+                    })
+                    return true
+                }
+            })
             return@on true
         }
     }
@@ -129,7 +231,7 @@ class GodwarsDungeon : MapArea, InteractionListener {
     /**
      * Sets the persistent rope setting.
      */
-    fun setRopeSetting(player: Player, setting: Int) {
+    private fun setRopeSetting(player: Player, setting: Int) {
         setVarbit(player, if (setting == 1) 3933 else 3934, 1, true)
         GodWarsFaction.refreshKillCounts(player)
     }
@@ -147,130 +249,14 @@ class GodwarsDungeon : MapArea, InteractionListener {
         openOverlay(player, componentId)
     }
 
-    private fun handleAltar(player: Player, faction: GodWarsFaction) {
-        if (getAttribute(player, "gwd:altar-recharge", 0L) > System.currentTimeMillis()) {
-            sendMessage(player, "The gods blessed you recently - this time they ignore your prayers.")
-            return
-        }
-        if (player.inCombat()) {
-            sendMessage(player, "You can't use the altar while in combat.")
-            return
-        }
-        if (player.skills.prayerPoints >= getStatLevel(player, Skills.PRAYER)) {
-            sendMessage(player, "You already have full Prayer points.")
-            return
-        }
-        player.lock(2)
-        val total = player.skills.getStaticLevel(Skills.PRAYER) + GodWarsFaction.getProtectionItemAmount(player, faction.getGod())
-        player.animate(Animation(Animations.HUMAN_PRAY_645))
-        player.skills.decrementPrayerPoints(player.skills.prayerPoints - total)
-        sendMessage(player, "You recharge your Prayer points.")
-        setAttribute(player, "/save:gwd:altar-recharge", System.currentTimeMillis() + 600_000L)
-    }
-
-    private fun handleRopeTie(player: Player, type: Int) {
-        if (getStatLevel(player, Skills.AGILITY) < 70) {
-            sendMessage(player, "You need an agility level of 70 to enter here.")
-            return
-        }
-        if (!removeItem(player,Items.ROPE_954)) {
-            sendMessage(player, "You don't have a rope to tie on this rock.")
-            return
-        }
-        setRopeSetting(player, type)
-    }
-
-    private fun handleRopeClimb(player: Player, destination: Location) {
-        player.lock(2)
-        player.animate(Animation.create(Animations.HUMAN_REACHFORLADDER_828))
-        GameWorld.Pulser.submit(object : Pulse(1, player) {
-            override fun pulse(): Boolean {
-                player.properties.teleportLocation = destination
-                return true
-            }
-        })
-    }
-
-    private fun handleBigDoor(player: Player, scenery: Scenery, checkLocation: Boolean) {
-        player.lock(4)
-        if (checkLocation && player.location.x > scenery.location.x) {
-            GameWorld.Pulser.submit(object : MovementPulse(player, scenery.location) {
-                override fun pulse(): Boolean {
-                    handleBigDoor(player, scenery, false)
-                    return true
-                }
-            })
-            return
-        }
-        if (getStatLevel(player, Skills.STRENGTH) < 70) {
-            sendMessage(player, "You need a Strength level of 70 to enter here.")
-            return
-        }
-        if (!inInventory(player, Items.HAMMER_2347, 1)) {
-            sendMessage(player, "You need a hammer to bang on the door.")
-            return
-        }
-        sendMessage(player, "You bang on the big door.")
-        player.animate(Animation.create(Animations.GODWARS_HAMMER_GONG_7002))
-        GameWorld.Pulser.submit(object : Pulse(1, player) {
-            override fun pulse(): Boolean {
-                scenery.definition.options[1] = "open"
-                SceneryDefinition.getOptionHandler(scenery.id, "open")!!.handle(player, scenery, "open")
-                return true
-            }
-        })
-    }
-
-    private fun handleIceBridge(player: Player, scenery: Scenery) {
-        if (getStatLevel(player, Skills.HITPOINTS) < 70) {
-            sendMessage(player, "You need 70 Hitpoints to cross this bridge.")
-            return
-        }
-        player.lock(7)
-        GameWorld.Pulser.submit(object : Pulse(1, player) {
-            override fun pulse(): Boolean {
-                player.visualize(Animation.create(Animations.GODWARS_HUMAN_SWIM_DOUBLE_6988), Graphics.create(shared.consts.Graphics.WATERSPLASH_1_68))
-                val diffY = if (scenery.location.y == 5344) -2 else 2
-                player.properties.teleportLocation = player.location.transform(0, diffY, 0)
-                player.interfaceManager.openOverlay(Component(115))
-                setAttribute(player, "cross_bridge_loc", player.location)
-                GameWorld.Pulser.submit(object : Pulse(1, player) {
-                    private var counter = 0
-
-                    override fun pulse(): Boolean {
-                        when (counter++) {
-                            4 -> {
-                                player.properties.teleportLocation = if (scenery.location.y == 5333) Location.create(2885, 5345, 2) else Location.create(2885, 5332, 2)
-                                player.direction = Direction.get((player.direction.toInteger() + 2) % 4)
-                            }
-                            5 -> {
-                                setMinimapState(player, 0)
-                                player.interfaceManager.close()
-                                removeAttribute(player, "cross_bridge_loc")
-                                sendMessage(player, "Dripping, you climb out of the water.")
-                                if (player.location.y > 5340) {
-                                    player.skills.decrementPrayerPoints(100.0)
-                                    sendMessage(player, "The extreme evil of this area leaves your Prayer drained.")
-                                }
-                                return true
-                            }
-                        }
-                        return false
-                    }
-                })
-                return true
-            }
-        })
-    }
-
     private companion object {
         const val ZONE_NAME = "GodwarsDungeon"
 
         val ALTARS = mapOf(
-            shared.consts.Scenery.ZAMORAK_ALTAR_26286   to (GodWarsFaction.ZAMORAK to Location.create(2925, 5332, 2)),
+            shared.consts.Scenery.ZAMORAK_ALTAR_26286   to (GodWarsFaction.ZAMORAK   to Location.create(2925, 5332, 2)),
             shared.consts.Scenery.SARADOMIN_ALTAR_26287 to (GodWarsFaction.SARADOMIN to Location.create(2908, 5265, 0)),
-            shared.consts.Scenery.ARMADYL_ALTAR_26288   to (GodWarsFaction.ARMADYL to Location.create(2839, 5295, 2)),
-            shared.consts.Scenery.BANDOS_ALTAR_26289    to (GodWarsFaction.BANDOS to Location.create(2863, 5354, 2)),
+            shared.consts.Scenery.ARMADYL_ALTAR_26288   to (GodWarsFaction.ARMADYL   to Location.create(2839, 5295, 2)),
+            shared.consts.Scenery.BANDOS_ALTAR_26289    to (GodWarsFaction.BANDOS    to Location.create(2863, 5354, 2)),
         )
         val ZAMORAK_FORTRESS = ZoneBorders(2880, 5317, 2944, 5362).apply {
             addException(ZoneBorders(2880, 5317, 2904, 5338))

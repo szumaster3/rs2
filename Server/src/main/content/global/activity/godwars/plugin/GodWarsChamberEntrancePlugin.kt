@@ -56,11 +56,11 @@ class GodWarsChamberEntrancePlugin : InteractionListener {
             }
 
             if (DoorActionHandler.handleAutowalkDoor(player, node)) {
-                log(this.javaClass, Log.INFO, "${player.username} entered ${faction.name} GWD boss room.")
+                log(this.javaClass, Log.INFO, "${player.username} entered ${name} GWD boss room.")
                 GodWarsFaction.increaseKillCount(player, faction, -required)
                 sendMessage(
                     player,
-                    "The door devours the life-force of $required followers of ${faction.name} that you have slain."
+                    "The door devours the life-force of $required followers of ${StringUtils.formatDisplayName(name)} that you have slain."
                 )
             }
             return@on true

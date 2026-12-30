@@ -146,11 +146,15 @@ public class Scenery extends Node {
      * @param rotation The rotation.
      */
     public Scenery(int id, Location location, int type, int rotation) {
+        this(id, location, type, rotation, false);
+    }
+
+    private Scenery(int id, Location location, int type, int rotation, boolean removalMarker) {
         super(SceneryDefinition.forId(id).getName(), location);
         if (rotation < 0) {
             rotation += 4;
         }
-        if (id < 1) {
+        if (id < 1 && !removalMarker) {
             type = 22;
         }
         super.destinationFlag = DestinationFlag.OBJECT;
@@ -178,6 +182,15 @@ public class Scenery extends Node {
 
     public Scenery(Scenery other) {
         this(other.getId(), other.getLocation(), other.getType(), other.getRotation());
+    }
+
+    /**
+     * Creates a non-renderable marker in the same scenery layer as the removed object.
+     */
+    public static Scenery removalMarker(Scenery removed) {
+        Scenery marker = new Scenery(0, removed.getLocation(), removed.getType(), removed.getRotation(), true);
+        marker.setRenderable(false);
+        return marker;
     }
 
     /**

@@ -12,7 +12,6 @@ import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.Region
 import core.game.world.map.RegionChunk
-import core.game.world.map.RegionManager.getObject
 import core.game.world.map.RegionManager.getRegionPlane
 import core.game.world.map.path.Pathfinder
 import shared.consts.Sounds
@@ -24,6 +23,11 @@ import java.awt.Point
 object DoorActionHandler {
     private const val IN_USE_CHARGE = 88
 
+    private class OpenDoor(id: Int, location: Location, type: Int, rotation: Int) :
+        Constructed(id, location, type, rotation) {
+        var other: OpenDoor? = null
+    }
+
     /**
      * Handles interaction with a door managing open & close states.
      *
@@ -32,8 +36,8 @@ object DoorActionHandler {
      */
     @JvmStatic
     fun handleDoor(player: Player, scenery: Scenery) {
-        val second = if ((scenery.id == 1530 || scenery.id == 1531)) null else getSecondDoor(scenery)
-        val closing = scenery.definition.hasAction("close")
+        val closing = canClose(scenery)
+        val second = if (scenery.id == 1530 || scenery.id == 1531) null else getSecondDoor(scenery)
         val original = getPreviousDoor(scenery)
         if (original != null) {
             val d = forId(scenery.id) ?: forId(original.id)
@@ -45,12 +49,14 @@ object DoorActionHandler {
                 d?.isFence == true -> if (closing) Sounds.GATE_CLOSE_66 else Sounds.GATE_OPEN_67
                 else -> if (closing) Sounds.NICEDOOR_CLOSE_80 else Sounds.NICEDOOR_OPEN_81
             }
-            playAudio(player, sound)
             val secondOriginal = second?.let { getPreviousDoor(it) }
-            SceneryBuilder.replace(scenery, original)
+            if (!canReplace(scenery, original) ||
+                (second != null && secondOriginal != null && !canReplace(second, secondOriginal))) return
+            if (!SceneryBuilder.replace(scenery, original)) return
             if (second != null && secondOriginal != null) {
                 SceneryBuilder.replace(second, secondOriginal)
             }
+            playAudio(player, sound)
             return
         }
         if (closing) {
@@ -75,7 +81,8 @@ object DoorActionHandler {
             val firstDir = (scenery.rotation - step + 4) % 4
             val p = getRotationPoint(firstDir)!!
             val firstLoc = scenery.location.transform(-p.x * step, -p.y * step, 0)
-            SceneryBuilder.replace(scenery, scenery.transform(d.replaceId, firstDir, firstLoc))
+            val replacement = scenery.transform(d.replaceId, firstDir, firstLoc)
+            if (canReplace(scenery, replacement)) SceneryBuilder.replace(scenery, replacement)
             return
         }
         val d = forId(scenery.id)
@@ -105,10 +112,13 @@ object DoorActionHandler {
      * Finds the opposite door state without treating a construction hotspot as a door.
      */
     private fun getPreviousDoor(scenery: Scenery): Scenery? {
-        val previous = (scenery as? Constructed)?.replaced ?: return null
-        val closing = scenery.definition.hasAction("close")
+        val wrapper = scenery.wrapper as? Constructed ?: return null
+        val previous = wrapper.replaced ?: return null
+        if (wrapper is OpenDoor) return previous
+        val closing = canClose(scenery)
         if (!closing && !scenery.definition.hasAction("open")) return null
-        if (!previous.definition.hasAction(if (closing) "open" else "close")) return null
+        if (closing && !previous.definition.hasAction("open")) return null
+        if (!closing && !canClose(previous)) return null
         return previous.takeIf {
             previous.id == scenery.id || forId(previous.id)?.replaceId == scenery.id ||
                 forId(scenery.id)?.replaceId == previous.id
@@ -335,7 +345,8 @@ object DoorActionHandler {
                 firstDir = 3
                 firstLoc = firstLoc.transform(0, 1, 0)
             }
-            SceneryBuilder.replace(`object`, `object`.transform(replaceId, firstDir, firstLoc), restoreTicks, clip)
+            val opened = OpenDoor(replaceId, firstLoc, `object`.type, firstDir)
+            if (!clip || canReplace(`object`, opened)) SceneryBuilder.replace(`object`, opened, restoreTicks, clip)
             return
         }
         second = second.wrapper
@@ -345,7 +356,7 @@ object DoorActionHandler {
         }
         val offset =
             Direction.getDirection(second.location.x - `object`.location.x, second.location.y - `object`.location.y)
-        var secondDir = (second.rotation + mod) % 4
+        var secondDir = (second.rotation + mod + 4) % 4
         if (firstDir == 1 && offset == Direction.NORTH) {
             firstDir = 3
         } else if (firstDir == 2 && offset == Direction.EAST) {
@@ -358,9 +369,10 @@ object DoorActionHandler {
         if (firstDir == secondDir) {
             secondDir = (secondDir + 2) % 4
         }
-        val secondLoc = second.location.transform(p.x, p.y, 0)
-        SceneryBuilder.replace(`object`, `object`.transform(replaceId, firstDir, firstLoc), restoreTicks, clip)
-        SceneryBuilder.replace(second, second.transform(secondReplaceId, secondDir, secondLoc), restoreTicks, clip)
+        val q = getRotationPoint(second.rotation)!!
+        val secondLoc = second.location.transform(q.x * mod, q.y * mod, 0)
+        replacePair(`object`, OpenDoor(replaceId, firstLoc, `object`.type, firstDir),
+            second, OpenDoor(secondReplaceId, secondLoc, second.type, secondDir), restoreTicks, clip)
     }
 
     /**
@@ -388,8 +400,27 @@ object DoorActionHandler {
         val turn = if (firstGate.rotation >= 2) 1 else 3
         val firstDir = (firstGate.rotation + turn) % 4
         val secondDir = (secondGate.rotation + turn) % 4
-        SceneryBuilder.replace(firstGate, firstGate.transform(firstOpenId, firstDir, firstLoc), restoreTicks, clip)
-        SceneryBuilder.replace(secondGate, secondGate.transform(secondOpenId, secondDir, secondLoc), restoreTicks, clip)
+        replacePair(firstGate, OpenDoor(firstOpenId, firstLoc, firstGate.type, firstDir),
+            secondGate, OpenDoor(secondOpenId, secondLoc, secondGate.type, secondDir), restoreTicks, clip)
+    }
+
+    private fun replacePair(first: Scenery, firstOpen: OpenDoor, second: Scenery, secondOpen: OpenDoor, ticks: Int, clip: Boolean) {
+        if (firstOpen.location == secondOpen.location ||
+            (clip && (!canReplace(first, firstOpen) || !canReplace(second, secondOpen)))) return
+        if (!SceneryBuilder.replace(first, firstOpen, ticks, clip)) return
+        if (!SceneryBuilder.replace(second, secondOpen, ticks, clip)) {
+            if (clip) SceneryBuilder.replace(firstOpen, first)
+            return
+        }
+        firstOpen.other = secondOpen
+        secondOpen.other = firstOpen
+    }
+
+    private fun canReplace(current: Scenery, replacement: Scenery): Boolean {
+        val layer = RegionChunk.sceneryLayer(replacement.type)
+        return sceneryAt(replacement.location).none {
+            it != null && it.isRenderable && it.wrapper !== current.wrapper && RegionChunk.sceneryLayer(it.type) == layer
+        }
     }
 
     /**
@@ -466,35 +497,38 @@ object DoorActionHandler {
      */
     @JvmStatic
     fun getSecondDoor(scenery: Scenery): Scenery? {
-        val location = scenery.location
-        val directions = arrayOf(
-            location.transform(-1, 0, 0),
-            location.transform(1, 0, 0),
-            location.transform(0, -1, 0),
-            location.transform(0, 1, 0),
-        )
-
-        val fence = forId(scenery.id)?.isFence == true
-        val layer = RegionChunk.sceneryLayer(scenery.type)
-        val closing = scenery.definition.hasAction("close")
-        for (position in directions) {
-            if (!fence) {
-                val second = getObject(position)
-                if (second?.name == scenery.name) return second
-                continue
-            }
-            val plane = getRegionPlane(position)
-            Region.load(plane.region)
-            val x = position.localX
-            val y = position.localY
-            val chunk = plane.getRegionChunk(x / RegionChunk.SIZE, y / RegionChunk.SIZE)
-            val second = chunk.getObjects(x % RegionChunk.SIZE, y % RegionChunk.SIZE).firstOrNull {
-                it != null && it.isRenderable && it.name == scenery.name &&
-                    RegionChunk.sceneryLayer(it.type) == layer && it.definition.hasAction("close") == closing
-            }
-            if (second != null) return second
+        val wrapper = scenery.wrapper
+        if (wrapper is OpenDoor) {
+            return wrapper.other?.takeIf { other -> sceneryAt(other.location).any { it === other } }
         }
-        return null
+        if (canClose(scenery)) return null
+        val candidate = adjacentLeaves(scenery).singleOrNull() ?: return null
+        return candidate.takeIf { adjacentLeaves(it).singleOrNull()?.wrapper === wrapper }
+    }
+
+    private fun canClose(scenery: Scenery): Boolean =
+        scenery.definition.hasAction("close") || scenery.definition.hasAction("shut")
+
+    private fun sceneryAt(location: Location): Array<out Scenery?> {
+        val plane = getRegionPlane(location)
+        Region.load(plane.region)
+        val x = location.localX
+        val y = location.localY
+        val chunk = plane.getRegionChunk(x / RegionChunk.SIZE, y / RegionChunk.SIZE)
+        return chunk.getObjects(x % RegionChunk.SIZE, y % RegionChunk.SIZE)
+    }
+
+    private fun adjacentLeaves(scenery: Scenery): List<Scenery> {
+        val normal = getRotationPoint(scenery.rotation) ?: return emptyList()
+        val position = scenery.location
+        val fence = forId(scenery.id)?.isFence == true
+        return listOf(position.transform(normal.y, normal.x, 0), position.transform(-normal.y, -normal.x, 0))
+            .flatMap { sceneryAt(it).filterNotNull() }
+            .filter {
+                it.isRenderable && it.name.equals(scenery.name, ignoreCase = true) &&
+                    it.type == scenery.type && it.rotation == scenery.rotation &&
+                    !canClose(it) && (forId(it.id)?.isFence == true) == fence
+            }
     }
 
     /**

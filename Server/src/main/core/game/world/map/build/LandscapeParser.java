@@ -263,9 +263,7 @@ public final class LandscapeParser {
                     RegionChunk.sceneryLayer(object.getType()));
             if (current == null || !current.isRenderable() || !current.equals(object)) return null;
             if (current != object && object instanceof core.game.node.scenery.Constructed) return null;
-            Scenery marker = new Scenery(0, current.getLocation(), current.getType(), current.getRotation());
-            marker.setRenderable(false);
-            regionChunk.storeLayer(localX & 7, localY & 7, marker);
+            regionChunk.storeLayer(localX & 7, localY & 7, Scenery.removalMarker(current));
         }
         current.setActive(false);
         object.setActive(false);
