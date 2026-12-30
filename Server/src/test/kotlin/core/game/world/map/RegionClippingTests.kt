@@ -22,8 +22,8 @@ class RegionClippingTests {
         try {
             RegionManager.resetFlags(id)
             RegionManager.addRegion(id, Region(254, 254).apply {
-                setLoaded(true)
-                setHasFlags(true)
+                isLoaded = true
+                isHasFlags = true
             })
             val ground = RegionFlags(0, base, base)
             val upper = RegionFlags(1, base, base)
