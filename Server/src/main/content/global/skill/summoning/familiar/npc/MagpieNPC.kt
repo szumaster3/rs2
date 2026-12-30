@@ -1,13 +1,12 @@
 package content.global.skill.summoning.familiar.npc
 
-import content.global.skill.crafting.Gem
 import content.global.skill.summoning.familiar.Familiar
 import content.global.skill.summoning.familiar.FamiliarSpecial
 import content.global.skill.summoning.familiar.Forager
-import core.api.asItem
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.SkillBonus
 import core.game.node.entity.skill.Skills
+import core.game.node.item.Item
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
@@ -52,10 +51,10 @@ class MagpieNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.
 
     companion object {
         private val ITEMS = arrayOf(
-            Gem.SAPPHIRE.uncut.asItem(),
-            Gem.EMERALD.uncut.asItem(),
-            Gem.RUBY.uncut.asItem(),
-            Gem.DIAMOND.uncut.asItem()
+            Item(Items.UNCUT_SAPPHIRE_1623),
+            Item(Items.UNCUT_EMERALD_1621),
+            Item(Items.UNCUT_RUBY_1619),
+            Item(Items.UNCUT_DIAMOND_1617)
         )
     }
 }

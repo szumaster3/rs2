@@ -1,5 +1,6 @@
 package content.region.tirannwn.isafdar.quest.regicide.plugin
 
+import content.global.skill.smithing.FURNACES
 import core.api.*
 import core.game.container.impl.EquipmentContainer
 import core.game.interaction.IntType
@@ -8,23 +9,8 @@ import core.game.node.item.Item
 import core.game.system.task.Pulse
 import shared.consts.Animations
 import shared.consts.Items
-import shared.consts.Scenery
 
 class RegicidePlugin : InteractionListener {
-    private val FURNACES =
-        intArrayOf(
-            Scenery.FURNACE_4304,
-            Scenery.FURNACE_6189,
-            Scenery.FURNACE_11010,
-            Scenery.FURNACE_11666,
-            Scenery.FURNACE_12100,
-            Scenery.FURNACE_12809,
-            Scenery.FURNACE_18497,
-            Scenery.FURNACE_26814,
-            Scenery.FURNACE_30510,
-            Scenery.FURNACE_36956,
-            Scenery.FURNACE_37651,
-        )
 
     override fun defineListeners() {
         onUseWith(IntType.SCENERY, Items.LIMESTONE_3211, *FURNACES) { player, used, _ ->

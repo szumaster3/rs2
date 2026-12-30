@@ -1,6 +1,7 @@
 package content.global.skill.crafting
 
 import content.data.Quests
+import content.global.skill.smithing.FURNACES
 import core.api.*
 import core.game.dialogue.InputType
 import core.game.event.ResourceProducedEvent

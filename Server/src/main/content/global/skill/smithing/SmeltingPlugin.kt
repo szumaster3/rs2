@@ -2,7 +2,6 @@ package content.global.skill.smithing
 
 import content.data.GameAttributes
 import content.data.Quests
-import content.global.skill.crafting.FURNACES
 import core.api.*
 import core.game.container.impl.EquipmentContainer
 import core.game.dialogue.Chathead
@@ -27,6 +26,8 @@ import core.tools.Log
 import core.tools.RandomFunction
 import core.tools.StringUtils
 import shared.consts.*
+
+val FURNACES = intArrayOf(Scenery.FURNACE_4304, Scenery.FURNACE_6189, Scenery.LAVA_FORGE_9390, Scenery.FURNACE_11010, Scenery.FURNACE_11666, Scenery.FURNACE_12100, Scenery.FURNACE_12809, Scenery.SMALL_FURNACE_14921, Scenery.FURNACE_18497, Scenery.CLAY_FORGE_21303, Scenery.FURNACE_26814, Scenery.FURNACE_30021, Scenery.FURNACE_30510, Scenery.FURNACE_36956, Scenery.FURNACE_37651, Scenery.FURNACE_45310)
 
 class SmeltingPlugin : InteractionListener, InterfaceListener {
 

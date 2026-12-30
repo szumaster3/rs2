@@ -1,6 +1,5 @@
 package content.region.realms.zanaris.dialogue
 
-import content.global.skill.crafting.Gem
 import core.api.addItemOrDrop
 import core.api.removeItem
 import core.api.sendMessage
@@ -13,6 +12,7 @@ import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
+import shared.consts.Items
 import shared.consts.NPCs
 
 /**
@@ -49,7 +49,7 @@ class MagicDoorDialogue(player: Player? = null) : Dialogue(player) {
                 if (target == null || !target.isActive || player.location.getDistance(target.location) > 2) {
                     end()
                     sendMessage(player, "Open the magic door to pay the trading tax.")
-                } else if (!removeItem(player, Gem.DIAMOND.cut)) {
+                } else if (!removeItem(player, Items.DIAMOND_1601)) {
                     player(Chathead.HALF_GUILTY, "...but...")
                     stage++
                 } else {
@@ -57,7 +57,7 @@ class MagicDoorDialogue(player: Player? = null) : Dialogue(player) {
                     if (DoorActionHandler.handleAutowalkDoor(player, target)) {
                         sendMessage(player, "You give the doorman a diamond.")
                     } else {
-                        addItemOrDrop(player, Gem.DIAMOND.cut)
+                        addItemOrDrop(player, Items.DIAMOND_1601)
                     }
                 }
             }
