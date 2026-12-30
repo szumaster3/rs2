@@ -2,7 +2,7 @@ package content
 
 import TestUtils
 import content.global.plugin.iface.tab.EquipmentTabInterface
-import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
+import content.region.kandarin.east_ardougne.diary.plugin.ArdougneCloakPlugin
 import core.ServerStore.Companion.getArchive
 import core.game.component.Component
 import core.game.container.impl.EquipmentContainer

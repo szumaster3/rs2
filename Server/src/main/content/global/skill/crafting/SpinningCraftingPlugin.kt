@@ -1,6 +1,6 @@
 package content.global.skill.crafting
 
-import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary
+import content.region.kandarin.east_ardougne.diary.ArdougneAchievementDiary
 import core.api.*
 import core.game.interaction.*
 import core.game.node.entity.player.Player

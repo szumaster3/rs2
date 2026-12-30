@@ -1,6 +1,6 @@
 package content.region.asgarnia.port_sarim.dialogue
 
-import content.region.misthalin.varrock.quest.dragon.DragonSlayer
+import content.region.misthalin.varrock.quest.dragon_slayer.DragonSlayer
 
 import content.data.Quests
 import core.api.getAttribute

@@ -1,16 +1,16 @@
 package content.global.skill.runecrafting
 
 import content.data.Quests
-import content.minigame.greatorbproject.GOPSession
+import content.minigame.great_orb_project.GOPSession
 
 import content.global.plugin.item.equipment.fog_gloves.FOGGlovesManager
 import core.game.node.entity.combat.spell.CombinationRune
 import content.global.skill.runecrafting.item.Rune
 import content.global.skill.runecrafting.item.Talisman
 import content.region.asgarnia.falador.diary.FaladorAchievementDiary
-import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary
-import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
-import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary.Companion.EliteTasks
+import content.region.kandarin.east_ardougne.diary.ArdougneAchievementDiary
+import content.region.kandarin.east_ardougne.diary.plugin.ArdougneCloakPlugin
+import content.region.kandarin.east_ardougne.diary.ArdougneAchievementDiary.Companion.EliteTasks
 import content.global.skill.summoning.familiar.npc.AbyssalTitanNPC
 import core.ServerConstants
 import core.api.*

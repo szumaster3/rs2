@@ -2,7 +2,7 @@ package content.region.morytania.port_phasmatys.dialogue
 
 import content.data.Quests
 
-import content.region.morytania.port_phasmatys.quest.ahoy.dialogue.OldManAhoyDialogue
+import content.region.morytania.port_phasmatys.quest.ghosts_ahoy.dialogue.OldManAhoyDialogue
 import core.api.getQuestStage
 import core.api.isQuestComplete
 import core.api.openDialogue

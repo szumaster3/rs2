@@ -2,7 +2,7 @@ package content.region.asgarnia.falador.dialogue
 
 import content.data.Quests
 
-import content.region.asgarnia.falador.quest.rd.RecruitmentDrive
+import content.region.asgarnia.falador.quest.recruitment_drive.RecruitmentDrive
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead

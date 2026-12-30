@@ -4,7 +4,7 @@ import content.global.plugin.iface.AppearanceInterface
 import content.global.plugin.iface.FairyRing
 import content.region.kandarin.baxtorian.OttoGodblessedDialogue
 import content.region.fremennik.rellekka.dialogue.RellekkaHuntingExpertDialogue
-import content.region.fremennik.rellekka.quest.viking.dialogue.ChieftanBrundtDialogue
+import content.region.fremennik.rellekka.quest.fremennik_trials.dialogue.ChieftanBrundtDialogue
 import core.api.inBorders
 import core.api.inEquipment
 import core.game.diary.DiaryAreaTask

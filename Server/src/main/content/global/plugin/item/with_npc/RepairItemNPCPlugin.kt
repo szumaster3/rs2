@@ -1,7 +1,7 @@
 package content.global.plugin.item.with_npc
 
 import core.api.inInventory
-import content.data.items.RepairItem
+import content.data.RepairItem
 import content.global.plugin.item.equipment.BarrowsEquipment
 import content.region.misthalin.lumbridge.dialogue.BobDialogue
 import core.game.interaction.IntType

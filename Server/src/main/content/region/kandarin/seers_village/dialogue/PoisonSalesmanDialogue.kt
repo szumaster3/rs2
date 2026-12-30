@@ -2,8 +2,8 @@ package content.region.kandarin.seers_village.dialogue
 
 import content.data.Quests
 
-import content.region.fremennik.rellekka.quest.viking.FremennikTrials
-import content.region.kandarin.seers_village.quest.murder.MurderMystery
+import content.region.fremennik.rellekka.quest.fremennik_trials.FremennikTrials
+import content.region.kandarin.seers_village.quest.murder_mystery.MurderMystery
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
@@ -22,7 +22,7 @@ import shared.consts.NPCs
  *
  * # Relations
  * - [FremennikTrials]
- * - [Murder Mystery][content.region.kandarin.seers_village.quest.murder.MurderMystery]
+ * - [Murder Mystery][content.region.kandarin.seers_village.quest.murder_mystery.MurderMystery]
  */
 @Initializable
 class PoisonSalesmanDialogue(player: Player? = null) : Dialogue(player) {

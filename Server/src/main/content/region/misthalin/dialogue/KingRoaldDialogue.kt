@@ -2,10 +2,10 @@ package content.region.misthalin.dialogue
 
 import content.data.Quests
 
-import content.minigame.allfiredup.dialogue.KingRoaldAFUDialogue
-import content.region.misthalin.silvarea.quest.priest.dialogue.KingRoaldPriestInPerilDialogue
-import content.region.misthalin.varrock.quest.firedup.dialogue.KingRoaldDialogueFile
-import content.region.misthalin.varrock.quest.phoenixgang.dialogue.KingRoaldDialogue
+import content.minigame.all_fired_up.dialogue.KingRoaldAFUDialogue
+import content.region.misthalin.silvarea.quest.priest_in_peril.dialogue.KingRoaldPriestInPerilDialogue
+import content.region.misthalin.varrock.quest.all_fired_up.dialogue.KingRoaldDialogueFile
+import content.region.misthalin.varrock.quest.shield_of_arrav.dialogue.KingRoaldDialogue
 import core.api.getAttribute
 import core.api.getQuestStage
 import core.api.isQuestComplete

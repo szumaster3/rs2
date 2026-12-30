@@ -1,8 +1,8 @@
 package content.global.skill.fletching
 
 import content.global.skill.summoning.familiar.npc.BeaverNPC
-import content.region.kandarin.feldip.quest.zogre.plugin.ZogreUtils
-import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary
+import content.region.kandarin.feldip_hills.quest.zogre_flesh_eaters.plugin.ZogreUtils
+import content.region.kandarin.east_ardougne.diary.ArdougneAchievementDiary
 import core.api.*
 import core.game.dialogue.SkillDialogueHandler
 import core.game.dialogue.SkillDialogueHandler.SkillDialogue

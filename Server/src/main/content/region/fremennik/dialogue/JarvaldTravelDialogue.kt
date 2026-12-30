@@ -4,7 +4,7 @@ import content.data.Quests
 
 import content.region.fremennik.rellekka.plugin.FremennikBoat
 import content.region.fremennik.rellekka.plugin.Travel
-import content.region.fremennik.rellekka.quest.viking.FremennikTrials
+import content.region.fremennik.rellekka.quest.fremennik_trials.FremennikTrials
 import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.Chathead

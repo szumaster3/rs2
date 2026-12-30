@@ -1,6 +1,6 @@
 package content.region.kandarin.east_ardougne.dialogue.market
 
-import content.global.skill.thieving.stall.Stall
+import content.global.skill.thieving.Stall
 import core.api.addItemOrDrop
 import core.api.sendMessage
 import core.game.interaction.IntType

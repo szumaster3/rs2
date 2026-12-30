@@ -4,7 +4,7 @@ import content.global.activity.circus.CircusActivityPlugin
 import content.global.plugin.iface.tab.NotesInterface
 import content.global.plugin.iface.tab.QuestOverviewInterface
 import content.global.plugin.iface.BookInterface
-import content.minigame.trawler.plugin.FishingTrawlerContainer
+import content.minigame.fishing_trawler.plugin.FishingTrawlerContainer
 import content.global.plugin.iface.tab.SummoningTabInterface
 import core.game.node.entity.Entity
 
@@ -856,8 +856,8 @@ object PacketProcessor {
             return
         }
         val plugin = c.plugin
-        if (pkt.iface == content.region.other.tutorial_island.plugin.CharacterDesign.INTERFACE_ID) {
-            if (pkt.optIndex == 0 && content.region.other.tutorial_island.plugin.CharacterDesign.handleButtons(player, pkt.child, pkt.slot)) {
+        if (pkt.iface == content.region.islands.tutorial_island.plugin.CharacterDesign.INTERFACE_ID) {
+            if (pkt.optIndex == 0 && content.region.islands.tutorial_island.plugin.CharacterDesign.handleButtons(player, pkt.child, pkt.slot)) {
                 player.dispatch(ButtonClickEvent(c.id, pkt.child))
             }
             return

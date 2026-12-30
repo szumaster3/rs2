@@ -2,7 +2,7 @@ package content.region.karamja.brimhaven.dialogue
 
 import content.data.Quests
 
-import content.global.travel.charter.CharterShip
+import content.global.travel.charter_ship.CharterShip
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile

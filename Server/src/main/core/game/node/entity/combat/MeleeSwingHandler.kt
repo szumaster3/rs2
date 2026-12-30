@@ -2,7 +2,7 @@ package core.game.node.entity.combat
 
 import core.game.node.entity.player.link.prayer.CurseEffects
 
-import content.data.items.ChargedItem
+import content.data.ChargedItem
 import content.global.skill.slayer.SlayerEquipmentFlags
 import content.global.skill.slayer.Tasks
 import core.api.*

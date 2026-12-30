@@ -21,7 +21,7 @@ class GloughDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if (getQuestStage(player, Quests.THE_GRAND_TREE.questName) >= 40) {
-            openDialogue(player, content.region.kandarin.gnome_stronghold.quest.grandtree.dialogue.GloughDialogue(), npc)
+            openDialogue(player, content.region.kandarin.gnome_stronghold.quest.grand_tree.dialogue.GloughDialogue(), npc)
         } else {
             playerl(Chathead.FRIENDLY, "Hello there!")
         }

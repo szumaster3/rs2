@@ -2,7 +2,7 @@ package content.region.fremennik.rellekka.dialogue
 
 import content.data.Quests
 
-import content.region.fremennik.rellekka.quest.viking.FremennikTrials
+import content.region.fremennik.rellekka.quest.fremennik_trials.FremennikTrials
 import core.api.isQuestComplete
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead

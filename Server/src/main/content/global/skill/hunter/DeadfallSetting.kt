@@ -18,16 +18,16 @@ import shared.consts.Items
  */
 class DeadfallSetting :
     TrapSetting(
-        /* nodeIds = */             intArrayOf(28935, 19205),
-        /* items = */               arrayOf(Item(Items.KNIFE_946)),
-        /* objectIds = */           intArrayOf(28937, 19206),
-        /* baitIds = */             intArrayOf(10138, 6006, 12574, 341, 2132),
-        /* option = */              "set-trap",
-        /* level = */               23,
-        /* failId = */              -1,
-        /* setupAnimation = */      Animation(Animations.HUMAN_LAYTRAP_5208),
-        /* dismantleAnimation = */  Animation(Animations.ACS_ZOMBIE_LAUGHING_HYSTERICALLY_9726),
-        /* objectTrap = */          true
+        nodeIds = intArrayOf(28935, 19205),
+        items = arrayOf(Item(Items.KNIFE_946)),
+        objectIds = intArrayOf(28937, 19206),
+        baitIds = intArrayOf(10138, 6006, 12574, 341, 2132),
+        option = "set-trap",
+        level = 23,
+        failId = -1,
+        setupAnimation = Animation(Animations.HUMAN_LAYTRAP_5208),
+        dismantleAnimation = Animation(Animations.HUMAN_HUNTING_DISMANTLE_NET_5207),
+        isObjectTrap = true
     )
 {
     override fun hasItems(player: Player): Boolean {
@@ -44,7 +44,7 @@ class DeadfallSetting :
     }
 
     override fun createHook(wrapper: TrapWrapper): TrapHook =
-        TrapHook(wrapper, getLocations(wrapper.`object`).toTypedArray())
+        TrapHook(wrapper, getLocations(wrapper.scenery).toTypedArray())
 
     override fun reward(player: Player, node: Node, wrapper: TrapWrapper) {
         removeItem(player, getLog(player)!!.logId)
@@ -53,8 +53,8 @@ class DeadfallSetting :
     override fun clear(wrapper: TrapWrapper, type: Int): Boolean {
         if (super.clear(wrapper, type)) {
             addScenery(
-                wrapper.`object`.transform(
-                    getNodeForObjectId(if (wrapper.isCaught) wrapper.originalId else wrapper.`object`.id),
+                wrapper.scenery.transform(
+                    getNodeForObjectId(wrapper.originalId),
                 ),
             )
             return true
@@ -63,9 +63,9 @@ class DeadfallSetting :
     }
 
     override fun canCatch(wrapper: TrapWrapper, npc: NPC): Boolean {
-        val x = wrapper.`object`.location.x
-        val y = wrapper.`object`.location.y
-        val direction = wrapper.`object`.direction
+        val x = wrapper.scenery.location.x
+        val y = wrapper.scenery.location.y
+        val direction = wrapper.scenery.direction
         var dir = 0
         if (direction == Direction.NORTH) {
             dir = if (npc.location.y < y) 1 else 0
@@ -76,15 +76,15 @@ class DeadfallSetting :
         } else {
             dir = if (npc.location.x > x) 0 else 1
         }
-        faceLocation(npc, wrapper.`object`.location)
-        wrapper.`object`.attributes.setAttribute("kebbit-dir", dir)
+        faceLocation(npc, wrapper.scenery.location)
+        wrapper.scenery.attributes.setAttribute("kebbit-dir", dir)
         return true
     }
 
     override fun isSuccess(player: Player, node: TrapNode): Boolean = true
 
     override fun getTransformId(wrapper: TrapWrapper, node: TrapNode): Int {
-        val dir = wrapper.`object`.attributes.getAttribute("kebbit-dir", 0)
+        val dir = wrapper.scenery.attributes.getAttribute("kebbit-dir", 0)
         val id = if (dir == 0) node.objectIds[0] else node.objectIds[1]
         return id
     }
@@ -95,7 +95,7 @@ class DeadfallSetting :
 
     override fun getLimitMessage(player: Player): String = "You can only have one deadfall trap at a time."
 
-    override fun exceedsLimit(player: Player): Boolean = HunterManager.getInstance(player).trapAmount > 0
+    override fun exceedsLimit(player: Player): Boolean = HunterManager.getInstance(player).traps.any { it.type == Traps.DEAD_FALL }
 
     private fun getLocations(scenery: Scenery): List<Location> {
         val locations = ArrayList<Location>(20)

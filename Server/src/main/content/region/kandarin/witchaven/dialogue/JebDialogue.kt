@@ -2,8 +2,8 @@ package content.region.kandarin.witchaven.dialogue
 
 import content.data.Quests
 
-import content.region.kandarin.witchaven.plugin.FishingPlatformBoat
-import content.region.kandarin.witchaven.plugin.Travel
+import content.region.kandarin.witchaven.fishing_platform.plugin.FishingPlatformBoat
+import content.region.kandarin.witchaven.fishing_platform.plugin.Travel
 import core.api.isQuestComplete
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead

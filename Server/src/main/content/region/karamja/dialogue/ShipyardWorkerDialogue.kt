@@ -2,7 +2,7 @@ package content.region.karamja.dialogue
 
 import content.data.Quests
 
-import content.region.kandarin.gnome_stronghold.quest.grandtree.dialogue.ShipyardWorkerDialogueFile
+import content.region.kandarin.gnome_stronghold.quest.grand_tree.dialogue.ShipyardWorkerDialogueFile
 import core.api.getQuestStage
 import core.api.openDialogue
 import core.game.dialogue.Dialogue

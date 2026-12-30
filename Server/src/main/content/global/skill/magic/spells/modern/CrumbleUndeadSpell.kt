@@ -2,7 +2,7 @@ package content.global.skill.magic.spells.modern
 
 import content.global.skill.magic.spells.ModernSpells
 import content.global.skill.magic.spells.SpellProjectile
-import content.region.kandarin.feldip.quest.zogre.npc.ZogreNPC
+import content.region.kandarin.feldip_hills.quest.zogre_flesh_eaters.npc.ZogreNPC
 import core.game.node.Node
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState

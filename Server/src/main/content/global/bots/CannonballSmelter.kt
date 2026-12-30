@@ -2,8 +2,8 @@ package content.global.bots
 
 import content.data.Quests
 import content.global.skill.gather.mining.MiningNode
-import content.global.skill.smithing.bar.BarItem
-import content.global.skill.smithing.smelt.SmeltingTask
+import content.global.skill.smithing.Bar
+import content.global.skill.smithing.SmeltingTask
 import core.api.amountInBank
 import core.api.amountInInventory
 import core.api.clockReady
@@ -176,7 +176,7 @@ class CannonballSmelter : Script() {
                     amountInInventory(bot, Items.COAL_453) / 2,
                 )
                 if (amount > 0) {
-                    SmeltingTask(bot, null, BarItem.STEEL, amount).start()
+                    SmeltingTask(bot, null, Bar.STEEL, amount).start()
                 } else {
                     state = if (amountInInventory(bot, Items.STEEL_BAR_2353) > 0) State.SMELTING_CBALLS else State.TO_BANK
                 }

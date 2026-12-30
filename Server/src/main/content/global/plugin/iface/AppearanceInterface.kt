@@ -1,6 +1,6 @@
 package content.global.plugin.iface
 
-import content.region.other.tutorial_island.plugin.CharacterDesign
+import content.region.islands.tutorial_island.plugin.CharacterDesign
 import core.api.*
 import core.cache.def.impl.DataMap
 import core.cache.def.impl.Struct

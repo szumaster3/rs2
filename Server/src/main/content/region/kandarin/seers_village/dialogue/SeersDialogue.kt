@@ -2,7 +2,7 @@ package content.region.kandarin.seers_village.dialogue
 
 import content.data.Quests
 
-import content.region.kandarin.seers_village.quest.scorpcatcher.dialogue.SeerMirrorDialogue
+import content.region.kandarin.seers_village.quest.scorpion_catcher.dialogue.SeerMirrorDialogue
 import core.api.isQuestInProgress
 import core.api.openDialogue
 import core.api.sendItemDialogue

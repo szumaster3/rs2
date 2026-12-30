@@ -2,7 +2,7 @@ package content.region.kandarin.west_ardougne.dialogue
 
 import content.global.skill.construction.decoration.costumeroom.Storable
 import content.global.skill.construction.decoration.costumeroom.Storable.Companion.hasStorableEquipped
-import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
+import content.region.kandarin.east_ardougne.diary.plugin.ArdougneCloakPlugin
 import core.api.addItemOrDrop
 import core.api.inInventory
 import core.api.removeItem

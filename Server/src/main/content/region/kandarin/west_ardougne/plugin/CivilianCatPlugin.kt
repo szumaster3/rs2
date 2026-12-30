@@ -1,7 +1,7 @@
 package content.region.kandarin.west_ardougne.plugin
 
 import content.region.kandarin.west_ardougne.dialogue.cats
-import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
+import content.region.kandarin.east_ardougne.diary.plugin.ArdougneCloakPlugin
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener

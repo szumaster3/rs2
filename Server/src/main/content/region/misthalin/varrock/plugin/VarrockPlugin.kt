@@ -1,6 +1,6 @@
 package content.region.misthalin.varrock.plugin
 
-import content.global.skill.thieving.stall.Stall
+import content.global.skill.thieving.Stall
 
 import content.data.Quests
 import content.global.plugin.iface.ClaimRewardInterface

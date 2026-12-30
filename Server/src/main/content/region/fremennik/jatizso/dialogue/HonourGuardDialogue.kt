@@ -1,7 +1,7 @@
 package content.region.fremennik.jatizso.dialogue
 
 import content.data.Quests
-import content.region.fremennik.rellekka.quest.viking.FremennikTrials
+import content.region.fremennik.rellekka.quest.fremennik_trials.FremennikTrials
 import core.api.anyInEquipment
 import core.api.inBorders
 import core.api.isQuestComplete

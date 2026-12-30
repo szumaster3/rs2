@@ -1,13 +1,12 @@
 package core.game.node.entity.npc.drop;
 
-import content.global.activity.creation.CreatureCreationPlugin;
+import content.global.activity.creature_creation.CreatureCreationPlugin;
 import core.api.utils.NPCDropTable;
 import core.cache.def.impl.NPCDefinition;
 import core.game.ge.GrandExchange;
 import core.game.node.entity.Entity;
 import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
-import core.game.node.item.GroundItem;
 import core.game.node.item.GroundItemManager;
 import core.game.node.item.Item;
 import core.game.world.map.Location;

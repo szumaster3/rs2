@@ -1,7 +1,7 @@
 package content.global.bots
 
 import content.global.skill.smithing.SmithingTask
-import content.global.skill.smithing.bar.BarItemProduct
+import content.global.skill.smithing.Bars
 import core.api.amountInInventory
 import core.api.clockReady
 import core.game.bots.Script
@@ -32,7 +32,7 @@ class VarrockSmither : Script() {
                 bot.pulseManager.run(object : MovementPulse(bot, anvil, DestinationFlag.OBJECT) {
                     override fun pulse(): Boolean {
                         bot.faceLocation(anvil.location)
-                        SmithingTask(bot, Item(Items.STEEL_ARROWTIPS_41), BarItemProduct.STEEL_ARROW_TIPS, amount).start()
+                        SmithingTask(bot, Item(Items.STEEL_ARROWTIPS_41), Bars.STEEL_ARROW_TIPS, amount).start()
                         state = State.WAITING
                         return true
                     }
@@ -67,7 +67,7 @@ class VarrockSmither : Script() {
     }
 
     init {
-        skills[Skills.SMITHING] = RandomFunction.random(BarItemProduct.STEEL_ARROW_TIPS.level, 99)
+        skills[Skills.SMITHING] = RandomFunction.random(Bars.STEEL_ARROW_TIPS.level, 99)
         inventory.add(Item(Items.HAMMER_2347))
         inventory.add(Item(Items.STEEL_BAR_2353,27))
     }

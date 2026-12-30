@@ -1,7 +1,7 @@
 package content.global.skill.cooking
 
 import content.data.Quests
-import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary
+import content.region.kandarin.east_ardougne.diary.ArdougneAchievementDiary
 
 import core.api.*
 import core.game.event.ResourceProducedEvent

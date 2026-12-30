@@ -1,7 +1,7 @@
 package content.region.misthalin.varrock.museum.plugin
 
 import content.data.GameAttributes
-import content.region.desert.uzer.quest.golem.TheGolemListener
+import content.region.kharidian_desert.uzer.quest.the_golem.TheGolemListener
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener

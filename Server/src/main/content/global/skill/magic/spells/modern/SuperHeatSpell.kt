@@ -3,8 +3,8 @@ package content.global.skill.magic.spells.modern
 import content.global.skill.magic.SpellListener
 import content.global.skill.magic.SpellUtils
 import content.global.skill.magic.spells.ModernSpells
-import content.global.skill.smithing.bar.BarItem
-import content.global.skill.smithing.smelt.SmeltingTask
+import content.global.skill.smithing.Bar
+import content.global.skill.smithing.SmeltingTask
 import content.minigame.barrows.BarrowsSession
 import core.api.*
 import core.game.node.entity.player.Player
@@ -46,7 +46,7 @@ class SuperHeatSpell : SpellListener("modern") {
                 return@onCast
             }
 
-            fun returnBar(player: Player, item: Item): BarItem? {
+            fun returnBar(player: Player, item: Item): Bar? {
                 for (potentialBar in barsByPriority) {
                     if (potentialBar.ores.none { it.id == item.id }) continue
                     val playerHasNecessaryOres =
@@ -91,6 +91,6 @@ class SuperHeatSpell : SpellListener("modern") {
 
     companion object {
         private val requiredRunes = arrayOf(Item(Items.FIRE_RUNE_554, 4), Item(Items.NATURE_RUNE_561))
-        private val barsByPriority by lazy { BarItem.values().reversed() }
+        private val barsByPriority by lazy { Bar.values().reversed() }
     }
 }

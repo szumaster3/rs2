@@ -1,9 +1,9 @@
 package content.global.dialogue
 
-import content.global.skill.thieving.stall.Stall
+import content.global.skill.thieving.Stall
 import content.data.Quests
 
-import content.region.fremennik.rellekka.quest.viking.FremennikTrials
+import content.region.fremennik.rellekka.quest.fremennik_trials.FremennikTrials
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead

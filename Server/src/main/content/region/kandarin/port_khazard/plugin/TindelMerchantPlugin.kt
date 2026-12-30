@@ -1,6 +1,6 @@
 package content.region.kandarin.port_khazard.plugin
 
-import content.data.items.RustyItem
+import content.data.RustyItem
 import content.region.kandarin.port_khazard.dialogue.TindelMerchantDialogue
 import core.api.*
 import core.game.dialogue.Chathead

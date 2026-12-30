@@ -1,8 +1,8 @@
 package core.api.utils
 
 import content.data.tables.*
-import content.global.activity.trails.ClueLevel
-import content.global.activity.trails.ClueScroll
+import content.global.activity.treasure_trails.ClueLevel
+import content.global.activity.treasure_trails.ClueScroll
 import content.global.plugin.item.equipment.fog_gloves.FOGGlovesManager
 import core.api.inEquipment
 import core.cache.def.impl.ItemDefinition

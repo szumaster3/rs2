@@ -2,7 +2,7 @@ package content.region.misthalin.draynor.dialogue
 
 import content.data.Quests
 
-import content.region.misthalin.draynor.quest.swept.plugin.SweptUtils.resetLines
+import content.region.misthalin.draynor.quest.swept_away.plugin.SweptUtils.resetLines
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead

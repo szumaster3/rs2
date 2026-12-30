@@ -9,24 +9,24 @@ import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.node.scenery.SceneryBuilder
 import core.game.world.update.flag.context.Animation
-import shared.consts.Scenery
 import shared.consts.Animations
 import shared.consts.Items
+import shared.consts.Scenery
 
 /**
  * @author Vexia
  */
 class NetTrapSetting : TrapSetting(
-    /* nodeIds = */             intArrayOf(19652, 19663, 19671, 19679, 28564),
-    /* items = */               arrayOf(Item(Items.SMALL_FISHING_NET_303), Item(Items.ROPE_954)),
-    /* objectIds = */           NetTrap.ids,
-    /* baitIds = */             intArrayOf(10142, 10143, 10144, 10145),
-    /* option = */              "set-trap",
-    /* level = */               29,
-    /* failId = */              -1,
-    /* setupAnimation = */      Animation(Animations.HUNTING_SETTING_SAPLING_TRAP_5215),
-    /* dismantleAnimation = */  Animation.create(Animations.HUMAN_HUNTING_DISMANTLE_NET_5207),
-    /* objectTrap = */          true,
+    nodeIds = intArrayOf(19652, 19663, 19671, 19679, 28564),
+    items = arrayOf(Item(Items.SMALL_FISHING_NET_303), Item(Items.ROPE_954)),
+    objectIds = NetTrap.ids,
+    baitIds = intArrayOf(10142, 10143, 10144, 10145, Items.NUTS_12130),
+    option = "set-trap",
+    level = 29,
+    failId = -1,
+    setupAnimation = Animation(Animations.HUNTING_SETTING_SAPLING_TRAP_5215),
+    dismantleAnimation = Animation.create(Animations.HUMAN_HUNTING_DISMANTLE_NET_5207),
+    isObjectTrap = true,
 ) {
     override fun hasItems(player: Player): Boolean {
         if (!super.hasItems(player)) {
@@ -38,12 +38,8 @@ class NetTrapSetting : TrapSetting(
 
     override fun clear(wrapper: TrapWrapper, type: Int): Boolean {
         if (super.clear(wrapper, type)) {
-            if (wrapper.secondary != null && wrapper.secondary.isActive) {
-                removeScenery(wrapper.secondary)
-            } else {
-                addScenery(wrapper.getObject().transform(wrapper.netType.original))
-            }
-
+            wrapper.secondary?.takeIf { it.isActive }?.let { removeScenery(it) }
+            addScenery(wrapper.scenery.transform(wrapper.netType.original))
             return true
         }
         return false
@@ -52,15 +48,15 @@ class NetTrapSetting : TrapSetting(
     override fun returnItems(scenery: core.game.node.scenery.Scenery, wrapper: TrapWrapper, type: Int) {
         super.returnItems(scenery, wrapper, type)
         if (type == 0) {
-            for (i in super.getItems()) {
+            for (i in items) {
                 createGroundItem(i, scenery.location, wrapper.player)
             }
         }
     }
 
     override fun reward(player: Player, node: Node, wrapper: TrapWrapper) {
-        val `object` = wrapper.getObject()
-        wrapper.netType = NetTrap.forId(node.id)
+        val `object` = wrapper.scenery
+        wrapper.netType = requireNotNull(NetTrap.forId(node.id))
         var rotation = 0
         var increment = 0
         var x = false
@@ -82,20 +78,27 @@ class NetTrapSetting : TrapSetting(
 
     override fun handleCatch(counter: Int, wrapper: TrapWrapper, node: TrapNode, npc: NPC, success: Boolean) {
         when (counter) {
-            2 -> removeScenery(wrapper.secondary)
-            3 -> {
-                npc.moveStep()
+            2 -> wrapper.secondary?.let { removeScenery(it) }
+            3 -> if (!success) {
                 wrapper.setObject(wrapper.netType.failed)
             }
         }
     }
 
+    override fun canCatch(wrapper: TrapWrapper, npc: NPC): Boolean = when (wrapper.netType) {
+        NetTrap.GREEN -> npc.id == 5117
+        NetTrap.ORANGE -> npc.id == 5114
+        NetTrap.RED -> npc.id == 5115
+        NetTrap.BLACK -> npc.id == 5116
+        NetTrap.SQUIRREL -> npc.id == 6921 || npc.id in 7309..7312
+    }
+
     override fun buildObject(player: Player, node: Node): core.game.node.scenery.Scenery =
         (node as core.game.node.scenery.Scenery).transform(NetTrap.forId(node.getId())!!.bent)
 
-    override fun createHook(wrapper: TrapWrapper): TrapHook = TrapHook(wrapper, arrayOf(wrapper.secondary.location))
+    override fun createHook(wrapper: TrapWrapper): TrapHook = TrapHook(wrapper, arrayOf(requireNotNull(wrapper.secondary).location))
 
-    override fun getTransformId(wrapper: TrapWrapper?, node: TrapNode?): Int = wrapper!!.netType.catching
+    override fun getTransformId(wrapper: TrapWrapper, node: TrapNode): Int = wrapper.netType.catching
 
     override fun getFinalId(wrapper: TrapWrapper, node: TrapNode): Int = wrapper.netType.caught
 

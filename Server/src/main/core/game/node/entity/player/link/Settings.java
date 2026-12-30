@@ -1,7 +1,7 @@
 package core.game.node.entity.player.link;
 
 import com.google.gson.JsonObject;
-import content.minigame.trawler.plugin.FishingTrawlerSession;
+import content.minigame.fishing_trawler.plugin.FishingTrawlerSession;
 import core.cache.def.impl.AnimationDefinition;
 import core.game.node.entity.combat.DeathTask;
 import core.game.node.entity.impl.Animator;
@@ -17,7 +17,6 @@ import core.net.packet.out.Encoders578;
 import core.net.packet.out.PacketContext.PlayerContext;
 import core.net.packet.ServerProt;
 
-import java.nio.ByteBuffer;
 import java.util.concurrent.ThreadLocalRandom;
 
 import static core.api.ContentAPIKt.*;

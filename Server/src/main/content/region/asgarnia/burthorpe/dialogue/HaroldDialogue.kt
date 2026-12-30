@@ -2,7 +2,7 @@ package content.region.asgarnia.burthorpe.dialogue
 
 import content.data.Quests
 
-import content.region.asgarnia.burthorpe.quest.death.dialogue.HaroldDialogueFile
+import content.region.asgarnia.burthorpe.quest.death_plateau.dialogue.HaroldDialogueFile
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead

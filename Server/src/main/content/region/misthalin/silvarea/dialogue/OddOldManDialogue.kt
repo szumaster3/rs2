@@ -1,6 +1,6 @@
 package content.region.misthalin.silvarea.dialogue
 
-import content.region.misthalin.silvarea.quest.rag.dialogue.OddOldManDialogueFile
+import content.region.misthalin.silvarea.quest.rag_and_bone_man.dialogue.OddOldManDialogueFile
 import core.api.openDialogue
 import core.game.dialogue.Dialogue
 import core.game.node.entity.player.Player

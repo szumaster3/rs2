@@ -1,9 +1,9 @@
 package content.region.misthalin.draynor.dialogue
 
 import content.data.Quests
-import content.region.desert.quest.rescue.dialogue.NedPARDialogue
+import content.region.kharidian_desert.al_kharid.quest.prince_ali_rescue.dialogue.NedPARDialogue
 import content.region.misthalin.lumbridge.diary.dialogue.NedDiaryDialogue
-import content.region.misthalin.varrock.quest.dragon.dialogue.NedDSDialogue
+import content.region.misthalin.varrock.quest.dragon_slayer.dialogue.NedDSDialogue
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead

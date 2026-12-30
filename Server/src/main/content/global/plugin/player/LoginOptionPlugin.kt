@@ -1,6 +1,6 @@
 package content.global.plugin.player
 
-import content.region.misthalin.varrock.quest.dragon.DragonSlayer
+import content.region.misthalin.varrock.quest.dragon_slayer.DragonSlayer
 
 import core.api.*
 import core.game.activity.ActivityManager

@@ -1,7 +1,7 @@
 package content.global.plugin.iface.tab
 
 import content.global.skill.summoning.SummoningScroll
-import content.region.asgarnia.taverley.quest.wolf.plugin.SummoningTrainingRoom.FluffyCutscene.FluffyDialogue
+import content.region.asgarnia.taverley.quest.wolf_whistle.plugin.SummoningTrainingRoom.FluffyCutscene.FluffyDialogue
 import content.global.skill.summoning.familiar.BurdenBeast
 import content.global.skill.summoning.familiar.FamiliarSpecial
 import content.global.skill.summoning.pets.Pet

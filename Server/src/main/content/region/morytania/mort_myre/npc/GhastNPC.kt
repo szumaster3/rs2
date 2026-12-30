@@ -1,8 +1,8 @@
 package content.region.morytania.mort_myre.npc
 
 import content.data.consumables.Consumables
-import content.global.activity.creation.SatchelPlugin
-import content.region.morytania.mort_myre.quest.druidspirit.plugin.NSUtils
+import content.global.activity.creature_creation.SatchelPlugin
+import content.region.morytania.mort_myre.quest.nature_spirit.plugin.NSUtils
 import core.api.*
 import core.game.consumable.Food
 import core.game.interaction.MovementPulse

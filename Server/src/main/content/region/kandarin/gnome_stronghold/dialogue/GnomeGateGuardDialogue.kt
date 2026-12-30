@@ -1,6 +1,6 @@
 package content.region.kandarin.gnome_stronghold.dialogue
 
-import content.region.kandarin.gnome_stronghold.quest.grandtree.dialogue.FemiDialogueFile
+import content.region.kandarin.gnome_stronghold.quest.grand_tree.dialogue.FemiDialogueFile
 import core.api.face
 import core.api.findLocalNPC
 import core.api.openDialogue

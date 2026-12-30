@@ -1,14 +1,14 @@
 package content.global.plugin.npc
 
-import content.global.activity.trails.plugin.AnagramScroll
-import content.global.activity.trails.plugin.ChallengeClueScroll
+import content.global.activity.treasure_trails.plugin.AnagramScroll
+import content.global.activity.treasure_trails.plugin.ChallengeClueScroll
 import content.global.ame.RandomEventNPC
 import content.global.ame.RandomEvents
-import content.minigame.gnomecooking.dialogue.GCCompletionDialogue
-import content.minigame.gnomecooking.plugin.GC_BASE_ATTRIBUTE
-import content.minigame.gnomecooking.plugin.GC_JOB_COMPLETE
-import content.minigame.gnomecooking.plugin.GC_JOB_ORDINAL
-import content.minigame.gnomecooking.plugin.GnomeCookingJob
+import content.minigame.gnome_cooking.dialogue.GCCompletionDialogue
+import content.minigame.gnome_cooking.plugin.GC_BASE_ATTRIBUTE
+import content.minigame.gnome_cooking.plugin.GC_JOB_COMPLETE
+import content.minigame.gnome_cooking.plugin.GC_JOB_ORDINAL
+import content.minigame.gnome_cooking.plugin.GnomeCookingJob
 import content.region.kandarin.miniquest.barcrawl.BarcrawlManager
 import content.region.kandarin.miniquest.barcrawl.BarcrawlType
 import core.api.*

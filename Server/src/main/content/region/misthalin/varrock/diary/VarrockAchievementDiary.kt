@@ -6,13 +6,13 @@ import content.data.Quests
 import content.global.plugin.iface.AppearanceInterface
 import content.global.skill.magic.TeleportMethod
 import content.global.skill.prayer.Bones
-import content.global.travel.canoe.CanoePlugin
+import content.global.travel.canoe_station.CanoePlugin
 import content.global.plugin.iface.FairyRing
 import content.region.misthalin.varrock.dialogue.BennyDialogue
 import content.region.misthalin.varrock.dialogue.ElsieDialogue
 import content.region.misthalin.varrock.museum.dialogue.OrlandoSmithDialogue
-import content.region.misthalin.varrock.quest.crest.dialogue.DimintheisDialogue
-import content.region.misthalin.varrock.quest.phoenixgang.dialogue.CuratorHaigHalenDialogue
+import content.region.misthalin.varrock.quest.family_crest.dialogue.DimintheisDialogue
+import content.region.misthalin.varrock.quest.shield_of_arrav.dialogue.CuratorHaigHalenDialogue
 import core.api.*
 import core.game.diary.DiaryAreaTask
 import core.game.diary.DiaryEventHookBase

@@ -1,6 +1,6 @@
 package content.minigame.puro_puro.plugin
 
-import content.global.skill.hunter.bnet.BNetTypes
+import content.global.skill.hunter.BNetTypes
 import core.api.*
 import core.game.interaction.InterfaceListener
 import core.game.node.entity.player.Player

@@ -3,8 +3,8 @@ package content.region.asgarnia.falador.dialogue
 import content.data.Quests
 
 import content.data.RespawnPoint
-import content.region.asgarnia.falador.quest.rd.cutscene.EnterTestingRoomCutscene
-import content.region.asgarnia.falador.quest.rd.RDUtils
+import content.region.asgarnia.falador.quest.recruitment_drive.cutscene.EnterTestingRoomCutscene
+import content.region.asgarnia.falador.quest.recruitment_drive.RDUtils
 import core.ServerConstants
 import core.api.*
 import core.game.dialogue.*

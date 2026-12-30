@@ -1,7 +1,7 @@
 package content.region.morytania.canifis.dialogue
 
 import content.data.Quests
-import content.region.morytania.canifis.quest.route.dialogue.VanstromKlauseQuestDialogue
+import content.region.morytania.canifis.quest.in_search_of_the_myreque.dialogue.VanstromKlauseQuestDialogue
 import core.api.getQuestStage
 import core.api.openDialogue
 import core.game.dialogue.Chathead

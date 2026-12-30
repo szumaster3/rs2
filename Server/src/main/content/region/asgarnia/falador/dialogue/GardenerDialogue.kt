@@ -6,7 +6,7 @@ import content.global.skill.farming.farmer.FarmerPayOptionDialogue
 import content.global.skill.farming.farmer.Farmers
 import content.global.skill.farming.patch.FarmingPatch
 import content.global.skill.farming.patch.PatchType
-import content.region.karamja.quest.roots.dialogue.GarthDialogue
+import content.region.kandarin.east_ardougne.quest.back_to_my_roots.dialogue.GarthDialogue
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead

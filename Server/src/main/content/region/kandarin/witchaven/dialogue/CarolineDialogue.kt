@@ -2,7 +2,7 @@ package content.region.kandarin.witchaven.dialogue
 
 import content.data.Quests
 
-import content.region.kandarin.witchaven.quest.seaslug.dialogue.CarolineDialogueFile
+import content.region.kandarin.witchaven.quest.sea_slug.dialogue.CarolineDialogueFile
 import core.api.isQuestComplete
 import core.api.openDialogue
 import core.game.dialogue.Dialogue
@@ -17,7 +17,7 @@ import shared.consts.NPCs
  * Represents the Caroline dialogue.
  *
  * # Relations
- * - [Sea Slug quest][content.region.kandarin.witchaven.quest.seaslug.SeaSlugQuest]
+ * - [Sea Slug quest][content.region.kandarin.witchaven.quest.sea_slug.SeaSlugQuest]
  */
 @Initializable
 class CarolineDialogue(player: Player? = null) : Dialogue(player) {

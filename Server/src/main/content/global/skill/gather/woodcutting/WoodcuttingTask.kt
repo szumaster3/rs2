@@ -1,6 +1,6 @@
 package content.global.skill.gather.woodcutting
 
-import content.global.activity.eviltree.WoodcuttingBonus
+import content.global.activity.evil_tree.WoodcuttingBonus
 import content.data.tables.BirdNestDropTable
 import content.data.skill.SkillingTool
 import content.data.skill.SkillingTool.Companion.getAxe

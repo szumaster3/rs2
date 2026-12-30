@@ -1,7 +1,7 @@
 package content.region.morytania.canifis.dialogue
 
 import content.data.Quests
-import content.region.morytania.canifis.quest.fenk.dialogue.RoavarDialogueFile
+import content.region.morytania.canifis.quest.creature_of_fenkenstrain.dialogue.RoavarDialogueFile
 import core.api.*
 import core.game.dialogue.Chathead
 import core.game.dialogue.DialogueFile

@@ -1,6 +1,6 @@
 package content.minigame.puro_puro.npc
 
-import content.global.skill.hunter.bnet.BNetTypes
+import content.global.skill.hunter.BNetTypes
 import core.api.*
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior

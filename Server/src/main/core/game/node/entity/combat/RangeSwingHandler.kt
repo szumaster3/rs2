@@ -2,7 +2,7 @@ package core.game.node.entity.combat
 
 import core.game.node.entity.player.link.prayer.CurseEffects
 
-import content.region.kandarin.plugin.combat_training_camp.CombatTrainingCamp
+import content.region.kandarin.combat_training_camp.CombatTrainingCamp
 import core.api.applyPoison
 import core.api.log
 import core.game.container.impl.EquipmentContainer

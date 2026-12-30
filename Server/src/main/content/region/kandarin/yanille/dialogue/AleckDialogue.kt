@@ -1,6 +1,6 @@
 package content.region.kandarin.yanille.dialogue
 
-import content.region.kandarin.west_ardougne.diary.dialogue.AleckDiaryDialogue
+import content.region.kandarin.east_ardougne.diary.dialogue.AleckDiaryDialogue
 import core.api.openDialogue
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue

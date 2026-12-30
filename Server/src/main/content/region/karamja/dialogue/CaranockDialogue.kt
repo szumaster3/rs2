@@ -1,6 +1,6 @@
 package content.region.karamja.dialogue
 
-import content.region.karamja.quest.mm.dialogue.GLOCaranockDialogue
+import content.region.kandarin.gnome_stronghold.quest.monkey_madness.dialogue.GLOCaranockDialogue
 import core.api.openDialogue
 import core.api.sendDialogue
 import core.game.dialogue.Dialogue

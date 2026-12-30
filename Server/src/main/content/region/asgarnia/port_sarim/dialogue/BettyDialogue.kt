@@ -3,7 +3,7 @@ package content.region.asgarnia.port_sarim.dialogue
 import content.data.Quests
 
 import content.data.GameAttributes
-import content.region.misthalin.draynor.quest.swept.plugin.SweptUtils
+import content.region.misthalin.draynor.quest.swept_away.plugin.SweptUtils
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead

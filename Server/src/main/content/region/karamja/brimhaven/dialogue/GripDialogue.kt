@@ -1,6 +1,6 @@
 package content.region.karamja.brimhaven.dialogue
 
-import content.region.asgarnia.burthorpe.quest.hero.HeroesQuest
+import content.region.asgarnia.burthorpe.quest.heroes.HeroesQuest
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile

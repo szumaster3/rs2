@@ -5,11 +5,11 @@ import core.api.getVarbit
 import core.api.setVarbit
 import core.api.getAttribute
 import content.data.GameAttributes
-import content.global.activity.champions.plugin.ChampionDefinition
+import content.global.activity.champions_challenge.plugin.ChampionDefinition
 import core.cache.def.impl.ConfigFileDefinition
 import core.cache.def.impl.DataMap
 import core.cache.def.impl.ItemDefinition
-import content.global.activity.penguinhns.PenguinManager
+import content.global.activity.penguin_hide_and_seek.PenguinManager
 import content.global.skill.slayer.SlayerManager
 import content.global.skill.slayer.Tasks
 import core.cache.Cache

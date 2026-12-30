@@ -1,6 +1,6 @@
 package content.global.activity.jobs
 
-import content.data.items.LampItem
+import content.data.Lamps
 import content.global.activity.jobs.impl.BoneBuryingJobs
 import content.global.activity.jobs.impl.CombatJobs
 import content.global.activity.jobs.impl.Employers
@@ -167,7 +167,7 @@ class JobManager(
         addItemOrDrop(player, Items.COINS_995, coins)
         sendMessage(player, "You receive $coins coins for your work.")
         if (completed % JOBS_PER_LAMP == 0) {
-            addItemOrDrop(player, LampItem.JOBS.item)
+            addItemOrDrop(player, Lamps.JOBS.item)
             sendMessage(player, "You also receive an XP lamp for completing $JOBS_PER_LAMP tasks.")
         }
     }

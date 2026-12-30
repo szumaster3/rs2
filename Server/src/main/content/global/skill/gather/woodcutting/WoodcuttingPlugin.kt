@@ -1,12 +1,12 @@
 package content.global.skill.gather.woodcutting
 
-import content.global.activity.eviltree.WoodcuttingBonus
+import content.global.activity.evil_tree.WoodcuttingBonus
 import content.data.GameAttributes
 import content.data.skill.SkillingTool
 import content.data.tables.BirdNestDropTable
 import content.global.skill.farming.patch.FarmingPatch
 import content.global.skill.firemaking.LogItem
-import content.region.other.tutorial_island.plugin.TutorialStage
+import content.region.islands.tutorial_island.plugin.TutorialStage
 import core.api.*
 import core.cache.def.impl.ItemDefinition
 import core.game.event.ResourceProducedEvent

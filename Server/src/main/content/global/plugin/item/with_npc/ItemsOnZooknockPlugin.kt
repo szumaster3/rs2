@@ -1,7 +1,7 @@
 package content.global.plugin.item.with_npc
 
 import core.api.inInventory
-import content.region.other.ape_atoll.dialogue.ZooknockDialogueFile
+import content.region.karamja.ape_atoll.dialogue.ZooknockDialogueFile
 import content.data.Quests
 import core.api.getQuestStage
 import core.api.openDialogue

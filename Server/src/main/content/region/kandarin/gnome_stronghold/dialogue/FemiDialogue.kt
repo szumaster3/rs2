@@ -2,8 +2,8 @@ package content.region.kandarin.gnome_stronghold.dialogue
 
 import content.data.Quests
 
-import content.region.kandarin.gnome_stronghold.quest.grandtree.dialogue.FemiDialogueFile
-import content.region.kandarin.gnome_stronghold.quest.grandtree.plugin.TheGrandTreeUtils
+import content.region.kandarin.gnome_stronghold.quest.grand_tree.dialogue.FemiDialogueFile
+import content.region.kandarin.gnome_stronghold.quest.grand_tree.plugin.TheGrandTreeUtils
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead

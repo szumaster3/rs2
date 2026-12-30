@@ -1,6 +1,6 @@
 package core
 
-import content.minigame.castlewars.plugin.CastleWars
+import content.minigame.castle_wars.plugin.CastleWars
 import core.game.system.SystemShutdownHook
 import core.game.world.map.Location
 import core.tools.LogLevel

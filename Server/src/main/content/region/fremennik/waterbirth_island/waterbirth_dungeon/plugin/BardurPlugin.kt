@@ -2,7 +2,7 @@ package content.region.fremennik.waterbirth_island.waterbirth_dungeon.plugin
 
 import content.data.Quests
 
-import content.region.fremennik.rellekka.quest.viking.FremennikTrials
+import content.region.fremennik.rellekka.quest.fremennik_trials.FremennikTrials
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile

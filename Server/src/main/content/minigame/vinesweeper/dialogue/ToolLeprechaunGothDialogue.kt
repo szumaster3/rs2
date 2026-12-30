@@ -1,6 +1,6 @@
 package content.minigame.vinesweeper.dialogue
 
-import content.global.activity.eviltree.EvilTreeRewards
+import content.global.activity.evil_tree.EvilTreeRewards
 import content.minigame.vinesweeper.plugin.VinesweeperPlugin
 import core.api.openInterface
 import core.game.dialogue.Dialogue

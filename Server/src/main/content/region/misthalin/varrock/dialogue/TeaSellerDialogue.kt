@@ -1,6 +1,6 @@
 package content.region.misthalin.varrock.dialogue
 
-import content.global.skill.thieving.stall.Stall
+import content.global.skill.thieving.Stall
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead

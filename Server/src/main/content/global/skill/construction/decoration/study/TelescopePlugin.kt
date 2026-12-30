@@ -1,6 +1,6 @@
 package content.global.skill.construction.decoration.study
 
-import content.global.activity.star.ShootingStarPlugin
+import content.global.activity.shooting_star.ShootingStarPlugin
 import core.api.*
 import core.game.component.Component
 import core.game.interaction.IntType

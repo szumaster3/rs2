@@ -2,7 +2,7 @@ package content.region.karamja.brimhaven.dialogue
 
 import content.data.Quests
 
-import content.region.asgarnia.burthorpe.quest.hero.HeroesQuest
+import content.region.asgarnia.burthorpe.quest.heroes.HeroesQuest
 import core.api.getAttribute
 import core.api.getQuestStage
 import core.api.openDialogue

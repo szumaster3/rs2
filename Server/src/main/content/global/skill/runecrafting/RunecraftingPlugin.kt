@@ -1,7 +1,7 @@
 package content.global.skill.runecrafting
 
 import content.data.Quests
-import content.minigame.greatorbproject.GOPSession
+import content.minigame.great_orb_project.GOPSession
 
 import content.global.skill.runecrafting.item.RunePouchPlugin
 import content.global.skill.runecrafting.item.Talisman

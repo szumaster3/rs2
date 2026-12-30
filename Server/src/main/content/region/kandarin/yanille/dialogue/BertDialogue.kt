@@ -3,7 +3,7 @@ package content.region.kandarin.yanille.dialogue
 import content.data.Quests
 
 import content.data.GameAttributes
-import content.region.kandarin.yanille.quest.handsand.TheHandintheSand
+import content.region.kandarin.yanille.quest.hand_in_the_sand.TheHandintheSand
 import core.api.*
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.dialogue.Dialogue

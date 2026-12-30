@@ -3,7 +3,7 @@ package content.region.misthalin.lumbridge.dialogue
 import content.data.Quests
 
 import content.data.GameAttributes
-import content.region.misthalin.lumbridge.quest.sheep.dialogue.FredTheFarmerDialogue
+import content.region.misthalin.lumbridge.quest.sheep_shearer.dialogue.FredTheFarmerDialogue
 import core.api.getAttribute
 import core.api.getQuestStage
 import core.api.openDialogue

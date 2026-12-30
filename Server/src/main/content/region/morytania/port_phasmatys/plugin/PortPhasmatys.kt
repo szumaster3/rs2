@@ -2,7 +2,7 @@ package content.region.morytania.port_phasmatys.plugin
 
 import content.global.skill.prayer.Bones
 import content.global.skill.prayer.Bones.Companion.forBoneMeal
-import content.region.morytania.port_phasmatys.quest.ahoy.plugin.GhostsAhoyUtils.hasGhostspeak
+import content.region.morytania.port_phasmatys.quest.ghosts_ahoy.plugin.GhostsAhoyUtils.hasGhostspeak
 import core.api.*
 import core.game.global.action.ClimbActionHandler
 import core.game.global.action.EquipHandler

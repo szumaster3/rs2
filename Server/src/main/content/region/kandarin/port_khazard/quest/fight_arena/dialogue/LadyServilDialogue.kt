@@ -1,0 +1,97 @@
+package content.region.kandarin.port_khazard.quest.fight_arena.dialogue
+
+import content.data.Quests
+
+import core.api.finishQuest
+import core.api.getQuestStage
+import core.api.setQuestStage
+import core.game.dialogue.Dialogue
+import core.game.dialogue.Chathead
+import core.game.node.entity.npc.NPC
+import core.game.node.entity.player.Player
+import core.plugin.Initializable
+import core.tools.END_DIALOGUE
+import shared.consts.NPCs
+
+/**
+ * Represents the Lady Servil dialogue.
+ *
+ * # Relations
+ * - [Fight Arena][content.region.kandarin.port_khazard.quest.fight_arena.FightArena]
+ */
+@Initializable
+class LadyServilDialogue(player: Player? = null) : Dialogue(player) {
+
+    override fun open(vararg args: Any?): Boolean {
+        npc = (args[0] as NPC).getShownNPC(player)
+        val greeting = when (getQuestStage(player, Quests.FIGHT_ARENA.questName)) {
+            0 -> "Hi there, looks like you're in some trouble."
+            in 20..39 -> "Lady Servil, I have managed to infiltrate General Khazard's arena."
+            else -> "Hello Lady Servil."
+        }
+        playerl(Chathead.FRIENDLY, greeting)
+        return true
+    }
+
+    override fun handle(componentID: Int, buttonID: Int): Boolean {
+        when (getQuestStage(player!!, Quests.FIGHT_ARENA.questName)) {
+            0 -> when (stage) {
+                0 -> npcl(Chathead.SAD, "Oh I wish this broken cart was my only problem. *sob* I've got to find my family.. **sob**").also { stage++ }
+                1 -> options("I hope you can, good luck.", "Can I help you?").also { stage++ }
+                2 -> when (buttonID) {
+                    1 -> playerl(Chathead.NEUTRAL, "I hope you can, good luck.").also { stage = END_DIALOGUE }
+                    2 -> playerl(Chathead.FRIENDLY, "Can I help you?").also { stage++ }
+                }
+
+                3 -> npcl(Chathead.SAD, "Would you? Please?").also { stage++ }
+                4 -> npcl(Chathead.SAD, "I'm Lady Servil, and my husband is Sir Servil. We were travelling north together with our son Jeremy when we were ambushed by General Khazard's men.").also { stage++ }
+                5 -> playerl(Chathead.HALF_ASKING, "General Khazard?").also { stage++ }
+                6 -> npcl(Chathead.SAD, "He's been after me even since I declined his hand in marriage.").also { stage++ }
+                7 -> npcl(Chathead.SAD, "Now he's kidnapped my husband and son to fight in his battle arena to the south of here. I hate to think what he'll do to them. He's a sick and twisted man.").also { stage++ }
+                8 -> playerl(Chathead.FRIENDLY, "I'll try my best to return your family.").also { stage++ }
+                9 -> {
+                    setQuestStage(player!!, Quests.FIGHT_ARENA.questName, 10)
+                    npcl(Chathead.SAD, "Please do. My family is wealthy and can reward you handsomely. I'll be waiting here for you.").also { stage = END_DIALOGUE }
+                }
+            }
+
+            in 1..10 -> when (stage) {
+                0 -> npcl(Chathead.SAD, "Brave traveller, please... bring back my family.").also { stage = END_DIALOGUE }
+            }
+
+            in 11..19 -> when (stage) {
+                0 -> npcl(Chathead.WORRIED, "Have you had any luck with freeing my family?").also { stage++ }
+                1 -> playerl(Chathead.HAPPY, "I've managed to get a guard's uniform, hopefully I can infiltrate the arena.").also { stage++ }
+                2 -> npcl(Chathead.SAD, "Please hurry.").also { stage = END_DIALOGUE }
+            }
+
+            in 20..39 -> when (stage) {
+                0 -> npcl(Chathead.ASKING, "And my family?").also { stage++ }
+                1 -> playerl(Chathead.NEUTRAL, "I'm working on it.").also { stage++ }
+                2 -> npcl(Chathead.SAD, "Please hurry.").also { stage = END_DIALOGUE }
+            }
+
+            in 40..96 -> when (stage) {
+                0 -> npcl(Chathead.WORRIED, "Oh no, they won't stand a chance. Please go back and help.").also { stage = END_DIALOGUE }
+            }
+            in 97..99 -> when (stage) {
+                0 -> npcl(Chathead.AMAZED, "You're alive, I thought Khazard's men had taken you.").also { stage++ }
+                1 -> npcl(Chathead.HAPPY, "My son and husband are safe and recovering at home. Without you they would certainly be dead. I am truly grateful for your service.").also { stage++ }
+                2 -> npcl(Chathead.FRIENDLY, "All I can offer in return is material wealth. Please take these coins as a sign of my gratitude.").also { stage++ }
+                3 -> {
+                    end()
+                    finishQuest(player, Quests.FIGHT_ARENA.questName)
+                }
+            }
+
+            100 -> when (stage) {
+                0 -> npcl(Chathead.FRIENDLY, "Oh hello my dear. My husband and son are resting while I wait for the cart fixer.").also { stage++ }
+                1 -> playerl(Chathead.FRIENDLY, "I hope he's not too long.").also { stage++ }
+                2 -> npcl(Chathead.FRIENDLY, "Thanks again for everything.").also { stage = END_DIALOGUE }
+            }
+        }
+        return true
+    }
+
+    override fun getIds(): IntArray = intArrayOf(NPCs.LADY_SERVIL_258, NPCs.LADY_SERVIL_CRYING_7529, NPCs.LADY_SERVIL_HAPPY_7530)
+}

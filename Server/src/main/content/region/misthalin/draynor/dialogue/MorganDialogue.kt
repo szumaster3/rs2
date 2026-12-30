@@ -2,7 +2,7 @@ package content.region.misthalin.draynor.dialogue
 
 import content.data.Quests
 
-import content.region.misthalin.draynor.quest.vampire.dialogue.MorganVampireDialogue
+import content.region.misthalin.draynor.quest.vampire_slayer.dialogue.MorganVampireDialogue
 import core.api.getQuest
 import core.api.getQuestStage
 import core.api.openDialogue

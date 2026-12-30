@@ -1,8 +1,8 @@
 package content.region.kandarin.gnome_stronghold.dialogue
 
-import content.minigame.gnomecooking.plugin.GC_BASE_ATTRIBUTE
-import content.minigame.gnomecooking.plugin.GC_TUT_FIN
-import content.minigame.gnomecooking.plugin.GC_TUT_PROG
+import content.minigame.gnome_cooking.plugin.GC_BASE_ATTRIBUTE
+import content.minigame.gnome_cooking.plugin.GC_TUT_FIN
+import content.minigame.gnome_cooking.plugin.GC_TUT_PROG
 import core.api.inInventory
 import core.api.sendDialogue
 import core.api.setAttribute

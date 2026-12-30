@@ -3,9 +3,9 @@ package content.region.morytania.port_phasmatys.dialogue
 import content.data.Quests
 
 import content.data.GameAttributes
-import content.region.misthalin.draynor.quest.anma.dialogue.OldCroneAnimalDialogue
-import content.region.misthalin.draynor.quest.swept.plugin.SweptUtils
-import content.region.morytania.port_phasmatys.quest.ahoy.dialogue.OldCroneAhoyDialogue
+import content.region.misthalin.draynor.manor.quest.animal_magnetism.dialogue.OldCroneAnimalDialogue
+import content.region.misthalin.draynor.quest.swept_away.plugin.SweptUtils
+import content.region.morytania.port_phasmatys.quest.ghosts_ahoy.dialogue.OldCroneAhoyDialogue
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead

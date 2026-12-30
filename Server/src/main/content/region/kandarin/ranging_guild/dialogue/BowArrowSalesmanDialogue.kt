@@ -1,0 +1,36 @@
+package content.region.kandarin.ranging_guild.dialogue
+
+import core.api.openNpcShop
+import core.game.dialogue.Dialogue
+import core.game.dialogue.Chathead
+import core.game.node.entity.npc.NPC
+import core.game.node.entity.player.Player
+import core.plugin.Initializable
+import shared.consts.NPCs
+
+/**
+ * Represents the Bow arrow salesman dialogue.
+ */
+@Initializable
+class BowArrowSalesmanDialogue(player: Player? = null) : Dialogue(player) {
+
+    override fun open(vararg args: Any?): Boolean {
+        npc = args[0] as NPC
+        player("Hello.").also { stage = 0 }
+        return true
+    }
+
+    override fun handle(interfaceId: Int, buttonId: Int): Boolean {
+        when (stage) {
+            0 -> npcl(Chathead.HALF_ASKING,"A fair day, traveller. Would you like to see my wares?").also { stage++ }
+            1 -> options("Yes please.", "No thanks.").also { stage++ }
+            2 -> when (buttonId) {
+                1 -> end().also { openNpcShop(player, npc.id) }
+                2 -> end()
+            }
+        }
+        return true
+    }
+
+    override fun getIds(): IntArray = intArrayOf(NPCs.RANGING_GUILD_BOW_SALESMAN_683)
+}

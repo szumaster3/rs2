@@ -2,7 +2,7 @@ package content.region.misthalin.dig_site.dialogue
 
 import content.data.Quests
 
-import content.region.misthalin.dig_site.quest.itexam.TheDigSite
+import content.region.misthalin.dig_site.quest.the_dig_site.TheDigSite
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile

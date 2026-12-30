@@ -2,7 +2,7 @@ package core.game.node.entity.player.link;
 
 import content.data.GameAttributes;
 import content.global.plugin.item.ForinthryBraceletPlugin;
-import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin;
+import content.region.kandarin.east_ardougne.diary.plugin.ArdougneCloakPlugin;
 import core.ServerConstants;
 import core.game.interaction.QueueStrength;
 import core.game.node.entity.Entity;
@@ -14,7 +14,7 @@ import core.game.world.update.flag.context.Graphics;
 import shared.consts.Animations;
 import shared.consts.Sounds;
 
-import static content.region.other.tutorial_island.plugin.TutorialStage.complete;
+import static content.region.islands.tutorial_island.plugin.TutorialStage.complete;
 import static core.api.ContentAPIKt.*;
 
 /**

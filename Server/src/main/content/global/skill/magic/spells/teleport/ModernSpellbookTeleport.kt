@@ -8,7 +8,7 @@ import content.global.skill.magic.SpellListener
 import content.global.skill.magic.TeleportMethod
 import content.global.skill.magic.spells.ModernSpells
 import core.ServerConstants
-import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
+import content.region.kandarin.east_ardougne.diary.plugin.ArdougneCloakPlugin
 import core.game.diary.DiaryLevel
 import core.api.*
 import core.game.event.TeleportEvent

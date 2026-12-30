@@ -1,12 +1,12 @@
 package content.activity.warriors_guild
 
 import TestUtils
-import content.global.activity.warriors_guild.AnimatedRoomPlugin.ArmourSet
-import content.global.activity.warriors_guild.BarrelRoomPlugin
-import content.global.activity.warriors_guild.CyclopesRoomPlugin
-import content.global.activity.warriors_guild.ShotPutRoomPlugin
-import content.global.activity.warriors_guild.WarriorsGuildPlugin
-import content.global.activity.warriors_guild.dialogue.ClaimTokenDialogue
+import content.region.asgarnia.burthorpe.warriors_guild.dialogue.ClaimTokenDialogue
+import content.region.asgarnia.burthorpe.warriors_guild.plugin.AnimatedRoomPlugin.ArmourSet
+import content.region.asgarnia.burthorpe.warriors_guild.plugin.BarrelRoomPlugin
+import content.region.asgarnia.burthorpe.warriors_guild.plugin.CyclopesRoomPlugin
+import content.region.asgarnia.burthorpe.warriors_guild.plugin.ShotPutRoomPlugin
+import content.region.asgarnia.burthorpe.warriors_guild.plugin.WarriorsGuildPlugin
 import core.api.addItem
 import core.api.amountInInventory
 import core.game.node.entity.npc.NPC

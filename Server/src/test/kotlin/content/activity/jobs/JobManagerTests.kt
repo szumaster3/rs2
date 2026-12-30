@@ -1,7 +1,7 @@
 package content.activity.jobs
 
 import TestUtils
-import content.data.items.LampItem
+import content.data.Lamps
 import content.global.activity.jobs.impl.BoneBuryingJobs
 import content.global.activity.jobs.impl.CombatJobs
 import core.game.event.BoneBuryEvent
@@ -233,12 +233,12 @@ class JobManagerTests {
     }
 
     @Test fun jobsLampScalesWithChosenLevel() {
-        val lamp = requireNotNull(LampItem.forItem(Item(Items.ANTIQUE_LAMP_13463)))
+        val lamp = requireNotNull(Lamps.forItem(Item(Items.ANTIQUE_LAMP_13463)))
         assertTrue(lamp.requiredLevel <= 1)
         assertEquals(25, lamp.experienceForLevel(1))
         assertEquals(1250, lamp.experienceForLevel(50))
         assertEquals(2475, lamp.experienceForLevel(99))
-        assertEquals(500, LampItem.STRONGHOLD_LAMP.experienceForLevel(50))
-        assertEquals(100, LampItem.RANDOM_EVENT_LAMP_0.experienceForLevel(10))
+        assertEquals(500, Lamps.STRONGHOLD_LAMP.experienceForLevel(50))
+        assertEquals(100, Lamps.RANDOM_EVENT_LAMP_0.experienceForLevel(10))
     }
 }

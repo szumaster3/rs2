@@ -1,6 +1,6 @@
 package content.region.misthalin.draynor.dialogue
 
-import content.global.activity.wom_tasks.WomDeliveryDialogue
+import content.global.activity.wise_old_man_tasks.WomDeliveryDialogue
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead

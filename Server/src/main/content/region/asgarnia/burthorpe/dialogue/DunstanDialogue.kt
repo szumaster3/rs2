@@ -2,8 +2,8 @@ package content.region.asgarnia.burthorpe.dialogue
 
 import content.data.Quests
 
-import content.region.asgarnia.burthorpe.quest.death.dialogue.DunstanDialogueFile
-import content.region.asgarnia.burthorpe.quest.troll.dialogue.DunstanTrollDialogue
+import content.region.asgarnia.burthorpe.quest.death_plateau.dialogue.DunstanDialogueFile
+import content.region.asgarnia.burthorpe.quest.troll_stronghold.dialogue.DunstanTrollDialogue
 import core.api.isQuestComplete
 import core.api.isQuestInProgress
 import core.api.openDialogue

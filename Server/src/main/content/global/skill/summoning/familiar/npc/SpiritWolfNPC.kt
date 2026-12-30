@@ -5,7 +5,7 @@ import content.global.skill.summoning.familiar.FamiliarSpecial
 import core.api.playAudio
 import core.api.sendMessage
 import core.game.activity.CutscenePlugin
-import content.region.asgarnia.taverley.quest.wolf.plugin.SummoningTrainingRoom.FluffyCutscene.FluffyDialogue
+import content.region.asgarnia.taverley.quest.wolf_whistle.plugin.SummoningTrainingRoom.FluffyCutscene.FluffyDialogue
 import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.NPC

@@ -2,7 +2,7 @@ package content.global.skill.magic.iface
 
 import content.data.Quests
 import content.region.kandarin.yanille.dialogue.BertDialogue
-import content.region.kandarin.yanille.quest.handsand.TheHandintheSand.Companion.getStoreFile
+import content.region.kandarin.yanille.quest.hand_in_the_sand.TheHandintheSand.Companion.getStoreFile
 import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.Chathead

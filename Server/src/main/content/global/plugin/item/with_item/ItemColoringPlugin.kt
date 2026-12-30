@@ -1,6 +1,6 @@
 package content.global.plugin.item.with_item
 
-import content.data.items.DyeItem
+import content.data.Dyes
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -15,9 +15,9 @@ import shared.consts.Items
 class ItemColoringPlugin : InteractionListener {
 
     companion object {
-        private val DYES = DyeItem.values().map { it.dyeId }.toIntArray()
-        private val CAPES = DyeItem.values().map { it.capeId }.toIntArray()
-        private val GOBLIN_MAIL = DyeItem.values().map { it.goblinMailId }.toIntArray()
+        private val DYES = Dyes.values().map { it.dyeId }.toIntArray()
+        private val CAPES = Dyes.values().map { it.capeId }.toIntArray()
+        private val GOBLIN_MAIL = Dyes.values().map { it.goblinMailId }.toIntArray()
     }
 
     override fun defineListeners() {
@@ -28,15 +28,15 @@ class ItemColoringPlugin : InteractionListener {
 
         onUseWith(IntType.ITEM, DYES, *DYES) { player, used, with ->
 
-            val first = DyeItem.forId(used.id) ?: return@onUseWith false
-            val second = DyeItem.forId(with.id) ?: return@onUseWith false
+            val first = Dyes.forId(used.id) ?: return@onUseWith false
+            val second = Dyes.forId(with.id) ?: return@onUseWith false
 
             if (first == second) return@onUseWith false
 
             val mix = when (setOf(first, second)) {
-                setOf(DyeItem.RED, DyeItem.YELLOW)  -> DyeItem.ORANGE
-                setOf(DyeItem.YELLOW, DyeItem.BLUE) -> DyeItem.GREEN
-                setOf(DyeItem.RED, DyeItem.BLUE)    -> DyeItem.PURPLE
+                setOf(Dyes.RED, Dyes.YELLOW)  -> Dyes.ORANGE
+                setOf(Dyes.YELLOW, Dyes.BLUE) -> Dyes.GREEN
+                setOf(Dyes.RED, Dyes.BLUE)    -> Dyes.PURPLE
                 else -> {
                     sendMessage(player, "Those dyes don't mix together.")
                     return@onUseWith true
@@ -63,7 +63,7 @@ class ItemColoringPlugin : InteractionListener {
          */
 
         onUseWith(IntType.ITEM, DYES, *CAPES) { player, used, with ->
-            val dye = DyeItem.forId(used.id) ?: return@onUseWith false
+            val dye = Dyes.forId(used.id) ?: return@onUseWith false
             val success = inventoryTransaction(player) {
                 removeFromSlot(used.asItem())
                 replaceItem(with.asItem(), Item(dye.capeId))
@@ -78,7 +78,7 @@ class ItemColoringPlugin : InteractionListener {
          */
 
         onUseWith(IntType.ITEM, DYES, *(GOBLIN_MAIL + Items.GOBLIN_MAIL_288)) { player, used, with ->
-            val dye = DyeItem.forId(used.id) ?: return@onUseWith false
+            val dye = Dyes.forId(used.id) ?: return@onUseWith false
             when (with.id) {
 
                 Items.GOBLIN_MAIL_288 -> {

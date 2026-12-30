@@ -4,8 +4,8 @@ import content.data.Quests
 
 import content.data.GameAttributes
 import content.data.RespawnPoint
-import content.region.kandarin.camelot.ctr.MerlinNPC
-import content.region.kandarin.camelot.quest.arthur.dialogue.MerlinDialogueFile
+import content.region.kandarin.camelot.camelot_training_room.MerlinNPC
+import content.region.kandarin.camelot.quest.merlins_crystal.dialogue.MerlinDialogueFile
 import core.ServerConstants
 import core.api.*
 import core.game.dialogue.Dialogue

@@ -1,6 +1,6 @@
 package content.region.kandarin.gnome_stronghold.dialogue
 
-import content.minigame.gnomecooking.plugin.*
+import content.minigame.gnome_cooking.plugin.*
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead

@@ -20,24 +20,12 @@ enum class HunterGear(val chanceRate: Double, vararg equipment: Item) {
     POLAR_GEAR(8.00, Item(Items.POLAR_CAMO_TOP_10065), Item(Items.POLAR_CAMO_LEGS_10067)),
     ;
 
-    val equipment: Array<Item> = equipment as Array<Item>
+    val equipment: Array<out Item> = equipment
 
     companion object {
         @JvmStatic
-        fun inGear(player: Player): HunterGear? {
-            var contained = 0
-            for (type in values()) {
-                for (i in type.equipment) {
-                    if (anyInEquipment(player, i.id)) {
-                        contained += 1
-                    }
-                    if (contained == type.equipment.size) {
-                        return type
-                    }
-                }
-            }
-            return null
-        }
+        fun inGear(player: Player): HunterGear? =
+            values().firstOrNull { gear -> gear.equipment.all { anyInEquipment(player, it.id) } }
 
         @JvmStatic
         fun getChanceRate(player: Player): Double {

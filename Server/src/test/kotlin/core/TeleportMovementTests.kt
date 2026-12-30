@@ -1,18 +1,8 @@
 package core
 
 import TestUtils
-import content.data.GameAttributes
-import content.global.activity.mogre.SkippyDialogueFile
-import core.ServerConstants
-import core.api.setAttribute
-import core.game.component.Component
-import core.game.event.DialogueCloseEvent
-import core.game.event.EventHook
-import core.game.node.entity.Entity
-import core.game.node.entity.npc.NPC
 import core.game.world.GameWorld
 import shared.consts.Components
-import shared.consts.NPCs
 import core.game.interaction.MovementPulse
 import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player

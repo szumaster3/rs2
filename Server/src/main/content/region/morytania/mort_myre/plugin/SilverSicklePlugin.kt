@@ -2,7 +2,7 @@ package content.region.morytania.mort_myre.plugin
 
 import content.data.Quests
 
-import content.region.morytania.mort_myre.quest.druidspirit.plugin.NSUtils.castBloom
+import content.region.morytania.mort_myre.quest.nature_spirit.plugin.NSUtils.castBloom
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener

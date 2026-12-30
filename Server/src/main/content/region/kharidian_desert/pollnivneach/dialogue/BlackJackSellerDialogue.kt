@@ -1,0 +1,34 @@
+package content.region.kharidian_desert.pollnivneach.dialogue
+
+import core.game.dialogue.Dialogue
+import core.game.dialogue.Chathead
+import core.game.node.entity.player.Player
+import core.plugin.Initializable
+import core.tools.END_DIALOGUE
+import shared.consts.NPCs
+
+/**
+ * Represents the Black Jack Seller dialogue.
+ */
+@Initializable
+class BlackJackSellerDialogue(player: Player? = null) : Dialogue(player) {
+
+    override fun open(vararg args: Any?): Boolean {
+        npcl(Chathead.HALF_GUILTY, "Hello. Could I interest you in a blackjack?")
+        return true
+    }
+
+    override fun handle(intefaceId: Int, objectId: Int): Boolean {
+        when (stage) {
+            0 -> npcl(Chathead.HALF_GUILTY, "Ah, it's you again Player. Tell me how are the blackjack sales going?").also { stage++ }
+            1 -> playerl(Chathead.HALF_GUILTY, "Not too bad, Ali was well impressed by the reaction and demand they had initially but he's a little concerned about how the sales have dropped off of recent.").also { stage++ }
+            2 -> playerl(Chathead.HALF_GUILTY, "Maybe you could produce a different range of products?").also { stage++ }
+            3 -> npcl(Chathead.HALF_GUILTY, "I'm not too sure, I'm quite happy to stick with what I've got unless, I had a good reason to change.").also { stage = END_DIALOGUE }
+        }
+        return true
+    }
+
+    override fun newInstance(player: Player?): Dialogue = BlackJackSellerDialogue(player)
+
+    override fun getIds(): IntArray = intArrayOf(NPCs.FEUD_BJSELLER_2548)
+}

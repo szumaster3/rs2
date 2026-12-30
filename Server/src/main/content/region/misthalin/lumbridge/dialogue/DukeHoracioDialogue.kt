@@ -2,10 +2,10 @@ package content.region.misthalin.lumbridge.dialogue
 
 import content.data.Quests
 
-import content.region.misthalin.lumbridge.quest.ariane1.dialogue.DukeHoracioRMDialogue
+import content.region.misthalin.lumbridge.quest.rune_mysteries.dialogue.DukeHoracioRMDialogue
 import content.region.misthalin.lumbridge.quest.lost_tribe.dialogue.DukeHoracioLostTribeDialogue
-import content.region.misthalin.varrock.quest.dragon.DragonSlayer
-import content.region.misthalin.varrock.quest.dragon.dialogue.DukeDragonSlayerDialogue
+import content.region.misthalin.varrock.quest.dragon_slayer.DragonSlayer
+import content.region.misthalin.varrock.quest.dragon_slayer.dialogue.DukeDragonSlayerDialogue
 import core.api.getQuestStage
 import core.api.isQuestComplete
 import core.game.dialogue.Dialogue

@@ -2,7 +2,7 @@ package content.region.asgarnia.burthorpe.dialogue
 
 import content.data.Quests
 
-import content.region.asgarnia.burthorpe.quest.death.dialogue.EohricDialogueFile
+import content.region.asgarnia.burthorpe.quest.death_plateau.dialogue.EohricDialogueFile
 import core.api.isQuestComplete
 import core.api.openDialogue
 import core.game.dialogue.Dialogue

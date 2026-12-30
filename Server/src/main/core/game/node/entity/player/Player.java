@@ -1,7 +1,7 @@
 package core.game.node.entity.player;
 
 import content.data.RespawnPoint;
-import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin;
+import content.region.kandarin.east_ardougne.diary.plugin.ArdougneCloakPlugin;
 import content.global.plugin.item.equipment.BarrowsEquipment;
 import content.global.plugin.item.equipment.EquipmentDegrade;
 import content.global.plugin.item.equipment.bolt_pouch.BoltPouchManager;

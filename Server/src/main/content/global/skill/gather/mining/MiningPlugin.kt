@@ -4,8 +4,8 @@ import content.data.Quests
 
 import content.data.GameAttributes
 import content.data.skill.SkillingTool
-import content.global.activity.star.timer.ShootingStarBonusTimer
-import content.region.other.tutorial_island.plugin.TutorialStage
+import content.global.activity.shooting_star.timer.ShootingStarBonusTimer
+import content.region.islands.tutorial_island.plugin.TutorialStage
 import core.api.*
 import core.game.event.ResourceProducedEvent
 import core.game.interaction.IntType

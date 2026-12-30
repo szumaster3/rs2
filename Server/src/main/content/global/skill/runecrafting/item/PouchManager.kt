@@ -2,8 +2,8 @@ package content.global.skill.runecrafting.item
 
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
-import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary
-import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary.Companion.EliteTasks
+import content.region.kandarin.east_ardougne.diary.ArdougneAchievementDiary
+import content.region.kandarin.east_ardougne.diary.ArdougneAchievementDiary.Companion.EliteTasks
 import core.api.*
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.container.Container

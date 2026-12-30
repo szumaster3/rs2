@@ -11,8 +11,8 @@ import content.region.misthalin.draynor.cutscene.TelescopeCutscene.EndDialogue
 import content.region.misthalin.draynor.dialogue.WiseOldManDialogue
 import content.region.misthalin.lumbridge.dialogue.DukeHoracioDialogue
 import content.region.misthalin.lumbridge.dialogue.LumbridgeGuideDialogue
-import content.region.misthalin.lumbridge.quest.priest.dialogue.FatherUhrneyDialogue
-import content.region.misthalin.varrock.quest.dragon.dialogue.DukeDragonSlayerDialogue
+import content.region.misthalin.lumbridge.quest.restless_ghost.dialogue.FatherUhrneyDialogue
+import content.region.misthalin.varrock.quest.dragon_slayer.dialogue.DukeDragonSlayerDialogue
 import core.api.*
 import core.game.diary.DiaryAreaTask
 import core.game.diary.DiaryEventHookBase

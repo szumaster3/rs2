@@ -1,6 +1,6 @@
 package content.global.plugin.item
 
-import content.global.travel.glider.GnomeGlider
+import content.global.travel.gnome_glider.GnomeGlider
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener

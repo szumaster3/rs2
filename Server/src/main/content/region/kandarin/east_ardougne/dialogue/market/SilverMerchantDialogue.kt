@@ -1,11 +1,11 @@
 package content.region.kandarin.east_ardougne.dialogue.market
 
-import content.global.skill.thieving.stall.Stall
+import content.global.skill.thieving.Stall
 import content.data.Quests
 
-import content.region.kandarin.gnome_stronghold.quest.makinghistory.MHUtils
-import content.region.kandarin.gnome_stronghold.quest.makinghistory.dialogue.SilverMerchantDialogueFile
-import content.region.kandarin.gnome_stronghold.quest.makinghistory.plugin.EnchantedKeyTreasures
+import content.region.kandarin.outpost.quest.making_history.MHUtils
+import content.region.kandarin.outpost.quest.making_history.dialogue.SilverMerchantDialogueFile
+import content.region.kandarin.outpost.quest.making_history.plugin.EnchantedKeyTreasures
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead

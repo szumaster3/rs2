@@ -1,0 +1,159 @@
+package content.region.islands.tutorial_island.dialogue
+
+import content.data.GameAttributes
+import content.region.islands.tutorial_island.plugin.TutorialStage
+import content.region.islands.tutorial_island.plugin.TutorialSupplies
+import content.region.islands.tutorial_island.plugin.TutorialSupplies.Supply
+import core.api.*
+import core.game.dialogue.Dialogue
+import core.game.dialogue.Chathead
+import core.game.node.entity.npc.NPC
+import core.game.node.entity.player.Player
+import core.game.world.GameWorld
+import core.plugin.Initializable
+import shared.consts.Items
+import shared.consts.NPCs
+
+@Initializable
+class SurvivalExpertDialogue(player: Player? = null) : Dialogue(player) {
+
+    override fun open(vararg args: Any?): Boolean {
+        npc = args[0] as NPC
+        val player = player ?: return true
+        val tutStage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
+        stage = 0
+        val supplies = when (tutStage) {
+            in 5..9 -> arrayOf(TINDERBOX, AXE)
+            in 12..13 -> arrayOf(NET)
+            14, 15 -> if (!TutorialSupplies.hasAll(player, TINDERBOX, AXE) || inInventory(player, Items.RAW_SHRIMPS_317)) arrayOf(TINDERBOX, AXE) else arrayOf(NET)
+            else -> emptyArray()
+        }
+        if (TutorialSupplies.restore(player, "The Survival Expert", *supplies,
+                pairMessage = "The Survival Expert gives you a spare <col=08088A>tinderbox</col> and a <col=08088A>bronze axe</col>!")) {
+            stage = 100
+            return true
+        }
+
+        when (tutStage) {
+            4 -> npc(Chathead.FRIENDLY, "Hello there, newcomer. My name is Brynna. My job is", "to teach you a few survival tips and tricks. First off", "we're going to start with the most basic survival skill of", "all: making a fire.")
+            5, 6, 14, 15 -> npc(Chathead.NEUTRAL, "Light the logs in your backpack to make a fire.").also { stage = 100 }
+            8 -> npcl(Chathead.FRIENDLY, "Light the logs in your backpack to make a fire.").also { stage = 100 }
+            11 -> npc(Chathead.HAPPY, "Well done! Next we need to get some food in our", "bellies. We'll need something to cook. There are shrimp", "in the pond there, so let's catch and cook some.")
+            12 -> npc(Chathead.HAPPY, "Well done! Next we need to get some food in our", "bellies. We'll need something to cook. There are shrimp", "in the pond there, so let's catch and cook some.").also { stage = 100 }
+            16 -> npcl(Chathead.HALF_ASKING, "Hello again. Is there something you'd like to hear more about?")
+            else -> {
+                end()
+                sendChatboxMessage(player, "You should complete your objective before talking to Brynna.")
+            }
+        }
+        return true
+    }
+
+    override fun handle(interfaceId: Int, buttonId: Int): Boolean {
+        val player = player ?: return true
+        val tutStage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
+
+        if (stage == 100) {
+            end()
+            TutorialStage.load(player, tutStage)
+            return true
+        }
+        when (tutStage) {
+            4 -> when (stage) {
+                0 -> {
+                    if (TutorialSupplies.restore(player, "The Survival Expert", TINDERBOX, AXE, pairMessage = "The Survival Guide gives you a <col=08088A>tinderbox</col> and a <col=08088A>bronze axe</col>!")) stage++
+                    else {
+                        end()
+                        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 5)
+                        TutorialStage.load(player, 5)
+                        return true
+                    }
+                    if (!TutorialSupplies.hasAll(player, AXE, TINDERBOX)) stage = 100
+                }
+
+                1 -> {
+                    end()
+                    if (TutorialSupplies.hasAll(player, AXE, TINDERBOX)) {
+                        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 5)
+                    }
+                    TutorialStage.load(player, getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0))
+                }
+            }
+
+            11 -> when (stage) {
+                0 -> {
+                    if (TutorialSupplies.restore(player, "The Survival Expert", NET, singleMessage = "The Survival Guide gives you a <col=08088A>net</col>!")) {
+                        stage = if (TutorialSupplies.hasAll(player, NET)) 1 else 100
+                    } else {
+                        end()
+                        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 12)
+                        TutorialStage.load(player, 12)
+                    }
+                }
+
+                1 -> {
+                    end()
+                    if (TutorialSupplies.hasAll(player, NET)) {
+                        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 12)
+                    }
+                    TutorialStage.load(player, getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0))
+                }
+            }
+
+            16 ->  when (stage) {
+                0 -> {
+                    sendOptions(
+                        player,
+                        title = "What would you like to hear more about?",
+                        "Tell me about my skills again.",
+                        "Tell me about Woodcutting again.",
+                        "Tell me about Firemaking again.",
+                        "Tell me about Fishing again.",
+                        "Tell me about Cooking again."
+                    )
+                    stage++
+                }
+                1 -> when (buttonId) {
+                    1 -> player("Tell me about my skills again.").also { stage++ }
+                    2 -> player("Tell me about Woodcutting again.").also { stage = 6 }
+                    3 -> player("Tell me about Firemaking again.").also { stage = 9 }
+                    4 -> player("Tell me about Fishing again.").also { stage = 12 }
+                    5 -> player("Tell me about Cooking again.").also { stage = 16 }
+                }
+
+                2 -> npcl(Chathead.FRIENDLY, "Every skill is listed in the skills menu. Here you can see what your current levels are and how much experience you have.").also { stage++ }
+                3 -> npcl(Chathead.FRIENDLY, "As you move your mouse over the various skills the small yellow popup box will show you the exact amount of experience you have and how much is needed to get to the next level.").also { stage++ }
+                4 -> npcl(Chathead.FRIENDLY, "You can also click on a skill to open up the relevant skillguide. In the skillguide, you can see all of the unlocks available in that skill.").also { stage++ }
+
+                5 -> npcl(Chathead.HALF_ASKING, "Is there anything else you'd like to hear more about?").also { stage = 0 }
+
+                6 -> npcl(Chathead.FRIENDLY, "Woodcutting, eh? Don't worry, newcomer, it's really very easy. Simply equip your axe and click on a nearby tree to chop away.").also { stage++ }
+                7 -> npcl(Chathead.FRIENDLY, "As you explore the mainland you will discover many different kinds of trees that will require different Woodcutting levels to chop down.").also { stage++ }
+                8 -> npcl(Chathead.FRIENDLY, "Logs are not only useful for making fires. Many archers use the skill known as Fletching to craft their own bows and arrows from trees.").also { stage = 5 }
+
+                9  -> npcl(Chathead.FRIENDLY, "Certainly, newcomer. When you have logs simply use your tinderbox on them. If successful, you will start a fire.").also { stage++ }
+                10 -> npcl(Chathead.FRIENDLY, "You can also set fire to logs you find lying on the floor already, and some other things can also be set alight...").also { stage++ }
+                11 -> npcl(Chathead.FRIENDLY, "A tinderbox is always a useful item to keep around!").also { stage = 5 }
+
+                12 -> npcl(Chathead.FRIENDLY, "Ah, yes. Fishing! Fishing is undoubtedly one of the more popular hobbies here in ${GameWorld.settings?.name}!").also { stage++ }
+                13 -> npcl(Chathead.FRIENDLY, "Whenever you see sparkling waters, you can be sure there's probably some good fishing to be had there!").also { stage++ }
+                14 -> npcl(Chathead.FRIENDLY, "Not only are fish absolutely delicious when cooked, they will also heal lost health.").also { stage++ }
+                15 -> npcl(Chathead.FRIENDLY, "I would recommend everybody has a go at Fishing at least once in their lives!").also { stage = 5 }
+
+                16 -> npcl(Chathead.FRIENDLY, "Yes, the most basic of survival techniques. Most simple foods can be used on a fire to cook them. If you're feeling a bit fancier, you can also use a range to cook the food instead.").also { stage++ }
+                17 -> npcl(Chathead.FRIENDLY, "Eating cooked food will restore lost health. The harder something is to cook, the more it will heal you.").also { stage = 5 }
+            }
+        }
+        return true
+    }
+
+    companion object {
+        private val AXE = Supply(Items.BRONZE_HATCHET_1351, equipment = true, message = "The Survival Expert gives you a spare <col=08088A>bronze axe</col>.")
+        private val TINDERBOX = Supply(Items.TINDERBOX_590, message = "The Survival Expert gives you a spare <col=08088A>tinderbox</col>.")
+        private val NET = Supply(Items.SMALL_FISHING_NET_303, message = "The Survival Guide gives you a spare <col=08088A>net</col>!")
+    }
+
+    override fun newInstance(player: Player?): Dialogue = SurvivalExpertDialogue(player)
+
+    override fun getIds(): IntArray = intArrayOf(NPCs.SURVIVAL_EXPERT_943)
+}

@@ -1,8 +1,8 @@
 package content.global.bots
 
-import content.global.activity.star.ShootingStar
-import content.global.activity.star.ShootingStarPlugin
-import content.global.activity.star.ShootingStarMiningTask
+import content.global.activity.shooting_star.ShootingStar
+import content.global.activity.shooting_star.ShootingStarPlugin
+import content.global.activity.shooting_star.ShootingStarMiningTask
 import core.game.bots.GeneralBotCreator
 import core.game.bots.Script
 import core.api.clockReady

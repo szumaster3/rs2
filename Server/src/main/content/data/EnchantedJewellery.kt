@@ -3,7 +3,7 @@ package content.data
 import content.global.skill.magic.TeleportMethod
 import content.global.skill.slayer.SlayerManager
 import core.Util
-import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
+import content.region.kandarin.east_ardougne.diary.plugin.ArdougneCloakPlugin
 import core.game.diary.DiaryLevel
 import core.api.*
 import core.game.dialogue.Chathead

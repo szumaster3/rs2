@@ -1,6 +1,6 @@
 package content.minigame.pest_control
 
-import content.global.travel.charter.CharterShip
+import content.global.travel.charter_ship.CharterShip
 import content.minigame.pest_control.npc.*
 import content.minigame.pest_control.reward.PCRewardInterface
 import core.api.*

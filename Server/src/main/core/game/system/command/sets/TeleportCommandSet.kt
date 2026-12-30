@@ -1,7 +1,7 @@
 package core.game.system.command.sets
 
 import content.global.skill.construction.BuildHotspot
-import content.region.other.tutorial_island.plugin.TutorialStage
+import content.region.islands.tutorial_island.plugin.TutorialStage
 import core.ServerConstants
 import core.game.node.entity.player.link.TeleportManager
 import core.game.system.command.Privilege

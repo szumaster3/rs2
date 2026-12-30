@@ -2,8 +2,8 @@ package content.region.morytania.port_phasmatys.dialogue
 
 import content.data.Quests
 
-import content.region.morytania.port_phasmatys.quest.ahoy.dialogue.VelorinaAhoyDialogue
-import content.region.morytania.port_phasmatys.quest.ahoy.plugin.GhostsAhoyUtils.hasGhostspeak
+import content.region.morytania.port_phasmatys.quest.ghosts_ahoy.dialogue.VelorinaAhoyDialogue
+import content.region.morytania.port_phasmatys.quest.ghosts_ahoy.plugin.GhostsAhoyUtils.hasGhostspeak
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.node.entity.npc.NPC

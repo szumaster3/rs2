@@ -1,6 +1,6 @@
 package content.minigame.pest_control
 
-import content.global.travel.charter.CharterShip
+import content.global.travel.charter_ship.CharterShip
 import core.api.playJingle
 import core.api.sendDialogueLines
 import core.api.sendNPCDialogueLines
