@@ -19,6 +19,8 @@ import core.game.system.timer.TimerManager;
 import core.game.system.timer.TimerRegistry;
 import core.game.world.GameWorld;
 import core.game.world.map.Location;
+import core.game.world.map.Direction;
+import core.game.node.scenery.Scenery;
 import core.game.world.map.Viewport;
 import core.game.world.map.path.Path;
 import core.game.world.map.path.Pathfinder;
@@ -676,6 +678,39 @@ public abstract class Entity extends Node {
     }
 
     /**
+     * Faces the nearest tile of an interaction target without tracking it.
+     */
+    public boolean faceTarget(Node target) {
+        Location origin = target.getLocation();
+        int width = target.getSize();
+        int height = width;
+        if (target instanceof Scenery) {
+            Scenery scenery = (Scenery) target;
+            width = scenery.getSizeX();
+            height = scenery.getSizeY();
+        }
+        int x = Math.max(origin.getX(), Math.min(location.getX(), origin.getX() + width - 1));
+        int y = Math.max(origin.getY(), Math.min(location.getY(), origin.getY() + height - 1));
+        if (x == location.getX() && y == location.getY() && target instanceof Scenery) {
+            Scenery scenery = (Scenery) target;
+            int shape = scenery.getType();
+            int rotation = scenery.getRotation() & 3;
+            if (shape == 0 || (shape >= 4 && shape <= 9)) {
+                Direction direction = Direction.get((rotation + 3) & 3);
+                return faceLocation(location.transform(direction.getStepX(), direction.getStepY(), 0));
+            }
+            if (shape >= 1 && shape <= 3) {
+                Direction direction = Direction.get(4 + ((rotation + 3) & 3));
+                return faceLocation(location.transform(direction.getStepX(), direction.getStepY(), 0));
+            }
+            // Match Void's fallback delta for a tile inside the scenery footprint.
+            x += x - origin.getX();
+            y += y - origin.getY();
+        }
+        return faceLocation(Location.create(x, y, location.getZ()));
+    }
+
+    /**
      * Face location boolean.
      *
      * @param location the location
@@ -685,6 +720,16 @@ public abstract class Entity extends Node {
         if (location == null) {
             getUpdateMasks().unregisterSynced(EntityFlags.getOrdinal(EFlagType.of(this), EntityFlag.FaceLocation));
             return true;
+        }
+        int dx = this.location.getX() - location.getX();
+        int dy = this.location.getY() - location.getY();
+        if (dx == 0 && dy == 0) {
+            getUpdateMasks().unregisterSynced(EntityFlags.getOrdinal(EFlagType.of(this), EntityFlag.FaceLocation));
+            return false;
+        }
+        if (this instanceof Player) {
+            int angle = (int) (Math.atan2(dx, dy) * (8192 / Math.PI)) & 0x3fff;
+            return getUpdateMasks().register(EntityFlag.FaceLocation, angle, true);
         }
         return getUpdateMasks().register(EntityFlag.FaceLocation, location, true);
     }

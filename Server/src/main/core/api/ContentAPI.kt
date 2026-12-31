@@ -1013,6 +1013,7 @@ fun face(
         when (toFace) {
             is Location -> entity.faceLocation(toFace)
             is Entity -> entity.face(toFace)
+            else -> entity.faceTarget(toFace)
         }
     } else {
         when (toFace) {
@@ -1029,7 +1030,7 @@ fun face(
  */
 fun resetFace(entity: Entity) {
     entity.face(null)
-    entity.faceLocation(entity.location)
+    entity.faceLocation(null)
 }
 
 /**

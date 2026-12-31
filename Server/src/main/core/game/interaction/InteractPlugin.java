@@ -143,7 +143,7 @@ public class InteractPlugin {
 				@Override
 				public boolean pulse() {
 					try {
-						player.faceLocation(node.getFaceLocation(player.getLocation()));
+						player.faceTarget(node);
 						if (player.getLocks().isInteractionLocked() || player.getZoneMonitor().interact(node, option)) {
 							return true;
 						}
@@ -179,7 +179,7 @@ public class InteractPlugin {
 			@Override
 			public boolean pulse() {
 				try {
-					player.faceLocation(node.getFaceLocation(player.getLocation()));
+					player.faceTarget(node);
 					if (player.getLocks().isInteractionLocked() || player.getZoneMonitor().interact(node, option)) {
 						return true;
 					}

@@ -93,12 +93,15 @@ class UpdateMasks(val owner: Entity) {
             if (movement != null && syncedElements[0]?.context != movement) {
                 register(EntityFlag.MovementType, movement)
             }
-            if (movement != null || entity.properties.isTeleporting ||
+            val face = EntityFlags.getOrdinal(type, EntityFlag.FaceLocation)
+            if (entity.properties.isTeleporting ||
                 elements[EntityFlags.getOrdinal(type, EntityFlag.ForceMove)] != null) {
-                val face = EntityFlags.getOrdinal(type, EntityFlag.FaceLocation)
                 unregisterSynced(face)
                 elements[face] = null
                 presenceFlags = presenceFlags and EntityFlags.getPresenceFlag(type, EntityFlag.FaceLocation).inv()
+            } else if (movement != null && elements[face] == null) {
+                // Movement supersedes old facing, but the client can defer a new angle.
+                unregisterSynced(face)
             }
         }
         val impacts = entity.impactHandler.impactQueue

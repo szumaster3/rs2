@@ -5,7 +5,6 @@ import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.system.communication.ProfanityFilter
 import core.game.world.GameWorld
-import core.game.world.map.Location
 import core.game.world.update.flag.context.*
 import core.net.packet.IoBuffer
 import core.tools.CP1252
@@ -302,12 +301,8 @@ sealed class PlayerFlags(
      * Sends the player's requested facing angle.
      */
     class FaceLocation : PlayerFlags(0x80, 8, EntityFlag.FaceLocation) {
-        override fun writeToDynamic(buffer: IoBuffer, context: Any?, e: Entity) {
-            val target = context as Location
-            val dx = e.location.x - target.x
-            val dy = e.location.y - target.y
-            val angle = kotlin.math.atan2(dx.toDouble(), dy.toDouble())
-            buffer.p2((angle * (8192 / Math.PI)).toInt() and 0x3fff)
+        override fun writeTo(buffer: IoBuffer, context: Any?) {
+            buffer.p2(context as Int)
         }
     }
 }

@@ -115,7 +115,7 @@ class ScriptProcessor(val entity: Entity) {
         if (script.nextExecution >= GameWorld.ticks) return
         apRangeCalled = false
         persistent = script.persist
-        face(entity, target.getFaceLocation(entity.location))
+        entity.faceTarget(target)
         processInteractScript(script)
         if (isActiveInteraction(script) && (!apRangeCalled || isInteractionReady())) {
             interactionMovement?.pauseInteractionRoute()

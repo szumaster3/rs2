@@ -175,7 +175,7 @@ public abstract class UseWithHandler implements Plugin<Object> {
                 @Override
                 public boolean pulse() {
                     event.getPlayer().dispatch(new UseWithEvent(event.getUsed().getId(), event.getUsedWith().getId()));
-                    event.getPlayer().faceLocation(event.getUsedWith().getFaceLocation(event.getPlayer().getLocation()));
+                    event.getPlayer().faceTarget(event.getUsedWith());
                     boolean handled = false;
                     Item used = (Item) event.getUsed();
                     for (UseWithHandler h : handlers) {

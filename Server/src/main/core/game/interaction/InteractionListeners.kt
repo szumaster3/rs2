@@ -292,7 +292,7 @@ object InteractionListeners {
                         if (player.zoneMonitor.useWith(used.asItem(), with)) {
                             return true
                         }
-                        player.faceLocation(with.location)
+                        player.faceTarget(with)
                         if (flipped) {
                             player.dispatch(UseWithEvent(with.id, used.id))
                         } else {
@@ -386,7 +386,7 @@ object InteractionListeners {
                 object : MovementPulse(player, node, flag, destOverride) {
                     override fun pulse(): Boolean {
                         if (player.zoneMonitor.interact(node, Option(option, 0))) return true
-                        player.faceLocation(node.location)
+                        player.faceTarget(node)
                         method.invoke(player, node)
                         return true
                     }
