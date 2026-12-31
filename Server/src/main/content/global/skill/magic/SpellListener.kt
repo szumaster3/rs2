@@ -71,7 +71,7 @@ abstract class SpellListener(
 
         for (item in specialEquipment) {
             if (!player.equipment.contains(item, 1)) {
-                val itemName = ItemDefinition.forId(item)?.name ?: "required item"
+                val itemName = ItemDefinition.forId(item).name
                 sendMessage(player, "You need a $itemName to cast this.")
                 throw IllegalStateException("Missing special equipment.")
             }
@@ -83,15 +83,10 @@ abstract class SpellListener(
      * Removes runes used for the current spell cast from the inventory.
      */
     fun removeRunes(player: Player, removeAttr: Boolean = true) {
-        val cost = player.getAttribute("spell:runes", ArrayList<Item>())
         if (!transactRunes(player, clearAttr = removeAttr)) {
             throw IllegalStateException("Unable to consume spell runes.")
         }
-        if (removeAttr) {
-            player.removeAttribute("tablet-spell")
-        } else {
-            player.setAttribute("spell:runes", cost)
-        }
+        if (removeAttr) player.removeAttribute("tablet-spell")
     }
 
     internal fun transactRunes(

@@ -21,46 +21,17 @@ object SpellUtils {
     }
 
     @JvmStatic
-    fun hasRune(player: Player, rune: Item): Boolean {
-        @Suppress("UNCHECKED_CAST")
-        val current = (player.getAttribute<Any>("spell:runes") as? List<Item>).orEmpty()
-        val pending = ArrayList<Item?>(current)
-        if (!hasRune(player, rune, pending, false)) return false
-        player.setAttribute("spell:runes", pending.filterNotNull())
-        return true
-    }
-
-    @JvmStatic
     fun hasRune(player: Player, item: Item, toRemove: MutableList<Item?>, message: Boolean): Boolean {
-        val existingRunes = toRemove.filterNotNull()
-        val previousCost = runeCost(player, existingRunes.toTypedArray(), message = false) ?: emptyList()
-
-        val candidateRunes = ArrayList<Item?>(existingRunes.size + 1)
-        candidateRunes.addAll(existingRunes)
-        candidateRunes.add(item)
-
-        val nextCost = runeCost(player, candidateRunes.toTypedArray(), message) ?: return false
-
-        val previousById = previousCost.associateBy({ it.id }, { it.amount })
-        val delta = nextCost.mapNotNull { next ->
-            val prevAmount = previousById[next.id] ?: 0
-            val diff = next.amount - prevAmount
-            if (diff > 0) Item(next.id, diff) else null
+        val existing = toRemove.filterNotNull()
+        val cost = runeCost(player, (existing + item).toTypedArray(), message) ?: return false
+        for (rune in cost) {
+            val paid = existing.sumOf { if (it.id == rune.id) it.amount else 0 }
+            if (rune.amount > paid) toRemove.add(Item(rune.id, rune.amount - paid))
         }
-
-        toRemove.addAll(delta)
         return true
     }
 
-    internal fun runeCost(player: Player, runes: Array<out Item?>, message: Boolean): List<Item>? =
-        runeCost(player, runes, message, emptyMap())
-
-    private fun runeCost(
-        player: Player,
-        runes: Array<out Item?>,
-        message: Boolean,
-        reserved: Map<Int, Long>
-    ): List<Item>? {
+    internal fun runeCost(player: Player, runes: Array<out Item?>, message: Boolean): List<Item>? {
         val required = linkedMapOf<Int, Long>()
         for (rune in runes) {
             if (rune == null || rune.amount <= 0) return null
@@ -68,14 +39,11 @@ object SpellUtils {
             required[rune.id] = (required[rune.id] ?: 0L) + rune.amount
         }
 
-        fun available(id: Int): Long =
-            (player.inventory.getAmount(id).toLong() - (reserved[id] ?: 0L)).coerceAtLeast(0L)
-
         val cost = linkedMapOf<Int, Long>()
         val missing = linkedMapOf<Int, Long>()
         // Reserve explicitly requested items before using any combination runes.
         for ((id, amount) in required) {
-            val taken = minOf(amount, available(id))
+            val taken = minOf(amount, player.inventory.getAmount(id).toLong())
             if (taken > 0) cost[id] = taken
             if (taken < amount) missing[id] = amount - taken
         }
@@ -93,36 +61,31 @@ object SpellUtils {
             for (rune in eligible) {
                 if (remaining == 0L) break
                 val used = combinations[rune.id] ?: 0L
-                val free = (available(rune.id) - (cost[rune.id] ?: 0L) - used).coerceAtLeast(0L)
+                val free = (player.inventory.getAmount(rune.id).toLong() - (cost[rune.id] ?: 0L) - used).coerceAtLeast(0L)
                 val taken = minOf(remaining, free)
                 if (taken > 0) combinations[rune.id] = used + taken
                 remaining -= taken
             }
             if (remaining > 0) {
+                if (!message) return null
                 val name = Item(id).name.lowercase()
-                shortages.add("$remaining $name${if (remaining == 1L) "" else "s"}")
+                shortages.add("$remaining more $name${if (remaining == 1L) "" else "s"}")
             }
         }
 
         if (shortages.isNotEmpty()) {
-            if (message) {
-                val text = when (shortages.size) {
-                    1 -> shortages.first()
-                    else -> shortages.dropLast(1).joinToString(", ") + " and " + shortages.last()
-                }
-
-                player.packetDispatch.sendMessage("You need $text to cast this spell.")
+            val text = when (shortages.size) {
+                1 -> shortages.first()
+                else -> shortages.dropLast(1).joinToString(", ") + " and " + shortages.last()
             }
+            player.packetDispatch.sendMessage("You need $text to cast this spell.")
             return null
         }
 
         for ((id, amount) in combinations) {
             cost[id] = (cost[id] ?: 0L) + amount
         }
-        return cost.map { (id, amount) ->
-            val safeAmount = amount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-            Item(id, safeAmount)
-        }
+        return cost.map { (id, amount) -> Item(id, amount.toInt()) }
     }
 
     /**
