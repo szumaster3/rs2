@@ -1,7 +1,7 @@
 package content.region.kandarin.feldip_hills.mobilising_armies_camp.plugin
 
-import content.global.activity.mobilising_armies.plugin.BroganRewardShopInterface
-import content.global.activity.mobilising_armies.plugin.SpoilsOfWarInterface
+import content.global.activity.mobilising_armies.BroganRewardShopInterface
+import content.global.activity.mobilising_armies.SpoilsOfWarInterface
 import content.region.kandarin.feldip_hills.mobilising_armies_camp.dialogue.JuniorCadetBofflDialogue
 import content.region.kandarin.feldip_hills.mobilising_armies_camp.dialogue.JuniorCadetGrimefaceDialogue
 import content.region.kandarin.feldip_hills.mobilising_armies_camp.dialogue.JuniorCadetNirolDialogue
