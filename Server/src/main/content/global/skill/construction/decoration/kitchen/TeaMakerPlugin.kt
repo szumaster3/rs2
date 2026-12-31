@@ -114,7 +114,7 @@ class TeaMakerPlugin : InteractionListener {
             val scenery = with.asScenery()
             lock(player, 7)
             animate(player, Animations.HUMAN_SINK_ACTIVATE_3622)
-            queueScript(player,1,QueueStrength.SOFT) { stage ->
+            queueScript(player,1,QueueStrength.WEAK) { stage ->
                 when (stage) {
                     0 -> {
                         animate(player, Animations.HUMAN_PUMP_SINK_KETTLE_3625)

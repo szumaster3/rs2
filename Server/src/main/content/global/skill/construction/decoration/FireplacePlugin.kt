@@ -54,7 +54,7 @@ class FireplacePlugin : OptionHandler() {
         player.lock(2)
         player.animate(ANIMATION)
 
-        queueScript(player, 2, QueueStrength.SOFT)
+        queueScript(player, 2, QueueStrength.WEAK)
         {
             if (!obj.isActive) {
                 return@queueScript stopExecuting(player)

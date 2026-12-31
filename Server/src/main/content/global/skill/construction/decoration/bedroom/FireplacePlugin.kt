@@ -38,7 +38,7 @@ class FireplacePlugin : InteractionListener {
             player.lock(2)
             player.animate(ANIMATION)
 
-            queueScript(player, 2, QueueStrength.SOFT)
+            queueScript(player, 2, QueueStrength.WEAK)
             {
                 if (!obj.isActive || player.location != start || player.houseManager.isBuildingMode ||
                     !inInventory(player, Items.TINDERBOX_590, 1) || !removeItem(player, Items.LOGS_1511)) {

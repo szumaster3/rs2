@@ -4,12 +4,10 @@ import content.global.skill.summoning.familiar.Familiar
 import content.global.skill.summoning.familiar.FamiliarSpecial
 import content.global.skill.summoning.familiar.Forager
 import core.api.produceGroundItem
-import core.api.queueScript
 import core.api.sendMessage
-import core.api.stopExecuting
-import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
+import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
@@ -41,17 +39,25 @@ class MacawFamiliar(owner: Player? = null, id: Int = NPCs.LORE_MACAW_6851) : For
             sendMessage(owner, "The macaw is too tired to fly for herbs. Try again shortly.")
             return false
         }
+
         val randomHerb = HERBS_IDS.random()
         animate(Animation.create(Animations.LORE_MACAW_FLY_AWAY_8013))
         graphics(Graphics.create(Gfx.LORE_HERBCALL_DROP_1321), 2)
+
         val origin = Location.create(location)
-        queueScript(owner, 5, QueueStrength.SOFT) {
-            if (isCurrentFamiliar && !isInvisible && location.withinDistance(origin, 15)
-                && location.withinDistance(owner.location, 15)) {
-                produceGroundItem(owner, randomHerb.id, 1, location)
+
+        GameWorld.Pulser.submit(object : Pulse(5, this) {
+            override fun pulse(): Boolean {
+                if (isCurrentFamiliar && !isInvisible &&
+                    location.withinDistance(origin, 15) &&
+                    location.withinDistance(owner.location, 15)
+                ) {
+                    produceGroundItem(owner, randomHerb.id, 1, location)
+                }
+                return true
             }
-            return@queueScript stopExecuting(owner)
-        }
+        })
+
         specialDelay = GameWorld.ticks + 100
         return true
     }

@@ -123,7 +123,7 @@ class LecternPlugin : OptionHandler() {
 
         player.lock(3)
         player.animator.animate(Animation(Animations.FEUD_POISONING_BEER_1894))
-        queueScript(player, 2, QueueStrength.SOFT) {
+        queueScript(player, 2, QueueStrength.WEAK) {
             openInterface(player, Components.POH_MAGIC_TABLETS_400)
             return@queueScript stopExecuting(player)
         }
@@ -190,7 +190,7 @@ class LecternPlugin : OptionHandler() {
             val lectern = getAttribute(player, GameAttributes.CON_LECTERN_OBJECT, 0)
             var remaining = amount.coerceAtMost(amountInInventory(player, SOFT_CLAY.id))
 
-            queueScript(player, 1, QueueStrength.NORMAL) { stage ->
+            queueScript(player, 1, QueueStrength.WEAK) { stage ->
                 if (getAttribute(player, GameAttributes.CON_LECTERN_OBJECT, 0) != lectern ||
                     !tablet.checkRequirements(player)) return@queueScript stopExecuting(player)
                 if (stage % 2 == 0) {
