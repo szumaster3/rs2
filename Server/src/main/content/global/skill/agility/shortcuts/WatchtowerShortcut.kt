@@ -16,11 +16,10 @@ import shared.consts.Animations
 @Initializable
 class WatchtowerShortcut : AgilityShortcut(intArrayOf(20056), 18, 31.0, "climb-up") {
 
-    private val end = Location.create(2548, 3117, 1)
-    private val animation = Animation.create(Animations.HUMAN_REACHFORLADDER_828)
+    private val end = Location(2548, 3117, 1)
 
     override fun run(player: Player, scenery: Scenery, option: String, failed: Boolean) {
-        animate(player, animation)
+        animate(player, Animations.HUMAN_REACHFORLADDER_828)
         sendMessage(player, "You climb up the wall...")
         queueScript(player, 2) {
             teleport(player, end)

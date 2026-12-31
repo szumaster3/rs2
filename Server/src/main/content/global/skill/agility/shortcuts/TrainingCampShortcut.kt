@@ -3,6 +3,7 @@ package content.global.skill.agility.shortcuts
 import content.global.skill.agility.AgilityShortcut
 import core.api.animationCycles
 import core.api.forceMove
+import core.api.rewardXP
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
@@ -24,7 +25,7 @@ class TrainingCampShortcut : AgilityShortcut(intArrayOf(LOOSE_RAILING_19171), 1,
         val animId = Animations.ROGUESDEN_CONTORTION_2240
         val approach = ticksToCycles(ceil(player.location.getDistance(start)).toInt())
         forceMove(player, start, end, approach, animationCycles(animId), null, animId) {
-            player.skills.addExperience(Skills.AGILITY, experience, true)
+            rewardXP(player, Skills.AGILITY, experience)
         }
     }
 }

@@ -53,7 +53,7 @@ class LogBalanceEastArdougneShortcut : InteractionListener {
 
     override fun defineListeners() {
         on(OBJECTS, IntType.SCENERY, "walk-across") { player, node ->
-            if (getStatLevel(player, Skills.AGILITY) < 33) {
+            if (getDynLevel(player, Skills.AGILITY) < 33) {
                 sendMessage(player, "You need an Agility level of at least 33 to cross this log.")
                 return@on true
             }

@@ -44,7 +44,7 @@ class AlkharidRocksShortcut : InteractionListener {
 
     override fun defineListeners() {
         on(OBJECTS, IntType.SCENERY, "climb") { player, node ->
-            if (getStatLevel(player, Skills.AGILITY) < 38) {
+            if (getDynLevel(player, Skills.AGILITY) < 38) {
                 sendMessage(player, "You need an Agility level of at least 38 to climb these rocks.")
                 return@on true
             }

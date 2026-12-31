@@ -33,7 +33,7 @@ class GodWarsBoulderShortcut : AgilityShortcut(intArrayOf(26338), 0, 0.0, "move"
             return
         }
 
-        if (getStatLevel(player, Skills.STRENGTH) < 60) {
+        if (getDynLevel(player, Skills.STRENGTH) < 60) {
             sendMessage(player, "You need a Strength level of 60 to move this boulder.")
             return
         }

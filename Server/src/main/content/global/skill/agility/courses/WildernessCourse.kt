@@ -133,7 +133,7 @@ class WildernessCourse : AgilityCourse {
             sendMessage(player, "You can't do that from here.")
             return
         }
-        if (getStatLevel(player, Skills.AGILITY) < 49) {
+        if (getDynLevel(player, Skills.AGILITY) < 49) {
             sendDialogue(player, "You need an Agility level of at least 49 to do this.")
             return
         }

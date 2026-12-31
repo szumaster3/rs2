@@ -26,6 +26,7 @@ class BarrowsFenceShortcut : AgilityShortcut(intArrayOf(18411), 1, 0.0, "climb-o
         }
         val direction = if (player.location.y < 3264) Direction.NORTH else Direction.SOUTH
         val animId = Animations.LUC2_PLAYER_WALK_THROUGH_PAINTING_10980
-        forceMove(player, player.location, player.location.transform(direction, 1), 0, animationCycles(animId), direction, animId)
+        val destination = player.location.transform(direction, 1)
+        forceMove(player, player.location, destination, 0, animationCycles(animId), direction, animId)
     }
 }

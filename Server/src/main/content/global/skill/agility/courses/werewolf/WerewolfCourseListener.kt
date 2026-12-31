@@ -36,7 +36,7 @@ class WerewolfCourseListener : InteractionListener {
             }
 
             if (!anyInEquipment(player, Items.RING_OF_CHAROS_4202, Items.RING_OF_CHAROS_A_6465)
-                || getStatLevel(player, Skills.AGILITY) < 60) {
+                || getDynLevel(player, Skills.AGILITY) < 60) {
                 sendNPCDialogueLines(
                     player,
                     NPCs.WAA_WEREWOLF_GUARD_1665,

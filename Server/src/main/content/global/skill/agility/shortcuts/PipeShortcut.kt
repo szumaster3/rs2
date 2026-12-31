@@ -48,7 +48,7 @@ class PipeShortcut : AgilityShortcut {
             return
         }
         val start = player.location
-        val destination = pipeDestination(player, obj, steps)
+        val destination = agilityDestination(player, obj, steps)
         val direction = Direction.getLogicalDirection(start, destination)
         if (obj.id == BARBARIAN_OUTPOST) {
             forceMove(player, start, destination, 0, animationCycles(CLIMB_THROUGH.id), direction, CLIMB_THROUGH.id)

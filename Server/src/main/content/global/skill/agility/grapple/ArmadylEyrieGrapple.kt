@@ -21,7 +21,7 @@ class ArmadylEyrieGrapple : InteractionListener {
     override fun defineListeners() {
         on(Scenery.PILLAR_26303, IntType.SCENERY, "grapple") { player, _ ->
             when {
-                getStatLevel(player, Skills.RANGE) < 70 ->
+                getDynLevel(player, Skills.RANGE) < 70 ->
                     sendMessage(player, "You need a Range level of 70 to enter here.")
                 player.equipment.getAsId(EquipmentContainer.SLOT_ARROWS) != Items.MITH_GRAPPLE_9419 ->
                     sendMessage(player, "You need a mithril grapple to cross this.")

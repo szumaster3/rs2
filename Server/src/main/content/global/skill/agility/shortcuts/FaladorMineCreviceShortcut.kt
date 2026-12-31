@@ -23,20 +23,8 @@ import shared.consts.Sounds
  */
 @Initializable
 class FaladorMineCreviceShortcut : AgilityShortcut(intArrayOf(30868), 42, 0.0, "squeeze-through") {
-
     private val westExit = Location.create(3028, 9806, 0)
     private val eastExit = Location.create(3035, 9806, 0)
-
-    /**
-     * Draws the crevice together with the player (LOC_MERGE).
-     * The client only applies this without hardware acceleration.
-     */
-    private fun mergeCrevice(player: Player, scenery: Scenery, start: Int, end: Int) {
-        PacketRepository.send(
-            Encoders578.LOC_MERGE,
-            PacketContext.LocMerge(player, scenery.location, scenery.id, scenery.type, scenery.rotation, -(player.index + 1), start, end, -1, 1, -1, 1),
-        )
-    }
 
     override fun run(player: Player, scenery: Scenery, option: String, failed: Boolean) {
         val destination = if (player.location == eastExit) westExit else eastExit
@@ -46,7 +34,6 @@ class FaladorMineCreviceShortcut : AgilityShortcut(intArrayOf(30868), 42, 0.0, "
         playAudio(player, Sounds.SQUEEZE_THROUGH_ROCKS_1310)
         val direction = Direction.getLogicalDirection(player.location, destination)
         val entryCycles = animationCycles(enter.id)
-        mergeCrevice(player, scenery, 0, MOVE_END_CYCLES)
         animate(player, enter, true)
         forceMove(player, player.location, player.location, entryCycles, 0, direction, enter.id) {
             val crawl = Animations.AGILTY_SHORTCUT_TUNNEL_WALK_2590

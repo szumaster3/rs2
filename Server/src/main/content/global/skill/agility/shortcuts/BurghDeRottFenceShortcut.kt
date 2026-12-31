@@ -18,6 +18,7 @@ class BurghDeRottFenceShortcut : AgilityShortcut(intArrayOf(12776), 25, 0.0, "ju
     override fun run(player: Player, scenery: Scenery, option: String, failed: Boolean) {
         val direction = if (player.location.x == 3473) Direction.EAST else Direction.WEST
         val animId = Animations.WILD_DITCH_JUMP_6132
-        forceMove(player, player.location, player.location.transform(direction, 1), 0, animationCycles(animId), direction, animId)
+        val destination = player.location.transform(direction, 1)
+        forceMove(player, player.location, destination, 0, animationCycles(animId), direction, animId)
     }
 }

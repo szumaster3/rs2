@@ -42,7 +42,7 @@ class SinclairMansionLogShortcut :
         if (failed) {
             handleFailure(player, start, failLocation, failLand)
         } else {
-            forceMove(player, start, end, 0, 120, null, logBalanceAnimation.id) {
+            forceMove(player, start, end, 0, 120, null, Animations.HUMAN_WALK_LOGBALANCE_LOOP_9908) {
                 resetAnimator(player)
                 if (!player.achievementDiaryManager.getDiary(DiaryType.SEERS_VILLAGE)!!.isComplete(1, 0)) {
                     player.achievementDiaryManager.getDiary(DiaryType.SEERS_VILLAGE)!!.updateTask(player, 1, 0, true)
@@ -52,7 +52,7 @@ class SinclairMansionLogShortcut :
     }
 
     private fun handleFailure(player: Player, start: Location, failLocation: Location, failLand: Location) {
-        forceMove(player, start, failLocation, 0, animationCycles(failAnimation.id), null, failAnimation.id) {
+        forceMove(player, start, failLocation, 0, animationCycles(Animations.HUMAN_WOBBLEANDFALL_SHORT_R_2582), null, Animations.HUMAN_WOBBLEANDFALL_SHORT_R_2582) {
             visualize(player, -1, splashGraphics)
             playAudio(player, Sounds.WATERSPLASH_2496)
             extinguishLightOnWater(player)
@@ -67,10 +67,8 @@ class SinclairMansionLogShortcut :
     }
 
     companion object {
-        private val logBalanceAnimation = Animation(Animations.HUMAN_WALK_LOGBALANCE_LOOP_9908)
         private val swimmingAnimation = Animation(Animations.GODWARS_HUMAN_SWIM_DOUBLE_6988)
         private val swimmingLoopAnimation = Animation(Animations.ZAROS_BLAST_AWAY_DUST_SPOTANIM_6989)
-        private val failAnimation = Animation(Animations.HUMAN_WOBBLEANDFALL_SHORT_R_2582)
         private val splashGraphics = Graphics(shared.consts.Graphics.WATERSPLASH_1_68)
     }
 }

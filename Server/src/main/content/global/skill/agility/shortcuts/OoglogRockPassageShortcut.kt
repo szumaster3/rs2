@@ -14,7 +14,7 @@ import shared.consts.Animations
 @Initializable
 class OoglogRockPassageShortcut : AgilityShortcut(intArrayOf(29099), 29, 0.0, "squeeze-through") {
 
-    override fun run(player: Player, obj: Scenery, option: String, failed: Boolean) {
+    override fun run(player: Player, scenery: Scenery, option: String, failed: Boolean) {
         val start = player.location
         val end = start.transform(0, if (start.y == 2871) -2 else 2, 0)
         val animId = Animations.ROGUESDEN_CONTORTION_2240

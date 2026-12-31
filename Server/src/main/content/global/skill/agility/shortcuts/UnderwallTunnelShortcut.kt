@@ -39,7 +39,7 @@ class UnderwallTunnelShortcut : InteractionListener {
 
     override fun defineListeners() {
         on(LOW_OBJECTS, IntType.SCENERY, "climb-under", "climb-into") { player, node ->
-            if (getStatLevel(player, Skills.AGILITY) < 16) {
+            if (getDynLevel(player, Skills.AGILITY) < 16) {
                 sendMessage(player, "You need an Agility level of at least 16 to climb under this wall.")
                 return@on true
             }
@@ -60,7 +60,7 @@ class UnderwallTunnelShortcut : InteractionListener {
         }
 
         on(OBJECTS, IntType.SCENERY, "climb-into") { player, node ->
-            if (getStatLevel(player, Skills.AGILITY) < 21) {
+            if (getDynLevel(player, Skills.AGILITY) < 21) {
                 sendMessage(player, "You need an Agility level of at least 21 to climb under this wall.")
                 return@on true
             }

@@ -19,7 +19,8 @@ class DraynorManorShortcut : AgilityShortcut(intArrayOf(37703), 28, 0.0, "squeez
     override fun run(player: Player, scenery: Scenery, option: String, failed: Boolean) {
         val direction = if (player.location.x >= 3086) Direction.WEST else Direction.EAST
         val animId = Animations.RAILING_SQUEEZE_3844
-        forceMove(player, player.location, player.location.transform(direction, 1), 0, animationCycles(animId), direction, animId) {
+        val destination = player.location.transform(direction, 1)
+        forceMove(player, player.location, destination, 0, animationCycles(animId), direction, animId) {
             sendMessage(player, "You squeeze through the loose railing.")
         }
     }

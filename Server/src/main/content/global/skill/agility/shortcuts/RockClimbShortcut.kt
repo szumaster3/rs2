@@ -2,12 +2,7 @@ package content.global.skill.agility.shortcuts
 
 import content.global.skill.agility.AgilityHandler
 import content.global.skill.agility.AgilityShortcut
-import core.api.forceMove
-import core.api.getStatLevel
-import core.api.impact
-import core.api.resetAnimator
-import core.api.sendChat
-import core.api.sendMessage
+import core.api.*
 import core.api.utils.Vector
 import core.game.node.entity.combat.ImpactHandler
 import core.game.node.entity.player.Player
@@ -63,7 +58,7 @@ class RockClimbShortcut :
         val direction = if (player.location.x == 2795) Direction.WEST else Direction.EAST
         val fail = AgilityHandler.hasFailed(player, 1, 0.053)
         val targetLocation = scenery.location.transform(if (direction == Direction.WEST) -3 else 3, 0, 0)
-        if (getStatLevel(player, Skills.AGILITY) >= 15) {
+        if (getDynLevel(player, Skills.AGILITY) >= 15) {
             Pulser.submit(
                 object : Pulse(0, player) {
                     override fun pulse(): Boolean {
@@ -88,7 +83,7 @@ class RockClimbShortcut :
     }
 
     private fun handleEaglesPeakShortcut(player: Player, scalingAnim: Animation) {
-        if (getStatLevel(player, Skills.AGILITY) >= 25) {
+        if (getDynLevel(player, Skills.AGILITY) >= 25) {
             val targetLocation =
                 if (player.location.x <= 2322) Location.create(2324, 3497, 0) else Location.create(2322, 3502, 0)
             val travel = ticksToCycles(ceil(player.location.getDistance(targetLocation) / 1.3).toInt())
@@ -102,7 +97,7 @@ class RockClimbShortcut :
 
     private fun handleGodWarsShortcut(player: Player, scenery: Scenery, scalingAnim: Animation) {
         val dir = Vector.betweenLocs(player.location, scenery.location).toDirection()
-        if (getStatLevel(player, Skills.AGILITY) >= 60) {
+        if (getDynLevel(player, Skills.AGILITY) >= 60) {
             val targetLocation = when (scenery.id) {
                 26327 -> Location.create(2942, 3768, 0)
                 26328 -> Location.create(2950, 3767, 0)
@@ -121,7 +116,7 @@ class RockClimbShortcut :
 
     private fun handleArandarShortcut(player: Player, scenery: Scenery, scalingAnim: Animation, req: Int) {
         val dir = Vector.betweenLocs(player.location, scenery.location).toDirection()
-        if (getStatLevel(player, Skills.AGILITY) >= req) {
+        if (getDynLevel(player, Skills.AGILITY) >= req) {
             val targetLocation = when (scenery.id) {
                 9297 -> Location.create(2346, 3300, 0)
                 9296 -> Location.create(2344, 3294, 0)

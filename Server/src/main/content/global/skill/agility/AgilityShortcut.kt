@@ -1,6 +1,6 @@
 package content.global.skill.agility
 
-import core.api.getStatLevel
+import core.api.getDynLevel
 import core.api.inEquipment
 import core.api.sendMessage
 import core.cache.def.impl.SceneryDefinition
@@ -9,7 +9,6 @@ import core.game.node.Node
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
-import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.plugin.Plugin
 import shared.consts.Items
@@ -71,7 +70,7 @@ abstract class AgilityShortcut(
             sendMessage(player, "You can't do that on a sled.")
             return false
         }
-        if (getStatLevel(player, Skills.AGILITY) < level) {
+        if (getDynLevel(player, Skills.AGILITY) < level) {
             sendMessage(player, "You need an Agility level of at least $level to negotiate this obstacle.")
             return false
         }
@@ -105,23 +104,6 @@ abstract class AgilityShortcut(
                 }
             }
         }
-    }
-
-    /**
-     * Calculates destination location after moving through a pipe obstacle.
-     *
-     * @param player The player.
-     * @param scenery The obstacle.
-     * @param steps Number of tiles to move.
-     * @return The target location.
-     */
-    fun pipeDestination(player: Player, scenery: Scenery, steps: Int): Location {
-        player.faceLocation(scenery.location)
-        var diffX = scenery.location.x - player.location.x
-        diffX = diffX.coerceIn(-1, 1)
-        var diffY = scenery.location.y - player.location.y
-        diffY = diffY.coerceIn(-1, 1)
-        return player.location.transform(diffX * steps, diffY * steps, 0)
     }
 
     /**

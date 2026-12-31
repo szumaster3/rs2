@@ -47,7 +47,7 @@ class TreeSwingShortcut : OptionHandler() {
                         return true
                     }
 
-                    if (getStatLevel(player, Skills.AGILITY) < 10) {
+                    if (getDynLevel(player, Skills.AGILITY) < 10) {
                         sendDialogue(player, "You need an Agility level of 10 to negotiate this obstacle.")
                         return true
                     }

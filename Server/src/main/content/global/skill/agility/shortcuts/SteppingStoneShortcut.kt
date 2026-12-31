@@ -27,8 +27,8 @@ class SteppingStoneShortcut : OptionHandler() {
         val stone = stones[player.location]
         stone ?: return false
 
-        if(player.skills.getLevel(Skills.AGILITY) < stone.levelReq){
-            player.sendMessage("You need an agility level of ${stone.levelReq} for this shortcut.")
+        if(getDynLevel(player,Skills.AGILITY) < stone.levelReq){
+            sendMessage(player, "You need an agility level of ${stone.levelReq} for this shortcut.")
             return true
         }
 

@@ -75,7 +75,7 @@ class YanilleGrapple : OptionHandler() {
             "grapple" -> {
                 destination = if (current.y < 3073) Location.create(2556, 3073, 1) else Location.create(2556, 3074, 1)
                 for ((key, value) in REQUIREMENTS) {
-                    if (getStatLevel(player, key!!) < value) {
+                    if (getDynLevel(player, key!!) < value) {
                         sendDialogue(player, requirementsString.toString())
                         return true
                     }

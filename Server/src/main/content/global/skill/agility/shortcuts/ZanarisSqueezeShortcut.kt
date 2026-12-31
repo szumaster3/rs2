@@ -56,7 +56,7 @@ class ZanarisSqueezeShortcut : AgilityShortcut(intArrayOf(Scenery.JUTTING_WALL_1
     }
 
     private fun checkRequirements(player: Player, location: Location): Boolean {
-        val agilityLevel = getStatLevel(player, Skills.AGILITY)
+        val agilityLevel = getDynLevel(player, Skills.AGILITY)
         val requiredLevel = when (location) {
             Location(2400, 4403) -> 46
             Location(2415, 4402), Location(2408, 4395) -> 66

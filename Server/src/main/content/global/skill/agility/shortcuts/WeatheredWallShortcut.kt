@@ -1,6 +1,6 @@
 package content.global.skill.agility.shortcuts
 
-import core.api.getStatLevel
+import core.api.getDynLevel
 import core.api.sendMessage
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -19,7 +19,7 @@ class WeatheredWallShortcut : InteractionListener {
 
     override fun defineListeners() {
         on(WEATHERED_WALL, IntType.SCENERY, "jump-up", "jump-down") { player, node ->
-            if (getStatLevel(player, Skills.AGILITY) < 58) {
+            if (getDynLevel(player, Skills.AGILITY) < 58) {
                 sendMessage(player, "You need an Agility level of at least 58 to climb this wall.")
                 return@on true
             }

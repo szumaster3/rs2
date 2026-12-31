@@ -42,7 +42,7 @@ class WerewolfCourse : AgilityCourse {
     }
 
     private fun checkRequirements(p: Player, level: Int = 60): Boolean {
-        if (getStatLevel(p, Skills.AGILITY) < level) {
+        if (getDynLevel(p, Skills.AGILITY) < level) {
             sendMessage(p, "You need an Agility level of $level to do this.")
             return false
         }

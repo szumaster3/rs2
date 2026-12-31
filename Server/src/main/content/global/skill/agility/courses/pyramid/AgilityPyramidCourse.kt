@@ -128,8 +128,8 @@ class AgilityPyramidCourse : AgilityCourse {
     ) {
         val scale = player.location.x < scenery.location.x
         val end = scenery.location.transform(if (scale) 2 else -2, 0, 0)
-        if (scenery.id == 16536 && player.getSkills().getStaticLevel(Skills.AGILITY) < 30) {
-            player.packetDispatch.sendMessage("You must be level 30 agility or higher to climb down the rocks.")
+        if (scenery.id == 16536 && getDynLevel(player, Skills.AGILITY) < 30) {
+            sendMessage(player, "You must be level 30 agility or higher to climb down the rocks.")
             return
         }
         playAudio(player, Sounds.CLIMBING_LOOP_2454, 0, 6)
