@@ -43,7 +43,13 @@ class LoginWriteEvent(
             if (!session.reconnecting) session.initialScene = location
             session.queue(firstWorld)
             session.producer = GAME_PRODUCER
-            session.playerInfo = core.game.world.update.PlayerInfo(player.index, location.x, location.y, location.z)
+            // LoginManager.lswpRenderLoginDecoder starts with only the local slot active.
+            val info = player.renderInfo
+            info.localPlayerIndices.clear()
+            info.firstAppearance = true
+            info.playerPositions = IntArray(2048)
+            info.playerPositions[player.index] = (location.z shl 28) or (location.x shl 14) or location.y
+            info.playerPass = ByteArray(2048) { 3 }.also { it[player.index] = 0 }
             return
         }
         val buffer = ByteBuffer.allocate(500)

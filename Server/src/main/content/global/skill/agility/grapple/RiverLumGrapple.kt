@@ -5,7 +5,6 @@ import core.api.*
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
 import core.game.node.Node
-import core.game.node.entity.impl.ForceMoveSequence
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
@@ -19,6 +18,8 @@ import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import core.plugin.Plugin
+import core.tools.ticksToCycles
+import kotlin.math.ceil
 import shared.consts.Animations
 import shared.consts.Items
 
@@ -123,21 +124,16 @@ class RiverLumGrapple : OptionHandler() {
                         val target = if (player.location.x > 3258) Location.create(3253, 3179, 0)
                         else Location.create(3251, 3179, 0)
 
-                        forceMove(
-                            player, player.location, target,
-                            Animation.create(Animations.XBOWS_KARAMJA_NORTH_SWIMMING_ANIM_4464),
-                            ForceMoveSequence.WALKING_SPEED
-                        )
+                        val travel = ticksToCycles(ceil(player.location.getDistance(target)).toInt())
+                        forceMove(player, player.location, target, 0, travel, anim = Animations.XBOWS_KARAMJA_NORTH_SWIMMING_ANIM_4464)
                     }
                     12 -> handleRopeScenery(false, player)
                     13 -> {
                         val target = if (player.location.x > 3258) Location.create(3252, 3180, 0)
                         else Location.create(3253, 3179, 0)
 
-                        forceMove(
-                            player, player.location, target,
-                            ForceMoveSequence.WALK_ANIMATION, ForceMoveSequence.WALKING_SPEED
-                        )
+                        val travel = ticksToCycles(ceil(player.location.getDistance(target)).toInt())
+                        forceMove(player, player.location, target, 0, travel)
                     }
                     16 -> {
                         player.faceLocation(player.location.transform(direction))
@@ -160,11 +156,8 @@ class RiverLumGrapple : OptionHandler() {
                         val target = if (player.location.x > 3258) Location.create(3246, 3179, 0)
                         else Location.create(3259, 3179, 0)
 
-                        forceMove(
-                            player, player.location, target,
-                            Animation.create(Animations.XBOWS_LUMBRIDGE_EAST_SWIMMING_ANIM_4466),
-                            ForceMoveSequence.WALKING_SPEED
-                        )
+                        val travel = ticksToCycles(ceil(player.location.getDistance(target)).toInt())
+                        forceMove(player, player.location, target, 0, travel, anim = Animations.XBOWS_LUMBRIDGE_EAST_SWIMMING_ANIM_4466)
                     }
                     26 -> {
                         player.unlock()

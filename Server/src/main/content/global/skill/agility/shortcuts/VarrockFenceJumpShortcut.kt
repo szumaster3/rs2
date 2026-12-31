@@ -1,8 +1,9 @@
 package content.global.skill.agility.shortcuts
 
 import content.global.skill.agility.AgilityShortcut
-import content.global.skill.agility.forceMoveShortcut
+import core.api.animationCycles
 import core.api.finishDiaryTask
+import core.api.forceMove
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.scenery.Scenery
@@ -10,6 +11,8 @@ import core.game.world.map.Location
 import core.game.world.map.Direction
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
+import core.tools.ticksToCycles
+import kotlin.math.ceil
 import shared.consts.Animations
 
 /**
@@ -25,8 +28,9 @@ class VarrockFenceJumpShortcut : AgilityShortcut(intArrayOf(9300), 13, 0.0, "jum
         val end = if (southbound) locations[2] else locations[3]
         val direction = if (southbound) Direction.SOUTH else Direction.NORTH
         val takeoff = start.transform(direction, 2)
-        forceMoveShortcut(player, start, takeoff, runningAnim, direction, 30) {
-            forceMoveShortcut(player, takeoff, end, jumpAnim, direction) {
+        val approach = ticksToCycles(ceil(player.location.getDistance(start)).toInt())
+        forceMove(player, start, takeoff, approach, 30, direction, runningAnim.id) {
+            forceMove(player, takeoff, end, 0, animationCycles(jumpAnim.id), direction, jumpAnim.id) {
                 finishDiaryTask(player, DiaryType.VARROCK, 0, 5)
             }
         }

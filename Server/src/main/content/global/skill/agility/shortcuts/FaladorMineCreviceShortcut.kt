@@ -1,9 +1,9 @@
 package content.global.skill.agility.shortcuts
 
 import content.global.skill.agility.AgilityShortcut
-import content.global.skill.agility.animCycles
-import content.global.skill.agility.finishShortcut
-import content.global.skill.agility.forceMoveHidden
+import core.api.animate
+import core.api.animationCycles
+import core.api.forceMove
 import core.api.playAudio
 import core.api.sendMessage
 import core.game.node.entity.player.Player
@@ -45,12 +45,15 @@ class FaladorMineCreviceShortcut : AgilityShortcut(intArrayOf(30868), 42, 0.0, "
         val leave = Animation(Animations.AGILITY_SHORTCUT_CRACK_LEAVE_2595)
         playAudio(player, Sounds.SQUEEZE_THROUGH_ROCKS_1310)
         val direction = Direction.getLogicalDirection(player.location, destination)
-        val entryCycles = animCycles(enter)
+        val entryCycles = animationCycles(enter.id)
         mergeCrevice(player, scenery, 0, MOVE_END_CYCLES)
-        forceMoveHidden(player, player.location, enter, entryCycles, direction) {
-            forceMoveHidden(player, destination, Animation(Animations.AGILTY_SHORTCUT_TUNNEL_WALK_2590),
-                (MOVE_END_CYCLES - entryCycles).coerceAtLeast(1), direction) {
-                finishShortcut(player, leave)
+        animate(player, enter, true)
+        forceMove(player, player.location, player.location, entryCycles, 0, direction, enter.id) {
+            val crawl = Animations.AGILTY_SHORTCUT_TUNNEL_WALK_2590
+            animate(player, crawl, true)
+            forceMove(player, destination, destination, MOVE_END_CYCLES - entryCycles, 0, direction, crawl) {
+                animate(player, leave, true)
+                player.lock((leave.definition?.fullDurationTicks ?: leave.duration) + 1)
                 sendMessage(player, "You climb your way through the narrow crevice.")
             }
         }

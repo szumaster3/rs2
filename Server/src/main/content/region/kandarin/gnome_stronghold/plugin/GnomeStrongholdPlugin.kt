@@ -19,6 +19,8 @@ import core.game.world.map.zone.ZoneBorders
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.plugin.Plugin
+import core.tools.ticksToCycles
+import kotlin.math.ceil
 import shared.consts.Animations
 import shared.consts.Sounds
 
@@ -49,7 +51,10 @@ class GnomeStrongholdPlugin : OptionHandler() {
                     return true
                 }
                 val animation = Animation.create(if (scale) Animations.DEATH_HUMAN_CLIMBING_DOWN_1148 else Animations.HUMAN_CLIMBING_DOWN_740)
-                forceMove(player, player.location, end, animation, animation, Direction.SOUTH, 13).endAnimation = Animation.RESET
+                val travel = ticksToCycles(ceil(player.location.getDistance(end) / 1.3).toInt())
+                forceMove(player, player.location, end, 0, travel, Direction.SOUTH, animation.id) {
+                    resetAnimator(player)
+                }
             }
             1967, 1968 -> if (GRAND_TREE.insideBorder(player)) openTreeDoor(player, scenery) else sendMessage(player, "You can't reach that.")
             190 -> openGates(player, scenery)

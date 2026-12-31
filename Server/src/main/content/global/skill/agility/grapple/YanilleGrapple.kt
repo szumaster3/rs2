@@ -16,6 +16,8 @@ import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import core.plugin.Plugin
+import core.tools.ticksToCycles
+import kotlin.math.ceil
 import shared.consts.Animations
 import shared.consts.Components
 import shared.consts.Items
@@ -64,14 +66,11 @@ class YanilleGrapple : OptionHandler() {
         val destination: Location
         val current = player.location
         when (option) {
-            "jump" ->
-                forceMove(
-                    player,
-                    current,
-                    if (current.y < 3074) Location.create(2556, 3072, 0) else Location.create(2556, 3075, 0),
-                    Animation(Animations.HW07_GETTING_FLUNG_IN_THE_AIR_7268),
-                    10,
-                )
+            "jump" -> {
+                val end = if (current.y < 3074) Location.create(2556, 3072, 0) else Location.create(2556, 3075, 0)
+                val travel = ticksToCycles(ceil(current.getDistance(end)).toInt())
+                forceMove(player, current, end, 0, travel, anim = Animations.HW07_GETTING_FLUNG_IN_THE_AIR_7268)
+            }
 
             "grapple" -> {
                 destination = if (current.y < 3073) Location.create(2556, 3073, 1) else Location.create(2556, 3074, 1)

@@ -11,7 +11,6 @@ import core.game.world.GameWorld
 class ActionLocks {
 
     private val movementLock = Lock()
-    private val stationaryAnimationLock = Lock()
     private val teleportLock = Lock()
     private val componentLock = Lock()
     private val scopedComponentLocks = mutableMapOf<String, Lock>()
@@ -58,24 +57,12 @@ class ActionLocks {
      */
     fun unlockMovement() {
         movementLock.unlock()
-        stationaryAnimationLock.unlock()
     }
 
     /**
      * @return `true` if movement is currently locked.
      */
     fun isMovementLocked(): Boolean = movementLock.isLocked()
-
-    /**
-     * Locks movement and interactions during an animation that must be stationary.
-     * Unlike ordinary movement locks, this also prevents queued steps from executing.
-     */
-    fun lockStationaryAnimation(ticks: Int) {
-        lock(ticks)
-        stationaryAnimationLock.lock(ticks)
-    }
-
-    fun isStationaryAnimationLocked(): Boolean = stationaryAnimationLock.isLocked()
 
     /**
      * Locks teleportation for the given number of ticks.

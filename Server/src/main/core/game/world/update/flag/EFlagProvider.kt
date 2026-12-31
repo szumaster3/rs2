@@ -10,13 +10,17 @@ import core.net.packet.IoBuffer
 import core.tools.Log
 import kotlin.reflect.KType
 
-/** Entity types for update flags. */
+/**
+ * Entity types for update flags.
+ */
 enum class EFlagType {
     Player,
     NPC;
 
     companion object {
-        /** Returns [Player] if entity is player, otherwise [NPC]. */
+        /**
+         * Returns [Player] if entity is player, otherwise [NPC].
+         */
         @JvmStatic
         fun of(e: Entity): EFlagType = if (e is core.game.node.entity.player.Player) Player else NPC
     }
@@ -44,7 +48,9 @@ internal fun healthBarRatio(lifepoints: Int, maximum: Int): Int {
     return (lifepoints.coerceAtMost(maximum).toLong() * 255 / maximum).toInt().coerceAtLeast(1)
 }
 
-/** Base provider for entity update flags. */
+/**
+ * Base provider for entity update flags.
+ */
 open class EFlagProvider(
     val revision: Int,
     val type: EFlagType,
@@ -52,15 +58,21 @@ open class EFlagProvider(
     val ordinal: Int,
     val flag: EntityFlag,
 ) {
-    /** Writes flag data to [buffer]. Override to implement serialization. */
+    /**
+     * Writes flag data to [buffer]. Override to implement serialization.
+     */
     open fun writeTo(buffer: IoBuffer, context: Any?) {}
 
-    /** Writes flag data with entity context; defaults to [writeTo]. */
+    /**
+     * Writes flag data with entity context. Defaults to [writeTo].
+     */
     open fun writeToDynamic(buffer: IoBuffer, context: Any?, e: Entity) {
         writeTo(buffer, context)
     }
 
-    /** Logs error on invalid [context] type passed to the flag. */
+    /**
+     * Logs error on invalid [context] type passed to the flag.
+     */
     fun logInvalidType(context: Any?, expected: KType) {
         logWithStack(
             this::class.java,

@@ -118,13 +118,12 @@ public final class Animator {
             // Existing content uses sequence 0 as a reset alias. Never mutate its shared instance.
             animation = animation.copy();
             if (animation.getId() == 0) animation.setId(-1);
-            if (animation.getId() < -1 || animation.getId() > 65534 || animation.getDelay() < 0 || animation.getDelay() > 255) return false;
             // Native client reset (-1) bypasses sequence priority (Static307.method5256).
             if (animation.getId() != -1 && ticks > GameWorld.getTicks() && priority.ordinal() > animation.getPriority().ordinal()) {
                 return false;
             }
             if (!entity.getUpdateMasks().register(EntityFlag.Animate, animation)) return false;
-            this.animation = animation.copy();
+            this.animation = animation;
             if (animation.getId() != -1) {
                 ticks = GameWorld.getTicks() + animation.getDuration();
             } else {
@@ -163,10 +162,7 @@ public final class Animator {
      * Resets the animation and graphics to their default state.
      */
     public void reset() {
-        if (animate(RESET_A)) {
-            entity.clocks[Clocks.getANIMATION_END()] = 0;
-            ticks = 0;
-        }
+        animate(RESET_A);
     }
 
     /**

@@ -2,8 +2,6 @@ package content.global.skill.agility.shortcuts
 
 import content.global.skill.agility.AgilityHandler
 import content.global.skill.agility.AgilityShortcut
-import content.global.skill.agility.finishShortcut
-import content.global.skill.agility.forceMoveShortcut
 import core.api.*
 import core.game.interaction.QueueStrength
 import core.game.node.Node
@@ -56,9 +54,12 @@ class MonkeyBarShortcut : AgilityShortcut {
         val farBar = mounted.transform(dir.stepX * 4, dir.stepY * 4, 0)
         val end = farBar.transform(dir)
         player.logoutListeners["monkey-bar"] = { p: Player -> p.location = start }
-        forceMoveShortcut(player, start, mounted, Animation(Animations.HUMAN_MONKEYBARS_ON_742), dir) {
+        val animId = Animations.HUMAN_MONKEYBARS_ON_742
+        forceMove(player, start, mounted, 0, animationCycles(animId), dir, animId) {
             if (scenery.id == 2321 && AgilityHandler.hasFailed(player, 57, 0.01)) {
-                finishShortcut(player, Animation(Animations.HUMAN_MONKEYBARS_OFF_743))
+                val dismount = Animation(Animations.HUMAN_MONKEYBARS_OFF_743)
+                animate(player, dismount, true)
+                player.lock((dismount.definition?.fullDurationTicks ?: dismount.duration) + 1)
                 queueScript(player, 2, QueueStrength.SOFT) {
                     AgilityHandler.fail(player, 2, Location(2599, 9564, 0),
                         Animation(Animations.HUMAN_FALLING_4_768), RandomFunction.random(1, 3), null)
@@ -66,8 +67,9 @@ class MonkeyBarShortcut : AgilityShortcut {
                     stopExecuting(player)
                 }
             } else {
-                forceMoveShortcut(player, mounted, farBar, Animation(Animations.HUMAN_MONKEYBARS_WALK_744), dir, 120) {
-                    forceMoveShortcut(player, farBar, end, Animation(Animations.HUMAN_MONKEYBARS_OFF_743), dir) {
+                forceMove(player, mounted, farBar, 0, 120, dir, Animations.HUMAN_MONKEYBARS_WALK_744) {
+                    val dismount = Animations.HUMAN_MONKEYBARS_OFF_743
+                    forceMove(player, farBar, end, 0, animationCycles(dismount), dir, dismount) {
                         player.skills.addExperience(Skills.AGILITY, experience, true)
                         player.logoutListeners.remove("monkey-bar")
                         finishDiaryTask(player, DiaryType.ARDOUGNE, 2, 12)

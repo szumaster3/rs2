@@ -1,7 +1,5 @@
 package content.global.skill.agility.courses.pyramid
 
-import content.global.skill.agility.forceMoveShortcut
-import content.global.skill.agility.crossCourseObstacle
 import content.global.skill.agility.AgilityCourse
 import content.global.skill.agility.AgilityHandler
 import core.api.*
@@ -9,7 +7,6 @@ import core.cache.def.impl.SceneryDefinition
 import core.cache.def.impl.ConfigFileDefinition
 import core.game.global.action.ClimbActionHandler
 import core.game.node.Node
-import core.game.node.entity.impl.ForceMoveSequence
 import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -22,6 +19,8 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.plugin.ClassScanner.definePlugin
 import core.plugin.Initializable
+import core.tools.ticksToCycles
+import kotlin.math.ceil
 import shared.consts.Items
 import shared.consts.Sounds
 import shared.consts.Animations
@@ -134,26 +133,10 @@ class AgilityPyramidCourse : AgilityCourse {
             return
         }
         playAudio(player, Sounds.CLIMBING_LOOP_2454, 0, 6)
-        if (!scale) {
-            forceMoveShortcut(
-                player,
-                player.location,
-                end,
-                approachAnimation = Animation.create(Animations.HUMAN_CLIMBING_DOWN_740),
-                animation = Animation.create(Animations.HUMAN_CLIMBING_DOWN_740),
-                direction = Direction.WEST,
-                speed = 13,
-            ).endAnimation = Animation.RESET
-        } else {
-            forceMoveShortcut(
-                player,
-                player.location,
-                end,
-                approachAnimation = Animation.create(Animations.DEATH_HUMAN_CLIMBING_DOWN_1148),
-                animation = Animation.create(Animations.DEATH_HUMAN_CLIMBING_DOWN_1148),
-                direction = Direction.WEST,
-                speed = 13,
-            ).endAnimation = Animation.RESET
+        val animation = if (scale) Animations.DEATH_HUMAN_CLIMBING_DOWN_1148 else Animations.HUMAN_CLIMBING_DOWN_740
+        val travel = ticksToCycles(ceil(player.location.getDistance(end) / 1.3).toInt())
+        forceMove(player, player.location, end, 0, travel, Direction.WEST, animation) {
+            resetAnimator(player)
         }
     }
 
@@ -204,12 +187,12 @@ class AgilityPyramidCourse : AgilityCourse {
                 getHitAmount(player),
                 "You lost your balance!",
             )
-            crossCourseObstacle(
+            AgilityHandler.forceWalk(
                 player,
                 -1,
                 end,
                 player.location,
-                ForceMoveSequence.WALK_ANIMATION,
+                Animation.create(819),
                 10,
                 0.0,
                 null,
@@ -218,7 +201,7 @@ class AgilityPyramidCourse : AgilityCourse {
             return
         }
         playAudio(player, Sounds.CLIMB_WALL_2453, 10, 40)
-        crossCourseObstacle(
+        AgilityHandler.forceWalk(
             player,
             0,
             player.location,
@@ -380,7 +363,7 @@ class AgilityPyramidCourse : AgilityCourse {
             player.lock(8)
             playAudio(player, Sounds.JUMP_NO_LAND_2467, 30)
             playAudio(player, Sounds.FALL_LAND_2455, 200)
-            crossCourseObstacle(
+            AgilityHandler.forceWalk(
                 player,
                 -1,
                 player.location,
@@ -395,7 +378,7 @@ class AgilityPyramidCourse : AgilityCourse {
         }
         playAudio(player, Sounds.JUMP2_2462, 30)
         player.lock(4)
-        crossCourseObstacle(
+        AgilityHandler.forceWalk(
             player,
             2,
             player.location,

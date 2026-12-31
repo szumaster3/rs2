@@ -39,7 +39,6 @@ open class IoSession(
     @JvmField var reconnecting = false
     @JvmField @Volatile var chatPasswordGuard: ProfanityFilter.PasswordGuard? = null
     @JvmField var initialScene: Location? = null
-    @JvmField @Volatile var playerInfo: core.game.world.update.PlayerInfo? = null
     @JvmField val loginSubmitted = AtomicBoolean()
     @JvmField var associatedUsername: String? = null
 

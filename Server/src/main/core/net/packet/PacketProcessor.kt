@@ -7,9 +7,6 @@ import content.global.plugin.iface.BookInterface
 import content.minigame.fishing_trawler.plugin.FishingTrawlerContainer
 import content.global.plugin.iface.tab.SummoningTabInterface
 import core.game.node.entity.Entity
-
-import core.game.interaction.InterfaceOperation
-
 import content.data.GameAttributes
 import content.global.skill.magic.SpellListener
 import content.global.skill.magic.SpellListeners
@@ -65,84 +62,48 @@ import proto.management.ClanMessage
 import proto.management.JoinClanRequest
 import proto.management.LeaveClanRequest
 import shared.consts.Components
-import java.io.PrintWriter
-import java.io.StringWriter
-import java.util.*
+import java.util.ArrayDeque
 
 object PacketProcessor {
-    // The network reader and game thread share this queue. Bind each frame to
-    // its original session so a reconnect cannot replay stale actions.
     private class QueuedPacket(val player: Player, val session: IoSession, val packet: Packet)
-    private val queue = java.util.ArrayDeque<QueuedPacket>()
+    private val queueLock = Any()
+    private var queue = ArrayDeque<QueuedPacket>()
+    private var processingQueue = ArrayDeque<QueuedPacket>()
 
-    @JvmStatic fun enqueue(player: Player, session: IoSession, pkt: Packet) {
-        if (!session.isActive || player.session !== session || isLegacyOnly(pkt)) return
-        // These operations carry both the wire opcode and the semantic operation.
-        // Do not let historical decoder IDs enter the native listener boundary.
-        if (pkt is Packet.IfAction && (pkt.optIndex !in 0..9 || ClientProt.interfaceOperationIndex(pkt.wireOpcode) != pkt.optIndex)) return
-        if (pkt is Packet.ContinueOption && pkt.wireOpcode != ClientProt.IF_BUTTON_CONTINUE) return
-        synchronized(queue) { queue.addLast(QueuedPacket(player, session, pkt)) }
+    @JvmStatic
+    fun enqueue(player: Player, session: IoSession, pkt: Packet) {
+        synchronized(queueLock) {
+            queue.addLast(QueuedPacket(player, session, pkt))
+        }
     }
 
-    /**
-     * Retain the historical definitions for comparison, but never dispatch them
-     * through the native 578 queue. Verify acknowledgements are handled by the
-     * receiving session itself, before gameplay dispatch.
-     */
-    private fun isLegacyOnly(pkt: Packet): Boolean = when (pkt) {
-        is Packet.SlotSwitchSingleComponent, is Packet.SlotSwitchMultiComponent,
-        is Packet.InteractWalk, is Packet.TrackingAfkTimeout,
-        is Packet.PlayerPrefsUpdate, is Packet.PacketCountUpdate,
-        is Packet.UnhandledOp, is Packet.DecodingError, is Packet.NoProcess,
-        is Packet.TransmitVerifyAck, is Packet.GESetOfferItem -> true
-        is Packet.InputPromptResponse -> pkt.wireOpcode != ClientProt.RESUME_P_COUNTDIALOG &&
-            pkt.wireOpcode != ClientProt.RESUME_P_NAMEDIALOG && pkt.wireOpcode != ClientProt.RESUME_P_STRINGDIALOG
-        else -> false
-    }
-
-    @JvmStatic fun processQueue() {
-        val countThisCycle = synchronized(queue) { queue.size }
-        repeat(countThisCycle) {
-            val queued = synchronized(queue) { queue.pollFirst() } ?: return
-            if (!queued.session.isActive || queued.player.session !== queued.session) return@repeat
+    @JvmStatic
+    fun processQueue() {
+        synchronized(queueLock) {
+            if (queue.isEmpty()) return
+            val pending = queue
+            queue = processingQueue
+            processingQueue = pending
+        }
+        while (true) {
+            val queued = processingQueue.pollFirst() ?: return
+            val player = queued.player
+            if (player.session !== queued.session || !queued.session.isActive) continue
             val pkt = queued.packet
             try {
-                processWithNativeRun(pkt)
+                val previous = player.currentMovement
+                process(player, pkt)
+                if (pkt.interactionRun == true) {
+                    val movement = player.currentMovement
+                    if (movement != null && movement !== previous && movement.isRunning) movement.enableInteractionRun()
+                }
             } catch (e: Exception) {
-                val sw = StringWriter()
-                e.printStackTrace(PrintWriter(sw))
-                log(this::class.java, Log.ERR, "Error Processing ${pkt::class.java.simpleName}: $sw")
+                log(this::class.java, Log.ERR, "Error processing ${pkt::class.java.simpleName}: ${e.stackTraceToString()}")
             }
         }
     }
 
-    private fun processWithNativeRun(pkt: Packet) {
-        val player = when (pkt) {
-            is Packet.NpcAction -> pkt.player
-            is Packet.PlayerAction -> pkt.player
-            is Packet.SceneryAction -> pkt.player
-            is Packet.GroundItemAction -> pkt.player
-            is Packet.UseWithNpc -> pkt.player
-            is Packet.UseWithPlayer -> pkt.player
-            is Packet.UseWithScenery -> pkt.player
-            is Packet.UseWithGroundItem -> pkt.player
-            is Packet.ComponentNpcAction -> pkt.player
-            is Packet.ComponentPlayerAction -> pkt.player
-            is Packet.ComponentSceneryAction -> pkt.player
-            is Packet.ComponentGroundItemAction -> pkt.player
-            else -> null
-        }
-        val previous = player?.currentMovement
-        process(pkt)
-        if (pkt.interactionRun == true && player != null) {
-            val movement = player.currentMovement
-            if (movement != null && movement !== previous && movement.isRunning) movement.enableInteractionRun()
-        }
-    }
-
-    private fun process(pkt: Packet) {
-        // Enforce the same boundary even if another internal caller is added later.
-        if (isLegacyOnly(pkt)) return
+    private fun process(owner: Player, pkt: Packet) {
         when (pkt) {
             is Packet.ItemAction -> processItemAction(pkt)
             is Packet.NpcAction -> processNpcAction(pkt)
@@ -153,12 +114,12 @@ object PacketProcessor {
             is Packet.UseWithItem,
             is Packet.UseWithScenery,
             is Packet.UseWithGroundItem,
-            is Packet.UseWithPlayer -> processUseWith(pkt)
+            is Packet.UseWithPlayer -> processUseWith(owner, pkt)
 
             is Packet.IfAction -> processIfAction(pkt)
             is Packet.CloseIface -> processCloseIface(pkt)
-            is Packet.WorldspaceWalk,
-            is Packet.MinimapWalk -> processWalkPacket(pkt)
+            is Packet.WorldspaceWalk -> processWalkPacket(pkt.player, pkt.destX, pkt.destY, pkt.isRun)
+            is Packet.MinimapWalk -> processWalkPacket(pkt.player, pkt.destX, pkt.destY, pkt.isRun)
 
             is Packet.AddFriend -> CommunicationInfo.add(pkt.player, pkt.username)
             is Packet.RemoveFriend -> CommunicationInfo.remove(pkt.player, pkt.username, false)
@@ -168,7 +129,7 @@ object PacketProcessor {
             is Packet.ComponentPlayerAction,
             is Packet.ComponentNpcAction,
             is Packet.ComponentSceneryAction,
-            is Packet.ComponentGroundItemAction -> processComponentUseWith(pkt)
+            is Packet.ComponentGroundItemAction -> processComponentUseWith(owner, pkt)
 
             is Packet.PhotoUpload -> content.global.plugin.iface.PhotoBoothInterface.receivePhoto(pkt.player, pkt.bytes)
             is Packet.NativeDrag -> processNativeDrag(pkt)
@@ -188,10 +149,23 @@ object PacketProcessor {
                 pkt.player.dispatch(WorldMapClickEvent(location))
             }
 
-            is Packet.TrackingMouseClick,
-            is Packet.TrackingFocus,
-            is Packet.TrackingCameraPos,
-            is Packet.TrackingDisplayUpdate -> processTrackingPacket(pkt)
+            is Packet.TrackingFocus -> pkt.player.session.clientInfo!!.reports.focused = pkt.isFocused
+            is Packet.TrackingDisplayUpdate -> {
+                pkt.player.session.clientInfo!!.screenWidth = pkt.screenWidth
+                pkt.player.session.clientInfo!!.screenHeight = pkt.screenHeight
+                pkt.player.session.clientInfo!!.displayMode = pkt.displayMode
+                pkt.player.interfaceManager.switchWindowMode(pkt.windowMode)
+            }
+
+            is Packet.TrackingCameraPos -> with(pkt.player.session.clientInfo!!.reports) {
+                cameraYaw = pkt.x
+                cameraPitch = pkt.y
+            }
+
+            is Packet.TrackingMouseClick -> with(pkt.player.session.clientInfo!!.reports) {
+                val button = if (pkt.isRightClick) "right" else "left"
+                lastClick = "$button (${pkt.x}, ${pkt.y}), ${pkt.delay * 50} ms"
+            }
 
             is Packet.Ping -> pkt.player.session.lastPing = System.currentTimeMillis()
             is Packet.HostPing -> pkt.player.session.clientInfo!!.reports.hostPingMillis = pkt.millis
@@ -331,24 +305,22 @@ object PacketProcessor {
             }
 
             is Packet.ContinueOption -> {
+                if (pkt.wireOpcode != ClientProt.IF_BUTTON_CONTINUE) return
                 val player = pkt.player
                 if (!player.interfaceManager.acceptsModalInput(pkt.iface)) return
+                if (!allowsWidgetOperation(player, pkt.iface, pkt.child, pkt.slot, 0)) return
                 if (BookInterface.supports(pkt.iface) || pkt.iface == Components.DEATH_DICE_99 ||
                     pkt.iface == Components.TELEPORT_OTHER_326 || pkt.iface == Components.RC_ZMI_RUNE_619) {
                     val book = player.interfaceManager.opened ?: return
                     if (book.id != pkt.iface || book.isHidden || pkt.slot != -1 || player.locks.isComponentLocked()) return
-                    if (!allowsWidgetOperation(player, pkt.iface, pkt.child, pkt.slot, 0)) return
                     InterfaceListeners.runNative(player, book, InterfaceOperation.CONTINUE_INDEX, pkt.child, pkt.slot, -1)
                     return
                 }
                 val component = player.interfaceManager.chatbox ?: return
                 if (component.id != pkt.iface || component.isHidden) return
-                if (!allowsWidgetOperation(player, pkt.iface, pkt.child, pkt.slot, 0)) return
-                player.debug("[CONTINUE OPT]----------")
                 player.debug("Iface: ${pkt.iface}")
                 player.debug("Child: ${pkt.child}")
                 player.debug("Slot: ${pkt.slot}")
-                player.debug("------------------------")
                 if (player.dialogueInterpreter.dialogue == null) {
                     val action = player.dialogueInterpreter.actions.firstOrNull()
                     player.interfaceManager.closeChatbox()
@@ -364,71 +336,31 @@ object PacketProcessor {
                 player.dialogueInterpreter.handle(pkt.iface, pkt.child)
             }
 
-            is Packet.ItemExamine -> {
-                val def = ItemDefinition.forId(pkt.id) ?: return
-                pkt.player.debug("[ITEM] ID: ${pkt.id} Value: ${def.cost} Model: ${def.interfaceModelId}")
-                if (!pkt.player.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false))
-                    sendChatboxMessage(pkt.player, def.examine)
-                  else
-                    pkt.player.sendMessage(def.examine)
-
+            is Packet.ItemExamine, is Packet.SceneryExamine, is Packet.NpcExamine -> {
+                val text = when (pkt) {
+                    is Packet.ItemExamine -> {
+                        val def = ItemDefinition.forId(pkt.id) ?: return
+                        owner.debug("[ITEM] ID: ${pkt.id} Value: ${def.cost} Model: ${def.interfaceModelId}")
+                        def.examine
+                    }
+                    is Packet.SceneryExamine -> {
+                        val def = SceneryDefinition.forId(pkt.id) ?: return
+                        owner.debug("[SCENERY] ID: ${pkt.id}")
+                        def.configFile?.let { owner.debug("Varbit: ${it.id}") }
+                        def.examine
+                    }
+                    is Packet.NpcExamine -> {
+                        val def = NPCDefinition.forId(pkt.id)
+                        owner.debug("[NPC] ID: ${pkt.id}")
+                        if (def.configFileId != -1) owner.debug("Varbit: ${def.configFileId}")
+                        def.examine
+                    }
+                    else -> return
+                }
+                if (owner.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false)) owner.sendMessage(text)
+                else sendChatboxMessage(owner, text)
             }
-
-            is Packet.SceneryExamine -> {
-                val def = SceneryDefinition.forId(pkt.id) ?: return
-                pkt.player.debug("[SCENERY]---------------------")
-                pkt.player.debug("ID: ${pkt.id}")
-                def.configFile?.let { pkt.player.debug("Varbit: ${it.id}") }
-                pkt.player.debug("------------------------------")
-                if (!pkt.player.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false))
-                    sendChatboxMessage(pkt.player, def.examine)
-                else
-                    pkt.player.sendMessage(def.examine)
-            }
-
-            is Packet.NpcExamine -> {
-                val def = NPCDefinition.forId(pkt.id)
-                pkt.player.debug("[NPC]-------------------------")
-                pkt.player.debug("ID: ${pkt.id}")
-                if (def.configFileId != -1)
-                    pkt.player.debug("Varbit: ${def.configFileId}")
-                pkt.player.debug("------------------------------")
-                if (!pkt.player.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false))
-                    sendChatboxMessage(pkt.player, def.examine)
-                else
-                    pkt.player.sendMessage(def.examine)
-            }
-
-
-            else -> log(this::class.java, Log.WARN, "Unprocessed Packet: ${pkt::class.java.simpleName}")
-        }
-    }
-
-    private fun processTrackingPacket(pkt: Packet) {
-        when (pkt) {
-            is Packet.TrackingFocus -> pkt.player.session.clientInfo!!.reports.focused = pkt.isFocused
-            is Packet.TrackingDisplayUpdate -> {
-                pkt.player.session.clientInfo!!.screenWidth = pkt.screenWidth
-                pkt.player.session.clientInfo!!.screenHeight = pkt.screenHeight
-                pkt.player.session.clientInfo!!.displayMode = pkt.displayMode
-                pkt.player.interfaceManager.switchWindowMode(pkt.windowMode)
-            }
-
-            is Packet.TrackingAfkTimeout -> {
-               // pkt.player.packetDispatch.sendLogout()
-            }
-
-            is Packet.TrackingCameraPos -> with(pkt.player.session.clientInfo!!.reports) {
-                cameraYaw = pkt.x
-                cameraPitch = pkt.y
-            }
-
-            is Packet.TrackingMouseClick -> with(pkt.player.session.clientInfo!!.reports) {
-                val button = if (pkt.isRightClick) "right" else "left"
-                lastClick = "$button (${pkt.x}, ${pkt.y}), ${pkt.delay * 50} ms"
-            }
-
-            else -> {}
+            is Packet.TransmitVerifyAck -> Unit // Handled by GameReadEvent before dispatch.
         }
     }
 
@@ -469,8 +401,8 @@ object PacketProcessor {
         return GroundItemManager.get(id, location, player)?.takeIf { it.isActive && !it.isRemoved }
     }
 
-    private fun resolveScenery(player: Player, id: Int, x: Int, z: Int): Scenery? {
-        val location = sceneLocation(player, x, z) ?: return null
+    private fun resolveScenery(player: Player, id: Int, location: Location?): Scenery? {
+        if (location == null) return null
         val scenery = RegionManager.getObject(location.z, location.x, location.y, id) ?: return null
         return scenery.takeIf { it.id == id && it.isActive && it.isRenderable && it.location == location &&
             it.definition.getVisibleMorphId(player) != -1 }
@@ -480,9 +412,18 @@ object PacketProcessor {
         player.interfaceManager.acceptsModalInput(hash ushr 16) &&
             player.interfaceManager.getComponent(hash ushr 16)?.isHidden == false
 
-    // The client filters NPC, ground-item and scenery targets using targetParam's
-    // integer default. Player and component target menus do not apply this filter.
-    private fun allowsTargetParam(player: Player, param: Int, target: Node): Boolean {
+    private fun allowsTargetParam(player: Player, selection: Packet.NativeSelection, target: Node): Boolean {
+        val mask = when (target) {
+            is GroundItem -> 0x1
+            is NPC -> 0x2
+            is Scenery -> 0x4
+            is Player -> if (target === player) 0x10 else 0x8
+            is Item -> 0x20
+            else -> return false
+        }
+        val properties = player.interfaceManager.getActiveProperties(selection.source, selection.sourceSlot)
+        if ((properties.events ushr 11) and mask == 0) return false
+        val param = properties.targetParam
         if (param == -1 || (target !is NPC && target !is Scenery && target !is GroundItem)) return true
         val defaultValue = ParamDefinition.forId(param)?.defaultInt ?: 0
         return when (target) {
@@ -497,27 +438,6 @@ object PacketProcessor {
             is GroundItem -> target.definition.getParam(param, defaultValue) != defaultValue
             else -> true
         }
-    }
-
-    // Static spellbook components use cache properties unless the server overrides them.
-    private fun allowsSpellTarget(selection: Packet.NativeSelection, iface: Int, child: Int, type: Int,
-                                  player: Player, target: Node): Boolean {
-        if (selection.source != ((iface shl 16) or child) || selection.sourceSlot != 65535) return false
-        val component = IfaceDefinition.forId(iface, child) ?: return false
-        if (component.version != 3 || component.type == null) return false
-        val mask = when (type) {
-            SpellListener.GROUND_ITEM -> 0x1
-            SpellListener.NPC -> 0x2
-            SpellListener.OBJECT -> 0x4
-            SpellListener.PLAYER -> if (target === player) 0x10 else 0x8
-            SpellListener.ITEM -> 0x20
-            else -> return false
-        }
-        // Component.method4106 / ServerActiveProperties.getTargetMask; menu builders
-        // Static327, Static241, Static184 and Static6 distinguish these target types.
-        val properties = player.interfaceManager.getActiveProperties(selection.source, -1)
-        return ((properties.events ushr 11) and mask) != 0 &&
-            allowsTargetParam(player, properties.targetParam, target)
     }
 
     // Cache 578: inventory_init / script1448 (inv_93), script1450 (inv_95), script787 (inv_94).
@@ -536,160 +456,113 @@ object PacketProcessor {
         val player = pkt.player
         if (player.locks.isInteractionLocked() || player.locks.isComponentLocked() ||
             !activeWidget(player, pkt.target)) return
+        val manager = player.interfaceManager
         if (NotesInterface.acceptsDrop(pkt.source, pkt.target)) {
-            // interface_34 declares static candrop targets; notes_build creates text rows.
-            if (pkt.sourceItem == 65535 && pkt.targetItem == 65535 && pkt.targetSlot == 65535 &&
-                (player.interfaceManager.getActiveProperties(pkt.target, -1).events and (1 shl 21)) != 0) {
+            if (manager.getActiveProperties(pkt.target, -1).events and (1 shl 21) != 0) {
                 NotesInterface.handleDrop(player, pkt.sourceSlot, pkt.target)
             }
             return
         }
-        val trawlerInterface = FishingTrawlerContainer.INTERFACE_ID
-        if (pkt.source == ((trawlerInterface shl 16) or FishingTrawlerContainer.CONTAINER_CHILD)) {
-            if (!activeWidget(player, pkt.source)) return
-            val container = player.getAttribute<FishingTrawlerContainer>("ft-container") ?: return
-            if (pkt.target ushr 16 == trawlerInterface &&
-                (pkt.target and 65535) in FishingTrawlerContainer.BANK_MODEL_CHILD..FishingTrawlerContainer.BANK_TEXT_CHILD &&
-                pkt.targetSlot == 65535 && pkt.targetItem == 65535 &&
-                pkt.sourceSlot in 0 until container.capacity() &&
-                (player.interfaceManager.getActiveProperties(pkt.source, pkt.sourceSlot).events ushr 18 and 7) == 1 &&
-                (player.interfaceManager.getActiveProperties(pkt.target, -1).events and (1 shl 21)) != 0) {
-                container.depositToBank(pkt.sourceSlot, pkt.sourceItem)
-            }
+        val trawler = FishingTrawlerContainer.INTERFACE_ID
+        if (pkt.source == ((trawler shl 16) or FishingTrawlerContainer.CONTAINER_CHILD)) {
+            if (!activeWidget(player, pkt.source) || pkt.target ushr 16 != trawler) return
+            if ((pkt.target and 0xffff) !in FishingTrawlerContainer.BANK_MODEL_CHILD..FishingTrawlerContainer.BANK_TEXT_CHILD) return
+            if (manager.getActiveProperties(pkt.source, pkt.sourceSlot).events ushr 18 and 7 != 1 ||
+                manager.getActiveProperties(pkt.target, -1).events and (1 shl 21) == 0) return
+            player.getAttribute<FishingTrawlerContainer>("ft-container")?.depositToBank(pkt.sourceSlot, pkt.sourceItem)
             return
         }
         val container = nativeContainer(player, pkt.source) ?: return
-        if (pkt.sourceSlot !in 0 until container.capacity()) return
         val item = container[pkt.sourceSlot] ?: return
         // 763:0 redraws both children in interface_inv_dragcomplete_swap_big before IF_DRAG.
         val bankSideSwap = pkt.source == (Components.BANK_V2_SIDE_763 shl 16) && pkt.source == pkt.target
-        if (item.id != (if (bankSideSwap) pkt.targetItem else pkt.sourceItem)) return
-        if (pkt.source == pkt.target) {
-            if (container !== player.inventory && container !== player.bank) return
-            // Static45: the actual drop child must allow drag targeting (bit 21).
-            if ((player.interfaceManager.getActiveProperties(pkt.target, pkt.targetSlot).events and (1 shl 21)) == 0) return
-            // inventory_init creates graphic children 0..27 and rectangle children 28..55.
-            // inventory_drag maps the latter back to inv_93 slots; rectangles have no objId.
-            val rectangleTarget = pkt.source == (Components.INVENTORY_149 shl 16) && pkt.targetSlot in 28..55
-            val targetSlot = if (rectangleTarget) pkt.targetSlot - 28 else pkt.targetSlot
-            if (targetSlot !in 0 until container.capacity() || pkt.sourceSlot == targetSlot) return
-            val target = container[targetSlot]
-            if (rectangleTarget) {
-                if (pkt.targetItem != 65535) return
-            } else if ((target?.id ?: 65535) != (if (bankSideSwap) pkt.sourceItem else pkt.targetItem)) return
-            if (container === player.bank) {
-                // Empty cells are hidden by script1456. Cross-tab inserts need boundary updates.
-                if (target == null) return
-                if (player.bank.isInsertItems && player.bank.getTabByItemSlot(pkt.sourceSlot) != player.bank.getTabByItemSlot(targetSlot)) {
-                    player.bank.moveToTab(pkt.sourceSlot, player.bank.getTabByItemSlot(targetSlot), targetSlot)
-                } else {
-                    switchItem(pkt.sourceSlot, targetSlot, container, player.bank.isInsertItems, player)
-                }
-            } else if (pkt.source == (Components.INVENTORY_149 shl 16) || pkt.source == (Components.BANK_V2_SIDE_763 shl 16)) {
-                switchItem(pkt.sourceSlot, targetSlot, container, false, player)
-            }
+        val sourceId = if (bankSideSwap) pkt.targetItem else pkt.sourceItem
+        val targetId = if (bankSideSwap) pkt.sourceItem else pkt.targetItem
+        if (item.id != sourceId) return
+        if (pkt.source != pkt.target) {
+            if (container !== player.bank || pkt.target ushr 16 != Components.BANK_V2_MAIN_762 || pkt.targetSlot != -1) return
+            val tab = BankContainer.tabIndexForButton(pkt.target and 0xffff)
+            if (tab >= 0) player.bank.moveToTab(pkt.sourceSlot, if (tab == 0) BankContainer.TAB_SIZE - 1 else tab, -1)
             return
         }
-        // Static bank tab headers: enum_1613; the target is not an inventory slot.
-        if (pkt.source != ((Components.BANK_V2_MAIN_762 shl 16) or 87) || (pkt.target ushr 16) != Components.BANK_V2_MAIN_762 ||
-            pkt.targetSlot != 65535 || pkt.targetItem != 65535) return
-        val tab = BankContainer.tabIndexForButton(pkt.target and 65535)
-        if (tab < 0) return
-        // View all moves to the ungrouped bank section.
-        player.bank.moveToTab(pkt.sourceSlot, if (tab == 0) BankContainer.TAB_SIZE - 1 else tab, -1)
+
+        if (container !== player.inventory && container !== player.bank) return
+        if (manager.getActiveProperties(pkt.target, pkt.targetSlot).events and (1 shl 21) == 0) return
+        // inventory_init creates rectangle children 28..55 over inventory slots 0..27.
+        val rectangle = pkt.source == (Components.INVENTORY_149 shl 16) && pkt.targetSlot in 28..55
+        val slot = if (rectangle) pkt.targetSlot - 28 else pkt.targetSlot
+        if (slot !in 0 until container.capacity() || slot == pkt.sourceSlot) return
+        val target = container[slot]
+        if (!rectangle && (target?.id ?: -1) != targetId) return
+        val insert = container === player.bank && player.bank.isInsertItems
+        if (container === player.bank && target == null) return
+        if (insert && player.bank.getTabByItemSlot(pkt.sourceSlot) != player.bank.getTabByItemSlot(slot)) {
+            player.bank.moveToTab(pkt.sourceSlot, player.bank.getTabByItemSlot(slot), slot)
+        } else {
+            switchItem(pkt.sourceSlot, slot, container, insert, player)
+        }
     }
 
-    private fun processComponentUseWith(pkt: Packet) {
-        val iface: Int
-        val child: Int
-        val target: Node
-        val targetId: Int
-        val player: Player
-        val type: Int
-        if (pkt is Packet.ComponentGroundItemAction) {
-            player = pkt.player
-            child = pkt.child
-            iface = pkt.iface
-            target = resolveGroundItem(player, pkt.itemId, pkt.x, pkt.y)
-                ?: return sendClearMinimap(player).also { sendMessage(player, "Too late!") }
-            targetId = pkt.itemId
-            type = SpellListener.GROUND_ITEM
-        } else if (pkt is Packet.ComponentPlayerAction) {
-            player = pkt.player
-            child = pkt.child
-            iface = pkt.iface
-            target = resolvePlayer(player, pkt.otherIndex, allowSelf = true) ?: return sendClearMinimap(player)
-            targetId = target.id
-            type = SpellListener.PLAYER
-        } else if (pkt is Packet.ComponentSceneryAction) {
-            player = pkt.player
-            child = pkt.child
-            iface = pkt.iface
-            target = resolveScenery(player, pkt.sceneryId, pkt.x, pkt.y) ?: return sendClearMinimap(player)
-            targetId = pkt.sceneryId
-            type = SpellListener.OBJECT
-        } else if (pkt is Packet.ComponentNpcAction) {
-            player = pkt.player
-            child = pkt.child
-            iface = pkt.iface
-            target = resolveNpc(player, pkt.npcIndex) ?: return sendClearMinimap(player)
-            targetId = target.id
-            type = SpellListener.NPC
-        } else {
-            if (pkt !is Packet.ComponentItemAction) return
-            player = pkt.player
-            child = pkt.child
-            iface = pkt.iface
-            val container = pkt.nativeSelection?.target?.let { nativeContainer(player, it) }
-                ?: if (pkt.nativeSelection == null) player.inventory else return
-            // Item-target spell listeners operate on inventory slots; do not cast on bank/equipment.
-            if (container !== player.inventory) return
-            // The current native inventory is the only configured component target (bit 22).
-            if (pkt.nativeSelection != null) {
-                val hash = pkt.nativeSelection?.target ?: return
-                if (hash != (Components.INVENTORY_149 shl 16) ||
-                    (player.interfaceManager.getActiveProperties(hash, pkt.slot).events and (1 shl 22)) == 0) return
-            }
-            target = container[pkt.slot] ?: return
-            targetId = pkt.itemId
-            type = SpellListener.ITEM
-        }
-
-        val selection = pkt.nativeSelection
-        if (selection != null && (!activeWidget(player, selection.source) ||
-                (selection.target != null && !activeWidget(player, selection.target)))) return
+    private fun processComponentUseWith(player: Player, pkt: Packet) {
+        val selection = pkt.nativeSelection ?: return
         if (player.locks.isInteractionLocked() || player.locks.isComponentLocked()) return
+        if (selection.sourceSlot != -1 || !activeWidget(player, selection.source)) return
+        val iface = selection.source ushr 16
+        val child = selection.source and 0xffff
+        val component = IfaceDefinition.forId(iface, child) ?: return
+        if (component.version != 3 || component.type == null) return
+
+        val type: Int
+        val target: Node = when (pkt) {
+            is Packet.ComponentGroundItemAction -> {
+                type = SpellListener.GROUND_ITEM
+                resolveGroundItem(player, pkt.itemId, pkt.x, pkt.y)
+                    ?: return sendClearMinimap(player).also { sendMessage(player, "Too late!") }
+            }
+            is Packet.ComponentPlayerAction -> {
+                type = SpellListener.PLAYER
+                resolvePlayer(player, pkt.otherIndex, allowSelf = true)
+            }
+            is Packet.ComponentSceneryAction -> {
+                type = SpellListener.OBJECT
+                resolveScenery(player, pkt.sceneryId, sceneLocation(player, pkt.x, pkt.y))
+            }
+            is Packet.ComponentNpcAction -> {
+                type = SpellListener.NPC
+                resolveNpc(player, pkt.npcIndex)
+            }
+            is Packet.ComponentItemAction -> {
+                type = SpellListener.ITEM
+                val hash = selection.target ?: return
+                if (hash != (Components.INVENTORY_149 shl 16) || !activeWidget(player, hash)) return
+                if (player.interfaceManager.getActiveProperties(hash, pkt.slot).events and (1 shl 22) == 0) return
+                player.inventory[pkt.slot]?.takeIf { it.id == pkt.itemId } ?: return
+            }
+            else -> return
+        } ?: return sendClearMinimap(player)
+
         if (target !is Item && !target.isActive) return
-        if (targetId != target.id)
-            return
-        if (player.getAttribute("magic:delay", -1) > GameWorld.ticks)
-            return
+        if (player.getAttribute("magic:delay", -1) > GameWorld.ticks || !allowsTargetParam(player, selection, target)) return
         val book = SpellUtils.getBookNameFromInterface(iface)
-        if (book != "none" && player.spellBookManager.spellBook != iface) return
-        if (book != "none" && selection != null && !allowsSpellTarget(selection, iface, child, type, player, target)) return
         if (book != "none") {
+            if (player.spellBookManager.spellBook != iface) return
             player.settings.interruptRest()
             player.scripts.interruptQueuedActions()
             SpellListeners.run(child, type, book, player, target)
         }
         when (iface) {
             Components.CRCS_TIGHTROPE_783 -> {
-                if (child == 11 && type == SpellListener.ITEM && selection != null &&
-                    allowsSpellTarget(selection, iface, child, type, player, target)) {
-                    CircusActivityPlugin.juggle(player, targetId)
-                }
+                if (child == 11 && type == SpellListener.ITEM) CircusActivityPlugin.juggle(player, target.id)
             }
 
             Components.MAGIC_LUNAR_430, Components.MAGIC_192, Components.MAGIC_ZAROS_193 -> SpellBookManager.SpellBook.forInterface(iface)
                 ?.let { MagicSpell.castSpell(player, it, child, target) }
 
             Components.LORE_STATS_SIDE_662, Components.TOPSTAT_LORE_747 -> {
-                if (selection == null || !allowsSpellTarget(selection, iface, child, type, player, target)) return
                 val familiar = player.familiarManager.familiar ?: run {
                     player.sendMessage("You don't have a familiar.")
                     return
                 }
-                val component = IfaceDefinition.forId(iface, child) ?: return
                 when (component.targetVerb) {
                     "Cast" -> {
                         if (!SummoningTabInterface.matchesSpecialMove(player, iface, child)) return
@@ -713,48 +586,11 @@ object PacketProcessor {
         }
     }
 
-    private fun processWalkPacket(pkt: Packet) {
-        val player: Player
-        val x: Int
-        val y: Int
-        val isRunning: Boolean
-        if (pkt is Packet.WorldspaceWalk) {
-            player = pkt.player
-            x = pkt.destX
-            y = pkt.destY
-            isRunning = pkt.isRun
-        } else if (pkt is Packet.InteractWalk) {
-            player = pkt.player
-            x = pkt.destX
-            y = pkt.destY
-            isRunning = pkt.isRun
-        } else {
-            if (pkt !is Packet.MinimapWalk) return
-            player = pkt.player
-            x = pkt.destX
-            y = pkt.destY
-            isRunning = pkt.isRun
-            //there's more data in this packet, we're just not using it.
-        }
-
+    private fun processWalkPacket(player: Player, x: Int, y: Int, isRunning: Boolean) {
+        val manager = player.interfaceManager
+        if (player.locks.isMovementLocked() || (!manager.isWalkable && !manager.close())) return sendClearMinimap(player)
         val requested = Location.create(x, y, player.location.z)
         val loc = truncatedLocationOrNull(player, requested) ?: requested
-        var canWalk = !player.locks.isMovementLocked()
-
-        if (canWalk && !player.interfaceManager.isWalkable)
-            canWalk = canWalk && player.interfaceManager.close()
-        if (!canWalk) {
-            player.debug("[WALK ACTION]-- Action canceled: player locked or interfaces open.")
-            return sendClearMinimap(player)
-        }
-
-        if (pkt is Packet.InteractWalk) {
-            // The interaction packet supplies the actual destination and movement.
-            player.walkingQueue.isRunning = isRunning
-            return
-        }
-
-        val manager = player.interfaceManager
         val canInterrupt = when {
             manager.shouldInterruptChatbox() -> manager.interruptChatbox()
             !manager.hasChatbox() -> player.dialogueInterpreter.close()
@@ -792,7 +628,6 @@ object PacketProcessor {
     // Static6.method142 exposes Continue only for events bit 0. Both are keyed by
     // (component hash, activeComponentId), not by the parent widget alone.
     private fun allowsWidgetOperation(player: Player, iface: Int, child: Int, slot: Int, bit: Int): Boolean {
-        if (iface !in 0..65535 || child !in 0..65535 || slot !in -1..65534 || bit !in 0..10) return false
         val definition = IfaceDefinition.forId(iface, child) ?: return false
         if (definition.type == null || definition.version != 3) return false
         val hash = (iface shl 16) or child
@@ -806,39 +641,36 @@ object PacketProcessor {
         if (hash != (Components.INVENTORY_149 shl 16) && hash != (Components.BANK_V2_SIDE_763 shl 16) &&
             hash != ((Components.BANK_V2_MAIN_762 shl 16) or 87) && hash != ((Components.EQUIP_SCREEN2_667 shl 16) or 14)) return true
         val container = nativeContainer(pkt.player, hash) ?: return false
-        if (pkt.slot !in 0 until container.capacity()) return false
         return container[pkt.slot]?.id == pkt.itemId
     }
 
     private fun processIfAction(pkt: Packet.IfAction) {
-        if (pkt.optIndex !in 0..9) return
+        if (pkt.optIndex !in 0..9 || ClientProt.interfaceOperationIndex(pkt.wireOpcode) != pkt.optIndex) return
         val listenerOperation = InterfaceOperation.listenerId(pkt.optIndex)
         val player = pkt.player
         if (player.getAttribute("logging_in", false)) return
         if (!player.interfaceManager.acceptsModalInput(pkt.iface)) return
-        player.debug("[IF ACTION]--------------------------")
         player.debug("Iface: ${pkt.iface}, Button: ${pkt.child}")
         player.debug("Slot: ${pkt.slot}, ItemID: ${pkt.itemId}")
         player.debug("RCM Index: ${pkt.optIndex}, Op: ${ClientProt.name(pkt.wireOpcode)}")
-        player.debug("-------------------------------------")
         if (player.locks.isComponentLocked()) return
-        val initial = player.interfaceManager.getComponent(pkt.iface) ?: return
-        if (initial.isHidden || !allowsWidgetOperation(player, pkt.iface, pkt.child, pkt.slot, pkt.optIndex + 1) ||
+        var c = player.interfaceManager.getComponent(pkt.iface) ?: return
+        if (c.isHidden || !allowsWidgetOperation(player, pkt.iface, pkt.child, pkt.slot, pkt.optIndex + 1) ||
             !validButtonItem(pkt)) return
         val preservesQuestOffer = pkt.iface == QuestOverviewInterface.ID &&
             QuestOverviewInterface.preservesDialogue(player, pkt.child, pkt.optIndex, pkt.slot)
         if (!player.interfaceManager.isModalPaneOpen && pkt.iface != 900 && !preservesQuestOffer && player.dialogueInterpreter.dialogue != null &&
-            pkt.iface != Components.CHAT1_64 && pkt.iface != Components.TOPLEVEL_FULLSCREEN_746 && pkt.iface != Components.TOPLEVEL_548)
+            pkt.iface != Components.CHAT1_64 && pkt.iface != Components.TOPLEVEL_FULLSCREEN_746 && pkt.iface != Components.TOPLEVEL_548) {
             player.dialogueInterpreter.close()
-        // Closing a dialogue may replace the active interface or its access masks.
-        val c = player.interfaceManager.getComponent(pkt.iface) ?: return
-        if (c.isHidden || player.locks.isComponentLocked() ||
-            !allowsWidgetOperation(player, pkt.iface, pkt.child, pkt.slot, pkt.optIndex + 1) || !validButtonItem(pkt)) return
+            // Closing a dialogue can replace the component and its access mask.
+            c = player.interfaceManager.getComponent(pkt.iface) ?: return
+            if (c.isHidden || player.locks.isComponentLocked() ||
+                !allowsWidgetOperation(player, pkt.iface, pkt.child, pkt.slot, pkt.optIndex + 1) || !validButtonItem(pkt)) return
+        }
         if (player.zoneMonitor.clickButton(pkt.iface, pkt.child, pkt.slot, pkt.itemId, listenerOperation)) return
         // Inventory 149:0 uses dynamic IF_BUTTON children in revision 578.
         // inventory_init maps item options 1,2,3,4,5 to widget operations 1,2,3,7,8.
         if (pkt.iface == Components.INVENTORY_149 && pkt.child == 0) {
-            if (pkt.slot !in 0 until player.inventory.capacity()) return
             val item = player.inventory.get(pkt.slot) ?: return
             if (pkt.itemId != item.id) return
             if (pkt.optIndex == 9) {
@@ -868,101 +700,46 @@ object PacketProcessor {
             plugin?.handle(player, c, listenerOperation, pkt.child, pkt.slot, pkt.itemId)
     }
 
-    private fun selectedContainer(pkt: Packet, player: Player, iface: Int, target: Boolean = false): Container? {
-        val native = pkt.nativeSelection ?: return getLikelyContainerForIface(player, iface)
-        val hash = if (target) native.target ?: return null else native.source
-        // 763:0 has bank transfer operations, not the inventory Use/target permissions.
-        if (hash != (Components.INVENTORY_149 shl 16)) return null
-        val container = nativeContainer(player, hash) ?: return null
-        // Native use-with content consumes inventory items; bank/equipment targets require explicit listeners.
-        return container.takeIf { it === player.inventory }
-    }
-
-    private fun processUseWith(pkt: Packet) {
-        val node: Node
-        var childNode: Node? = null
-        val item: Item
-        val itemId: Int
-        val nodeId: Int
-        val type: IntType
-        val player: Player
-        if (pkt is Packet.UseWithNpc) {
-            val container = selectedContainer(pkt, pkt.player, pkt.iface) ?: return sendClearMinimap(pkt.player)
-            itemId = pkt.itemId
-            val itemSlot = pkt.slot
-            item = container[itemSlot] ?: return sendClearMinimap(pkt.player)
-            node = resolveNpc(pkt.player, pkt.npcIndex) ?: return sendClearMinimap(pkt.player)
-            childNode = node.getShownNPC(pkt.player)
-            nodeId = node.id
-            type = IntType.NPC
-            player = pkt.player
-        } else if (pkt is Packet.UseWithScenery) {
-            val source = pkt.nativeSelection?.source
-            val container = if (source == null) pkt.player.inventory else selectedContainer(pkt, pkt.player, source ushr 16) ?: return
-            if (container !== pkt.player.inventory) return
-            item = container[pkt.slot] ?: return sendClearMinimap(pkt.player)
-            node = resolveScenery(pkt.player, pkt.sceneryId, pkt.x, pkt.y) ?: return sendClearMinimap(pkt.player)
-            childNode = node.asScenery().getChild(pkt.player)
-            itemId = pkt.itemId
-            nodeId = node.id
-            type = IntType.SCENERY
-            player = pkt.player
-        } else if (pkt is Packet.UseWithItem) {
-            val containerUsed = selectedContainer(pkt, pkt.player, pkt.usedIface) ?: return
-            val containerWith = selectedContainer(pkt, pkt.player, pkt.usedWithIface, true) ?: return
-            item = containerUsed[pkt.usedSlot] ?: return
-            node = containerWith[pkt.usedWithSlot] ?: return
-            itemId = pkt.usedId
-            nodeId = pkt.usedWithId
-            type = IntType.ITEM
-            player = pkt.player
-        } else if (pkt is Packet.UseWithGroundItem) {
-            val container = selectedContainer(pkt, pkt.player, pkt.iface) ?: return
-            item = container[pkt.slot] ?: return
-            itemId = pkt.usedId
-            node = resolveGroundItem(pkt.player, pkt.withId, pkt.x, pkt.y)
-                ?: return
-            nodeId = pkt.withId
-            type = IntType.GROUND_ITEM
-            player = pkt.player
-        } else {
-            if (pkt !is Packet.UseWithPlayer) return
-            val container = selectedContainer(pkt, pkt.player, pkt.iface) ?: return sendClearMinimap(pkt.player)
-            item = container[pkt.slot] ?: return sendClearMinimap(pkt.player)
-            itemId = pkt.itemId
-            node = resolvePlayer(pkt.player, pkt.otherIndex, allowSelf = true) ?: return sendClearMinimap(pkt.player)
-            type = IntType.PLAYER
-            nodeId = node.id
-            player = pkt.player
-        }
-
-        if (node !is Item && !node.isActive) return sendClearMinimap(player)
-        // Native inventory selections carry the created source slot, not static slot -1.
-        // Check the actual per-slot target settings before running any content listener.
-        pkt.nativeSelection?.let { selection ->
-            val properties = player.interfaceManager.getActiveProperties(selection.source, selection.sourceSlot)
-            val mask = when (type) {
-                IntType.GROUND_ITEM -> 0x1
-                IntType.NPC -> 0x2
-                IntType.SCENERY -> 0x4
-                IntType.PLAYER -> if (node === player) 0x10 else 0x8
-                IntType.ITEM -> 0x20
-            }
-            if (((properties.events ushr 11) and mask) == 0 ||
-                !allowsTargetParam(player, properties.targetParam, node)) return sendClearMinimap(player)
-            if (pkt is Packet.UseWithItem) {
-                val hash = selection.target ?: return
-                if ((player.interfaceManager.getActiveProperties(hash, pkt.usedWithSlot).events and (1 shl 22)) == 0) return
-            }
-        }
-        if (item.id != itemId)
-            return sendClearMinimap(player)
-        if (node.id != nodeId)
-            return sendClearMinimap(player)
-
+    private fun processUseWith(player: Player, pkt: Packet) {
         if (player.locks.isInteractionLocked() || player.locks.isMovementLocked() || player.locks.isComponentLocked())
             return sendClearMinimap(player)
-
+        val selection = pkt.nativeSelection ?: return
+        val inventory = Components.INVENTORY_149 shl 16
+        if (selection.source != inventory || !activeWidget(player, inventory)) return
+        val item = player.inventory[selection.sourceSlot] ?: return sendClearMinimap(player)
+        val type: IntType
+        var childNode: Node? = null
+        val node: Node = when (pkt) {
+            is Packet.UseWithNpc -> {
+                if (item.id != pkt.itemId) return sendClearMinimap(player)
+                type = IntType.NPC
+                resolveNpc(player, pkt.npcIndex)?.also { childNode = it.getShownNPC(player) }
+            }
+            is Packet.UseWithScenery -> {
+                if (item.id != pkt.itemId) return sendClearMinimap(player)
+                type = IntType.SCENERY
+                resolveScenery(player, pkt.sceneryId, sceneLocation(player, pkt.x, pkt.y))?.also { childNode = it.getChild(player) }
+            }
+            is Packet.UseWithItem -> {
+                if (item.id != pkt.usedId || selection.target != inventory) return
+                if (player.interfaceManager.getActiveProperties(inventory, pkt.usedWithSlot).events and (1 shl 22) == 0) return
+                type = IntType.ITEM
+                player.inventory[pkt.usedWithSlot]?.takeIf { it.id == pkt.usedWithId }
+            }
+            is Packet.UseWithGroundItem -> {
+                if (item.id != pkt.usedId) return sendClearMinimap(player)
+                type = IntType.GROUND_ITEM
+                resolveGroundItem(player, pkt.withId, pkt.x, pkt.y)
+            }
+            is Packet.UseWithPlayer -> {
+                if (item.id != pkt.itemId) return sendClearMinimap(player)
+                type = IntType.PLAYER
+                resolvePlayer(player, pkt.otherIndex, allowSelf = true)
+            }
+            else -> return
+        } ?: return sendClearMinimap(player)
+        if (node !is Item && !node.isActive) return sendClearMinimap(player)
+        if (!allowsTargetParam(player, selection, node)) return sendClearMinimap(player)
         if (type != IntType.ITEM && !interruptWorldDialogue(player)) return sendClearMinimap(player)
         player.settings.interruptRest()
         player.scripts.interruptAction()
@@ -970,15 +747,13 @@ object PacketProcessor {
             return
         if (InteractionListeners.run(item, node, type, player))
             return
-        if (childNode != null && childNode.id != node.id) {
-            if (InteractionListeners.run(item, childNode, type, player))
-                return
-        }
+        val child = childNode
+        if (child != null && child.id != node.id && InteractionListeners.run(item, child, type, player)) return
         val flipped = type == IntType.ITEM && item.id < node.id
         val event = if (flipped)
             NodeUsageEvent(player, 0, node, item)
         else
-            NodeUsageEvent(player, 0, item, childNode ?: node)
+            NodeUsageEvent(player, 0, item, child ?: node)
         if (PluginInteractionManager.handle(player, event))
             return
         UseWithHandler.run(event)
@@ -1023,7 +798,7 @@ object PacketProcessor {
         val player = pkt.player
         if (player.locks.isInteractionLocked()) return sendClearMinimap(player)
         val location = sceneLocation(player, pkt.x, pkt.y) ?: return sendClearMinimap(player)
-        var scenery = resolveScenery(player, pkt.id, pkt.x, pkt.y)
+        var scenery = resolveScenery(player, pkt.id, location)
         var objId = pkt.id
 
         // Retain the historical cellar compatibility only at its original tiles.
@@ -1037,7 +812,7 @@ object PacketProcessor {
         if (scenery == null && objId in 2421..2426 && objId % 2 == 0 &&
             player.getAttribute("family-crest:witchaven-lever:${objId - 1}", false)) {
             // Accept the historical alternate visual ID only if the corresponding base exists.
-            scenery = resolveScenery(player, objId - 1, pkt.x, pkt.y)
+            scenery = resolveScenery(player, objId - 1, location)
             if (scenery != null) objId -= 1
         }
 
@@ -1056,15 +831,11 @@ object PacketProcessor {
             return sendClearMinimap(player)
         }
 
-        val hasWrapper = wrapperChild.id != scenery.id
-
-        player.debug("[SCENERY INTERACT]------------------------------")
         player.debug("ID: ${wrapperChild.id}, Option: ${option.name}[${option.index}]")
         player.debug("Loc: ${scenery.location}, Dir: ${scenery.direction}")
-        if (hasWrapper) {
+        if (wrapperChild.id != scenery.id) {
             player.debug("WrapperID: ${scenery.id}, ${scenery.definition.configFile?.let { "Varbit: ${it.id}" } ?: "Varp: ${scenery.definition.configId}"}")
         }
-        player.debug("------------------------------------------------")
 
         if (!interruptWorldDialogue(player)) return sendClearMinimap(player)
         player.settings.interruptRest()
@@ -1105,16 +876,12 @@ object PacketProcessor {
             return sendClearMinimap(pkt.player)
         }
 
-        val hasWrapper = wrapperChild.id != npc.id
-
-        pkt.player.debug("[NPC INTERACT]-------------------")
         pkt.player.debug("ID: ${wrapperChild.id}, Index: ${pkt.npcIndex}")
         pkt.player.debug("Option: ${option.name}[${option.index}]")
         pkt.player.debug("SpawnLoc: ${npc.properties.spawnLocation}")
-        if (hasWrapper) {
+        if (wrapperChild.id != npc.id) {
             pkt.player.debug("WrapperID: ${npc.id}, Varbit: ${npc.definition.configFileId}")
         }
-        pkt.player.debug("---------------------------------")
 
         if (!interruptWorldDialogue(pkt.player)) return sendClearMinimap(pkt.player)
         val preserveRest = option.name.equals("talk-to", true) || option.name.equals("listen-to", true)
@@ -1128,9 +895,12 @@ object PacketProcessor {
     }
 
     private fun processItemAction(pkt: Packet.ItemAction) {
-        val container = getLikelyContainerForIface(pkt.player, pkt.iface) ?: return
-        if (pkt.slot !in 0 until container.capacity())
-            return
+        val container = when (pkt.iface) {
+            Components.INVENTORY_149 -> pkt.player.inventory
+            Components.BANK_V2_MAIN_762 -> pkt.player.bank
+            Components.EQUIP_SCREEN2_667 -> pkt.player.equipment
+            else -> return
+        }
         val item = container.get(pkt.slot) ?: return
         if (item.id != pkt.itemId)
             return
@@ -1141,15 +911,6 @@ object PacketProcessor {
         pkt.player.scripts.interruptAction()
         item.interaction.handleItemOption(pkt.player, option, container)
         pkt.player.debug("[ITEM INTERACT] ID: ${item.id}, Slot: ${pkt.slot}, Opt: ${option.name}")
-    }
-
-    private fun getLikelyContainerForIface(player: Player, iface: Int): Container? {
-        return when (iface) {
-            Components.INVENTORY_149 -> player.inventory
-            Components.BANK_V2_MAIN_762 -> player.bank
-            Components.EQUIP_SCREEN2_667 -> player.equipment
-            else -> null
-        }
     }
 
     /**
@@ -1165,27 +926,19 @@ object PacketProcessor {
         PacketRepository.send(Encoders578.CLEAR_MINIMAP_FLAG, PlayerContext(player))
     }
 
-    fun switchItem(slot: Int, secondSlot: Int, container: Container?, insert: Boolean, player: Player) {
-        if (container == null || slot < 0 || slot >= container.toArray().size || secondSlot < 0 || secondSlot >= container.toArray().size) {
-            return
-        }
+    private fun switchItem(slot: Int, secondSlot: Int, container: Container, insert: Boolean, player: Player) {
         if (player.interfaceManager.hasChatbox() && !getAttribute(player, "close_c_", false)) {
             if (!player.interfaceManager.interruptChatbox()) return
         }
-        val item = container[slot]
+        val item = container[slot] ?: return
         val second = container[secondSlot]
-        if (item == null) {
-            return
-        }
         player.settings.interruptRest()
-        if (slot != secondSlot && container === player.inventory) player.scripts.interruptQueuedActions()
+        if (container === player.inventory) player.scripts.interruptQueuedActions()
         if (!insert) {
             container.replace(second, slot, false)
             container.replace(item, secondSlot, false)
             item.index = secondSlot
-            if (second != null) {
-                second.index = slot
-            }
+            second?.index = slot
         } else {
             container.insert(slot, secondSlot, false)
         }

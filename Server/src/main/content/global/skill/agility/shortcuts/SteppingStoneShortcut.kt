@@ -1,7 +1,5 @@
 package content.global.skill.agility.shortcuts
 
-import content.global.skill.agility.animCycles
-import content.global.skill.agility.forceMoveShortcut
 import core.api.*
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
@@ -12,6 +10,7 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.plugin.Plugin
+import core.tools.cyclesToTicks
 import shared.consts.Animations
 
 /**
@@ -50,8 +49,10 @@ class SteppingStoneShortcut : OptionHandler() {
         if (player.location == destination) return
         val offset = getOffset(player, destination)
         val next = player.location.transform(offset.first, offset.second, 0)
-        player.locks.lockTeleport((animCycles(ANIMATION) + 29) / 30 + 1)
-        forceMoveShortcut(player, player.location, next, ANIMATION) {
+        val cycles = animationCycles(ANIMATION.id)
+        player.locks.lockTeleport(cyclesToTicks(cycles) + 1)
+        forceMove(player, player.location, next, 0, cycles, null, ANIMATION.id) {
+            player.walkingQueue.updateTeleport()
             jumpNext(player, destination)
         }
     }

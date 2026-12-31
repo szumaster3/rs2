@@ -1,11 +1,13 @@
 package core.game.system.command.sets
 
 import core.api.refreshAppearance
-import core.api.sendEntityTimerBar
-import core.api.sendLayeredSequences
+import core.cache.Cache
 import core.game.node.entity.Entity
 import core.game.world.map.RegionManager
+import core.game.world.update.flag.EntityFlag
+import core.game.world.update.flag.context.AnimationSequenceUpdate
 import core.game.world.update.flag.context.LayeredSequence
+import core.game.world.update.flag.context.ProgressBar
 import core.game.system.command.CommandPlugin.Companion.toInteger
 import core.game.system.command.Privilege
 import core.game.system.task.Pulse
@@ -27,8 +29,9 @@ class AnimationCommandSet : CommandSet(Privilege.ADMIN) {
                 RegionManager.getLocalNpcs(player).firstOrNull { it.index == index && it.isActive }
             } else player
             val alternate = if (args.size > 5) args[5].toIntOrNull() else 0
-            if (duration == null || hold == null || step == null || target == null || alternate !in listOf(0, 1) ||
-                !sendEntityTimerBar(target, duration, hold, step, alternate == 1)) {
+            if (duration == null || duration !in 1..0x7fff || hold == null || hold !in 0..255 ||
+                step == null || step !in 0..255 || target == null || (alternate != 0 && alternate != 1) ||
+                !target.updateMasks.register(EntityFlag.ProgressBar, ProgressBar(duration, hold, step, alternate == 1))) {
                 reject(player, "Invalid timer bar arguments, target or update phase.")
             }
         }
@@ -43,7 +46,8 @@ class AnimationCommandSet : CommandSet(Privilege.ADMIN) {
             } else player
             if (sequence == null || sequence !in -1..65534 || delay == null || delay !in 0..255 ||
                 mask == null || mask !in 1..4095 || target == null ||
-                !sendLayeredSequences(target, listOf(LayeredSequence(sequence, delay, mask)))) {
+                (sequence != -1 && Cache.getIndexes().getOrNull(20)?.validFile(sequence ushr 7, sequence and 127) != true) ||
+                !target.updateMasks.register(EntityFlag.AnimSeq, AnimationSequenceUpdate(listOf(LayeredSequence(sequence, delay, mask))))) {
                 reject(player, "Invalid layered animation arguments, cache sequence, target or update phase.")
             }
         }

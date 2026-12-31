@@ -15,6 +15,8 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.plugin.Plugin
+import core.tools.ticksToCycles
+import kotlin.math.ceil
 import shared.consts.Animations
 
 /**
@@ -96,10 +98,11 @@ class LumbridgeCellarPlugin : OptionHandler() {
 
                     override fun pulse(): Boolean {
                         when (counter) {
-                            1 -> forceMove(player, player.location, first, JUMP_ANIMATION, 20)
+                            1 -> forceMove(player, player.location, first, 0, ticksToCycles(ceil(player.location.getDistance(first) / 2.0).toInt()), anim = JUMP_ANIMATION.id)
                             3 -> {
                                 player.unlock()
-                                forceMove(player, player.location, second, JUMP_ANIMATION, 20)
+                                val travel = ticksToCycles(ceil(player.location.getDistance(second) / 2.0).toInt())
+                                forceMove(player, player.location, second, 0, travel, anim = JUMP_ANIMATION.id)
                                 sendMessage(player, "You leap across with a mighty leap!")
                                 return true
                             }

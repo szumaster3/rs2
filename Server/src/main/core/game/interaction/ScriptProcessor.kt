@@ -79,7 +79,7 @@ class ScriptProcessor(val entity: Entity) {
 
     private fun canProcessInteraction(): Boolean {
         val active = getActiveInteraction() ?: return false
-        if (isStunned(entity) || entity.delayed() || entity.updateMasks.isForceMoveActive()) return false
+        if (isStunned(entity) || entity.delayed()) return false
         return when (entity) {
             is Player -> !entity.hasModalOpen()
             is NPC -> active is NpcInteraction && !entity.locks.isInteractionLocked()
@@ -405,7 +405,7 @@ class ScriptProcessor(val entity: Entity) {
         targetContext = null
         persistent = false
         val player = entity as? Player ?: return
-        if (!player.updateMasks.isForceMoveActive() &&
+        if (!player.delayed() &&
             (!preserveRestAnimation || (!player.settings.isResting && !player.settings.isStandingUpFromRest))) {
             resetAnimator(player)
         }

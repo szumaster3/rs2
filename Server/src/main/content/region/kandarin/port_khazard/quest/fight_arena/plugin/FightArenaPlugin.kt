@@ -1,6 +1,8 @@
 package content.region.kandarin.port_khazard.quest.fight_arena.plugin
 
 import content.data.Quests
+import core.tools.ticksToCycles
+import kotlin.math.ceil
 
 import content.region.kandarin.port_khazard.quest.fight_arena.FightArena
 import content.region.kandarin.port_khazard.quest.fight_arena.cutscene.JeremyRescueCutscene
@@ -211,7 +213,8 @@ class FightArenaPlugin : InteractionListener, MapArea, LoginListener {
                     DoorConfigLoader.forId(ARENA_DOOR)?.let { door ->
                         DoorActionHandler.open(node.asScenery(), null, door.replaceId, -1, false, 3, false)
                     }
-                    forceMove(player, destination)
+                    val travel = ticksToCycles(ceil(player.location.getDistance(destination)).toInt())
+                    forceMove(player, player.location, destination, 0, travel)
                 }
             }
             return@on true

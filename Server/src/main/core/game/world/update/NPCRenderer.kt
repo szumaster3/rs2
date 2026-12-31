@@ -37,7 +37,7 @@ object NPCRenderer {
             PacketHeader.SHORT, ByteBuffer.allocate(ServerProt.MAX_PAYLOAD_SIZE))
         val bits = if (wide) 8 else 5
         val limit = 1 shl (bits - 1)
-        val playerBase = player.updateMasks.forceMoveBase(player)
+        val playerBase = player.location
         val info = player.renderInfo
         val localNPCs = info.localNpcs
         if (info.consumeNpcReset()) {

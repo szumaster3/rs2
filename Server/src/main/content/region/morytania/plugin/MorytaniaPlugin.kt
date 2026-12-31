@@ -147,7 +147,7 @@ class MorytaniaPlugin : InteractionListener, MapArea {
             if (AgilityHandler.hasFailed(player, 1, 0.1)) {
                 sendGraphics(SPLASH_GFX, FAIL_LOCATION)
                 AgilityHandler.failWalk(player, 0, player.location, FAIL_LOCATION, failLand, failAnim, 15,
-                    Random.nextInt(1, 7), "You nearly drown in the disgusting swamp.").endAnimation = SWIMMING_ANIMATION
+                    Random.nextInt(1, 7), "You nearly drown in the disgusting swamp.", endAnimation = SWIMMING_ANIMATION)
             } else {
                 val end = start.transform(0, if (fromGrotto) -2 else 2,0)
                 AgilityHandler.forceWalk(player, -1, player.location, end, JUMP_ANIMATION, 15, 15.0, null, 0)

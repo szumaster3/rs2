@@ -340,7 +340,10 @@ public class Projectile {
      * @param p The projectile to send.
      */
     public static void send(Projectile p) {
-        RegionManager.getRegionChunk(p.getSourceLocation()).flag(new ProjectileUpdateFlag(p));
+        // A template can be reused before the chunk is flushed.
+        Projectile shot = new Projectile(p.sourceLocation, p.endLocation, p.projectileId, p.startHeight, p.endHeight, p.startDelay, p.speed, p.angle, p.distance);
+        shot.victim = p.victim;
+        RegionManager.getRegionChunk(shot.sourceLocation).flag(new ProjectileUpdateFlag(shot));
     }
 
     /**

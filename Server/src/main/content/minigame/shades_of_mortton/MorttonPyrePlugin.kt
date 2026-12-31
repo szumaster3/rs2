@@ -119,7 +119,7 @@ class MorttonPyrePlugin : InteractionListener {
                 if (!door.isActive) return@on true
                 val origin = player.location
                 val duration = animationDuration(core.game.world.update.flag.context.Animation(Animations.HUMAN_OPENHIGHCUPBOARD_542)) + 1
-                player.locks.lockStationaryAnimation(duration + 1)
+                player.lock(duration + 1)
                 animate(player, Animations.HUMAN_OPENHIGHCUPBOARD_542)
                 playAudio(player, Sounds.DOOR_OPEN_62)
                 replaceScenery(door, SceneryIds.WOODEN_DOORS_31295, maxOf(5, duration + 1))
@@ -201,7 +201,7 @@ class MorttonPyrePlugin : InteractionListener {
         }
         state.burning = true
         state.deadline = getWorldTicks() + 15
-        player.locks.lockStationaryAnimation(12)
+        player.lock(12)
         animate(player, Animations.HUMAN_CREATEFIRE_733)
         sendMessage(player, "You attempt to light the funeral pyre.")
         var ticks = 0

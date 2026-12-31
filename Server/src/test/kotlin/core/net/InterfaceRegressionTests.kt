@@ -1,5 +1,6 @@
 package core.net
 
+import MockSession
 import TestUtils
 import content.global.plugin.iface.ge.StockMarket
 import core.api.removeAllTabs
@@ -11,7 +12,9 @@ import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.link.Gameframe
 import core.game.node.entity.player.link.InterfaceManager
 import core.game.node.item.Item
+import core.net.packet.IoBuffer
 import core.net.packet.PacketProcessor
+import core.net.packet.`in`.Decoders578
 import core.net.packet.`in`.Packet
 import shared.consts.Components
 import shared.consts.Items
@@ -33,8 +36,13 @@ class InterfaceRegressionTests {
             assertTrue(player.interfaceManager.getActiveProperties(side, 0).events and (1 shl 21) != 0)
 
             fun drag(source: Int, sourceItem: Int, target: Int, targetItem: Int) {
-                PacketProcessor.enqueue(player, player.session,
-                    Packet.NativeDrag(player, side, sourceItem, source, side, targetItem, target))
+                val buffer = IoBuffer().putInt(side).putLEShortA(sourceItem).putShortA(source)
+                    .putIntB(side).putLEShortA(targetItem).putLEShort(target)
+                buffer.toByteBuffer().flip()
+                val packet = Decoders578.IF_DRAG.decode(player, buffer) as Packet.NativeDrag
+                assertEquals(sourceItem, packet.sourceItem)
+                assertEquals(targetItem, packet.targetItem)
+                PacketProcessor.enqueue(player, player.session, packet)
                 PacketProcessor.processQueue()
             }
 
@@ -47,10 +55,16 @@ class InterfaceRegressionTests {
             assertEquals(50, player.inventory.get(0)?.amount)
             assertEquals(first, player.inventory.get(1)?.id)
 
-            drag(1, 65535, 2, first) // The source widget is now empty.
+            drag(1, -1, 2, first) // The source widget is now empty.
             assertNull(player.inventory.get(1))
             assertEquals(first, player.inventory.get(2)?.id)
 
+            val previous = player.details.session
+            PacketProcessor.enqueue(player, previous, Packet.CloseIface(player))
+            player.details.session = MockSession()
+            PacketProcessor.processQueue()
+            assertTrue(player.bank.isOpen)
+            player.details.session = previous
             PacketProcessor.enqueue(player, player.session, Packet.CloseIface(player))
             PacketProcessor.processQueue()
             assertFalse(player.bank.isOpen)

@@ -1,7 +1,7 @@
 package content.global.activity.tzhaar_fight_pit
 
-import core.api.forceMove
 
+import core.api.forceMove
 import core.api.setAttribute
 import core.api.setVarp
 import core.game.activity.ActivityPlugin
@@ -28,6 +28,8 @@ import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.zone.ZoneRestriction
 import core.plugin.Initializable
 import core.tools.RandomFunction
+import core.tools.ticksToCycles
+import kotlin.math.ceil
 import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
@@ -113,7 +115,8 @@ class TzhaarFightPitPlugin : ActivityPlugin("fight pits", false, true, true, Zon
         player.achievementDiaryManager.finishTask(player, DiaryType.KARAMJA, 0, 8)
         if (!login) {
             setAttribute(player, "fight_pits", true)
-            forceMove(player, Location.create(2399, 5177, 0), Location.create(2399, 5175, 0))
+            val start = Location.create(2399, 5177, 0)
+            forceMove(player, start, Location.create(2399, 5175, 0), ticksToCycles(ceil(player.location.getDistance(start)).toInt()), 60)
             return true
         }
         if (WAR_ZONE.insideBorder(player.location.x, player.location.y)) {
@@ -155,19 +158,21 @@ class TzhaarFightPitPlugin : ActivityPlugin("fight pits", false, true, true, Zon
         target: Node,
         option: Option,
     ): Boolean {
-        if (target is Scenery) {
+        if (target is Scenery && e is Player) {
             val o = target
             if (o.id == 9369) {
-                forceMove(e, Location.create(2399, 5175, 0), Location.create(2399, 5177, 0))
+                val start = Location.create(2399, 5175, 0)
+                forceMove(e, start, Location.create(2399, 5177, 0), ticksToCycles(ceil(e.location.getDistance(start)).toInt()), 60)
                 return true
             }
             if (o.id == 9368) {
                 if (WAR_PLAYERS.contains(e)) {
                     removeFromBattle(e)
-                    forceMove(e, Location.create(2399, 5167, 0), Location.create(2399, 5169, 0))
+                    val start = Location.create(2399, 5167, 0)
+                    forceMove(e, start, Location.create(2399, 5169, 0), ticksToCycles(ceil(e.location.getDistance(start)).toInt()), 60)
                     return true
                 }
-                (e as Player).packetDispatch.sendMessage("This vent is too hot for you to pass!")
+                e.packetDispatch.sendMessage("This vent is too hot for you to pass!")
                 return true
             }
         }

@@ -5,7 +5,6 @@ import core.api.*
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
 import core.game.node.Node
-import core.game.node.entity.impl.ForceMoveSequence
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
@@ -20,6 +19,8 @@ import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import core.plugin.Plugin
+import core.tools.ticksToCycles
+import kotlin.math.ceil
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Graphics as Gfx
@@ -155,11 +156,13 @@ class KaramjaGrapple : OptionHandler() {
     }
 
     private fun handleWalk(player: Player, location: Location) {
-        forceMove(player, player.location, location, null, ForceMoveSequence.WALKING_SPEED)
+        val travel = ticksToCycles(ceil(player.location.getDistance(location)).toInt())
+        forceMove(player, player.location, location, 0, travel, anim = -1)
     }
 
     private fun handleRun(player: Player, location: Location) {
-        forceMove(player, player.location, location, RUN_ANIMATION, ForceMoveSequence.RUNNING_SPEED)
+        val travel = ticksToCycles(ceil(player.location.getDistance(location) / 2.0).toInt())
+        forceMove(player, player.location, location, 0, travel, anim = RUN_ANIMATION.id)
     }
 
     override fun getDestination(moving: Node, destination: Node): Location =

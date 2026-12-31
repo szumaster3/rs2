@@ -6,6 +6,8 @@ import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
 import core.game.world.map.Direction
 import core.game.world.map.zone.ZoneBorders
+import core.tools.ticksToCycles
+import kotlin.math.ceil
 import shared.consts.NPCs
 import shared.consts.Scenery
 
@@ -54,7 +56,8 @@ class NeitiznotPlugin : InteractionListener, MapArea {
             }
             val destination = playerLocation.transform(direction, 11)
             registerLogoutListener(player, "rope-bridge") { it.location = playerLocation }
-            forceMove(player, playerLocation, destination, direction = direction, delayScripts = true) {
+            val travel = ticksToCycles(ceil(playerLocation.getDistance(destination)).toInt())
+            forceMove(player, playerLocation, destination, 0, travel, direction) {
                 clearLogoutListener(player, "rope-bridge")
             }
             return@on true

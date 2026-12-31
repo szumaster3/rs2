@@ -80,11 +80,13 @@ class UnderwallTunnelShortcut : InteractionListener {
     private fun traverse(player: Player, entrance: Location, destination: Location, direction: Direction, onArrival: (() -> Unit)? = null) {
         queueScript(player, 0, QueueStrength.STRONG) {
             if (!finishedMoving(player)) return@queueScript keepRunning(player)
-            forceMove(player, entrance, entrance, ENTER_CYCLES - 1, 1, direction, Animation(ENTER)) {
-                forceMove(player, destination, destination, TRAVEL_CYCLES - 1, 1, direction, Animation(TRAVEL)) {
+            animate(player, ENTER, true)
+            forceMove(player, entrance, entrance, ENTER_CYCLES, 0, direction, ENTER) {
+                animate(player, TRAVEL, true)
+                forceMove(player, destination, destination, TRAVEL_CYCLES, 0, direction, TRAVEL) {
                     val exit = Animation(EXIT)
                     animate(player, exit, true)
-                    player.locks.lockStationaryAnimation((exit.definition?.fullDurationTicks ?: exit.duration) + 1)
+                    player.lock((exit.definition?.fullDurationTicks ?: exit.duration) + 1)
                     onArrival?.invoke()
                 }
             }

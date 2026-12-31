@@ -1,12 +1,11 @@
 package content.global.skill.agility.courses
 
-import content.global.skill.agility.forceMoveShortcut
 import content.global.skill.agility.AgilityCourse
+import content.global.skill.agility.AgilityHandler
 import core.api.*
 import core.cache.def.impl.SceneryDefinition
 import core.game.node.Node
 import core.game.node.entity.combat.ImpactHandler
-import core.game.node.entity.impl.ForceMoveSequence
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
@@ -15,6 +14,8 @@ import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
+import core.tools.ticksToCycles
+import kotlin.math.ceil
 import shared.consts.Items
 import shared.consts.Scenery as Objects
 import shared.consts.Animations
@@ -85,7 +86,7 @@ class ApeAtollCourse : AgilityCourse {
                                 animate(player, 3489)
                                 sendMessage(player, "...And accidentally fall to the water.")
                                 player.impactHandler.manualHit(player, 2, ImpactHandler.HitsplatType.NORMAL)
-                                forceMoveShortcut(player, waterTile, waterTile, 25, 60, player.location.direction, Animation(3489))
+                                forceMove(player, waterTile, waterTile, 25, 60, player.location.direction, 3489)
                                 teleport(player, Location.create(2754, 2743, 0))
                                 resetAnimator(player)
                             } else {
@@ -147,14 +148,14 @@ class ApeAtollCourse : AgilityCourse {
                 override fun pulse(): Boolean {
                     if (pulseCounter++ == 2) {
                         sendMessage(player, "You climb up the skull slope.")
-                        forceMoveShortcut(
+                        forceMove(
                             player,
                             player.location,
                             toTile,
                             25,
                             60,
                             player.location.direction,
-                            Animation(3489)
+                            3489
                         )
                         rewardXP(player, Skills.AGILITY, 45.0)
                         return true
@@ -241,11 +242,12 @@ class ApeAtollCourse : AgilityCourse {
 
                 override fun pulse(): Boolean {
                     when (pulseCounter++) {
-                        1 -> forceMoveShortcut(player, player.location, toTile, Animation(Animations.SEQ_100_ILM_MONKEY_DOWN_VINE_3494), speed = ForceMoveSequence.WALKING_SPEED)
+                        1 -> forceMove(player, player.location, toTile, 0, ticksToCycles(ceil(player.location.getDistance(toTile)).toInt()), anim = Animations.SEQ_100_ILM_MONKEY_DOWN_VINE_3494)
                         9 -> {
                             animate(player, 3488)
                             sendMessage(player, "..And make it carefully to the end of it.")
-                            forceMoveShortcut(player, player.location, toTile2, ForceMoveSequence.WALK_ANIMATION, speed = ForceMoveSequence.WALKING_SPEED)
+                            val travel = ticksToCycles(ceil(player.location.getDistance(toTile2)).toInt())
+                            forceMove(player, player.location, toTile2, 0, travel)
                             player.unlock()
                             finish()
                             return true

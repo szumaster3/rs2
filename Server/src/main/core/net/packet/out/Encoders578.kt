@@ -2,11 +2,7 @@ package core.net.packet.out
 
 import core.net.packet.ServerProt
 
-import core.cache.Cache
 import core.cache.def.impl.ClientScriptSignature
-import core.cache.def.impl.VarpDefinition
-import core.cache.def.impl.VarcDefinition
-import core.cache.def.impl.ConfigFileDefinition
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.audio.Audio
 import core.game.node.entity.skill.Skills
@@ -77,32 +73,22 @@ private inline fun <reified T : PacketContext> encode(crossinline writer: (T) ->
 enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val immediate: Boolean = false) {
     LOC_ANIM_ABSOLUTE(encode<PacketContext.AbsoluteLocAnimation> { c ->
         val l = c.location
-        if (l.x !in 0..16383 || l.y !in 0..16383 || l.z !in 0..3 || c.shape !in 0..22 || c.rotation !in 0..3 || c.animation !in -1..65534) return@encode
         c.player.session.write(IoBuffer(ServerProt.LOC_ANIM_ABSOLUTE).putA((c.shape shl 2) or c.rotation)
             .putIntB((l.z shl 28) or (l.x shl 14) or l.y).putLEShortA(c.animation))
     }),
     LOC_PREFETCH(encode<PacketContext.LocPrefetch> { c ->
-        if (c.id !in 0..65534 || c.shape !in 0..22) return@encode
         c.player.session.write(ZoneProt.LOC_PREFETCH.start(null).putShort(c.id).put(c.shape))
     }),
     TEXT_COORD(encode<PacketContext.CoordText> { c ->
-        if (c.duration !in 0..65535 || c.height !in 0..255 || c.colour !in 0..0xffffff || c.text.contains('\u0000')) return@encode
-        if (c.text.length > 246 || !CP1252.canEncode(c.text)) return@encode
-        val bytes = CP1252.toBytes(c.text)
+        if (c.text.length > 246) return@encode
+        val bytes = CP1252.toBytes(c.text.replace('\u0000', '?'))
         val b = checkedZone(c.player, c.location) ?: return@encode
         c.player.session.write(ZoneProt.TEXT_COORD.start(b).put(0).put(tileHash(c.location))
             .putShort(c.duration).put(c.height).putTri(c.colour).put(bytes).put(0))
     }),
     MAP_PROJANIM_HALF(encode<PacketContext.HalfProjectile> { c ->
-        if (c.halfX !in 0..15 || c.halfY !in 0..15 || c.dx !in -128..127 || c.dy !in -128..127 || c.target !in -32768..32767 || c.graphic !in 0..65534 || c.targetHeight !in 0..255 || c.start !in 0..65535 || c.end !in c.start..65535 || c.peak !in -1..254 || c.arc !in 0..255) return@encode
         val source = c.sourceEntity
-        if (source == null && c.sourceHeight !in 0..255 || source != null && (source !in -32767..32767 || c.sourceHeight !in -128..127)) return@encode
         val b = checkedZone(c.player, c.location) ?: return@encode
-        val scene = c.player.playerFlags.lastSceneGraph
-        val base = c.location.chunkBase
-        val sx = base.getSceneX(scene) * 2 + c.halfX
-        val sy = base.getSceneY(scene) * 2 + c.halfY
-        if (sx + c.dx !in 0..207 || sy + c.dy !in 0..207) return@encode
         val zone = if (source == null) ZoneProt.MAP_PROJANIM_HALFSQ else ZoneProt.MAP_PROJANIM_SPECIFIC
         zone.start(b).put((c.halfX shl 4) or c.halfY).put(c.dx).put(c.dy)
         if (source != null) b.putShort(source)
@@ -111,20 +97,19 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         c.player.session.write(b)
     }),
     LOC_MERGE(encode<PacketContext.LocMerge> { c ->
-        if (c.id !in 0..65534 || c.shape !in 0..22 || c.rotation !in 0..3 || c.entity == 0 || c.entity !in -32768..32767 || c.start !in 0..65535 || c.end !in c.start..65535 || listOf(c.x1,c.x2,c.y1,c.y2).any { it !in -128..127 }) return@encode
         val b = checkedZone(c.player, c.location) ?: return@encode
         c.player.session.write(ZoneProt.LOC_MERGE.start(b).putC(c.y2).put(tileHash(c.location))
             .putLEShort(c.entity).putS(c.x2).putLEShortA(c.end).putLEShortA(c.start)
             .putC(c.y1).putC(c.x1).putA((c.shape shl 2) or c.rotation).putShort(c.id))
     }),
     RESET_ENTITY_ANIMATIONS(encode<PlayerContext> { context ->
-        context.player.session.write(resetEntityAnimations())
+        context.player.session.write(IoBuffer(ServerProt.RESET_ENTITY_ANIMATIONS))
     }),
     RESET_CLIENT_VARPS(encode<PlayerContext> { context ->
-        context.player.session.write(resetClientVarps())
+        context.player.session.write(IoBuffer(ServerProt.RESET_CLIENT_VARPS))
     }),
     RUN_DIALOG_ABORT_HOOKS(encode<PlayerContext> { context ->
-        context.player.session.write(runDialogAbortHooks())
+        context.player.session.write(IoBuffer(ServerProt.RUN_DIALOG_ABORT_HOOKS))
     }),
     // Session and status
     @Deprecated("Historical login response; use LoginWriteEvent during the login phase.")
@@ -137,7 +122,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         context.player.session.write(IoBuffer(ServerProt.LAST_LOGIN_INFO).putInt(address))
     }),
     LOGOUT(encode<PlayerContext> { context ->
-        val buffer = logout()
+        val buffer = IoBuffer(ServerProt.LOGOUT)
         context.player.details.session.write(buffer)
     }, immediate = true),
     @Deprecated("ClientProt.NO_TIMEOUT is client-to-server; there is no gameplay reply.")
@@ -145,26 +130,22 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         // No revision 578 server keep-alive encoder; client sends NO_TIMEOUT. Unused.
     }),
     CLEAR_MINIMAP_FLAG(encode<PlayerContext> { context ->
-        val buffer = clearMinimapFlag()
+        val buffer = IoBuffer(ServerProt.MINIMAP_FLAG).putC(255).putS(255)
         context.player.details.session.write(buffer)
     }),
     MINIMAP_STATE(encode<MinimapStateContext> { context ->
-        if (context.state !in 0..255) return@encode
-        val buffer = minimapState(context.state)
+        val buffer = IoBuffer(ServerProt.MINIMAP_STATE).put(context.state)
         context.player.details.session.write(buffer)
     }),
     UPDATE_REBOOT_TIMER(encode<SystemUpdateContext> { context ->
-        if (context.time !in 0..65535) return@encode
         context.player.details.session.write(IoBuffer(ServerProt.UPDATE_REBOOT_TIMER).putShort(context.time))
     }),
     UPDATE_RUNENERGY(encode<PlayerContext> { context ->
         val energy = context.player.settings.runEnergy
-        if (!energy.isFinite() || energy < 0.0 || energy > 100.0) return@encode
         context.player.details.session.write(IoBuffer(ServerProt.UPDATE_RUNENERGY).put(energy.toInt()))
     }),
     UPDATE_RUNWEIGHT(encode<PlayerContext> { context ->
         val weight = context.player.settings.weight
-        if (!weight.isFinite() || weight.toInt() !in -32768..32767) return@encode
         context.player.details.session.write(IoBuffer(ServerProt.UPDATE_RUNWEIGHT).putShort(weight.toInt()))
     }),
     UPDATE_STAT(encode<SkillContext> { context ->
@@ -176,23 +157,25 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
             Skills.HITPOINTS -> skills.lifepoints
             else -> skills.getLevel(context.skillId, true)
         }
-        if (!xp.isFinite() || xp < 0.0 || xp > Int.MAX_VALUE.toDouble() || level !in 0..255) return@encode
         context.player.details.session.write(IoBuffer(ServerProt.UPDATE_STAT).putInt(xp.toInt()).putC(context.skillId).putS(level))
     }),
     GLOBAL_SPOT_ANIMATION(encode<PacketContext.GlobalSpotAnimationContext> { c ->
-        c.player.details.session.write(globalSpotAnimation(c.target, c.id, c.delay, c.height))
+        c.player.details.session.write(IoBuffer(ServerProt.GLOBAL_SPOT_ANIMATION)
+            .putShortA(c.id).putShortA(c.delay).putInt(c.target).putLEShort(c.height))
     }),
 
     // Interfaces
     IF_OPENTOP(encode<WindowsPaneContext> { context ->
-        if (context.type !in 0..255 || !validInterface578(context.windowId)) return@encode
-        val buffer = openTop(context.type, context.windowId, context.player.interfaceManager.getPacketCount(1))
+        val buffer = IoBuffer(ServerProt.IF_OPENTOP).put(context.type).putLEShort(context.windowId)
+            .putLEShort(context.player.interfaceManager.getPacketCount(1))
         context.player.details.session.write(buffer)
     }),
     IF_OPENSUB(encode<InterfaceContext> { context ->
-        if (!validComponent578(context.windowId, context.componentId) || !validInterface578(context.interfaceId)) return@encode
-        val buffer = openSub(context.windowId shl 16 or context.componentId,
-            if (context.isWalkable) 3 else 0, context.interfaceId, context.player.interfaceManager.getPacketCount(1))
+        val buffer = IoBuffer(ServerProt.IF_OPENSUB)
+            .putShortA(context.player.interfaceManager.getPacketCount(1))
+            .putS(if (context.isWalkable) 3 else 0)
+            .putLEInt(context.windowId shl 16 or context.componentId)
+            .putShort(context.interfaceId)
         context.player.details.session.write(buffer)
     }),
     IF_MOVESUB(encode<PacketContext.MoveInterfaceContext> { context ->
@@ -201,7 +184,6 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         context.player.session.write(buffer)
     }),
     IF_CLOSESUB(encode<InterfaceContext> { context ->
-        if (!validComponent578(context.windowId, context.componentId)) return@encode
         val buffer = IoBuffer(ServerProt.IF_CLOSESUB)
         buffer.putShort(context.player.interfaceManager.getPacketCount(1))
         buffer.putShort(context.windowId)
@@ -209,25 +191,20 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         context.player.session.write(buffer)
     }),
     SET_INTERFACE_SETTINGS(encode<AccessMaskContext> { context ->
-        if (!validComponent578(context.interfaceId, context.childId)) return@encode
-        if (context.offset !in -1..65534 || context.length !in context.offset..65534) return@encode
-        val buffer = settings(context.interfaceId shl 16 or context.childId,
-            context.offset, context.length, context.id, context.player.interfaceManager.getPacketCount(1))
+        val buffer = IoBuffer(ServerProt.SET_INTERFACE_SETTINGS)
+            .putIntA(context.interfaceId shl 16 or context.childId)
+            .putLEShort(context.offset).putIntB(context.id).putShortA(context.length)
+            .putLEShort(context.player.interfaceManager.getPacketCount(1))
         context.player.session.write(buffer)
     }),
     WIDGETSTRUCT_SETTING(encode<AccessMaskContext> { context ->
-        if (!validComponent578(context.interfaceId, context.childId)) return@encode
-        if (context.offset !in -1..65534 || context.length !in context.offset..65534 || context.id !in 0..65535) return@encode
-        context.player.session.write(
-            targetParam(context.interfaceId shl 16 or context.childId,
-            context.offset, context.length, context.id, context.player.interfaceManager.getPacketCount(1)))
+        val buffer = IoBuffer(ServerProt.WIDGETSTRUCT_SETTING)
+            .putShort(context.offset).putLEShort(context.id).putShortA(context.length)
+            .putShort(context.player.interfaceManager.getPacketCount(1))
+            .putIntA(context.interfaceId shl 16 or context.childId)
+        context.player.session.write(buffer)
     }),
     IF_SETHIDE(encode<InterfaceConfigContext> { context ->
-        if (context.interfaceId !in 0..65535 || context.childId !in 0..65535 ||
-            Cache.getIndexes()[3]?.getFileData(context.interfaceId, context.childId) == null) {
-            System.err.println("Rejected IF_SETHIDE for missing component ${context.interfaceId}:${context.childId}")
-            return@encode
-        }
         val buffer = IoBuffer(ServerProt.IF_SETHIDE)
         buffer.putLEShortA(context.player.interfaceManager.getPacketCount(1))
         buffer.putLEInt(context.interfaceId shl 16 or context.childId)
@@ -235,13 +212,11 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         context.player.session.write(buffer)
     }),
     IF_SETANIM(encode<AnimateInterfaceContext> { context ->
-        if (!validComponent578(context.interfaceId, context.childId)) return@encode
         val buffer = IoBuffer(ServerProt.IF_SETANIM).putInt(context.interfaceId shl 16 or context.childId)
             .putLEShort(context.player.interfaceManager.getPacketCount(1)).putLEShortA(context.animationId)
         context.player.session.write(buffer)
     }),
     DISPLAY_MODEL(encode<DisplayModelContext> { context ->
-        if (!validComponent578(context.interfaceId, context.childId)) return@encode
         val hash = context.interfaceId shl 16 or context.childId
         val verify = context.player.interfaceManager.getPacketCount(1)
         val buffer = when (context.type) {
@@ -254,11 +229,6 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         context.player.session.write(buffer)
     }),
     IF_SETTEXT(encode<StringContext> { context ->
-        if (context.interfaceId !in 0..65535 || context.lineId !in 0..65535 ||
-            Cache.getIndexes()[3]?.getFileData(context.interfaceId, context.lineId) == null) {
-            System.err.println("Rejected IF_SETTEXT for missing component ${context.interfaceId}:${context.lineId}")
-            return@encode
-        }
         if ('\u0000' in context.string) return@encode
         if (!checkPayloadLength(context.player, ServerProt.IF_SETTEXT, context.string.length.toLong() + 7)) return@encode
         val buffer = IoBuffer(ServerProt.IF_SETTEXT, PacketHeader.SHORT)
@@ -268,60 +238,50 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         context.player.details.session.write(buffer)
     }),
     IF_SETPOSITION(encode<ChildPositionContext> { context ->
-        if (!validComponent578(context.interfaceId, context.childId)) return@encode
         val buffer = IoBuffer(ServerProt.IF_SETPOSITION).putLEInt(context.interfaceId shl 16 or context.childId)
             .putLEShort(context.player.interfaceManager.getPacketCount(1))
             .putLEShort(context.position.y).putShortA(context.position.x)
         context.player.session.write(buffer)
     }),
     IF_SETANGLE(encode<InterfaceSetAngleContext> { context ->
-        if (!validComponent578(context.interfaceId, context.childId)) return@encode
         val buffer = IoBuffer(ServerProt.IF_SETANGLE).putIntB(context.interfaceId shl 16 or context.childId)
             .putLEShortA(context.player.interfaceManager.getPacketCount(1))
             .putShortA(context.scale).putShortA(context.pitch).putShortA(context.yaw)
         context.player.session.write(buffer)
     }),
     INTERFACE_SET_MODEL_ROTATION(encode<InterfaceSetModelRotationContext> { context ->
-        if (!validComponent578(context.id, context.componentId)) return@encode
         val component = (context.id shl 16) or context.componentId
         // CS2 65 (set_spinner) takes x, y, z and the widget. The packet writes these in reverse order.
         writeClientScript(RunScriptContext(context.player, 65, "iiii",
             component, 0, context.yaw.toShort().toInt(), context.pitch.toShort().toInt()))
     }),
     IF_DELAYED_STATE_13(encode<PacketContext.ComponentValueContext> { context ->
-        if (!validComponent578(context.interfaceId, context.childId)) return@encode
         val hash = context.interfaceId shl 16 or context.childId
         val verify = context.player.interfaceManager.getPacketCount(1)
         context.player.session.write(IoBuffer(ServerProt.IF_DELAYED_STATE_13)
             .putLEShortA(context.value and 0xffff).putIntA(hash).putShort(verify).putLEShortA(context.value ushr 16))
     }),
     IF_SETCOLOUR(encode<PacketContext.ComponentValueContext> { context ->
-        if (!validComponent578(context.interfaceId, context.childId) || context.value !in 0..32767) return@encode
         val hash = context.interfaceId shl 16 or context.childId
         val verify = context.player.interfaceManager.getPacketCount(1)
         context.player.session.write(IoBuffer(ServerProt.IF_SETCOLOUR).putInt(hash).putLEShortA(context.value).putShort(verify))
     }),
     IF_SETSPRITE(encode<PacketContext.ComponentValueContext> { context ->
-        if (!validComponent578(context.interfaceId, context.childId) || context.value !in 0..65535) return@encode
         val hash = context.interfaceId shl 16 or context.childId
         val verify = context.player.interfaceManager.getPacketCount(1)
         context.player.session.write(IoBuffer(ServerProt.IF_SETSPRITE).putLEShortA(context.value).putIntA(hash).putShortA(verify))
     }),
     IF_SET_SELF_BODY_MODEL(encode<PacketContext.ComponentValueContext> { context ->
-        if (!validComponent578(context.interfaceId, context.childId)) return@encode
         val hash = context.interfaceId shl 16 or context.childId
         val verify = context.player.interfaceManager.getPacketCount(1)
         context.player.session.write(IoBuffer(ServerProt.IF_SET_SELF_BODY_MODEL).putShortA(verify).putIntA(hash))
     }),
     IF_SET_PLAYER_BODY_MODEL(encode<PacketContext.InterfacePlayerModelContext> { context ->
-        if (!validComponent578(context.interfaceId, context.childId) || context.playerIndex !in 0..2047) return@encode
         val hash = context.interfaceId shl 16 or context.childId
         val verify = context.player.interfaceManager.getPacketCount(1)
         context.player.session.write(IoBuffer(ServerProt.IF_SET_PLAYER_BODY_MODEL).putInt(hash).putIntA(context.nameHash).putShortA(verify).putLEShort(context.playerIndex))
     }),
     IF_SET_IDENTITY_KIT_MODEL(encode<PacketContext.InterfaceKitModelContext> { context ->
-        if (!validComponent578(context.interfaceId, context.childId) ||
-            context.kit1 !in 0..65535 || context.kit2 !in 0..65535 || context.kit3 !in 0..65535) return@encode
         val hash = context.interfaceId shl 16 or context.childId
         val verify = context.player.interfaceManager.getPacketCount(1)
         context.player.session.write(IoBuffer(ServerProt.IF_SET_IDENTITY_KIT_MODEL).putShort(context.kit1).putShort(verify)
@@ -330,10 +290,8 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     IF_COMPONENT_24BIT_VALUES(encode<PacketContext.Component24BitValuesContext> { c ->
         // Protocol PACKET_10: BE verify/interface/start/end, then one BE u24 per child.
         // ScriptRunner 6705 exposes the field; its content semantics remain unknown.
-        if (c.interfaceId !in 0..65535 || c.firstChild !in 0..65535 || c.values.size !in 1..82) return@encode
+        if (c.values.size !in 1..82) return@encode
         val end = c.firstChild + c.values.size
-        if (end > 65535 || c.values.any { it !in 0..0xffffff }) return@encode
-        if ((c.firstChild until end).any { !validComponent578(c.interfaceId, it) }) return@encode
         val verify = c.player.interfaceManager.getPacketCount(1)
         val buffer = IoBuffer(ServerProt.IF_COMPONENT_24BIT_VALUES, PacketHeader.BYTE).putShort(verify).putShort(c.interfaceId)
             .putShort(c.firstChild).putShort(end)
@@ -342,7 +300,6 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     }),
     ENTITY_RENDER_PRIORITY(encode<PacketContext.EntityRenderPriorityContext> { c ->
         // Static45.method1398 explicitly distinguishes modes 0 and 1.
-        if (c.mode !in 0..1) return@encode
         val verify = c.player.interfaceManager.getPacketCount(1)
         c.player.session.write(IoBuffer(ServerProt.ENTITY_RENDER_PRIORITY).putShortA(verify).putC(c.mode))
     }),
@@ -372,19 +329,16 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         c.player.session.write(IoBuffer(ServerProt.OPEN_URL, PacketHeader.BYTE).put(url.toByteArray(Charsets.US_ASCII)))
     }),
     IF_SET_FONT(encode<PacketContext.ComponentValueContext> { context ->
-        if (!validComponent578(context.interfaceId, context.childId) || context.value !in -1..65534) return@encode
         val hash = context.interfaceId shl 16 or context.childId
         val verify = context.player.interfaceManager.getPacketCount(1)
         context.player.session.write(IoBuffer(ServerProt.IF_SET_FONT).putLEShort(verify).putIntB(hash).putLEShort(context.value))
     }),
     IF_SET_SCROLL_Y(encode<PacketContext.ComponentValueContext> { context ->
-        if (!validComponent578(context.interfaceId, context.childId) || context.value !in 0..65535) return@encode
         val hash = context.interfaceId shl 16 or context.childId
         val verify = context.player.interfaceManager.getPacketCount(1)
         context.player.session.write(IoBuffer(ServerProt.IF_SET_SCROLL_Y).putInt(hash).putLEShort(verify).putShortA(context.value))
     }),
     DELETE_CLIENT_CONTAINER(encode<PacketContext.DeleteClientContainerContext> { context ->
-        if (context.containerId !in 0..65535) return@encode
         context.player.session.write(IoBuffer(ServerProt.DELETE_CLIENT_CONTAINER).putC(if (context.split) 1 else 0).putLEShortA(context.containerId))
     }),
     RUNCLIENTSCRIPT(encode<RunScriptContext> { context ->
@@ -435,10 +389,6 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
 
     // Variables and containers
     CONFIG(encode<ConfigContext> { context ->
-        if (context.id !in 0..65535 || !VarpDefinition.exists(context.id)) {
-            System.err.println("Rejected unknown varp ${context.id}, value=${context.value}")
-            return@encode
-        }
         val buffer: IoBuffer
         if (context.value < Byte.MIN_VALUE || context.value > Byte.MAX_VALUE) {
             buffer = IoBuffer(ServerProt.VARP_LARGE)
@@ -459,18 +409,10 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
             System.err.println("Rejected legacy script config arguments for varc ${context.id}")
             return@encode
         }
-        if (!VarcDefinition.exists(context.id)) {
-            System.err.println("Rejected unknown varc ${context.id}")
-            return@encode
-        }
         val buffer = varc(context.id, context.value, context.player.interfaceManager.getPacketCount(1))
         context.player.details.session.write(buffer)
     }),
     VARBIT(encode<VarbitContext> { context ->
-        if (context.varbitId !in 0..65535 || !ConfigFileDefinition.exists(context.varbitId)) {
-            System.err.println("Rejected unknown varbit ${context.varbitId}, value=${context.value}")
-            return@encode
-        }
         val buffer: IoBuffer
         if (context.value < 0 || context.value > 255) {
             buffer = IoBuffer(ServerProt.VARBIT_LARGE)
@@ -484,19 +426,11 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     }),
     VARC_UPDATE(encode<VarcUpdateContext> { context ->
         val player = context.player
-        if (!VarcDefinition.exists(context.varcId)) {
-            System.err.println("Rejected unknown varc ${context.varcId}")
-            return@encode
-        }
         player.session.write(varc(context.varcId, context.value, player.interfaceManager.getPacketCount(1)))
     }),
     VARC_STRING_UPDATE(encode<VarcStringUpdateContext> { context ->
-        if (!VarcDefinition.stringExists(context.varcId) || '\u0000' in context.value) {
-            System.err.println("Rejected varc string ${context.varcId}")
-            return@encode
-        }
         val opcode = if (context.value.length <= 250) ServerProt.VARCSTR_SMALL else ServerProt.VARCSTR_LARGE
-        if (!checkPayloadLength(context.player, opcode, context.value.length.toLong() + 5)) return@encode
+        if ('\u0000' in context.value || !checkPayloadLength(context.player, opcode, context.value.length.toLong() + 5)) return@encode
         context.player.session.write(varcString(context.varcId, context.value,
             context.player.interfaceManager.getPacketCount(1)))
     }),
@@ -548,14 +482,10 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         if (initialPayload == null && session == null) return@encode
         val location = context.location ?: Location.create(player.location)
         val buffer = try {
-            require(location.x in 0..16383 && location.y in 0..16383 && location.z in 0..3) {
-                "Invalid scene location: $location"
-            }
             val mapKeys = ArrayList<IntArray>(9)
             // Match the client's map square traversal, including division at world edges.
             for (x in (location.regionX - SCENE_RADIUS) / 8..(location.regionX + SCENE_RADIUS) / 8) {
                 for (y in (location.regionY - SCENE_RADIUS) / 8..(location.regionY + SCENE_RADIUS) / 8) {
-                    require(x in 0..255 && y in 0..255) { "Map square outside packed region range: $x,$y" }
                     val id = (x shl 8) or y
                     val key = XteaParser.getRegionXTEA(id)
                     require(key.size == 4) { "Invalid XTEA key count for map square $id" }
@@ -605,9 +535,6 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
             }
         }
         val buffer = try {
-            require(location.x in 0..16383 && location.y in 0..16383 && location.z in 0..3) {
-                "Invalid scene location: $location"
-            }
             // Each present chunk has a 26-bit template; map square keys follow in encounter order.
             val templates = IntArray(4 * SCENE_CHUNKS * SCENE_CHUNKS) { -1 }
             val mapSquares = linkedSetOf<Int>()
@@ -621,9 +548,6 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
                 val x = base.regionX
                 val z = base.regionY
                 val rotation = chunk.rotation
-                require(x in 0..1023 && z in 0..2047 && base.z in 0..3 && rotation in 0..3) {
-                    "Dynamic chunk cannot be represented by revision 578: $x,$z"
-                }
                 templates[slot] = (base.z shl 24) or (x shl 14) or (z shl 3) or (rotation shl 1)
                 mapSquares.add(((x shr 3) shl 8) or (z shr 3))
                 present++
@@ -716,14 +640,12 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     ANIMATE_OBJECT_PACKET(encode<AnimateObjectContext> { context ->
         val player = context.player
         val `object` = context.animation.getObject() ?: return@encode
-        if (!validSceneryShape(`object`) || context.animation.id !in -1..65535) return@encode
         val location = `object`.location ?: return@encode
         val buffer = writeObjectAnimation(checkedZone(player, location) ?: return@encode, context.animation)
         player.session.write(buffer)
     }),
     POSITIONED_GRAPHIC(encode<PositionedGraphicContext> { context ->
         val g = context.graphic
-        if (g.id !in 0..65534 || g.height !in 0..255 || g.delay !in 0..65535) return@encode
         val target = context.location.transform(context.offsetX, context.offsetY, 0)
         val offsetHash = (target.chunkOffsetX shl 4) or target.chunkOffsetY
         val buffer = ZoneProt.MAP_ANIM.start(checkedZone(context.player, target) ?: return@encode)
@@ -734,7 +656,6 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         context.player.session.write(buffer)
     }),
     HINT_ICON(encode<HintIconContext> { context ->
-        if (!context.isValid()) return@encode
         val buffer = IoBuffer(ServerProt.HINT_ICON)
         buffer.put((context.slot shl 5) or context.targetType)
         if (context.targetType == 0) {
@@ -754,13 +675,17 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     }),
     SET_INTERACTION(encode<InteractionOptionContext> { context ->
         if (context.index !in 0..7) return@encode
-        val buffer = interaction(if (context.isRemove) "null" else context.name,
-            context.index + 1, !context.isRemove && context.index == 0)
+        val name = if (context.isRemove) "null" else context.name
+        val buffer = IoBuffer(ServerProt.SET_INTERACTION, PacketHeader.BYTE)
+            .putString(wireText(name, 250)).putShortA(-1).putS(context.index + 1)
+            .putS(if (!context.isRemove && context.index == 0) 1 else 0)
         context.player.session.write(buffer)
     }),
     SET_WALK_OPTION(encode<WalkOptionContext> { context ->
         if (context.option.length > 254 || context.option.contains('\u0000')) return@encode
-        context.player.session.write(walkOption(context.option))
+        val buffer = IoBuffer(ServerProt.SET_WALK_OPTION, PacketHeader.BYTE)
+        if (context.option.isNotEmpty()) buffer.putString(context.option)
+        context.player.session.write(buffer)
     }),
 
     // Camera and audio
@@ -775,21 +700,18 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
                 val l = Location.create(context.x, context.y, 0)
                 val x = l.getSceneX(scene)
                 val y = l.getSceneY(scene)
-                if (x !in 0..255 || y !in 0..255 || context.height !in 0..65535 ||
-                    context.speed !in 0..255 || context.zoomSpeed !in 0..255) return@encode
                 buffer.putShort(context.player.interfaceManager.getPacketCount(1))
                 buffer.put(x).put(y).putShort(context.height).put(context.speed).put(context.zoomSpeed)
             }
 
             CameraType.SET -> {
                 // Opcode 14 is forceAngle, not a world-coordinate camera move.
-                if (context.x !in 128..384 || context.y !in 0..2047) return@encode
                 buffer.putShort(context.x)
                     .putShortA(context.player.interfaceManager.getPacketCount(1)).putShortA(context.y)
             }
 
             CameraType.SHAKE -> {
-                if (!context.isValidShake()) return@encode
+                if (context.x !in 0..4) return@encode
                 buffer.putShort(context.player.interfaceManager.getPacketCount(1))
                 buffer.put(context.x).put(context.y).put(context.speed).put(context.zoomSpeed).putShort(context.height)
             }
@@ -799,7 +721,6 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         p.session.write(buffer)
     }),
     MUSIC_PACKET(encode<MusicContext> { context ->
-        if (context.musicId !in -1..65535) return@encode
         val buffer = if (context.isSecondary) {
             IoBuffer(ServerProt.MIDI_JINGLE).putA(255).putTri(0).putShort(context.musicId)
         } else {
@@ -810,12 +731,6 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     AUDIO_PACKET(encode<AudioContext> { context ->
         val audio = context.audio
         val loc = context.location
-        if (audio.id !in -1..65535) return@encode
-        if (loc == null) {
-            if (audio.loops !in 0..255 || audio.delay !in 0..65535) return@encode
-        } else {
-            if (audio.radius !in 0..15 || audio.loops !in 0..7 || audio.delay !in 0..255) return@encode
-        }
         val buffer = if (loc == null) {
             IoBuffer(ServerProt.SOUND_SYNTH)
         } else {
@@ -843,7 +758,6 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
             MessageContext.Kind.PRIVATE_RECEIVED -> 7
             MessageContext.Kind.CLAN -> 15
         }
-        if (fixed != 0 && context.chatIcon !in 0..255) return@encode
         val smartLength = if (plain.size < 128) 1 else 2
         if (fixed + other.length + 1 + smartLength + length > 255) return@encode
         val buffer = when (context.kind) {
@@ -902,13 +816,12 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         player.session.write(buffer)
     }),
     NPC_ANIMATION_DIRECT(encode<PacketContext.DirectNpcAnimationContext> { c ->
-        if (c.npcIndex !in 0..32767 || c.sequenceId !in 0..65534 || c.delay !in 0..255) return@encode
         c.player.session.write(IoBuffer(ServerProt.NPC_ANIMATION_DIRECT).putLEShort(c.npcIndex).put(c.delay).putShortA(c.sequenceId))
     }),
     CLAN_MEMBER_INCREMENTAL(encode<PacketContext.ClanMemberUpdateContext> { context ->
         val alternate = context.alternateName
         val worldName = context.worldName
-        if (context.name.isEmpty() || context.world !in 0..65535 || context.rank !in -128..127 ||
+        if (context.name.isEmpty() ||
             (alternate != null && alternate.isEmpty()) ||
             (context.rank == -128 && worldName != null) || (context.rank != -128 && worldName == null)) return@encode
         if (listOfNotNull(context.name, alternate, worldName).any { '\u0000' in it }) return@encode
@@ -929,7 +842,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         val clan = context.clan
         if (clan.owner.contains('\u0000')) return@encode
         val members = clan.players.take(100)
-        if (members.any { it.name.contains('\u0000') || it.worldId !in 0..65535 }) return@encode
+        if (members.any { it.name.contains('\u0000') }) return@encode
         if (!checkPayloadLength(context.player, ServerProt.UPDATE_CLAN_CHAT,
                 12L + clan.owner.length + members.sumOf { it.name.length.toLong() + 6 + ("World " + it.worldId).length })) return@encode
         val buffer = IoBuffer(ServerProt.UPDATE_CLAN_CHAT, PacketHeader.SHORT)
@@ -972,7 +885,6 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
 
         fun writeObjectAnimation(buffer: IoBuffer, animation: Animation): IoBuffer {
             val `object` = animation.getObject() ?: return buffer
-            if (!validSceneryShape(`object`) || animation.id !in -1..65535) return buffer
             val l = `object`.location ?: return buffer
             ZoneProt.LOC_ANIM.start(buffer).putShortA(animation.id)
             buffer.putS((l.chunkOffsetX shl 4) or (l.chunkOffsetY and 0x7))
@@ -1006,16 +918,9 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
 
         @JvmStatic
         fun writeSceneryRemoval(buffer: IoBuffer, scenery: Scenery): IoBuffer {
-            if (!validSceneryShape(scenery)) return buffer
             val location = scenery.location ?: return buffer
             return ZoneProt.LOC_DEL.start(buffer).putA((location.chunkOffsetX shl 4) or (location.chunkOffsetY and 0x7))
                 .putC((scenery.type shl 2) + (scenery.rotation and 3))
-        }
-
-        private fun validSceneryShape(scenery: Scenery): Boolean {
-            val valid = scenery.type in 0..22 && scenery.rotation in 0..3
-            if (!valid) System.err.println("Rejected scenery shape ${scenery.type}, rotation ${scenery.rotation}")
-            return valid
         }
 
         @JvmStatic
@@ -1029,7 +934,6 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
 
         @JvmStatic
         fun writeSceneryAddition(buffer: IoBuffer, scenery: Scenery): IoBuffer {
-            if (!validSceneryShape(scenery) || scenery.id !in 0..65535) return buffer
             val l = scenery.location ?: return buffer
             ZoneProt.LOC_ADD_CHANGE.start(buffer).putC((scenery.type shl 2) or (scenery.rotation and 0x3))
                 .putShortA(scenery.id).put((l.chunkOffsetX shl 4) or (l.chunkOffsetY and 0x7))
@@ -1044,7 +948,6 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
             return ZoneProt.enclosed(x, y, base.z)
         }
 
-    
         @JvmStatic
         fun writeGroundItemAmount(buffer: IoBuffer, item: Item, oldAmount: Int, amount: Int): IoBuffer {
             val oldCount = ZoneProt.groundItemCount(oldAmount)
@@ -1060,53 +963,9 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     }
 }
 
-private fun validInterface578(interfaceId: Int): Boolean =
-    interfaceId in 0..65535 && Cache.getIndexes()[3]?.validContainer(interfaceId) == true
-
-private fun validComponent578(interfaceId: Int, childId: Int): Boolean {
-    val valid = interfaceId in 0..65535 && childId in 0..65535 &&
-        Cache.getIndexes()[3]?.getFileData(interfaceId, childId) != null
-    if (!valid) System.err.println("Rejected interface update for missing component $interfaceId:$childId")
-    return valid
-}
-
-// Native revision 578 frame builders. Kept private to the encoder implementation.
-private fun resetEntityAnimations(): IoBuffer = IoBuffer(ServerProt.RESET_ENTITY_ANIMATIONS)
-
-private fun resetClientVarps(): IoBuffer = IoBuffer(ServerProt.RESET_CLIENT_VARPS)
-
-private fun runDialogAbortHooks(): IoBuffer = IoBuffer(ServerProt.RUN_DIALOG_ABORT_HOOKS)
-
-/** Empty payload restores the client's localized default walk option. */
-private fun walkOption(option: String): IoBuffer {
-    require(option.length <= 254 && !option.contains('\u0000')) { "Invalid walk option" }
-    val buffer = IoBuffer(ServerProt.SET_WALK_OPTION, PacketHeader.BYTE)
-    if (option.isNotEmpty()) buffer.putString(option)
-    return buffer
-}
-
-/** Packed target: bit 30 for tiles, bit 29 for NPCs, bit 28 for players. */
-private fun globalSpotAnimation(target: Int, id: Int, delay: Int, height: Int): IoBuffer {
-    val tile = (target and 0x40000000) != 0
-    val npc = (target and 0xffff8000.toInt()) == 0x20000000
-    val player = (target and 0xfffff800.toInt()) == 0x10000000
-    require(target >= 0 && (tile || npc || player) && id in -1..65534 &&
-        delay in 0..65535 && height in 0..65535 && (!tile || (id != -1 && delay == 0))) {
-        "Invalid global spot animation"
-    }
-    return IoBuffer(ServerProt.GLOBAL_SPOT_ANIMATION).putShortA(id).putShortA(delay).putInt(target).putLEShort(height)
-}
-
-private fun logout(): IoBuffer = IoBuffer(ServerProt.LOGOUT)
-
-private fun clearMinimapFlag(): IoBuffer = IoBuffer(ServerProt.MINIMAP_FLAG).putC(255).putS(255)
-
-private fun minimapState(state: Int): IoBuffer {
-    require(state in 0..255) { "Invalid minimap state" }
-    return IoBuffer(ServerProt.MINIMAP_STATE).put(state)
-}
-
-/** Preflight stateful variable-length frames before consuming verify IDs or allocating payloads. */
+/**
+ * Preflight stateful variable-length frames before consuming verify IDs or allocating payloads.
+ */
 private fun checkPayloadLength(player: Player, opcode: Int, length: Long): Boolean {
     if (length in 0L..ServerProt.MAX_PAYLOAD_SIZE.toLong()) return true
     System.err.println("Oversized ${ServerProt.name(opcode)} payload: $length bytes; closing session")
@@ -1121,12 +980,10 @@ private fun varc(id: Int, value: Int, verify: Int): IoBuffer =
         IoBuffer(ServerProt.VARC_LARGE).putShort(verify).putInt(value).putLEShort(id)
     }
 
-/** Short and long string varc frames share the same delayed client state. */
-private fun varcString(id: Int, value: String?, verify: Int): IoBuffer {
-    require(id in 0..65535 && value != null && !value.contains('\u0000') &&
-        value.length <= ServerProt.MAX_PAYLOAD_SIZE - 5) {
-        "Invalid varc string"
-    }
+/**
+ * Short and long string varc frames share the same delayed client state.
+ */
+private fun varcString(id: Int, value: String, verify: Int): IoBuffer {
     return if (value.length <= 250) {
         IoBuffer(ServerProt.VARCSTR_SMALL, PacketHeader.BYTE).putShort(id).putString(value).putLEShort(verify)
     } else {
@@ -1134,28 +991,7 @@ private fun varcString(id: Int, value: String?, verify: Int): IoBuffer {
     }
 }
 
-private fun openTop(type: Int, id: Int, verify: Int): IoBuffer =
-    IoBuffer(ServerProt.IF_OPENTOP).put(type).putLEShort(id).putLEShort(verify)
-
-private fun openSub(component: Int, type: Int, id: Int, verify: Int): IoBuffer =
-    IoBuffer(ServerProt.IF_OPENSUB).putShortA(verify).putS(type).putLEInt(component).putShort(id)
-
-private fun settings(component: Int, first: Int, last: Int, events: Int, verify: Int): IoBuffer =
-    IoBuffer(ServerProt.SET_INTERFACE_SETTINGS).putIntA(component).putLEShort(first).putIntB(events)
-        .putShortA(last).putLEShort(verify)
-
-private fun targetParam(component: Int, first: Int, last: Int, param: Int, verify: Int): IoBuffer =
-    IoBuffer(ServerProt.WIDGETSTRUCT_SETTING).putShort(first).putLEShort(param).putShortA(last)
-        .putShort(verify).putIntA(component)
-
-private fun interaction(name: String, slot: Int, primary: Boolean): IoBuffer {
-    require(slot in 1..8) { "Invalid interaction slot" }
-    return IoBuffer(ServerProt.SET_INTERACTION, PacketHeader.BYTE).putString(wireText(name, 250))
-        .putShortA(-1).putS(slot).putS(if (primary) 1 else 0)
-}
-
 private fun message(message: String, timestamp: Int, type: Int, sender: String?): IoBuffer {
-    require(type in 0..32767) { "Invalid game message type" }
     val smartSize = if (type < 128) 1 else 2
     val textBudget = 255 - smartSize - 4 - 1 - 1
     val name = sender?.let { wireText(it, textBudget - 1) }

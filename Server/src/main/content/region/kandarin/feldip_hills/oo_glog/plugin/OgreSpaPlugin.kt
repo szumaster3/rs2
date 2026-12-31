@@ -1,7 +1,6 @@
 package content.region.kandarin.feldip_hills.oo_glog.plugin
 
 import core.api.forceMove
-
 import core.api.refreshAppearance
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
@@ -14,6 +13,8 @@ import core.game.world.map.zone.ZoneBorders
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.plugin.Plugin
+import core.tools.ticksToCycles
+import kotlin.math.ceil
 import shared.consts.Animations
 
 /**
@@ -50,15 +51,8 @@ class OgreSpaPlugin : OptionHandler() {
         val anim = if (isInside) 8698 else 8694
         val animDuration = if (isInside) 13 else 8
 
-        forceMove(
-            player,
-            player.location,
-            destination,
-            Animation(anim),
-            Animation(anim),
-            direction,
-            animDuration
-        )
+        val travel = ticksToCycles(ceil(player.location.getDistance(destination) / (animDuration * 0.1)).toInt())
+        forceMove(player, player.location, destination, 0, travel, direction, anim)
 
         if (isInside) player.appearance.setAnimations(Animation(Animations.TROLL_WALK_SHIELD_1139)) else player.appearance.setDefaultAnimations()
         refreshAppearance(player)

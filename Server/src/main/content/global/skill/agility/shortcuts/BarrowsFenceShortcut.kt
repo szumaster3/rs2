@@ -1,15 +1,15 @@
 package content.global.skill.agility.shortcuts
 
 import content.data.Quests
+import core.api.animationCycles
+import core.api.forceMove
 
 import content.global.skill.agility.AgilityShortcut
-import content.global.skill.agility.forceMoveShortcut
 import core.api.hasRequirement
 import core.api.sendDialogue
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.game.world.map.Direction
-import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import shared.consts.Animations
 
@@ -25,7 +25,7 @@ class BarrowsFenceShortcut : AgilityShortcut(intArrayOf(18411), 1, 0.0, "climb-o
             return
         }
         val direction = if (player.location.y < 3264) Direction.NORTH else Direction.SOUTH
-        forceMoveShortcut(player, player.location, player.location.transform(direction, 1),
-            Animation(Animations.LUC2_PLAYER_WALK_THROUGH_PAINTING_10980), direction)
+        val animId = Animations.LUC2_PLAYER_WALK_THROUGH_PAINTING_10980
+        forceMove(player, player.location, player.location.transform(direction, 1), 0, animationCycles(animId), direction, animId)
     }
 }

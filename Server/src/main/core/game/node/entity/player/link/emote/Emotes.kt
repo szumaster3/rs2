@@ -318,7 +318,7 @@ enum class Emotes(
                 player.settings.interruptRest()
                 player.walkingQueue.reset()
                 if (player.visualize(animation, graphic)) {
-                    player.locks.lockStationaryAnimation(duration)
+                    player.lock(duration)
                     player.locks.lock("emote", duration)
                 }
             } ?: sendMessage(player, "You need to be wearing a skillcape in order to perform this emote.")

@@ -19,6 +19,8 @@ import core.game.world.GameWorld
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
+import core.tools.ticksToCycles
+import kotlin.math.ceil
 import shared.consts.Animations
 import shared.consts.Graphics
 import shared.consts.Items
@@ -266,13 +268,13 @@ internal class EvilTreeEvent(
     private fun occupants(loc: Location) = RegionManager.getLocalPlayers(loc, 1).filter { it.location == loc }
 
     private fun stepAside(p: Player, expanding: Boolean): Boolean {
-        if (p.updateMasks.isForceMoveActive() || p.locks.isMovementLocked()) return false
+        if (p.locks.isMovementLocked()) return false
         val directions = listOf(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST)
         for (dir in directions) {
             val dest = p.location.transform(dir.stepX, dir.stepY, 0)
             if (expanding && dest.withinMaxnormDistance(centre, 1)) continue
             if (!canStep(p, dir) || !EvilTreeSite.free(dest) || occupants(dest).isNotEmpty()) continue
-            forceMove(p, dest)
+            forceMove(p, p.location, dest, 0, ticksToCycles(ceil(p.location.getDistance(dest)).toInt()))
             return true
         }
         return false
@@ -301,7 +303,7 @@ internal class EvilTreeEvent(
             attackAt = now + secondsToTicks(12)
             val root = rootObjects.values.randomOrNull() ?: return
             for (p in RegionManager.getLocalPlayers(root.location, 1)) {
-                if (p.updateMasks.isForceMoveActive()) continue
+                if (p.locks.isMovementLocked()) continue
                 sendGraphics(Graphics.EVILTREE_ROOTS_UP_FROM_GROUND_GRAB_314, p.location)
                 sendMessage(p, "The evil root sweeps you out of the way.")
                 stun(p, 3, false)

@@ -1,7 +1,5 @@
 package content.global.skill.agility.shortcuts
 
-import content.global.skill.agility.finishShortcut
-import content.global.skill.agility.forceMoveHidden
 import core.api.*
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
@@ -38,9 +36,12 @@ class DesertWallShortcut : OptionHandler() {
             val direction = Direction.getLogicalDirection(START_LOCATION, END_LOCATION)
             queueScript(player, 0, QueueStrength.STRONG) {
                 if (!finishedMoving(player)) return@queueScript keepRunning(player)
-                forceMoveHidden(player, node.location, CLIMB_DOWN, 60, direction) {
-                    forceMoveHidden(player, END_LOCATION, CRAWL_THROUGH, 120, direction) {
-                        finishShortcut(player, CLIMB_UP)
+                animate(player, CLIMB_DOWN, true)
+                forceMove(player, node.location, node.location, 60, 0, direction, CLIMB_DOWN.id) {
+                    animate(player, CRAWL_THROUGH, true)
+                    forceMove(player, END_LOCATION, END_LOCATION, 120, 0, direction, CRAWL_THROUGH.id) {
+                        animate(player, CLIMB_UP, true)
+                        player.lock((CLIMB_UP.definition?.fullDurationTicks ?: CLIMB_UP.duration) + 1)
                     }
                 }
                 stopExecuting(player)

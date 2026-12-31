@@ -44,7 +44,7 @@ abstract class Pathfinder {
      */
     fun walkTo(mover: Entity, destination: Node, near: Boolean): Boolean {
         if (mover.location == null || destination.location == null || !destination.isActive ||
-            mover.locks.isMovementLocked() || mover.updateMasks.isForceMoveActive()) return false
+            mover.locks.isMovementLocked()) return false
         val path = find(mover, destination, near, this)
         if (!path.isSuccessful || (!near && path.isMoveNear)) return false
         path.walkValidated(mover)

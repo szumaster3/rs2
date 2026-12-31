@@ -155,15 +155,6 @@ class WalkingQueue(private val entity: Entity) {
             return
         }
         if (player != null && updateRegion(entity.location, true)) return
-        if (entity.updateMasks.isForceMoveActive()) {
-            player?.settings?.stopRest()
-            return
-        }
-        if (entity.locks.isStationaryAnimationLocked()) {
-            reset()
-            updateRunEnergy(false)
-            return
-        }
         if (hasTimerActive(entity, "frozen")) return
         if (player != null && hasSteps()) {
             player.settings.stopRest()
@@ -274,7 +265,6 @@ class WalkingQueue(private val entity: Entity) {
         val mapBlocked = !validation.canTravel(from.z, from.x, from.y, x, y, dx, dy, entity.size())
         val entityBlocked = !mapBlocked && EntityCollision.blocksMovement(entity, from.z, from.x, from.y, x, y)
         if (!mapBlocked && !entityBlocked) return false
-        entity.updateMasks.cancelDeferredPlayerFacing()
         clearSteps()
         validation.notifyBlocked(entityBlocked)
         return true
@@ -321,10 +311,8 @@ class WalkingQueue(private val entity: Entity) {
     /**
      * Applies a pending teleport and resets the queue to the destination tile.
      */
-    @JvmOverloads
-    fun updateTeleport(forceMoveLanding: Boolean = false): Boolean {
+    fun updateTeleport(): Boolean {
         val destination = entity.properties.teleportLocation ?: return false
-        if (entity is Player && !forceMoveLanding) entity.updateMasks.cancelForceMove()
         entity.location = destination
         entity.properties.teleportLocation = null
         reset(false)
@@ -489,7 +477,6 @@ class WalkingQueue(private val entity: Entity) {
      * Resets the walking queue to the entity's current tile.
      */
     fun reset(running: Boolean) {
-        entity.updateMasks.cancelDeferredPlayerFacing()
         clearSteps()
         isRunning = running
         val loc = entity.location

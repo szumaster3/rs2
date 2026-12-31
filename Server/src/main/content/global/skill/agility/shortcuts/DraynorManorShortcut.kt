@@ -1,12 +1,12 @@
 package content.global.skill.agility.shortcuts
 
 import content.global.skill.agility.AgilityShortcut
-import content.global.skill.agility.forceMoveShortcut
+import core.api.animationCycles
+import core.api.forceMove
 import core.api.sendMessage
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.game.world.map.Direction
-import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import shared.consts.Animations
 
@@ -18,8 +18,8 @@ class DraynorManorShortcut : AgilityShortcut(intArrayOf(37703), 28, 0.0, "squeez
 
     override fun run(player: Player, scenery: Scenery, option: String, failed: Boolean) {
         val direction = if (player.location.x >= 3086) Direction.WEST else Direction.EAST
-        forceMoveShortcut(player, player.location, player.location.transform(direction, 1),
-            Animation(Animations.RAILING_SQUEEZE_3844), direction) {
+        val animId = Animations.RAILING_SQUEEZE_3844
+        forceMove(player, player.location, player.location.transform(direction, 1), 0, animationCycles(animId), direction, animId) {
             sendMessage(player, "You squeeze through the loose railing.")
         }
     }

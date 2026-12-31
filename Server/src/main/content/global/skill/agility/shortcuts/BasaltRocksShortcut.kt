@@ -1,14 +1,12 @@
 package content.global.skill.agility.shortcuts
 
 import content.global.skill.agility.AgilityShortcut
-import content.global.skill.agility.forceMoveShortcut
 import core.api.*
 import core.game.interaction.QueueStrength
 import core.game.node.Node
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
-import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Animations
@@ -68,7 +66,8 @@ class BasaltRocksShortcut : AgilityShortcut {
                 }
             }
             faceLocation(player, end)
-            forceMoveShortcut(player, start, end, Animation(Animations.HUMAN_STEPPINGSTONEJUMP_769))
+            val animId = Animations.HUMAN_STEPPINGSTONEJUMP_769
+            forceMove(player, start, end, 0, animationCycles(animId), null, animId)
             return@queueScript stopExecuting(player)
         }
     }

@@ -7,7 +7,6 @@ import core.game.interaction.InteractionListener
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.impl.Animator
-import core.game.node.entity.impl.ForceMoveSequence
 import core.game.node.entity.npc.AbstractNPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
@@ -19,6 +18,8 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.tools.RandomFunction
+import core.tools.ticksToCycles
+import kotlin.math.ceil
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.NPCs
@@ -79,7 +80,9 @@ class PitfallPlugin : InteractionListener {
             val dir = PitfallDefinition.pitJumpSpots(pit.location)?.get(src) ?: return@on true
             val dst = src.transform(dir, 3)
 
-            forceMove(player, src, dst, ForceMoveSequence.WALK_ANIMATION, Animation(Animations.HUMAN_JUMP_HURDLE_1603), dir, 16)
+            val approach = ticksToCycles(ceil(player.location.getDistance(src)).toInt())
+            val travel = ticksToCycles(ceil(src.getDistance(dst) / 1.6).toInt())
+            forceMove(player, src, dst, approach, travel, dir, Animations.HUMAN_JUMP_HURDLE_1603)
             playAudio(player, Sounds.HUNTING_JUMP_2635)
 
             val target = getAttribute<Entity?>(player, "pitfall_npc", null)

@@ -254,7 +254,6 @@ abstract class SkillingTask<T : Node>(
             if (script != null) player.scripts.cancelQueuedScript(script)
             if (resetAnimation && ownedAnimation != null &&
                 player.animator.animation === ownedAnimation &&
-                !player.updateMasks.isForceMoveActive() &&
                 !player.settings.isResting &&
                 !player.settings.isStandingUpFromRest
             ) {

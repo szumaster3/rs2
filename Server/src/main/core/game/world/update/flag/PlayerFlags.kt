@@ -12,9 +12,6 @@ import core.tools.CP1252
 import core.tools.StringUtils
 import kotlin.reflect.typeOf
 
-/** A one-shot player facing angle and the position at which it was requested. */
-internal data class PlayerFaceAngle(val angle: Int, val origin: Location)
-
 /**
  * Player update flags for syncing player state.
  * @author Emperor
@@ -24,14 +21,18 @@ sealed class PlayerFlags(
     o: Int,
     f: EntityFlag,
 ) : EFlagProvider(ServerConstants.REVISION, EFlagType.Player, p, o, f) {
-    /** Persistent client movement type: crawl=0, walk=1, run=2. */
+    /**
+     * The client uses 0 for crawling, 1 for walking and 2 for running.
+     */
     class MovementType : PlayerFlags(0x20, 0, EntityFlag.MovementType) {
         override fun writeTo(buffer: IoBuffer, context: Any?) {
             buffer.p1add(context as Int)
         }
     }
 
-    /** Overhead progress bar, distinct from the hitpoint bar. */
+    /**
+     * Overhead progress bar, distinct from the hitpoint bar.
+     */
     class Progress : PlayerFlags(0x1000, 7, EntityFlag.ProgressBar) {
         override fun writeTo(buffer: IoBuffer, context: Any?) {
             val progress = context as ProgressBar
@@ -219,13 +220,13 @@ sealed class PlayerFlags(
                 logInvalidType(context, typeOf<Player>())
                 return
             }
-            val l = e.updateMasks.forceMoveBase(e)
+            val l = e.location
             buffer.p1add(context.start.x - l.x)
             buffer.p1add(context.start.y - l.y)
             buffer.p1sub(context.dest.x - l.x)
             buffer.p1(context.dest.y - l.y)
             buffer.p2add(context.startArrive)
-            buffer.p2add(context.endCycle)
+            buffer.p2add(context.startArrive + maxOf(1, context.destArrive))
             buffer.p1neg(context.direction.toInteger())
         }
     }
@@ -301,8 +302,12 @@ sealed class PlayerFlags(
      * Sends the player's requested facing angle.
      */
     class FaceLocation : PlayerFlags(0x80, 8, EntityFlag.FaceLocation) {
-        override fun writeTo(buffer: IoBuffer, context: Any?) {
-            buffer.p2((context as PlayerFaceAngle).angle)
+        override fun writeToDynamic(buffer: IoBuffer, context: Any?, e: Entity) {
+            val target = context as Location
+            val dx = e.location.x - target.x
+            val dy = e.location.y - target.y
+            val angle = kotlin.math.atan2(dx.toDouble(), dy.toDouble())
+            buffer.p2((angle * (8192 / Math.PI)).toInt() and 0x3fff)
         }
     }
 }

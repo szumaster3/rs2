@@ -1,6 +1,5 @@
 package content.global.skill.agility.courses
 
-import content.global.skill.agility.crossCourseObstacle
 import content.global.skill.agility.AgilityCourse
 import content.global.skill.agility.AgilityHandler
 import core.api.playAudio
@@ -91,11 +90,11 @@ class GnomeStrongholdCourse
                 USED_PIPES[index] = GameWorld.ticks + 10
 
                 player.lock()
-                crossCourseObstacle(player, -1, Location.create(x, 3430, 0), Location.create(x, 3433, 0), Animation.create(Animations.HUMAN_DOUBLEPIPESQUEEZE_10580), 10, 0.0, null)
+                AgilityHandler.forceWalk(player, -1, Location.create(x, 3430, 0), Location.create(x, 3433, 0), Animation.create(Animations.HUMAN_DOUBLEPIPESQUEEZE_10580), 10, 0.0, null)
                 player.lock()
-                crossCourseObstacle(player, -1, Location.create(x, 3433, 0), Location.create(x, 3435, 0), Animation.create(Animations.HUMAN_CRAWLING_844), 10, 0.0, null, 5)
+                AgilityHandler.forceWalk(player, -1, Location.create(x, 3433, 0), Location.create(x, 3435, 0), Animation.create(Animations.HUMAN_CRAWLING_844), 10, 0.0, null, 5)
                 player.lock()
-                crossCourseObstacle(player, 6, Location.create(x, 3435, 0), Location.create(x, 3437, 0), Animation.create(Animations.HUMAN_PIPEUNSQUEEZE_10579), 20, 7.5, null, 8)
+                AgilityHandler.forceWalk(player, 6, Location.create(x, 3435, 0), Location.create(x, 3437, 0), Animation.create(Animations.HUMAN_PIPEUNSQUEEZE_10579), 20, 7.5, null, 8)
                 return true
             }
         }

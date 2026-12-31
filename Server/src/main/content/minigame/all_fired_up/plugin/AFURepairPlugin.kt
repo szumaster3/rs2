@@ -1,6 +1,8 @@
 package content.minigame.all_fired_up.plugin
 
 import content.data.Quests
+import core.tools.ticksToCycles
+import kotlin.math.ceil
 
 import content.global.skill.construction.item.NailType
 import core.api.*
@@ -161,7 +163,11 @@ class AFURepairPlugin : InteractionListener {
         val destination = rco.getOtherLocation(player) ?: return
         val direction = rco.getDirection(player)
         val animation = rco.getAnimation(player)
-        forceMove(player, location, destination, animation, animation, direction, 20).endAnimation = Animation.RESET
+        val approach = ticksToCycles(ceil(player.location.getDistance(location)).toInt())
+        val travel = ticksToCycles(ceil(location.getDistance(destination) / 2.0).toInt())
+        forceMove(player, location, destination, approach, travel, direction, animation.id) {
+            resetAnimator(player)
+        }
     }
 
     private enum class RepairClimbObject(val varbit: Int, val destinationUp: Location?, val destinationDown: Location?, val levelRequirement: Pair<Int, Int>?) {

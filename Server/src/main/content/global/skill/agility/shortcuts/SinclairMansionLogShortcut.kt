@@ -2,16 +2,15 @@ package content.global.skill.agility.shortcuts
 
 import content.global.skill.agility.AgilityHandler.extinguishLightOnWater
 import content.global.skill.agility.AgilityShortcut
-import content.global.skill.agility.finishShortcut
-import content.global.skill.agility.forceMoveShortcut
 import core.api.*
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
-import core.game.world.update.flag.context.ForceMoveCtx
 import core.plugin.Initializable
+import core.tools.ticksToCycles
+import kotlin.math.ceil
 import shared.consts.Animations
 import shared.consts.Scenery
 import shared.consts.Sounds
@@ -43,8 +42,8 @@ class SinclairMansionLogShortcut :
         if (failed) {
             handleFailure(player, start, failLocation, failLand)
         } else {
-            forceMoveShortcut(player, start, end, logBalanceAnimation, cycles = 120) {
-                animate(player, Animation.RESET, true)
+            forceMove(player, start, end, 0, 120, null, logBalanceAnimation.id) {
+                resetAnimator(player)
                 if (!player.achievementDiaryManager.getDiary(DiaryType.SEERS_VILLAGE)!!.isComplete(1, 0)) {
                     player.achievementDiaryManager.getDiary(DiaryType.SEERS_VILLAGE)!!.updateTask(player, 1, 0, true)
                 }
@@ -53,13 +52,14 @@ class SinclairMansionLogShortcut :
     }
 
     private fun handleFailure(player: Player, start: Location, failLocation: Location, failLand: Location) {
-        forceMoveShortcut(player, start, failLocation, failAnimation) {
+        forceMove(player, start, failLocation, 0, animationCycles(failAnimation.id), null, failAnimation.id) {
             visualize(player, -1, splashGraphics)
             playAudio(player, Sounds.WATERSPLASH_2496)
             extinguishLightOnWater(player)
-            val cycles = ForceMoveCtx.cyclesForDistance(failLocation.getDistance(failLand), 15)
-            forceMoveShortcut(player, failLocation, failLand, swimmingLoopAnimation, cycles = cycles) {
-                finishShortcut(player, swimmingAnimation)
+            val cycles = ticksToCycles(ceil(failLocation.getDistance(failLand) / 1.5).toInt())
+            forceMove(player, failLocation, failLand, 0, cycles, null, swimmingLoopAnimation.id) {
+                animate(player, swimmingAnimation, true)
+                player.lock((swimmingAnimation.definition?.fullDurationTicks ?: swimmingAnimation.duration) + 1)
                 player.impactHandler.disabledTicks = 0
                 impact(player, Random.nextInt(1, 7))
             }

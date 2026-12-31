@@ -73,7 +73,7 @@ class EdgevilleMonkDialogue(player: Player? = null) : Dialogue(player) {
                         ANIMATION.definition?.fullDurationTicks ?: ANIMATION.duration,
                         GraphicDefinition.forId(GRAPHIC.id).sequenceDefinition?.fullDurationTicks ?: 0
                     )
-                    npc.locks.lockStationaryAnimation(duration)
+                    npc.lock(duration)
                 }
                 sendMessage(player, "You feel a little better.")
                 player.skills.heal(

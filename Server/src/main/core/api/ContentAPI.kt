@@ -31,7 +31,6 @@ import core.game.node.Node
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.ImpactHandler
 import core.game.node.entity.impl.Animator
-import core.game.node.entity.impl.ForceMoveSequence
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.impl.PulseType
 import core.game.node.entity.npc.NPC
@@ -2282,194 +2281,37 @@ fun forceMove(
     dir: Direction? = null,
     anim: Int = 819,
     callback: (() -> Unit)? = null,
-) = forceMoveInternal(player, start, dest, startArrive, destArrive, dir, anim, callback)
-
-/**
- * Forces movement with an animation applied immediately in the same update mask.
- */
-fun forceMove(
-    player: Player,
-    start: Location,
-    dest: Location,
-    startArrive: Int,
-    destArrive: Int,
-    dir: Direction?,
-    animation: Animation,
-    callback: (() -> Unit)? = null,
-) = forceMoveInternal(player, start, dest, startArrive, destArrive, dir, animation.id, callback, animation)
-
-/**
- * Forces movement from the player's current tile at a speed in tenths of a tile per tick.
- */
-fun forceMove(
-    player: Player,
-    dest: Location,
-    speed: Int,
-    anim: Int,
-    dir: Direction? = null,
-    callback: (() -> Unit)? = null,
 ) {
-    val start = Location.create(player.location)
-    forceMove(player, start, dest, Animation(anim), speed,
-        direction = dir ?: if (start == dest) player.direction else null,
-        delayScripts = true, onFinished = { if (it) callback?.invoke() })
-}
-
-/**
- * Forces an entity along a scripted route at the specified movement speed.
- */
-fun forceMove(
-    entity: Entity,
-    start: Location,
-    dest: Location,
-    animation: Animation? = ForceMoveSequence.WALK_ANIMATION,
-    speed: Int = ForceMoveSequence.WALKING_SPEED,
-    direction: Direction? = null,
-    landing: Location = dest,
-    delay: Int = 0,
-    lockOnStart: Boolean = true,
-    delayScripts: Boolean = false,
-    onFinished: ((Boolean) -> Unit)? = null,
-): ForceMoveSequence = forceMove(entity, start, dest, ForceMoveSequence.WALK_ANIMATION, animation,
-    direction, speed, landing = landing, delay = delay, lockOnStart = lockOnStart,
-    delayScripts = delayScripts, onFinished = onFinished)
-
-/**
- * Forces movement with separate approach and travel animations.
- */
-fun forceMove(
-    entity: Entity,
-    start: Location,
-    dest: Location,
-    approachAnimation: Animation?,
-    travelAnimation: Animation?,
-    direction: Direction? = null,
-    speed: Int = ForceMoveSequence.WALKING_SPEED,
-    approachSpeed: Int = ForceMoveSequence.WALKING_SPEED,
-    landing: Location = dest,
-    delay: Int = 0,
-    lockOnStart: Boolean = true,
-    delayScripts: Boolean = false,
-    onFinished: ((Boolean) -> Unit)? = null,
-): ForceMoveSequence = ForceMoveSequence(entity, start, dest, approachAnimation, travelAnimation,
-    ForceMoveCtx.cardinalDirection(start, dest, direction), approachSpeed, speed, landing,
-    lockOnStart, delayScripts, onFinished).also { it.schedule(delay) }
-
-/**
- * Forces an entity to walk from its current location.
- */
-fun forceMove(entity: Entity, dest: Location): ForceMoveSequence = forceMove(entity, entity.location, dest)
-
-private fun forceMoveInternal(
-    player: Player,
-    start: Location,
-    dest: Location,
-    startArrive: Int,
-    destArrive: Int,
-    dir: Direction?,
-    anim: Int,
-    callback: (() -> Unit)?,
-    immediateAnimation: Animation? = null,
-) {
-    val startLoc = Location.create(start)
-    val destLoc = Location.create(dest)
-    val facing = ForceMoveCtx.cardinalDirection(startLoc, destLoc,
-        dir ?: if (startLoc == destLoc) player.direction else null)
-    val context = ForceMoveCtx(startLoc, destLoc, startArrive, destArrive, facing)
-    // Reject invalid timings before entering a delayed script that could never register a mask.
-    if (!context.isEncodableFrom(startLoc)) {
-        log(ContentAPI::class.java, Log.WARN, "Invalid force movement: $context")
-        return
-    }
-    var activeContext: ForceMoveCtx? = null
-    var origin: Location? = null
+    val direction = dir?.takeIf { it.toInteger() in 0..3 } ?: Direction.getLogicalDirection(start, dest)
+    val context = ForceMoveCtx(Location.create(start), Location.create(dest), startArrive, destArrive, direction)
+    var startTick = 0
     var endTick = 0
-    var animationTick = 0
-    var animationStarted = false
-    var nextAnimationTick = 0
-    val animationLength = if (anim > 0) AnimationDefinition.forId(anim)?.fullDurationTicks ?: 1 else 1
-    var rejected = false
+    var origin: Location? = null
 
-    fun begin(): Boolean {
-        if (player.updateMasks.isUpdating() || player.updateMasks.isForceMoveActive() ||
-            player.properties.teleportLocation != null) return false
-        // Some shortcuts deliberately queue a normal approach to the start tile.
-        if (player.location != startLoc && player.walkingQueue.endsAt(startLoc.x, startLoc.y, requireStep = true)) return false
-        if (!context.isEncodableFrom(player.location)) {
-            log(ContentAPI::class.java, Log.WARN, "Invalid force movement from ${player.location}: $context")
-            rejected = true
-            return false
-        }
-        val preserveApproach = startArrive > 0 && player.animator.isAnimating
-        val animationAtReceipt = immediateAnimation?.id
-            ?: if (preserveApproach || startArrive > 255) player.animator.animation?.id ?: -1 else anim
-        val request = context.copy(allowProjectedLanding = ForceMoveCtx.supportsDeferredLanding(animationAtReceipt))
-        if (!player.updateMasks.register(EntityFlag.ForceMove, request)) return false
-        activeContext = request
-        player.walkingQueue.reset()
-        origin = Location.create(player.location)
-        val now = getWorldTicks()
-        endTick = now + context.durationTicks
-        animationTick = now + cyclesToTicks(startArrive)
-        player.scripts.delay = maxOf(player.scripts.delay, endTick + 1)
-        player.lock(context.durationTicks + 1)
-        // Both delays are client cycles. Send the animation with its native delay in
-        // the same frame as the movement instead of waiting for a later server tick.
-        if (immediateAnimation != null) {
-            animate(player, immediateAnimation, true)
-        } else if (!preserveApproach && startArrive <= 255) {
-            animate(player, Animation(anim, startArrive), true)
-            animationStarted = true
-            nextAnimationTick = animationTick + animationLength
-        }
-        return true
-    }
-
-    fun keepApproachLocked() {
-        if (!player.updateMasks.isForceMoveActive()) {
-            player.lock(2)
-            player.scripts.delay = maxOf(player.scripts.delay, getWorldTicks() + 2)
-        }
-    }
-
-    if (!begin()) {
-        if (rejected) return
-        keepApproachLocked()
-    }
+    val approach = cyclesToTicks(startArrive)
+    val travel = cyclesToTicks(destArrive)
+    delayEntity(player, approach + travel + 2)
     queueScript(player, 0, QueueStrength.SOFT) {
+        val tick = getWorldTicks()
+        if (player.properties.teleportLocation != null) return@queueScript stopExecuting(player)
         if (origin == null) {
-            if (!begin()) {
-                if (!rejected) keepApproachLocked()
-                return@queueScript rejected
-            }
-            return@queueScript false
+            if (!finishedMoving(player)) return@queueScript keepRunning(player)
+            if (!player.updateMasks.register(EntityFlag.ForceMove, context)) return@queueScript stopExecuting(player)
+            origin = player.location
+            startTick = tick + approach
+            endTick = startTick + travel
+            player.clocks[Clocks.MOVEMENT] = endTick
+            delayEntity(player, endTick - tick + 1)
         }
-        val request = activeContext ?: return@queueScript true
-        if (player.location != origin || player.properties.teleportLocation != null ||
-            !player.updateMasks.ownsForceMove(request)) {
-            player.updateMasks.finishForceMove(request)
-            return@queueScript true
+        if (player.location != origin) return@queueScript stopExecuting(player)
+        if (tick < startTick) return@queueScript keepRunning(player)
+        if (tick < endTick) {
+            if (animationFinished(player)) animate(player, anim)
+            return@queueScript keepRunning(player)
         }
-        val now = getWorldTicks()
-        if (now >= endTick) {
-            player.updateMasks.finishForceMove(request, destLoc)
-            player.properties.teleportLocation = destLoc
-            // Apply the landing before callbacks or subsequent scripted segments.
-            player.walkingQueue.updateTeleport(true)
-            try {
-                callback?.invoke()
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-            return@queueScript true
-        }
-        if (immediateAnimation == null && now >= animationTick && (!animationStarted ||
-                (anim > 0 && now >= nextAnimationTick && animationFinished(player)))) {
-            animate(player, anim, true)
-            animationStarted = true
-            nextAnimationTick = now + animationLength
-        }
-        return@queueScript false
+        player.properties.teleportLocation = context.dest
+        callback?.invoke()
+        stopExecuting(player)
     }
 }
 
@@ -3300,9 +3142,6 @@ fun sendAnimatedModelOverlay(
         "Invalid model ID: $model."
     }
 
-    require(animation in -1..65534) {
-        "Invalid animation ID: $animation."
-    }
     openOverlay(player, iface)
 
     sendModelOnInterface(player, iface, 1, model)
@@ -5319,8 +5158,7 @@ fun hasStarted(player: Player, quest: String): Boolean {
  * @return True if the entity has finished moving, otherwise false.
  */
 fun finishedMoving(entity: Entity): Boolean =
-    !entity.updateMasks.isForceMoveActive() && !entity.walkingQueue.hasSteps() &&
-        entity.clocks[Clocks.MOVEMENT] < GameWorld.ticks
+    !entity.walkingQueue.hasSteps() && entity.clocks[Clocks.MOVEMENT] < GameWorld.ticks
 
 /**
  * Truncates the movement path of an entity towards a destination location if the distance is too far.

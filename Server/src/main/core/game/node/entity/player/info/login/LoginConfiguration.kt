@@ -35,7 +35,7 @@ object LoginConfiguration {
     @JvmStatic
     fun configureLobby(player: Player) {
         player.updateSceneGraph(true)
-        if (!PlayerRenderer.initializeAppearance(player)) return
+        if (!PlayerRenderer.render(player, true)) return
         if (player.isArtificial || !isTutorialCompleted(player) || !player.isNotReconnecting()) configureGameWorld(player)
         else sendLobbyScreen(player)
     }

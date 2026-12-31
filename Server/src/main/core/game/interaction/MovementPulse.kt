@@ -133,7 +133,7 @@ abstract class MovementPulse(
             stop()
             return true
         }
-        if (mover.updateMasks.isForceMoveActive()) {
+        if (mover.locks.isMovementLocked()) {
             pauseInteractionRoute()
             return false
         }
@@ -232,7 +232,7 @@ abstract class MovementPulse(
     open fun updatePath() {
         if (mover is NPC && mover.isNeverWalks) return
         // Combat also calls this method independently of update().
-        if (mover.updateMasks.isForceMoveActive()) return
+        if (mover.locks.isMovementLocked()) return
         val target = destination ?: return
         val targetLocation = target.location ?: return
         val current = mover.location ?: return

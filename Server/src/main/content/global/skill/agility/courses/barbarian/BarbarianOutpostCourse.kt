@@ -1,6 +1,5 @@
 package content.global.skill.agility.courses.barbarian
 
-import content.global.skill.agility.crossCourseObstacle
 import content.global.skill.agility.AgilityCourse
 import content.global.skill.agility.AgilityHandler
 import content.region.fremennik.diary.FremennikAchievementDiary
@@ -115,7 +114,7 @@ class BarbarianOutpostCourse(player: Player? = null) : AgilityCourse(player, 7, 
             else -> 6
         }
         sendMessage(player, "You climb the low wall...")
-        crossCourseObstacle(player, flag, wall.location.transform(-2, 0, 0), wall.location.transform(2, 0, 0), Animation.create(Animations.HUMAN_WALK_STYLE_839), 10, 13.5, null)
+        AgilityHandler.forceWalk(player, flag, wall.location.transform(-2, 0, 0), wall.location.transform(2, 0, 0), Animation.create(Animations.HUMAN_WALK_STYLE_839), 10, 13.5, null)
     }
 
     private fun impactScorpion(player: Player) {
@@ -138,7 +137,7 @@ class BarbarianOutpostCourse(player: Player? = null) : AgilityCourse(player, 7, 
                 Objects.BALANCING_LEDGE_2302 -> 3
                 else -> return
             }
-            crossCourseObstacle(player, index, start, endSuccess, Animation.create(animation), walkSpeed.toInt(), 0.0, successMessage)
+            AgilityHandler.forceWalk(player, index, start, endSuccess, Animation.create(animation), walkSpeed.toInt(), 0.0, successMessage)
         }
     }
 

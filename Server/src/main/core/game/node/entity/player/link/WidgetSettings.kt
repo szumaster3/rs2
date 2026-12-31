@@ -15,7 +15,6 @@ internal class WidgetSettings {
     // Replace only the covered interval, preserving the other ranges and the other field.
     // Static components use slot -1; created children use non-negative slot indices.
     fun set(hash: Int, first: Int, last: Int, value: Int, targetParam: Boolean) {
-        require(first in -1..65534 && last in first..65534)
         val overrides = if (targetParam) paramOverrides else eventOverrides
         val updated = mutableListOf<PropertyRange>()
         for (range in overrides[hash].orEmpty()) {

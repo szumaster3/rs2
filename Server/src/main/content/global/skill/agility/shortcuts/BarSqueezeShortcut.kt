@@ -1,16 +1,18 @@
 package content.global.skill.agility.shortcuts
 
 import content.data.Quests
+import core.api.animationCycles
+import core.api.forceMove
+import core.tools.ticksToCycles
+import kotlin.math.ceil
 
 import content.global.skill.agility.AgilityShortcut
-import content.global.skill.agility.forceMoveShortcut
 import core.api.isQuestComplete
 import core.api.sendDialogue
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.game.world.map.Direction
 import core.game.world.map.Location
-import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Animations
@@ -32,7 +34,9 @@ class BarSqueezeShortcut : AgilityShortcut(intArrayOf(9334, 9337, 2186), 66, 1.0
             else -> Direction.getLogicalDirection(player.location, obj.location)
         }
         val start = if (obj.id == 9334) Location(3424, 3476, 0) else player.location
-        forceMoveShortcut(player, start, start.transform(direction, 1), Animation(Animations.ROGUESDEN_CONTORTION_2240), direction)
+        val animId = Animations.ROGUESDEN_CONTORTION_2240
+        val approach = ticksToCycles(ceil(player.location.getDistance(start)).toInt())
+        forceMove(player, start, start.transform(direction, 1), approach, animationCycles(animId), direction, animId)
     }
 
     override fun checkRequirements(player: Player): Boolean {

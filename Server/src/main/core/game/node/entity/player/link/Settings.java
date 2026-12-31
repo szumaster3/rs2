@@ -235,8 +235,8 @@ public final class Settings {
      */
     private boolean isRestBlocked() {
         return player.inCombat() || player.isTeleporting() || player.getProperties().isTeleporting()
-                || player.getLocks().isMovementLocked() || player.getLocks().isStationaryAnimationLocked()
-                || player.getUpdateMasks().isForceMoveActive() || DeathTask.isDead(player)
+                || player.getLocks().isMovementLocked()
+                || DeathTask.isDead(player)
                 || player.getAppearance().getNpcId() != -1 || player.getAppearance().isRidingMinecart();
     }
 

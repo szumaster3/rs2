@@ -1,6 +1,5 @@
 package content.global.skill.agility.courses.brimhaven
 
-import content.global.skill.agility.crossCourseObstacle
 import content.global.skill.agility.AgilityHandler
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
@@ -56,7 +55,7 @@ class SpinningBlades : MovementHook {
                             direction = dir,
                         )
                     } else {
-                        crossCourseObstacle(
+                        AgilityHandler.forceWalk(
                             player,
                             -1,
                             l,

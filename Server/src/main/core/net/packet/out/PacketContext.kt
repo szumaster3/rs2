@@ -58,8 +58,6 @@ sealed class PacketContext {
         fun transform(player: Player, x: Int, y: Int) =
             CameraContext(player, type, this.x + x, this.y + y, height, speed, zoomSpeed)
         fun transform(heightOffset: Int) = CameraContext(player, type, x, y, height + heightOffset, speed, zoomSpeed)
-        internal fun isValidShake(): Boolean = type == CameraType.SHAKE &&
-            x in 0..4 && y in 0..255 && speed in 0..255 && zoomSpeed in 0..255 && height in 0..65535
         companion object {
             fun shake(player: Player, channel: Int, jitter: Int, amplitude: Int, frequency: Int, phase: Int): CameraContext =
                 CameraContext(player, CameraType.SHAKE, channel, jitter, phase, amplitude, frequency)

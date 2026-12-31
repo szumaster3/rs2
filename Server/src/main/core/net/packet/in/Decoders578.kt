@@ -93,8 +93,9 @@ enum class Decoders578(val opcode: Int) {
             val targetItem = buffer.leShortA
             val targetSlot = buffer.leShort
             if (!active(player, source) || !active(player, target)) return null
-            // Keep both wire item IDs and widget hashes until the game-thread validation.
-            return Packet.NativeDrag(player, source, item, slot, target, targetItem, targetSlot)
+            // Component.objId and activeComponentId default to -1 in the client.
+            return Packet.NativeDrag(player, source, if (item == 65535) -1 else item, if (slot == 65535) -1 else slot,
+                target, if (targetItem == 65535) -1 else targetItem, if (targetSlot == 65535) -1 else targetSlot)
         }
     },
 
@@ -301,11 +302,10 @@ enum class Decoders578(val opcode: Int) {
             val slot = buffer.leShort
             val npc = buffer.g2()
             if (!active(player, source) || npc <= 0 || npc > minOf(32766, ServerConstants.MAX_NPCS)) return null
-            val (iface, child) = deHash(source)
             val packet = if (item == 65535) {
-                Packet.ComponentNpcAction(player, iface, child, npc)
+                Packet.ComponentNpcAction(player, npc)
             } else {
-                Packet.UseWithNpc(player, item, npc, iface, slot)
+                Packet.UseWithNpc(player, item, npc)
             }
             return withSelection(packet, source, null, slot, run)
         }
@@ -318,11 +318,10 @@ enum class Decoders578(val opcode: Int) {
             val item = buffer.leShortA
             val target = buffer.leShort
             if (!active(player, source) || target <= 0 || target > minOf(2047, ServerConstants.MAX_PLAYERS)) return null
-            val (iface, child) = deHash(source)
             val packet = if (item == 65535) {
-                Packet.ComponentPlayerAction(player, target, iface, child)
+                Packet.ComponentPlayerAction(player, target)
             } else {
-                Packet.UseWithPlayer(player, item, target, iface, slot)
+                Packet.UseWithPlayer(player, item, target)
             }
             return withSelection(packet, source, null, slot, run)
         }
@@ -337,11 +336,10 @@ enum class Decoders578(val opcode: Int) {
             val source = buffer.intB
             val z = buffer.leShortA
             if (!active(player, source) || x > 16383 || z > 16383) return null
-            val (iface, child) = deHash(source)
             val packet = if (item == 65535) {
-                Packet.ComponentGroundItemAction(player, iface, child, slot, target, x, z)
+                Packet.ComponentGroundItemAction(player, target, x, z)
             } else {
-                Packet.UseWithGroundItem(player, item, target, iface, child, slot, x, z)
+                Packet.UseWithGroundItem(player, item, target, x, z)
             }
             return withSelection(packet, source, null, slot, run)
         }
@@ -356,11 +354,10 @@ enum class Decoders578(val opcode: Int) {
             val x = buffer.g2()
             val z = buffer.g2()
             if (!active(player, source) || x > 16383 || z > 16383) return null
-            val (iface, child) = deHash(source)
             val packet = if (item == 65535) {
-                Packet.ComponentSceneryAction(player, iface, child, target, x, z)
+                Packet.ComponentSceneryAction(player, target, x, z)
             } else {
-                Packet.UseWithScenery(player, item, slot, target, x, z)
+                Packet.UseWithScenery(player, item, target, x, z)
             }
             return withSelection(packet, source, null, slot, run)
         }
@@ -375,15 +372,10 @@ enum class Decoders578(val opcode: Int) {
             val source = buffer.intB
             val targetItem = buffer.g2()
             if (!active(player, source) || !active(player, target) || targetItem == 65535) return null
-            val (sourceIface, sourceChild) = deHash(source)
-            val (targetIface, targetChild) = deHash(target)
             val packet = if (item == 65535) {
-                Packet.ComponentItemAction(player, sourceIface, sourceChild, targetItem, targetSlot)
+                Packet.ComponentItemAction(player, targetItem, targetSlot)
             } else {
-                Packet.UseWithItem(
-                    player, item, targetItem, slot, targetSlot,
-                    sourceIface, targetIface, sourceChild, targetChild
-                )
+                Packet.UseWithItem(player, item, targetItem, targetSlot)
             }
             return withSelection(packet, source, target, slot, null)
         }
@@ -837,7 +829,7 @@ enum class Decoders578(val opcode: Int) {
         }
 
         private fun withSelection(packet: Packet, source: Int, target: Int?, sourceSlot: Int, run: Boolean?): Packet {
-            packet.nativeSelection = Packet.NativeSelection(source, target, sourceSlot)
+            packet.nativeSelection = Packet.NativeSelection(source, target, if (sourceSlot == 65535) -1 else sourceSlot)
             packet.interactionRun = run
             return packet
         }

@@ -82,7 +82,7 @@ class LoginParser(val details: PlayerDetails) {
         player.isActive = true
         flag(AuthResponse.Success)
         player.updateSceneGraph(true)
-        if (!PlayerRenderer.initializeAppearance(player)) return
+        if (!PlayerRenderer.render(player, true)) return
         reinitVarps(player)
         LoginConfiguration.configureGameWorld(player)
     }

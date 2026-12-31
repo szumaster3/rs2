@@ -677,8 +677,7 @@ public class NPC extends Entity {
                     lastLocation = current;
                     lastProgress = GameWorld.getTicks();
                 }
-                if (getLocks().isMovementLocked() || getLocks().isInteractionLocked()
-                        || getUpdateMasks().isForceMoveActive()) {
+                if (getLocks().isMovementLocked() || getLocks().isInteractionLocked()) {
                     pauseInteractionRoute();
                     lastProgress = GameWorld.getTicks();
                     return false;

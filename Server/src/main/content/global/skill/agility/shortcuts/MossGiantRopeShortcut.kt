@@ -2,7 +2,6 @@ package content.global.skill.agility.shortcuts
 
 import content.global.skill.agility.AgilityHandler
 import content.global.skill.agility.AgilityShortcut
-import content.global.skill.agility.forceMoveShortcut
 import core.api.*
 import core.game.node.Node
 import core.game.node.entity.player.Player
@@ -11,7 +10,6 @@ import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.scenery.Scenery
 import core.game.world.GameWorld
 import core.game.world.map.Location
-import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import shared.consts.Animations
 import shared.consts.Sounds
@@ -45,7 +43,8 @@ class MossGiantRopeShortcut : AgilityShortcut(intArrayOf(2322, 2323), 10, 0.0, "
         playAudio(player, Sounds.SWING_ACROSS_2494)
         animateScenery(player, obj, 497, true)
         AgilityHandler.delay = GameWorld.ticks + 2
-        forceMoveShortcut(player, player.location, end, Animation(Animations.FEVER_PLAYER_ROPE_SWING_LAND_SUCCESS_3130)) {
+        val animId = Animations.FEVER_PLAYER_ROPE_SWING_LAND_SUCCESS_3130
+        forceMove(player, player.location, end, 0, animationCycles(animId), null, animId) {
             player.skills.addExperience(Skills.AGILITY, 30.0, true)
             sendMessage(player, "You skillfully swing across.")
             AgilityHandler.setObstacleFlag(player, 0)

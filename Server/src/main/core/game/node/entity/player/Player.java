@@ -230,7 +230,7 @@ public class Player extends Entity {
     /**
      * Stores player rendering information.
      */
-    private final RenderInfo renderInfo = new RenderInfo(this);
+    private final RenderInfo renderInfo = new RenderInfo();
 
     /**
      * Manages interface interactions.
@@ -598,7 +598,7 @@ public class Player extends Entity {
         if (playerFlag.isUpdateSceneGraph()) {
             updateSceneGraph(false);
         }
-        PlayerRenderer.render(this);
+        PlayerRenderer.render(this, false);
         if (getSession() == null || !getSession().isActive()) return;
         if (getProperties().isTeleporting()) {
             Component worldMap = interfaceManager.getComponent(Components.WORLDMAP_755);
@@ -885,15 +885,13 @@ public class Player extends Entity {
         playerFlag.setUpdateSceneGraph(false);
         playerFlag.setLastViewport(new RegionChunk[Viewport.CHUNK_SIZE][Viewport.CHUNK_SIZE]);
         renderInfo.getLocalNpcs().clear();
-        renderInfo.getLocalPlayers().clear();
+        renderInfo.playerPass = null;
         renderInfo.getLocalPlayerIndices().clear();
         renderInfo.getLocalNpcIndices().clear();
         // Static182.method3388 retains NpcList; a count-zero frame must remove
         // the old client NPCs before any slot can be admitted again.
         renderInfo.requestNpcReset();
-        renderInfo.setLastLocation(null);
-        renderInfo.setOnFirstCycle(true);
-        Arrays.fill(renderInfo.getAppearanceStamps(), 0);
+        renderInfo.setPreparedAppearance(false);
     }
 
     /**

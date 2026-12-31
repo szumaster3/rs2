@@ -25,7 +25,9 @@ sealed class NPCFlags(
     f: EntityFlag,
 ) : EFlagProvider(ServerConstants.REVISION, EFlagType.NPC, p, o, f) {
 
-    /** Overhead progress bar, distinct from the hitpoint bar. */
+    /**
+     * Overhead progress bar, distinct from the hitpoint bar.
+     */
     class Progress : NPCFlags(0x400, 0, EntityFlag.ProgressBar) {
         override fun writeTo(buffer: IoBuffer, context: Any?) {
             val progress = context as ProgressBar
