@@ -50,7 +50,6 @@ sealed class PacketContext {
     class AccessMaskContext(override val player: Player, val id: Int, val childId: Int, val interfaceId: Int, val offset: Int, val length: Int) : PacketContext() { fun transform(player: Player, id: Int) = AccessMaskContext(player, id, childId, interfaceId, offset, length) }
     class AnimateInterfaceContext(override val player: Player, val animationId: Int, val interfaceId: Int, val childId: Int) : PacketContext()
     class AnimateObjectContext(override val player: Player, val animation: Animation) : PacketContext()
-    class AreaPositionContext(override val player: Player, val location: Location, val offsetX: Int, val offsetY: Int) : PacketContext()
     class AudioContext(override val player: Player, val audio: Audio, val location: Location?) : PacketContext()
     class BuildItemContext @JvmOverloads constructor(override val player: Player, val item: Item, val oldAmount: Int = 0) : PacketContext() { val amount = item.amount }
     class BuildSceneryContext(override val player: Player, val scenery: Scenery) : PacketContext()

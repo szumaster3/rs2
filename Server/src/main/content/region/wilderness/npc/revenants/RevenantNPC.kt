@@ -75,7 +75,7 @@ class RevenantNPC @JvmOverloads constructor(id: Int = -1, location: Location? = 
         skills.pulse()
         walkingQueue.update()
         timers.processTimers()
-        updateMasks.prepare(this)
+        updateMasks.prepare()
         if (!DeathTask.isDead(this)) {
             val curhp = getSkills().lifepoints
             val maxhp = getSkills().getStaticLevel(Skills.HITPOINTS)

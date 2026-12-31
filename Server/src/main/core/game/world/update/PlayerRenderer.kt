@@ -80,7 +80,7 @@ object PlayerRenderer {
                         val old = previous[slot]
                         val next = current[slot]
                         val other = if (next == -1) null else local.getValue(slot)
-                        val masked = other != null && track(player, other, flags, info.firstAppearance || pass >= 2)
+                        val masked = other != null && track(other, flags, info.firstAppearance || pass >= 2)
                         val unchanged = if (pass < 2) next == old && !masked else other == null
                         if (unchanged) {
                             nextPass[slot] = if (pass < 2) 1 else 2
@@ -130,7 +130,7 @@ object PlayerRenderer {
         return frame
     }
 
-    private fun track(player: Player, other: Player, flags: IoBuffer, sync: Boolean): Boolean {
+    private fun track(other: Player, flags: IoBuffer, sync: Boolean): Boolean {
         val traversal = when {
             other.properties.isTeleporting -> 127
             other.walkingQueue.runDir != -1 -> 2
@@ -139,8 +139,7 @@ object PlayerRenderer {
         }
         val masks = other.updateMasks
         if (!sync && !masks.isUpdateRequired && traversal == null) return false
-        if (sync) masks.writeSynced(player, other, flags, true, traversal)
-        else masks.write(player, other, flags, traversal)
+        masks.write(flags, traversal, sync)
         return true
     }
 

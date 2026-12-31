@@ -21,8 +21,7 @@ class SmartPathfinder : Pathfinder() {
         val destination = truncated ?: end
         val geometry = if (truncated == null) target else TargetStrategy.tile
         val movementStrategy = CollisionStrategyProvider.movement(clipMaskSupplier, smart = true)
-        var turns: ArrayDeque<Point>? = null
-        val route = RegionClipping.query(
+        return RegionClipping.query(
             clipMaskSupplier, start.z, start.x - CENTER, start.y - CENTER, CENTER * 2, CENTER * 2
         ) { map, level, baseX, baseY ->
             // A full deque may have lost its final turns. Retry against the same
@@ -44,20 +43,15 @@ class SmartPathfinder : Pathfinder() {
                 limit = minOf(limit * 4, MAX_WAYPOINTS)
                 result = search(limit)
             }
-            if (result.success) {
-                turns = ArrayDeque<Point>(result.size).also { points ->
-                    result.mapTo(points) { Point(baseX + it.x, baseY + it.z) }
+            val path = if (result.success) {
+                val turns = result.mapTo(ArrayDeque<Point>(result.size)) { Point(baseX + it.x, baseY + it.z) }
+                Path.fromWaypoints(start.x, start.y, turns).apply {
+                    setStepValidation(start.z, LiveStepValidator(clipMaskSupplier, movementStrategy))
                 }
-            }
-            result
+            } else Path()
+            path.isSuccessful = result.success
+            path.isMoveNear = result.alternative || truncated != null
+            path
         }
-        val path = if (route.success) {
-            Path.fromWaypoints(start.x, start.y, checkNotNull(turns)).apply {
-                setStepValidation(start.z, LiveStepValidator(clipMaskSupplier, movementStrategy))
-            }
-        } else Path()
-        path.isSuccessful = route.success
-        path.isMoveNear = route.alternative || truncated != null
-        return path
     }
 }

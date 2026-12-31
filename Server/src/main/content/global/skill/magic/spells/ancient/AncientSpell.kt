@@ -5,6 +5,8 @@ import core.game.container.impl.EquipmentContainer
 import core.game.node.Node
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
+import core.game.node.entity.combat.CombatStyle
+import core.game.node.entity.combat.MultiHitHandler
 import core.game.node.entity.combat.spell.CombatSpell
 import core.game.node.entity.combat.spell.SpellType
 import core.game.node.entity.player.Player
@@ -101,9 +103,7 @@ class AncientSpell private constructor(
         }
 
         if (!shouldUseMultiHit(entity, target, singleTarget)) return super.getTargets(entity, target)
-        return getMultihitTargets(entity, target, 9)
-            .map { BattleState(entity, it) }
-            .toTypedArray()
+        return MultiHitHandler.getTargets(entity, target, CombatStyle.MAGIC)
     }
 
     override fun getMaximumImpact(entity: Entity, victim: Entity, state: BattleState): Int {

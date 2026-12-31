@@ -167,12 +167,12 @@ class ScriptProcessor(val entity: Entity) {
             if (script !in queue) continue
             val strength = queueStrength(script) ?: continue
             if (script is QueuedUseWith && script.targetContext?.isValid == false) {
-               if (entity is Player) sendMessage(entity, "You can't do that right now.")
+                if (player != null) sendMessage(player, "You can't do that right now.")
                 cancelQueuedScript(script)
                 continue
             }
             if (entity.delayed() && strength != QueueStrength.SOFT) continue
-             if (script is QueuedUseWith && entity !is Player) {
+            if (script is QueuedUseWith && player == null) {
                 cancelQueuedScript(script)
                 log(this::class.java, Log.ERR, "Tried to queue an item UseWith interaction for a non-player!")
                 continue
@@ -201,28 +201,20 @@ class ScriptProcessor(val entity: Entity) {
     }
 
     /**
-     * Whether a script is persistent (runs across multiple ticks).
-     */
-    fun isPersist(script: Script<*>): Boolean {
-        return script.persist
-    }
-
-    /**
      * Executes an interaction script.
      */
     fun processInteractScript(script: Script<*>) {
+        if (!isActiveInteraction(script)) return
         if (interactTarget?.isActive != true || targetContext?.isValid == false) {
             if (entity is Player && targetContext?.isValid == false) sendMessage(entity, "You can't do that right now.")
             reset()
             return
         }
-        if (script.nextExecution < GameWorld.ticks) {
-            val finished = executeScript(script)
-            if (!isActiveInteraction(script)) return
-            script.state++
-            if (finished && isPersist(script)) script.state = 0
-            interacted = true
-        }
+        if (script.nextExecution >= GameWorld.ticks) return
+        val finished = executeScript(script)
+        if (!isActiveInteraction(script)) return
+        script.state = if (finished && script.persist) 0 else script.state + 1
+        interacted = true
     }
 
     /**

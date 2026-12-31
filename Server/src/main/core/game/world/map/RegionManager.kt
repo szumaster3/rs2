@@ -633,14 +633,8 @@ object RegionManager {
      */
     @JvmStatic
     fun getLocalNpcs(n: Entity, distance: Int): List<NPC> {
-        val npcs: MutableList<NPC> = LinkedList()
-        for (r in n.viewport.viewingPlanes) {
-            for (npc in r.npcs) {
-                if (npc.location.withinDistance(n.location, distance)) {
-                    npcs.add(npc)
-                }
-            }
-        }
+        val npcs = ArrayList<NPC>()
+        forEachLocalNpc(n, distance) { npcs.add(it) }
         return npcs
     }
 
@@ -725,29 +719,11 @@ object RegionManager {
     @JvmStatic
     fun getSurroundingPlayers(n: Node, maximum: Int, vararg ignore: Node): List<Player> {
         val players = getLocalPlayers(n.location, 2)
-        var count = 0
-        val it = players.iterator()
-        while (it.hasNext()) {
-            val p = it.next()
-            if (p.isInvisible()) {
-                it.remove()
-            }
-            if (!p.location.withinMaxnormDistance(n.location, 1)) {
-                it.remove()
-                continue
-            }
-            if (++count >= maximum) {
-                it.remove()
-                continue
-            }
-            for (node in ignore) {
-                if (p === node) {
-                    count--
-                    it.remove()
-                    break
-                }
-            }
+        players.removeIf { player ->
+            player.isInvisible() || !player.location.withinMaxnormDistance(n.location, 1) ||
+                ignore.any { it === player }
         }
+        if (players.size > maximum) return players.take(maximum.coerceAtLeast(0))
         return players
     }
 
@@ -771,42 +747,12 @@ object RegionManager {
     @JvmStatic
     fun getSurroundingNPCs(n: Node, maximum: Int, vararg ignore: Node): List<NPC> {
         val npcs = getLocalNpcs(n.location, 2)
-        var count = 0
-        val it = npcs.iterator()
-        while (it.hasNext()) {
-            val p = it.next()
-            if (p.properties.teleportLocation != null && !p.properties.teleportLocation!!.withinMaxnormDistance(
-                    n.location,
-                    1
-                )
-            ) {
-                it.remove()
-                continue
-            }
-            if (p.getAttribute("state:death", false)) {
-                it.remove()
-                continue
-            }
-            if (p.isInvisible()) {
-                it.remove()
-                continue
-            }
-            if (!p.location.withinMaxnormDistance(n.location, 1)) {
-                it.remove()
-                continue
-            }
-            if (++count > maximum) {
-                it.remove()
-                continue
-            }
-            for (node in ignore) {
-                if (p === node) {
-                    count--
-                    it.remove()
-                    break
-                }
-            }
+        npcs.removeIf { npc ->
+            npc.isInvisible() || npc.getAttribute("state:death", false) ||
+                npc.properties.teleportLocation?.withinMaxnormDistance(n.location, 1) == false ||
+                !npc.location.withinMaxnormDistance(n.location, 1) || ignore.any { it === npc }
         }
+        if (npcs.size > maximum) return npcs.take(maximum.coerceAtLeast(0))
         return npcs
     }
 

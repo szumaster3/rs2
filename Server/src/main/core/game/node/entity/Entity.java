@@ -230,7 +230,7 @@ public abstract class Entity extends Node {
         walkingQueue.update();
         scripts.postMovement(!Objects.equals(location, old));
         timers.processTimers();
-        updateMasks.prepare(this);
+        updateMasks.prepare();
     }
 
     /**

@@ -35,6 +35,25 @@ class NativeMask578Tests {
     }
 
     @Test
+    fun synchronizedMovementSurvivesResetAndTraversalIsLast() {
+        TestUtils.preTestSetup()
+        TestUtils.getMockPlayer("sync578").use { player ->
+            val masks = UpdateMasks(player)
+            val data = ByteBuffer.allocate(1024)
+            val buffer = IoBuffer(-1, PacketHeader.NORMAL, data)
+            masks.write(buffer, sync = true)
+            assertEquals(0x21, data.get(0).toInt())
+            assertEquals(129, data.get(1).toInt() and 255)
+            assertTrue(masks.register(EntityFlag.MovementType, 2))
+            masks.reset()
+            data.clear()
+            masks.write(buffer, 127, sync = true)
+            assertArrayEquals(byteArrayOf(0x23, 0x40, -126), data.array().copyOf(3))
+            assertEquals(1, data.get(data.position() - 1).toInt())
+        }
+    }
+
+    @Test
     fun playerAndZoneUpdatesUse578WireFormat() {
         assertArrayEquals(byteArrayOf(128.toByte()), serialize(PlayerFlags.MovementType(), 0))
         assertArrayEquals(byteArrayOf(129.toByte()), serialize(PlayerFlags.MovementType(), 1))
@@ -50,7 +69,7 @@ class NativeMask578Tests {
             assertFalse(masks.isUpdateRequired)
             assertTrue(masks.register(EntityFlag.ForceMove, move))
             assertTrue(masks.register(EntityFlag.Animate, Animation(0x1234, 3)))
-            masks.write(player, player, buffer)
+            masks.write(buffer)
             // Extended mask, animation, signed offsets, arrival cycles 30 and 90, facing.
             assertArrayEquals(byteArrayOf(6, 1, -76, 18, -125, 126, -127, 125, -4, 0, -98, 0, -38, -1),
                 data.array().copyOf(data.position()))
@@ -60,7 +79,7 @@ class NativeMask578Tests {
 
             buffer.clear()
             assertTrue(masks.register(EntityFlag.ForceMove, move.copy(destArrive = 0)))
-            masks.write(player, player, buffer, 127)
+            masks.write(buffer, 127)
             assertArrayEquals(byteArrayOf(2, 65, 126, -127, 125, -4, 0, -98, 0, -97, -1, 1),
                 data.array().copyOf(data.position()))
 

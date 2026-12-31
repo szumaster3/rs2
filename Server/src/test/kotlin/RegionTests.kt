@@ -16,6 +16,23 @@ class RegionTests {
         }
     }
 
+    @Test fun surroundingPlayersCountOnlyVisibleEligibleTargets() {
+        TestUtils.getMockPlayer("nearby").use { player ->
+            val plane = RegionManager.getRegionPlane(player.location)
+            val added = player !in plane.players
+            if (added) plane.players.add(player)
+            try {
+                Assertions.assertEquals(listOf(player), RegionManager.getSurroundingPlayers(player, 1))
+                Assertions.assertTrue(RegionManager.getSurroundingPlayers(player, 0).isEmpty())
+                Assertions.assertTrue(RegionManager.getSurroundingPlayers(player, 1, player).isEmpty())
+                player.isInvisible = true
+                Assertions.assertTrue(RegionManager.getSurroundingPlayers(player, 1).isEmpty())
+            } finally {
+                if (added) plane.players.remove(player)
+            }
+        }
+    }
+
     @Test fun rendererReusesGridButStillUpdatesVisibleChunks() {
         TestUtils.getMockPlayer("gridtest").use { player ->
             val location = player.location

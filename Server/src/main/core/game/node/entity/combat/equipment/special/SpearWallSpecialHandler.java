@@ -3,12 +3,10 @@ package core.game.node.entity.combat.equipment.special;
 import core.game.node.entity.Entity;
 import core.game.node.entity.combat.BattleState;
 import core.game.node.entity.combat.CombatStyle;
-import core.game.node.entity.combat.InteractionType;
+import core.game.node.entity.combat.MultiHitHandler;
 import core.game.node.entity.combat.MeleeSwingHandler;
 import core.game.node.entity.impl.Animator.Priority;
-import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
-import core.game.world.map.RegionManager;
 import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
 import core.plugin.Initializable;
@@ -17,7 +15,6 @@ import core.tools.RandomFunction;
 import shared.consts.Items;
 import shared.consts.Sounds;
 
-import java.util.List;
 import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
@@ -45,9 +42,7 @@ public final class SpearWallSpecialHandler extends MeleeSwingHandler implements 
     public void impact(Entity entity, Entity victim, BattleState state) {
         if (state.getTargets() != null) {
             for (BattleState s : state.getTargets()) {
-                if (s != null) {
-                    s.getVictim().getImpactHandler().handleImpact(entity, s.getEstimatedHit(), CombatStyle.MELEE, s);
-                }
+                s.getVictim().getImpactHandler().handleImpact(entity, s.getEstimatedHit(), CombatStyle.MELEE, s);
             }
             return;
         }
@@ -70,19 +65,12 @@ public final class SpearWallSpecialHandler extends MeleeSwingHandler implements 
         if (!multi) {
             return super.swing(entity, victim, state);
         }
-        @SuppressWarnings("rawtypes")
-        List list = victim instanceof NPC ? RegionManager.getSurroundingNPCs(entity, 9, entity) : RegionManager.getSurroundingPlayers(entity, 9, entity);
-        BattleState[] targets = new BattleState[list.size()];
-        int count = 0;
-        for (Object o : list) {
-            Entity e = (Entity) o;
-            if (CombatStyle.RANGE.getSwingHandler().canSwing(entity, e) != InteractionType.NO_INTERACT) {
-                BattleState s = targets[count++] = new BattleState(entity, e);
-                int hit = 0;
-                hit = RandomFunction.random(calculateHit(entity, e, 1.0) + 1);
-                s.setStyle(CombatStyle.MELEE);
-                s.setEstimatedHit(hit);
-            }
+        BattleState[] targets = MultiHitHandler.getTargets(entity, victim, CombatStyle.MELEE);
+        for (BattleState s : targets) {
+            Entity e = s.getVictim();
+            int hit = RandomFunction.random(calculateHit(entity, e, 1.0) + 1);
+            s.setStyle(CombatStyle.MELEE);
+            s.setEstimatedHit(hit);
         }
         state.setTargets(targets);
         return 1;
@@ -98,9 +86,7 @@ public final class SpearWallSpecialHandler extends MeleeSwingHandler implements 
     public void visualizeImpact(Entity entity, Entity victim, BattleState state) {
         if (state.getTargets() != null) {
             for (BattleState s : state.getTargets()) {
-                if (s != null) {
-                    s.getVictim().animate(victim.getProperties().getDefenceAnimation());
-                }
+                s.getVictim().animate(victim.getProperties().getDefenceAnimation());
 
             }
             return;

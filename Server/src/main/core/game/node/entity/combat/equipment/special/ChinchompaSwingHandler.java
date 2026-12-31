@@ -3,20 +3,17 @@ package core.game.node.entity.combat.equipment.special;
 import core.game.node.entity.Entity;
 import core.game.node.entity.combat.BattleState;
 import core.game.node.entity.combat.CombatStyle;
-import core.game.node.entity.combat.InteractionType;
+import core.game.node.entity.combat.MultiHitHandler;
 import core.game.node.entity.combat.RangeSwingHandler;
 import core.game.node.entity.combat.equipment.Ammunition;
 import core.game.node.entity.combat.equipment.RangeWeapon;
 import core.game.node.entity.combat.equipment.Weapon;
 import core.game.node.entity.combat.equipment.WeaponInterface;
-import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
 import core.game.node.entity.skill.Skills;
-import core.game.world.map.RegionManager;
 import core.game.world.update.flag.context.Graphics;
 import core.tools.RandomFunction;
 
-import java.util.List;
 
 /**
  * Handles a combat swing using red chinchompas.
@@ -58,20 +55,15 @@ public final class ChinchompaSwingHandler extends RangeSwingHandler {
             entity.getProperties().getCombatPulse().stop();
             return -1;
         }
-        @SuppressWarnings("rawtypes") List list = victim instanceof NPC ? RegionManager.getSurroundingNPCs(victim, 14, entity) : RegionManager.getSurroundingPlayers(victim, 14, entity);
-        BattleState[] targets = new BattleState[list.size()];
-        int count = 0;
-        for (Object o : list) {
-            Entity e = (Entity) o;
-            if (canSwing(entity, e) != InteractionType.NO_INTERACT) {
-                BattleState s = targets[count++] = new BattleState(entity, e);
-                s.setStyle(CombatStyle.RANGE);
-                int hit = 0;
-                if (isAccurateImpact(entity, e, CombatStyle.RANGE)) {
-                    hit = RandomFunction.random(calculateHit(entity, e, 1.0) + 1);
-                }
-                s.setEstimatedHit(hit);
+        BattleState[] targets = MultiHitHandler.getChinchompaTargets(entity, victim);
+        for (BattleState s : targets) {
+            Entity e = s.getVictim();
+            s.setStyle(CombatStyle.RANGE);
+            int hit = 0;
+            if (isAccurateImpact(entity, e, CombatStyle.RANGE)) {
+                hit = RandomFunction.random(calculateHit(entity, e, 1.0) + 1);
             }
+            s.setEstimatedHit(hit);
         }
         state.setTargets(targets);
         Companion.useAmmo(entity, state, null);
@@ -81,9 +73,7 @@ public final class ChinchompaSwingHandler extends RangeSwingHandler {
     @Override
     public void adjustBattleState(Entity entity, Entity victim, BattleState state) {
         for (BattleState s : state.getTargets()) {
-            if (s != null) {
-                super.adjustBattleState(entity, s.getVictim(), s);
-            }
+            super.adjustBattleState(entity, s.getVictim(), s);
         }
     }
 
@@ -91,7 +81,7 @@ public final class ChinchompaSwingHandler extends RangeSwingHandler {
     public void addExperience(Entity entity, Entity victim, BattleState state) {
         int hit = 0;
         for (BattleState s : state.getTargets()) {
-            if (s != null && s.getEstimatedHit() > 0) {
+            if (s.getEstimatedHit() > 0) {
                 hit += s.getEstimatedHit();
             }
         }
@@ -125,9 +115,7 @@ public final class ChinchompaSwingHandler extends RangeSwingHandler {
     @Override
     public void impact(final Entity entity, final Entity victim, final BattleState state) {
         for (BattleState s : state.getTargets()) {
-            if (s != null) {
-                super.impact(entity, s.getVictim(), s);
-            }
+            super.impact(entity, s.getVictim(), s);
         }
     }
 
@@ -135,9 +123,7 @@ public final class ChinchompaSwingHandler extends RangeSwingHandler {
     public void visualizeImpact(Entity entity, Entity victim, BattleState state) {
         victim.graphics(END_GRAPHIC);
         for (BattleState s : state.getTargets()) {
-            if (s != null) {
-                s.getVictim().animate(s.getVictim().getProperties().getDefenceAnimation());
-            }
+            s.getVictim().animate(s.getVictim().getProperties().getDefenceAnimation());
         }
     }
 

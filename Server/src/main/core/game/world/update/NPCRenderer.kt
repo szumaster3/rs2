@@ -61,8 +61,7 @@ object NPCRenderer {
             scratch.clear()
             return try {
                 if (npc.updateMasks.isUpdateRequired || (sync && npc.updateMasks.hasSynced())) {
-                    if (sync) npc.updateMasks.writeSynced(player, npc, scratch, true)
-                    else npc.updateMasks.write(player, npc, scratch)
+                    npc.updateMasks.write(scratch, sync = sync)
                 }
                 true
             } catch (_: BufferOverflowException) {

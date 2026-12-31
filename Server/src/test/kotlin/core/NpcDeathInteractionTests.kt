@@ -14,6 +14,23 @@ class NpcDeathInteractionTests {
     }
 
     @Test
+    fun replacedOptionCannotRunOnTheNewTarget() {
+        TestUtils.getMockPlayer("npc-replace").use { player ->
+            var calls = 0
+            val old = Interaction({ _, _, _ -> calls++; true }, 1, false)
+            val current = Interaction({ _, _, _ -> calls++; true }, 1, false)
+            old.nextExecution = GameWorld.ticks - 1
+            current.nextExecution = GameWorld.ticks - 1
+            player.scripts.setInteractionScript(NPC(1, player.location), old)
+            player.scripts.setInteractionScript(NPC(1, player.location), current)
+            player.scripts.processInteractScript(old)
+            assertEquals(0, calls)
+            player.scripts.processInteractScript(current)
+            assertEquals(1, calls)
+        }
+    }
+
+    @Test
     fun queuedOptionCannotFollowNpcIntoItsNextLife() {
         TestUtils.getMockPlayer("npc-option").use { player ->
             val npc = NPC(1, player.location)

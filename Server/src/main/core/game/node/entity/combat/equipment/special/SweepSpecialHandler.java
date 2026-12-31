@@ -1,16 +1,12 @@
 package core.game.node.entity.combat.equipment.special;
 
-import content.global.skill.summoning.familiar.Familiar;
 import core.game.node.entity.Entity;
 import core.game.node.entity.combat.BattleState;
 import core.game.node.entity.combat.CombatStyle;
+import core.game.node.entity.combat.MultiHitHandler;
 import core.game.node.entity.combat.MeleeSwingHandler;
 import core.game.node.entity.impl.Animator.Priority;
-import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
-import core.game.world.map.Direction;
-import core.game.world.map.Location;
-import core.game.world.map.RegionManager;
 import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
 import core.plugin.Initializable;
@@ -20,8 +16,6 @@ import shared.consts.Animations;
 import shared.consts.Items;
 import shared.consts.Sounds;
 
-import java.util.ArrayList;
-import java.util.List;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -81,33 +75,14 @@ public final class SweepSpecialHandler extends MeleeSwingHandler implements Plug
         if (!entity.getProperties().isMultiZone() || !victim.getProperties().isMultiZone()) {
             return new BattleState[]{state};
         }
-        Location vl = victim.getLocation();
-        int x = vl.getX();
-        int y = vl.getY();
-        Direction dir = Direction.getDirection(x - entity.getLocation().getX(), y - entity.getLocation().getY());
-        List<BattleState> l = new ArrayList<>(20);
-        l.add(new BattleState(entity, victim));
-        for (Entity n : victim instanceof NPC ? RegionManager.getSurroundingNPCs(victim, 9, entity, victim) : RegionManager.getSurroundingPlayers(victim, 9, entity, victim)) {
-            if (n instanceof Familiar) {
-                continue;
-            }
-            if (n.getLocation().equals(vl.transform(dir.getStepY(), dir.getStepX(), 0)) || n.getLocation().equals(vl.transform(-dir.getStepY(), -dir.getStepX(), 0))) {
-                l.add(new BattleState(entity, n));
-                if (l.size() >= 3) {
-                    break;
-                }
-            }
-        }
-        return l.toArray(new BattleState[l.size()]);
+        return MultiHitHandler.getHalberdTargets(entity, victim);
     }
 
     @Override
     public void adjustBattleState(Entity entity, Entity victim, BattleState state) {
         if (state.getTargets() != null) {
             for (BattleState s : state.getTargets()) {
-                if (s != null) {
-                    super.adjustBattleState(entity, s.getVictim(), s);
-                }
+                super.adjustBattleState(entity, s.getVictim(), s);
             }
             return;
         }
@@ -118,11 +93,9 @@ public final class SweepSpecialHandler extends MeleeSwingHandler implements Plug
     public void impact(Entity entity, Entity victim, BattleState state) {
         if (state.getTargets() != null) {
             for (BattleState s : state.getTargets()) {
-                if (s != null) {
-                    s.getVictim().getImpactHandler().handleImpact(entity, s.getEstimatedHit(), CombatStyle.MELEE, s);
-                    if (s.getSecondaryHit() > -1) {
-                        s.getVictim().getImpactHandler().handleImpact(entity, s.getSecondaryHit(), CombatStyle.MELEE, s);
-                    }
+                s.getVictim().getImpactHandler().handleImpact(entity, s.getEstimatedHit(), CombatStyle.MELEE, s);
+                if (s.getSecondaryHit() > -1) {
+                    s.getVictim().getImpactHandler().handleImpact(entity, s.getSecondaryHit(), CombatStyle.MELEE, s);
                 }
             }
             return;
@@ -137,9 +110,7 @@ public final class SweepSpecialHandler extends MeleeSwingHandler implements Plug
     public void visualizeImpact(Entity entity, Entity victim, BattleState state) {
         if (state.getTargets() != null) {
             for (BattleState s : state.getTargets()) {
-                if (s != null) {
-                    s.getVictim().animate(victim.getProperties().getDefenceAnimation());
-                }
+                s.getVictim().animate(victim.getProperties().getDefenceAnimation());
             }
             return;
         }

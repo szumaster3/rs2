@@ -21,7 +21,6 @@ import core.net.packet.QuickChatDelivery
 import core.net.packet.out.PacketContext.AccessMaskContext
 import core.net.packet.out.PacketContext.AnimateInterfaceContext
 import core.net.packet.out.PacketContext.AnimateObjectContext
-import core.net.packet.out.PacketContext.AreaPositionContext
 import core.net.packet.out.PacketContext.AudioContext
 import core.net.packet.out.PacketContext.BuildItemContext
 import core.net.packet.out.PacketContext.BuildSceneryContext
@@ -583,27 +582,15 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
             player.playerFlags.isDynamicScene = true
         }
     }, immediate = true),
-    UPDATE_ZONE_PARTIAL_FOLLOWS(encode<AreaPositionContext> { context ->
-        val session = context.player.session ?: return@encode
-        if (!session.isActive) return@encode
-        val scene = context.player.playerFlags.lastSceneGraph ?: return@encode
-        val l = context.location
-        val x = l.getSceneX(scene)
-        val y = l.getSceneY(scene)
-        if (x !in 0..96 || y !in 0..96 || l.z !in 0..3) return@encode
-        val buffer = IoBuffer(ServerProt.UPDATE_ZONE_PARTIAL_FOLLOWS).putA(l.z).putC(y).putS(x)
-        session.write(buffer)
-    }),
     UPDATE_ZONE_FULL_FOLLOWS(encode<ClearChunkContext> { context ->
         val session = context.player.session ?: return@encode
         if (!session.isActive) return@encode
-        val l = context.player.playerFlags.lastSceneGraph ?: return@encode
-        val x = context.chunk.currentBase.getSceneX(l)
-        val y = context.chunk.currentBase.getSceneY(l)
-        if (x in 0..96 && y in 0..96 && context.chunk.currentBase.z in 0..3) {
-            val buffer = IoBuffer(ServerProt.UPDATE_ZONE_FULL_FOLLOWS).put(x).putC(y).putA(context.chunk.currentBase.z)
-            session.write(buffer)
-        }
+        val scene = context.player.playerFlags.lastSceneGraph ?: return@encode
+        val base = context.chunk.currentBase
+        val x = base.getSceneX(scene)
+        val y = base.getSceneY(scene)
+        if (x !in 0..96 || y !in 0..96 || base.z !in 0..3) return@encode
+        session.write(IoBuffer(ServerProt.UPDATE_ZONE_FULL_FOLLOWS).put(x).putC(y).putA(base.z))
     }, immediate = true),
     CONSTRUCT_SCENERY(encode<BuildSceneryContext> { context ->
         val player = context.player
