@@ -586,6 +586,28 @@ enum class MiningNode(var id: Int, var emptyId: Int, var identifier: Byte) {
         }
     }
 
+    /**
+     * Reference rates for matching ores; null for unsupported resources.
+     */
+    val successRates: MiningRates?
+        get() = when (identifier.toInt()) {
+            1 -> MiningRates.COPPER_ROCK_TABLE
+            2 -> MiningRates.TIN_ROCK_TABLE
+            3 -> MiningRates.CLAY_ROCK_TABLE
+            4 -> MiningRates.LIMESTONE_ROCK1
+            5 -> MiningRates.BLURITE_ROCK
+            6 -> MiningRates.IRON_ROCK_TABLE
+            7 -> MiningRates.SILVER_ROCK_TABLE
+            8 -> MiningRates.COAL_ROCK_TABLE
+            9 -> MiningRates.GOLD_ROCK_TABLE
+            10 -> MiningRates.MITHRIL_ROCK_TABLE
+            11 -> MiningRates.ADAMANTITE_ROCK_TABLE
+            12 -> MiningRates.RUNITE_ROCK_TABLE
+            13 -> MiningRates.GEM_ROCK
+            14 -> MiningRates.RUNE_ESSENCE_TABLE
+            else -> null
+        }
+
     val rewardAmount: Int
         /**
          * Gets reward amount.

@@ -506,6 +506,19 @@ enum class WoodcuttingNode {
         }
     }
 
+    val successRates: WoodcuttingRates?
+        get() = when (identifier.toInt()) {
+            1, 2, 3 -> WoodcuttingRates.NORMAL
+            6 -> WoodcuttingRates.ACHEY
+            7, 19 -> WoodcuttingRates.OAK
+            8, 20 -> WoodcuttingRates.WILLOW
+            10, 21 -> WoodcuttingRates.MAPLE
+            11 -> WoodcuttingRates.HOLLOW
+            15, 22 -> WoodcuttingRates.YEW
+            16, 23 -> WoodcuttingRates.MAGIC
+            else -> null
+        }
+
     val minimumRespawn: Int
         /**
          * Gets minimum respawn.

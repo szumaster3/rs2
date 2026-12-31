@@ -53,7 +53,7 @@ class ToyMouseNPC(
                 object : Pulse(0, mouse) {
                     override fun pulse(): Boolean {
                         mouse.init()
-                        sendMessage(player, "You wind up the mouse.")
+                        sendMessage(player, "You release the mouse.")
                         return true
                     }
                 },

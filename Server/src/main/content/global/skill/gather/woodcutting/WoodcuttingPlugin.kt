@@ -3,6 +3,7 @@ package content.global.skill.gather.woodcutting
 import content.global.activity.evil_tree.WoodcuttingBonus
 import content.data.GameAttributes
 import content.data.skill.SkillingTool
+import content.global.skill.gather.SkillUtils
 import content.data.tables.BirdNestDropTable
 import content.global.skill.farming.patch.FarmingPatch
 import content.global.skill.firemaking.LogItem
@@ -154,8 +155,8 @@ class WoodcuttingPlugin : InteractionListener {
                 val chance = if (WoodcuttingBonus.active(player, resource)) 141 else 282
                 if (RandomFunction.random(chance) == chance / 2) {
 
-                        BirdNestDropTable.drop(player)
-                    }
+                    BirdNestDropTable.drop(player)
+                }
 
             }
 
@@ -172,9 +173,9 @@ class WoodcuttingPlugin : InteractionListener {
         if (WoodcuttingBonus.preserve(player, resource, node.location)) return keepRunning(player)
         if (resource.respawnRate > 0) {
             if (RandomFunction.roll(8) || when (resource.identifier.toInt()) {
-                1, 2, 3, 4, 6, 19 -> true
-                else -> false
-            }) {
+                    1, 2, 3, 4, 6, 19 -> true
+                    else -> false
+                }) {
                 if (resource.isFarming) {
                     val farmingPatch = FarmingPatch.forObject(node.asScenery())
                     if (farmingPatch != null) {
@@ -196,17 +197,8 @@ class WoodcuttingPlugin : InteractionListener {
         return false
     }
 
-    private fun checkReward(player: Player, resource: WoodcuttingNode, tool: SkillingTool): Boolean {
-        val skill = Skills.WOODCUTTING
-        val level: Int = player.getSkills().getLevel(skill) + player.familiarManager.getBoost(skill)
-        val hostRatio = RandomFunction.randomDouble(100.0)
-        val lowMod: Double = if (tool == SkillingTool.BLACK_AXE) resource.tierModLow / 2 else resource.tierModLow
-        val low: Double = resource.baseLow + tool.ordinal * lowMod
-        val highMod: Double = if (tool == SkillingTool.BLACK_AXE) resource.tierModHigh / 2 else resource.tierModHigh
-        val high: Double = resource.baseHigh + tool.ordinal * highMod
-        val clientRatio = RandomFunction.getSkillSuccessChance(low, high, level)
-        return hostRatio < clientRatio
-    }
+    private fun checkReward(player: Player, resource: WoodcuttingNode, tool: SkillingTool): Boolean =
+        SkillUtils.checkWoodcuttingReward(player, resource, tool)
 
     private fun animateWoodcutting(player: Player) {
         if (!player.animator.isAnimating) {

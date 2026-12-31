@@ -11,7 +11,7 @@ import shared.consts.Items
  * Represents a skilling tool items.
  * @author Emperor
  */
-enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val animation: Int) {
+enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val animation: Int, val miningRate: Int? = null) {
     // Axes.
     BRONZE_AXE(Items.BRONZE_HATCHET_1351, 1, 0.05, Animations.CLAN_FIELD_PLAYERDESTROYBARRIER_HATCHET_ANMA_879),
     IRON_AXE(Items.IRON_HATCHET_1349, 1, 0.1, Animations.JARO_PLAYER_WOODCUTTING_ANMA_AXE_877),
@@ -28,12 +28,12 @@ enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val anim
     AXE_CLASS4(Items.HATCHET_CLASS_4_14138, 60, 0.85, Animations.SC_COLLECT_CLAY_WOODCUT_4_10606),
     AXE_CLASS5(Items.HATCHET_CLASS_5_14140, 80, 1.0, Animations.SC_COLLECT_CLAY_WOODCUT_5_10607),
     // Pickaxes.
-    BRONZE_PICKAXE(Items.BRONZE_PICKAXE_1265, 1, 0.05, 625),
-    IRON_PICKAXE(Items.IRON_PICKAXE_1267, 1, 0.1, 626),
-    STEEL_PICKAXE(Items.STEEL_PICKAXE_1269, 6, 0.2, 627),
-    MITHRIL_PICKAXE(Items.MITHRIL_PICKAXE_1273, 21, 0.30, 629),
-    ADAMANT_PICKAXE(Items.ADAMANT_PICKAXE_1271, 31, 0.45, 628),
-    RUNE_PICKAXE(Items.RUNE_PICKAXE_1275, 41, 0.65, 624),
+    BRONZE_PICKAXE(Items.BRONZE_PICKAXE_1265, 1, 0.05, 625, 7),
+    IRON_PICKAXE(Items.IRON_PICKAXE_1267, 1, 0.1, 626, 6),
+    STEEL_PICKAXE(Items.STEEL_PICKAXE_1269, 6, 0.2, 627, 5),
+    MITHRIL_PICKAXE(Items.MITHRIL_PICKAXE_1273, 21, 0.30, 629, 4),
+    ADAMANT_PICKAXE(Items.ADAMANT_PICKAXE_1271, 31, 0.45, 628, 3),
+    RUNE_PICKAXE(Items.RUNE_PICKAXE_1275, 41, 0.65, 624, 2),
     DRAGON_PICKAXE(Items.DRAGON_PICKAXE_15259, 61, 0.90, 12118),
     INFERNO_ADZE2(Items.INFERNO_ADZE_13661, 61, 1.0, Animations.HUMAN_MINING_FIREDUP_ADZE_10222),
     PICKAXE_CLASS1(Items.PICKAXE_CLASS_1_14122, 1, 0.1, Animations.SC_COLLECT_CLAY_PICKAXE_1_10608),

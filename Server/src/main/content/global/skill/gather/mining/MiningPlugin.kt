@@ -4,6 +4,8 @@ import content.data.Quests
 
 import content.data.GameAttributes
 import content.data.skill.SkillingTool
+import content.global.skill.gather.SkillUtils
+import content.data.EnchantedJewellery
 import content.global.activity.shooting_star.timer.ShootingStarBonusTimer
 import content.region.islands.tutorial_island.plugin.TutorialStage
 import core.api.*
@@ -140,7 +142,7 @@ class MiningPlugin : InteractionListener {
     private fun handleMining(player: Player, node: Node, state: Int): Boolean {
         val resource = MiningNode.forId(node.id) ?: return true
         val isEssence = resource.id == shared.consts.Scenery.RUNE_ESSENCE_2491 ||
-            resource.id == shared.consts.Scenery.ROCK_16684 // Lunar essence rock.
+                resource.id == shared.consts.Scenery.ROCK_16684 // Lunar essence rock.
         val isGems = resource.identifier == MiningNode.GEM_ROCK_0.identifier
         val isGranite = resource.identifier == MiningNode.GRANITE.identifier
         val isSandstone = resource.identifier == MiningNode.SANDSTONE.identifier
@@ -169,7 +171,7 @@ class MiningPlugin : InteractionListener {
 
         anim(player, resource, tool)
         if (!checkReward(player, resource, tool)) {
-            return delayScript(player, getDelay(resource, tool))
+            return delayScript(player, if (resource.successRates != null && tool.miningRate != null) getDelay(resource, tool) - 1 else getDelay(resource, tool))
         }
 
         var reward = resource.reward
@@ -362,6 +364,16 @@ class MiningPlugin : InteractionListener {
     }
 
     private fun checkReward(player: Player, resource: MiningNode?, tool: SkillingTool): Boolean {
+        val rates = resource?.successRates
+        if (rates != null && tool.miningRate != null) {
+            val necklace = getItemFromEquipment(player, EquipmentSlot.NECK)?.id
+            val glory = necklace != null && (necklace in EnchantedJewellery.AMULET_OF_GLORY.ids ||
+                    necklace in EnchantedJewellery.AMULET_OF_GLORY_T.ids)
+            val multiplier = if (rates == MiningRates.GEM_ROCK && glory) 3 else 1
+            val effectiveLevel = getDynLevel(player, Skills.MINING) + getFamiliarBoost(player, Skills.MINING)
+            return SkillUtils.statRandom(effectiveLevel, rates.low * multiplier, rates.high * multiplier)
+        }
+        // TODO: unverified rates or timing for this resource/tool combination.
         val level = 1 + getDynLevel(player, Skills.MINING) + getFamiliarBoost(player, Skills.MINING)
         val hostRatio = Math.random() * (100.0 * resource!!.rate)
         val clientRatio = Math.random() * ((level - resource.level) * (1.0 + tool.ratio))
@@ -382,23 +394,24 @@ class MiningPlugin : InteractionListener {
             else -> 0
         }
 
-    fun getDelay(resource: MiningNode, tool: SkillingTool) : Int {
-        if (resource == MiningNode.RUNE_ESSENCE_0 || resource == MiningNode.RUNE_ESSENCE_1) {
-            return when (tool) {
-                SkillingTool.BRONZE_PICKAXE -> 7
-                SkillingTool.IRON_PICKAXE -> 6
-                SkillingTool.STEEL_PICKAXE -> 5
-                SkillingTool.MITHRIL_PICKAXE -> 4
-                SkillingTool.ADAMANT_PICKAXE -> 3
-                SkillingTool.RUNE_PICKAXE -> 2
-                SkillingTool.INFERNO_ADZE2 -> if (RandomFunction.random(2) == 0) 1 else 2
-                else -> 4  // fallback
+    fun getDelay(resource: MiningNode, tool: SkillingTool): Int {
+        if (resource.successRates != null ||
+            resource == MiningNode.RUNE_ESSENCE_0 ||
+            resource == MiningNode.RUNE_ESSENCE_1
+        ) {
+            tool.miningRate?.let { return it }
+        }
+
+        if (resource == MiningNode.RUNE_ESSENCE_0 ||
+            resource == MiningNode.RUNE_ESSENCE_1
+        ) {
+            if (tool == SkillingTool.INFERNO_ADZE2) {
+                return if (RandomFunction.random(2) == 0) 1 else 2
             }
         }
-        return 4  // normal rocks
+
+        return 4
     }
-
-
 
     fun anim(player: Player, resource: MiningNode?, tool: SkillingTool) {
         if (animationFinished(player)) {

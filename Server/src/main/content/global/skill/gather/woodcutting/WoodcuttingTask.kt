@@ -3,6 +3,7 @@ package content.global.skill.gather.woodcutting
 import content.global.activity.evil_tree.WoodcuttingBonus
 import content.data.tables.BirdNestDropTable
 import content.data.skill.SkillingTool
+import content.global.skill.gather.SkillUtils
 import content.data.skill.SkillingTool.Companion.getAxe
 import content.global.skill.farming.patch.FarmingPatch.Companion.forObject
 import core.api.*
@@ -29,7 +30,6 @@ import java.util.stream.Collectors
  * Handles woodcutting actions started by quest and item interactions.
  *
  * @author Ceikry
- * @author ceik (original WoodcuttingSkillPulse)
  */
 class WoodcuttingTask(player: Player, private val tree: Scenery) : SkillingTask<Scenery>(
     player, tree,
@@ -232,15 +232,6 @@ class WoodcuttingTask(player: Player, private val tree: Scenery) : SkillingTask<
      *
      * @return `True` if so.
      */
-    private fun checkReward(tool: SkillingTool): Boolean {
-        val skill = Skills.WOODCUTTING
-        val level = player.getSkills().getLevel(skill) + player.familiarManager.getBoost(skill)
-        val hostRatio = RandomFunction.randomDouble(100.0)
-        val lowMod = if (tool == SkillingTool.BLACK_AXE) resource!!.tierModLow / 2 else resource!!.tierModLow
-        val low = resource!!.baseLow + (tool.ordinal * lowMod)
-        val highMod = if (tool == SkillingTool.BLACK_AXE) resource!!.tierModHigh / 2 else resource!!.tierModHigh
-        val high = resource!!.baseHigh + (tool.ordinal * highMod)
-        val clientRatio = RandomFunction.getSkillSuccessChance(low, high, level)
-        return hostRatio < clientRatio
-    }
+    private fun checkReward(tool: SkillingTool): Boolean =
+        SkillUtils.checkWoodcuttingReward(player, resource!!, tool)
 }
