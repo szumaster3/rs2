@@ -19,17 +19,11 @@ import shared.consts.Animations
 object BrimhavenUtils {
     @JvmStatic
     fun getVineDestination(player: Player, node: Scenery): Location {
-        if (node.rotation % 2 != 0) {
-            if (player.location.x > node.location.x) {
-                return node.location.transform(-1, 0, 0)
-            } else {
-                return node.location.transform(1, 0, 0)
-            }
-        }
-        if (player.location.y > node.location.y) {
-            return node.location.transform(0, -1, 0)
+        val location = node.location
+        return if (node.rotation % 2 != 0) {
+            location.transform(if (player.location.x > location.x) -1 else 1, 0, 0)
         } else {
-            return node.location.transform(0, 1, 0)
+            location.transform(0, if (player.location.y > location.y) -1 else 1, 0)
         }
     }
 
@@ -49,33 +43,28 @@ object BrimhavenUtils {
             sendMessage(player, "You need an agility level of 12 to cross this.")
             return
         }
+        val start = Location.create(player.location)
+        val destination = node.location
+        val initialDirection = Direction.getLogicalDirection(start, destination)
+        val animation = Animation.create(Animations.HUMAN_STEPPINGSTONEJUMP_769)
         player.lock(12)
-        val loc = Location.create(player.location)
-        val dir = AgilityHandler.forceWalk(
-            player,
-            -1,
-            player.location,
-            node.location,
-            Animation.create(Animations.HUMAN_STEPPINGSTONEJUMP_769),
-            10,
-            0.0,
-            null
-        ).direction
-        registerLogoutListener(player, "steppingstone") { p ->
-            teleport(p, loc)
+        AgilityHandler.forceWalk(player, -1, start, destination, animation, 10, 0.0, null)
+        registerLogoutListener(player, "steppingstone") {
+            teleport(it, start)
         }
 
         GameWorld.Pulser.submit(
             object : Pulse(3, player) {
-                var stage = if (dir == Direction.NORTH) -1 else 0
-                var direction = dir
-
+                private var stage = if (initialDirection == Direction.NORTH) -1 else 0
+                private var direction: Direction = initialDirection
                 override fun pulse(): Boolean {
-                    if (!player.isActive || player.session?.isActive != true) return true
-                    val l = player.location
+                    if (!player.isActive || player.session?.isActive != true) {
+                        return true
+                    }
+
                     when (stage++) {
-                        1 -> direction = Direction.get(direction.toInteger() + 1 and 3)
-                        3 -> direction = Direction.get(direction.toInteger() - 1 and 3)
+                        1 -> direction = Direction.get((direction.toInteger() + 1) and 3)
+                        3 -> direction = Direction.get((direction.toInteger() - 1) and 3)
                         5 -> if (direction == Direction.NORTH) {
                             player.achievementDiaryManager.finishTask(player, DiaryType.KARAMJA, 1, 15)
                             return true
@@ -84,16 +73,8 @@ object BrimhavenUtils {
                     if (stage == 6) {
                         player.achievementDiaryManager.finishTask(player, DiaryType.KARAMJA, 1, 15)
                     }
-                    AgilityHandler.forceWalk(
-                        player,
-                        -1,
-                        l,
-                        l.transform(direction),
-                        Animation.create(Animations.HUMAN_STEPPINGSTONEJUMP_769),
-                        10,
-                        0.0,
-                        null
-                    )
+                    val current = Location.create(player.location)
+                    AgilityHandler.forceWalk(player, -1, current, current.transform(direction), animation, 10, 0.0, null)
                     return stage == 6
                 }
 
@@ -101,13 +82,13 @@ object BrimhavenUtils {
                     clearLogoutListener(player, "steppingstone")
                     super.stop()
                 }
-            },
+            }
         )
     }
 
     @JvmStatic
     fun handleVines(player: Player, node: Scenery) {
-        val level: Int = 10 + (node.id - 5103) * 6
+        val level = 10 + (node.id - 5103) * 6
         if (player.skills.getLevel(Skills.WOODCUTTING) < level) {
             sendMessage(player, "You need a Woodcutting level of $level to chop down this vine.")
             return
@@ -122,15 +103,17 @@ object BrimhavenUtils {
         player.pulseManager.run(
             object : Pulse(3, player) {
                 override fun pulse(): Boolean {
-                    if (SceneryBuilder.replace(node.asScenery(), node.asScenery().transform(0), 2)) {
-                        val destination = getVineDestination(player, node.asScenery())
+                    if (SceneryBuilder.replace(node, node.transform(0), 2)) {
+                        val destination = getVineDestination(player, node)
+
                         player.walkingQueue.reset()
                         player.achievementDiaryManager.finishTask(player, DiaryType.KARAMJA, 1, 14)
                         player.walkingQueue.addPath(destination.x, destination.y, true)
                     }
+
                     return true
                 }
-            },
+            }
         )
     }
 }
