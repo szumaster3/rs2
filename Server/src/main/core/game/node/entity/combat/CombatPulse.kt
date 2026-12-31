@@ -182,7 +182,7 @@ class CombatPulse(
             val p = entity
             if (!p.attributes.containsKey("keepDialogueAlive")) {
                 p.interfaceManager.close()
-                p.interfaceManager.interruptChatbox()
+                p.interfaceManager.interruptChatbox(force = true)
             }
         }
         if (victim is Player) {
@@ -190,7 +190,7 @@ class CombatPulse(
                 entity.skullManager.checkSkull(victim)
             }
             if (!victim.getAttributes().containsKey("keepDialogueAlive")) {
-                victim.interfaceManager.interruptChatbox()
+                victim.interfaceManager.interruptChatbox(force = true)
                 victim.interfaceManager.close()
             }
         }

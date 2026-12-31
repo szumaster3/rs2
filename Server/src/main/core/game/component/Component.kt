@@ -3,6 +3,8 @@ package core.game.component
 import core.game.interaction.InterfaceListeners.runClose
 import core.game.interaction.InterfaceListeners.runOpen
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.Gameframe
+import core.game.node.entity.player.link.InterfaceManager
 import core.net.packet.PacketRepository
 import core.net.packet.out.Encoders578
 import core.net.packet.out.PacketContext.InterfaceContext
@@ -78,23 +80,14 @@ open class Component {
         val manager = player.interfaceManager
         runOpen(player, this)
 
-        if (definition == null) {
-            PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, manager.windowPaneId, manager.defaultChildId, id, false))
-            plugin?.open(player, this)
-            return
+        if (definition?.type == InterfaceType.WINDOW_PANE) return
+        val parent = definition?.getWindowPaneId(manager.isResizable) ?: manager.windowPaneId
+        val child = when {
+            definition == null -> manager.defaultChildId
+            definition.type == InterfaceType.TAB -> Gameframe.tabChild(parent, InterfaceManager.protocolTabIndex(definition.tabIndex))
+            else -> definition.getChildId(manager.isResizable)
         }
-
-        if (definition.type == InterfaceType.WINDOW_PANE) {
-            return
-        }
-
-        if (definition.type == InterfaceType.TAB) {
-            PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, definition.getWindowPaneId(manager.isResizable), definition.getChildId(manager.isResizable) + core.game.node.entity.player.link.InterfaceManager.protocolTabIndex(definition.tabIndex), id, definition.isWalkable))
-            plugin?.open(player, this)
-            return
-        }
-
-        PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, definition.getWindowPaneId(manager.isResizable), definition.getChildId(manager.isResizable), id, definition.isWalkable))
+        PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, parent, child, id, definition?.isWalkable == true))
         plugin?.open(player, this)
     }
 

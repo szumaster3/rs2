@@ -218,8 +218,7 @@ class WalkingQueue(private val entity: Entity) {
             }
         }
         // Capture the active dialogue before zone hooks can open a replacement.
-        val interruptDialogue = player != null && !entity.locks.isMovementLocked() &&
-            player.interfaceManager.shouldInterruptChatbox()
+        val interruptDialogue = player != null && !entity.locks.isMovementLocked()
         val chatbox = if (interruptDialogue) player?.interfaceManager?.chatbox else null
         val dialogue = if (interruptDialogue) player?.dialogueInterpreter?.dialogue else null
         if (!entity.zoneMonitor.move(start, walk)) {

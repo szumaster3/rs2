@@ -7,7 +7,12 @@ import content.global.plugin.iface.tab.ObjectiveInterface
 import content.region.islands.tutorial_island.plugin.TutorialStage
 import core.api.getQuestStage
 import core.api.log
-import core.cache.Cache
+import core.api.IfaceSettingsBuilder
+import core.api.sendIfaceSettings
+import core.api.getVarbit
+import core.api.setVarbit
+import core.api.getVarp
+import core.api.setVarc
 import core.game.component.Component
 import core.game.component.InterfaceType
 import core.game.dialogue.ItemDialogue
@@ -110,11 +115,7 @@ class InterfaceManager(val player: Player) {
     fun openWindowsPane(windowsPane: Component) {
         checkSession()
         this.windowsPane = windowsPane
-        if (windowsPane.definition!!.type != InterfaceType.WINDOW_PANE) {
-            log(this.javaClass, Log.WARN, "Set interface type to WINDOW_PANE for component " + windowsPane.id + ", definition requires updating!")
-            windowsPane.definition.type = InterfaceType.WINDOW_PANE
-        }
-
+        windowsPane.definition!!.type = InterfaceType.WINDOW_PANE
         PacketRepository.send(Encoders578.IF_OPENTOP, WindowsPaneContext(player, windowsPane.id, 0))
         windowsPane.open(player)
         refreshGravestoneTimer()
@@ -132,7 +133,7 @@ class InterfaceManager(val player: Player) {
 
     /**
      * Runs close callbacks and restores the gameframe when a temporary root closes.
-     * */
+     */
     fun close(): Boolean {
         val closing = opened
         if (overlay?.id == Components.TOTAL_BLACKNESS_333) closeOverlay()
@@ -205,36 +206,24 @@ class InterfaceManager(val player: Player) {
             player.getAttribute(GameAttributes.TUTORIAL_STAGE, -1) in 1..72
     }
 
-    fun shouldInterruptChatbox(): Boolean {
-        if (isLockedTutorialChatbox()) return false
-        val interpreter = player.dialogueInterpreter
-        if (interpreter.dialogue != null || interpreter.actions.isNotEmpty() || interpreter.activeTopics.isNotEmpty()) return true
-        val component = chatbox ?: return false
-        if (component.id == DEFAULT_CHATBOX || component.id == Components.TUTORIAL_TEXT_372 ||
-            component.id == Components.TUTORIAL_TEXT2_421) return false
-        return component.definition?.isWalkable != true
-    }
-
     /**
-     * Interrupts the active dialogue without closing a replacement opened by its callbacks.
+     * Movement leaves walkable messages visible. Combat and modal dismissal also close those messages.
      */
-    fun interruptChatbox(): Boolean {
-        if (isLockedTutorialChatbox() || chatbox?.id == Components.GAME_INTERFACE_740) return true
+    fun interruptChatbox(force: Boolean = false): Boolean {
+        val component = chatbox
+        if (component?.id == Components.GAME_INTERFACE_740 || isLockedTutorialChatbox()) return true
         val interpreter = player.dialogueInterpreter
-        val dialogue = interpreter.dialogue
+        if (interpreter.dialogue != null) return interpreter.close() && !hasChatbox()
+        if (!force && interpreter.actions.isEmpty() && interpreter.activeTopics.isEmpty() &&
+            (!hasChatbox() || component?.definition?.isWalkable == true ||
+                component?.id == Components.TUTORIAL_TEXT_372 || component?.id == Components.TUTORIAL_TEXT2_421)) return true
         closeChatbox()
-        if (hasChatbox()) return false
-        if (interpreter.dialogue !== dialogue) return interpreter.dialogue == null
-        if ((dialogue != null || interpreter.actions.isNotEmpty() || interpreter.activeTopics.isNotEmpty()) &&
-            !interpreter.close()) return false
-        return !hasChatbox() && interpreter.dialogue == null
+        if (hasChatbox() || interpreter.dialogue != null) return false
+        return interpreter.close()
     }
 
     fun openSingleTab(component: Component): Component {
-        if (component.definition!!.type != InterfaceType.SINGLE_TAB) {
-            log(this.javaClass, Log.WARN, "Set interface type to SINGLE_TAB for component " + component.id + ", definition requires updating!")
-            component.definition.type = InterfaceType.SINGLE_TAB
-        }
+        component.definition!!.type = InterfaceType.SINGLE_TAB
         component.open(player)
         return component.also { singleTab = it }
     }
@@ -248,8 +237,7 @@ class InterfaceManager(val player: Player) {
 
     @JvmOverloads
     fun removeAllTabs(includeLogout: Boolean = false) {
-        val count = if (includeLogout) tabs.size else tabs.lastIndex
-        removeTabs(*IntArray(count) { it })
+        removeTabs(*IntArray(if (includeLogout) tabs.size else tabs.lastIndex) { it })
     }
 
     fun isTabRemoved(slot: Int): Boolean {
@@ -267,7 +255,7 @@ class InterfaceManager(val player: Player) {
             val tab = this.tabs[slot]
             if (tab != null && !close(tab)) continue
             // Direct attachments can outlive a logical component reference.
-            closeGameframeTab(if (slot == 14) LOGOUT_TAB else protocolTabIndex(slot))
+            closeGameframeTab(protocolTabIndex(slot))
             this.tabs[slot] = null
             removedTabSlots[slot] = true
             if (slot == currentTabIndex) changeViewedTab = true
@@ -293,7 +281,7 @@ class InterfaceManager(val player: Player) {
                 (0 until this.tabs.lastIndex).firstOrNull { this.tabs[it] != null } ?: -1
             if (currentIndex >= 0) setViewedTab(currentIndex)
         }
-        if (logoutButtonHidden || removedTabSlots[14]) applyLogoutButtonVisibility()
+        applyLogoutButtonVisibility()
     }
 
     fun restoreTabs() {
@@ -323,7 +311,7 @@ class InterfaceManager(val player: Player) {
         val checkAttachments = player.session?.isActive == true && !player.isArtificial && Gameframe.isGameframe(windowPaneId)
         for (slot in tabs.indices) {
             val tab = if (restore) tabs[slot] else null
-            val index = if (slot == 14) LOGOUT_TAB else protocolTabIndex(slot)
+            val index = protocolTabIndex(slot)
             if (tab == null) {
                 openTab(slot, defaultTab(slot))
             } else if (tab.isHidden || (checkAttachments && !isAttached(windowPaneId, Gameframe.tabChild(windowPaneId, index), tab.id))) {
@@ -331,15 +319,12 @@ class InterfaceManager(val player: Player) {
                 tab.isHidden = false
             }
             if (slot == 7) {
-                for ((extra, id) in listOf(AREA_TASKS_TAB to Components.AREA_TASK_259, NOTES_TAB to NotesInterface.ID)) {
-                    if (!restore || !isAttached(windowPaneId, Gameframe.tabChild(windowPaneId, extra), id)) {
-                        openExtraTab(extra, id)
-                    }
-                }
+                openExtraTab(AREA_TASKS_TAB, Components.AREA_TASK_259, restore)
+                openExtraTab(NOTES_TAB, NotesInterface.ID, restore)
             }
         }
         restoreFollowerDetails()
-        if (restoreLogout || logoutButtonHidden) applyLogoutButtonVisibility()
+        applyLogoutButtonVisibility(force = restoreLogout)
     }
 
     @JvmOverloads
@@ -351,13 +336,13 @@ class InterfaceManager(val player: Player) {
         openWalkableInterface(root, if (isResizable) 171 else 137, Components.TOPSTAT_RUN_750, refresh)
         if (hasSummoningAccess()) {
             // subchanged and script810 read varbit 4280 when attaching the orb.
-            if (core.api.getVarbit(player, Vars.VARBIT_SUMMONING_ORB_ENABLED_4280) != 1) core.api.setVarbit(player, Vars.VARBIT_SUMMONING_ORB_ENABLED_4280, 1)
+            if (getVarbit(player, Vars.VARBIT_SUMMONING_ORB_ENABLED_4280) != 1) setVarbit(player, Vars.VARBIT_SUMMONING_ORB_ENABLED_4280, 1)
             openWalkableInterface(root, if (isResizable) 172 else 139, Components.TOPSTAT_LORE_747)
             restoreFollowerDetails()
             if (!player.familiarManager.hasFamiliar()) closeFollowerDetails()
         }
         setMultiwayIndicator(player.properties.isMultiZone)
-        if (logoutButtonHidden || removedTabSlots[14]) applyLogoutButtonVisibility()
+        applyLogoutButtonVisibility()
     }
 
     fun showFollowerDetails() {
@@ -395,56 +380,48 @@ class InterfaceManager(val player: Player) {
         openWalkableInterface(windowPaneId, Gameframe.tabChild(windowPaneId, FOLLOWER_TAB), Components.LORE_STATS_SIDE_662)
     }
 
-    fun openTab(slot: Int, component: Component?) {
+    fun openTab(slot: Int, component: Component) {
         checkSession()
-        check(!(component!!.id == 884 && component !is WeaponInterface)) { "Attack tab can only be instanced as " + WeaponInterface::class.java.canonicalName + "!" }
-        if (component.definition!!.tabIndex != slot) {
-            log(this.javaClass, Log.WARN, "Set tab index to " + slot + " for component " + component.id + ", definition requires updating!")
-            component.definition.tabIndex = slot
-        }
-        if (component.definition.type != InterfaceType.TAB) {
-            log(this.javaClass, Log.WARN, "Set interface type to TAB for component " + component.id + ", definition requires updating!")
-            component.definition.type = InterfaceType.TAB
-        }
+        check(component.id != 884 || component is WeaponInterface) { "Attack tab requires WeaponInterface" }
+        val definition = requireNotNull(component.definition)
+        definition.tabIndex = slot
+        definition.type = InterfaceType.TAB
         if (component.id == Components.PRAYER_271) {
             player.prayer.curses.restoreBook()
             // The client defaults varcs to -1. prayer_load_buttons installs Activate only in mode 0.
-            core.api.setVarc(player, Vars.VARC_PRAYER_QUICK_EDIT_MODE_181, 0)
+            setVarc(player, Vars.VARC_PRAYER_QUICK_EDIT_MODE_181, 0)
             player.removeAttribute("quick-prayer-edit")
         }
         removedTabSlots[slot] = false
         val spellBook = if (slot == 6) SpellBookManager.SpellBook.forInterface(component.id) else null
-        if (spellBook != null) core.api.setVarbit(player, Vars.VARBIT_MAGIC_SPELLBOOK_357, spellBook.ordinal)
+        if (spellBook != null) setVarbit(player, Vars.VARBIT_MAGIC_SPELLBOOK_357, spellBook.ordinal)
         component.open(player)
         tabs[slot] = component
         if (spellBook != null) {
             // script2057 listens to varp 1376 and sorts using the active spellbook (varbit 357).
-            player.packetDispatch.sendVarp(1376, core.api.getVarp(player, 1376))
+            player.packetDispatch.sendVarp(1376, getVarp(player, 1376))
         }
-        if (component.id == Components.EMOTES_464) player.packetDispatch.sendRunScript(EMOTE_REFRESH_SCRIPT, "")
-        if (component.id == Components.MUSIC_V3_187) {
-            // Play is transmitted; Unlock hint is handled locally by script833.
-            core.api.sendIfaceSettings(player, 2, 1, component.id, 0, 767)
+        when (component.id) {
+            Components.EMOTES_464 -> player.packetDispatch.sendRunScript(EMOTE_REFRESH_SCRIPT, "")
+            Components.MUSIC_V3_187 -> sendIfaceSettings(player, 2, 1, component.id, 0, 767)
+            Components.QUESTLIST_V4_190 -> ObjectiveInterface.enableQuestOptions(player)
+            ObjectiveInterface.ID -> ObjectiveInterface.sync(player)
+            Components.PRAYER_271 -> {
+                sendIfaceSettings(player, 2, 8, component.id, 0, 26)
+                sendIfaceSettings(player, 2, 42, component.id, 0, 26)
+            }
+            Components.INVENTORY_149 -> {
+                val mask = IfaceSettingsBuilder().enableOptions(0, 1, 2, 6, 7, 9)
+                    .setUseOnSettings(true, true, true, true, false, true)
+                    .enableSlotSwitch().enableNullSlotSwitch().enableUseOnSelf().setInterfaceEventsDepth(1).build()
+                sendIfaceSettings(player, mask, 0, component.id, 0, 27)
+                // inventory_init overlays each slot with a separate drop target.
+                sendIfaceSettings(player, IfaceSettingsBuilder().enableSlotSwitch().build(), 0, component.id, 28, 55)
+            }
         }
-        if (component.id == 190) ObjectiveInterface.enableQuestOptions(player)
-        if (component.id == ObjectiveInterface.ID) ObjectiveInterface.sync(player)
-        if (component.id == Components.PRAYER_271) {
-            // prayer_load_buttons creates the normal prayer children from enum_2279.
-            core.api.sendIfaceSettings(player, 2, 8, component.id, 0, 26)
-            core.api.sendIfaceSettings(player, 2, 42, component.id, 0, 26)
-        }
-        if (component.id == 149) {
-            val mask = core.api.IfaceSettingsBuilder().enableOptions(0, 1, 2, 6, 7, 9)
-                .setUseOnSettings(true, true, true, true, false, true)
-                .enableSlotSwitch().enableNullSlotSwitch().enableUseOnSelf().setInterfaceEventsDepth(1).build()
-            core.api.sendIfaceSettings(player, mask, 0, 149, 0, 27)
-            // inventory_init creates a second layer of 28 rectangle drop targets.
-            // ServerActiveProperties.method1853 checks bit 21 on the actual destination child.
-            core.api.sendIfaceSettings(player, core.api.IfaceSettingsBuilder().enableSlotSwitch().build(), 0, 149, 28, 55)
-        }
-        val button = Gameframe.tabButton(windowPaneId, if (slot == 14) LOGOUT_TAB else protocolTabIndex(slot))
-        if (button != null) core.api.sendIfaceSettings(player, 2, button, windowPaneId, -1, -1)
-        if (slot == 14) core.api.sendIfaceSettings(player, 2, 6, Components.LOGOUT_182, -1, -1)
+        val button = Gameframe.tabButton(windowPaneId, protocolTabIndex(slot))
+        if (button != null) sendIfaceSettings(player, 2, button, windowPaneId, -1, -1)
+        if (slot == 14) sendIfaceSettings(player, 2, 6, Components.LOGOUT_182, -1, -1)
     }
 
     fun openTab(component: Component) {
@@ -470,19 +447,12 @@ class InterfaceManager(val player: Player) {
         if (previous != null && previous.id != DEFAULT_CHATBOX && previous.id != component.id) {
             closeSubInterface(previous)
         }
-        if (component.id == DEFAULT_CHATBOX) {
-            openDefaultChatFrame()
-            chatbox = component
-        } else {
-            chatbox = component
-            val definition = component.definition!!
-            if (definition.type !in CHATBOX_TYPES) {
-                log(javaClass, Log.WARN, "Missing chatbox type for component ${component.id}, using DIALOGUE")
-                definition.type = InterfaceType.DIALOGUE
-            }
-            component.open(player)
-            if (chatbox === component && player.hasModalOpen()) player.scripts.removeWeakScripts()
-        }
+        chatbox = component
+        if (component.id == DEFAULT_CHATBOX) return openDefaultChatFrame()
+        val definition = requireNotNull(component.definition)
+        if (definition.type !in CHATBOX_TYPES) definition.type = InterfaceType.DIALOGUE
+        component.open(player)
+        if (chatbox === component && player.hasModalOpen()) player.scripts.removeWeakScripts()
     }
 
     data class ActiveProperties(val events: Int, val targetParam: Int)
@@ -517,10 +487,12 @@ class InterfaceManager(val player: Player) {
 
     private fun getComponentHash(parent: Int, child: Int): Int = (parent shl 16) or child
 
-    /** Reopens an attachment and replays its widget settings if no nested panels would be lost. */
+    /**
+     * Reopens an attachment and replays its widget settings if no nested panels would be lost.
+     */
     @Synchronized
     fun resetInterfaceAnimations(id: Int): Boolean {
-        if (id !in 0..65535 || player.session?.isActive != true || player.isArtificial) return false
+        if (player.session?.isActive != true || player.isArtificial) return false
         checkSession()
         if (id == (modalPane ?: windowsPane?.id)) {
             PacketRepository.send(Encoders578.IF_OPENTOP, WindowsPaneContext(player, id, 0))
@@ -531,8 +503,6 @@ class InterfaceManager(val player: Player) {
         val (key, attachment) = attachments.entries.firstOrNull { it.value.id == id } ?: return false
         val parent = key ushr 16
         val child = key and 65535
-        val index = Cache.getIndexes()[3] ?: return false
-        if (index.getFileData(parent, child) == null) return false
         // Reopening a subinterface closes its nested type-3 attachments on the client.
         if (attachments.any { (hash, nested) -> hash ushr 16 == id && nested.walkable }) return false
 
@@ -562,20 +532,17 @@ class InterfaceManager(val player: Player) {
         // even when IF_OPENSUB replaces a subinterface with the same group id.
         widgetSettings.clearGroup(old.id)
         // Static276.method4655 closes nested type-3 subinterfaces of the removed group.
-        attachments.filter { (hash, value) -> hash ushr 16 == old.id && value.walkable }
-            .keys.toList().forEach { removeSubInterface(it) }
+        val children = attachments.keys.filter { it ushr 16 == old.id && attachments[it]?.walkable == true }
+        children.forEach(::removeSubInterface)
     }
 
     @Synchronized
     fun moveSubInterface(source: Int, destination: Int) {
         checkSession()
         if (source == destination) return
-        val moving = attachments[source]
+        val moving = attachments.remove(source)
         removeSubInterface(destination)
-        if (moving != null) {
-            attachments.remove(source)
-            attachments[destination] = moving
-        }
+        if (moving != null) attachments[destination] = moving
     }
 
     private fun closeModalChildren(root: Int) {
@@ -591,10 +558,11 @@ class InterfaceManager(val player: Player) {
     }
 
     fun closeModal(): Boolean {
-        checkSession()
+        if (!hasModalOpen()) return true
         val dismissed = getModalInterfaces()
-        val previous = getOpenComponents()
-        val accepted = close()
+        val previous = if (dismissed.isEmpty()) emptyList() else getOpenComponents()
+        val accepted = isWalkable || close()
+        if (dismissed.isEmpty()) return accepted
         val finished = accepted && closeModalComponents(previous, dismissed)
         restoreModalInterfaces(dismissed, accepted)
         return finished
@@ -612,13 +580,10 @@ class InterfaceManager(val player: Player) {
 
         if (modalPane != null || attachments.values.any { !it.walkable }) return true
 
-        if (player.session?.isActive != true || player.isArtificial) {
-            return listOfNotNull(opened, chatbox, singleTab, overlay).any {
-                it.id != DEFAULT_CHATBOX && it.definition?.isWalkable != true
-            }
+        if (player.session?.isActive == true && !player.isArtificial) return false
+        return listOfNotNull(opened, chatbox, singleTab, overlay).any {
+            it.id != DEFAULT_CHATBOX && it.definition?.isWalkable != true
         }
-
-        return false
     }
 
     private fun getModalInterfaces(): Set<Attachment> {
@@ -640,7 +605,7 @@ class InterfaceManager(val player: Player) {
             attachments.values.none { it.id == component.id && it !in dismissed }
 
         var finished = true
-        if (needsClose(chatbox) && !interruptChatbox()) finished = false
+        if (needsClose(chatbox) && !interruptChatbox(force = true)) finished = false
         if (needsClose(singleTab) && !closeSingleTab()) finished = false
         val closingOverlay = overlay
         if (needsClose(closingOverlay)) {
@@ -698,7 +663,7 @@ class InterfaceManager(val player: Player) {
 
     private fun openWalkableInterface(parent: Int, child: Int, id: Int, refresh: Boolean = false) {
         val current = attachments[getComponentHash(parent, child)]
-        if (refresh || current == null || current.id != id || !current.walkable) {
+        if (refresh || current?.id != id || !current.walkable) {
             PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, parent, child, id, true))
         }
     }
@@ -713,8 +678,9 @@ class InterfaceManager(val player: Player) {
         checkSession()
         val definition = component.definition ?: return
         val parent = definition.getWindowPaneId(isResizable)
-        val child = definition.getChildId(isResizable) +
-            if (definition.type == InterfaceType.TAB) protocolTabIndex(definition.tabIndex) else 0
+        val child = if (definition.type == InterfaceType.TAB) {
+            Gameframe.tabChild(parent, protocolTabIndex(definition.tabIndex))
+        } else definition.getChildId(isResizable)
         val preferred = getComponentHash(parent, child)
         // Close the actual parent, not a stale definition or another interface that
         // has since replaced this one. This also handles an unmapped parked attachment.
@@ -757,11 +723,11 @@ class InterfaceManager(val player: Player) {
         for (index in (0..15).toList() + 99) {
             if (!attachments.containsKey(getComponentHash(newRoot, Gameframe.tabChild(newRoot, index)))) continue
             val button = Gameframe.tabButton(newRoot, index) ?: continue
-            core.api.sendIfaceSettings(player, 2, button, newRoot, -1, -1)
+            sendIfaceSettings(player, 2, button, newRoot, -1, -1)
         }
         // subchanged/script71 restores the client-selected Varc 168, including collapsed tabs.
         if (currentTabIndex == -1) player.packetDispatch.sendRunScript(1303, "i", -1)
-        if (logoutButtonHidden || removedTabSlots[14]) applyLogoutButtonVisibility()
+        applyLogoutButtonVisibility()
         player.packetDispatch.sendRunEnergy()
         refreshGravestoneTimer()
     }
@@ -780,13 +746,15 @@ class InterfaceManager(val player: Player) {
 
     fun setLogoutButtonHidden(hidden: Boolean) {
         logoutButtonHidden = hidden
-        applyLogoutButtonVisibility()
+        applyLogoutButtonVisibility(force = true)
     }
 
-    private fun applyLogoutButtonVisibility() {
+    private fun applyLogoutButtonVisibility(force: Boolean = false) {
+        val hidden = logoutButtonHidden || removedTabSlots[14]
+        if (!force && !hidden) return
         if (!Gameframe.isGameframe(windowPaneId)) return
         val button = Gameframe.tabButton(windowPaneId, LOGOUT_TAB) ?: return
-        player.packetDispatch.sendInterfaceConfig(windowPaneId, button, logoutButtonHidden || removedTabSlots[14])
+        player.packetDispatch.sendInterfaceConfig(windowPaneId, button, hidden)
     }
 
     fun setMultiwayIndicator(active: Boolean) {
@@ -805,17 +773,9 @@ class InterfaceManager(val player: Player) {
         overlay?.takeIf { it.id == componentId }?.let { return it }
         if (modalPane == null && windowsPane?.id == componentId) return windowsPane
         tabs.firstOrNull { it?.id == componentId }?.let { return it }
-        val extraTab = when (componentId) {
-            Components.AREA_TASK_259 -> AREA_TASKS_TAB
-            NotesInterface.ID -> NOTES_TAB
-            else -> null
-        }
-        if (extraTab != null && isAttached(windowPaneId, Gameframe.tabChild(windowPaneId, extraTab), componentId)) {
-            return Component(componentId)
-        }
-        // These directly attached widgets do not have a persistent gameplay Component.
-        // Do not synthesize one for a closed/absent orb (notably pre-Wolf Whistle).
         val directChild = when (componentId) {
+            Components.AREA_TASK_259 -> Gameframe.tabChild(windowPaneId, AREA_TASKS_TAB)
+            NotesInterface.ID -> Gameframe.tabChild(windowPaneId, NOTES_TAB)
             Components.FILTERBUTTONS_751 -> if (isResizable) 15 else 20
             Components.TOPSTAT_RUN_750 -> if (isResizable) 171 else 137
             Components.TOPSTAT_PRAYER_749 -> if (isResizable) 170 else 136
@@ -823,14 +783,13 @@ class InterfaceManager(val player: Player) {
             Components.LORE_STATS_SIDE_662 -> Gameframe.tabChild(windowPaneId, FOLLOWER_TAB)
             else -> return null
         }
-        if (isAttached(windowPaneId, directChild, componentId)) return Component(componentId)
-        return null
+        return if (isAttached(windowPaneId, directChild, componentId)) Component(componentId) else null
     }
 
     fun setViewedTab(tabIndex: Int) {
         if (tabIndex !in tabs.indices || tabs[tabIndex] == null) return
         currentTabIndex = tabIndex
-        player.packetDispatch.sendRunScript(115, "i", if (tabIndex == 14) LOGOUT_TAB else protocolTabIndex(tabIndex))
+        player.packetDispatch.sendRunScript(115, "i", protocolTabIndex(tabIndex))
     }
 
     fun hasMainComponent(id: Int): Boolean = opened?.id == id
@@ -844,11 +803,6 @@ class InterfaceManager(val player: Player) {
         overlay = component
         val definition = requireNotNull(component.definition)
         if (definition.type != InterfaceType.OVERLAY && definition.type != InterfaceType.OVERLAY_B) {
-            log(
-                this.javaClass,
-                Log.WARN,
-                "Set interface type to OVERLAY for component " + component.id + ", definition requires updating!"
-            )
             definition.type = InterfaceType.OVERLAY
             definition.isWalkable = true
         }
@@ -878,7 +832,9 @@ class InterfaceManager(val player: Player) {
                 else info.isResizable
         }
 
-    /** Returns the current interface verify ID and advances the counter. */
+    /**
+     * Returns the current interface verify ID and advances the counter.
+     */
     fun getPacketCount(increment: Int): Int {
         val count = packetCount
         packetCount += increment
@@ -898,16 +854,17 @@ class InterfaceManager(val player: Player) {
         }
     }
 
-    private fun openExtraTab(index: Int, id: Int) {
-        PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, windowPaneId,
-            Gameframe.tabChild(windowPaneId, index), id, true))
+    private fun openExtraTab(index: Int, id: Int, restore: Boolean = false) {
+        val child = Gameframe.tabChild(windowPaneId, index)
+        if (restore && isAttached(windowPaneId, child, id)) return
+        openWalkableInterface(windowPaneId, child, id, refresh = true)
         Gameframe.tabButton(windowPaneId, index)?.let {
-            core.api.sendIfaceSettings(player, 2, it, windowPaneId, -1, -1)
+            sendIfaceSettings(player, 2, it, windowPaneId, -1, -1)
         }
         if (id == Components.AREA_TASK_259) {
             for (diary in player.achievementDiaryManager.diaries) {
                 for (child in diary.type.childIds) {
-                    core.api.sendIfaceSettings(player, 2, child, Components.AREA_TASK_259, -1, -1)
+                    sendIfaceSettings(player, 2, child, Components.AREA_TASK_259, -1, -1)
                 }
                 diary.drawStatus(player)
             }
@@ -948,7 +905,7 @@ class InterfaceManager(val player: Player) {
         fun protocolTabIndex(slot: Int): Int = when (slot) {
             in 0..2 -> slot
             in 3..13 -> slot + 1
-            14 -> 18
+            14 -> LOGOUT_TAB
             else -> slot
         }
 

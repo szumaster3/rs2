@@ -591,12 +591,7 @@ object PacketProcessor {
         if (player.locks.isMovementLocked() || (!manager.isWalkable && !manager.close())) return sendClearMinimap(player)
         val requested = Location.create(x, y, player.location.z)
         val loc = truncatedLocationOrNull(player, requested) ?: requested
-        val canInterrupt = when {
-            manager.shouldInterruptChatbox() -> manager.interruptChatbox()
-            !manager.hasChatbox() -> player.dialogueInterpreter.close()
-            else -> true
-        }
-        if (!canInterrupt) return sendClearMinimap(player)
+        if (!manager.interruptChatbox()) return sendClearMinimap(player)
 
         player.face(null)
         player.faceLocation(null)
@@ -740,7 +735,7 @@ object PacketProcessor {
         } ?: return sendClearMinimap(player)
         if (node !is Item && !node.isActive) return sendClearMinimap(player)
         if (!allowsTargetParam(player, selection, node)) return sendClearMinimap(player)
-        if (type != IntType.ITEM && !interruptWorldDialogue(player)) return sendClearMinimap(player)
+        if (type != IntType.ITEM && !player.interfaceManager.interruptChatbox()) return sendClearMinimap(player)
         player.settings.interruptRest()
         player.scripts.interruptAction()
         if (player.zoneMonitor.useWith(item, node))
@@ -768,7 +763,7 @@ object PacketProcessor {
             InteractPlugin.handleInvalidInteraction(player, item, Option.NULL)
             return sendClearMinimap(player)
         }
-        if (!interruptWorldDialogue(player)) return sendClearMinimap(player)
+        if (!player.interfaceManager.interruptChatbox()) return sendClearMinimap(player)
         player.settings.interruptRest()
         player.scripts.interruptAction()
         if (PluginInteractionManager.handle(player, item, option))
@@ -786,7 +781,7 @@ object PacketProcessor {
         val other = resolvePlayer(player, pkt.otherIndex) ?: return sendClearMinimap(player)
         // SET_INTERACTION populates the observing client's own menu (Static243.options).
         val option = player.interaction[pkt.optIndex] ?: return sendClearMinimap(player)
-        if (!interruptWorldDialogue(player)) return sendClearMinimap(player)
+        if (!player.interfaceManager.interruptChatbox()) return sendClearMinimap(player)
         player.settings.interruptRest()
         player.scripts.interruptAction()
         if (!InteractionListeners.run(-1, IntType.PLAYER, option.name.lowercase(), player, other)) {
@@ -837,7 +832,7 @@ object PacketProcessor {
             player.debug("WrapperID: ${scenery.id}, ${scenery.definition.configFile?.let { "Varbit: ${it.id}" } ?: "Varp: ${scenery.definition.configId}"}")
         }
 
-        if (!interruptWorldDialogue(player)) return sendClearMinimap(player)
+        if (!player.interfaceManager.interruptChatbox()) return sendClearMinimap(player)
         player.settings.interruptRest()
         player.scripts.interruptAction()
         if (InteractionListeners.run(wrapperChild.id, IntType.SCENERY, option.name, player, wrapperChild))
@@ -883,7 +878,7 @@ object PacketProcessor {
             pkt.player.debug("WrapperID: ${npc.id}, Varbit: ${npc.definition.configFileId}")
         }
 
-        if (!interruptWorldDialogue(pkt.player)) return sendClearMinimap(pkt.player)
+        if (!pkt.player.interfaceManager.interruptChatbox()) return sendClearMinimap(pkt.player)
         val preserveRest = option.name.equals("talk-to", true) || option.name.equals("listen-to", true)
         if (!preserveRest) pkt.player.settings.interruptRest()
         pkt.player.scripts.interruptAction(preserveRestAnimation = preserveRest)
@@ -913,22 +908,13 @@ object PacketProcessor {
         pkt.player.debug("[ITEM INTERACT] ID: ${item.id}, Slot: ${pkt.slot}, Opt: ${option.name}")
     }
 
-    /**
-     * Interrupts ordinary chatbox dialogues before a new world interaction.
-     * Tutorial instructions and walkable informational panels remain visible.
-     */
-    private fun interruptWorldDialogue(player: Player): Boolean {
-        val manager = player.interfaceManager
-        return !manager.shouldInterruptChatbox() || manager.interruptChatbox()
-    }
-
     private fun sendClearMinimap(player: Player) {
         PacketRepository.send(Encoders578.CLEAR_MINIMAP_FLAG, PlayerContext(player))
     }
 
     private fun switchItem(slot: Int, secondSlot: Int, container: Container, insert: Boolean, player: Player) {
         if (player.interfaceManager.hasChatbox() && !getAttribute(player, "close_c_", false)) {
-            if (!player.interfaceManager.interruptChatbox()) return
+            if (!player.interfaceManager.interruptChatbox(force = true)) return
         }
         val item = container[slot] ?: return
         val second = container[secondSlot]
