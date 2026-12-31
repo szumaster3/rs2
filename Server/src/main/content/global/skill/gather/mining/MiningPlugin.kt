@@ -85,7 +85,7 @@ class MiningPlugin : InteractionListener {
                 return@on true
             }
 
-            queueScript(player, 3, QueueStrength.SOFT) {
+            queueScript(player, 3, QueueStrength.WEAK) {
                 sendMessage(player, message)
                 return@queueScript stopExecuting(player)
             }

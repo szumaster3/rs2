@@ -235,7 +235,7 @@ class SmeltingPlugin : InteractionListener, InterfaceListener {
             playAudio(player, Sounds.FURNACE_2725, 1)
             sendChatboxMessage(player, "You smelt the copper and tin together in the furnace.")
             sendChatboxMessage(player, "You retrieve a bar of bronze from the furnace.", 3)
-            queueScript(player, 3, QueueStrength.SOFT) {
+            queueScript(player, 3, QueueStrength.WEAK) {
                 addItem(player, Items.BRONZE_BAR_2349)
                 rewardXP(player, Skills.SMITHING, Bar.BRONZE.experience)
                 player.dispatch(

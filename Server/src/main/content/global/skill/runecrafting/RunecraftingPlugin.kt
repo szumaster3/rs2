@@ -67,12 +67,11 @@ class RunecraftingPlugin : OptionHandler() {
                 lock(player, 4)
                 openOverlay(player, Components.EADGAR_FADE_TO_BLACK_115)
                 setMinimapState(player, 2)
-                queueScript(player, 4, QueueStrength.SOFT) {
+                runTask(player, 4){
                     setMinimapState(player, 0)
                     teleport(player, location)
                     closeInterface(player)
                     closeOverlay(player)
-                    return@queueScript stopExecuting(player)
                 }
                 return true
             }

@@ -25,7 +25,7 @@ class BoltEnchantInterface : InterfaceListener {
             val bolts = Bolts.boltMap[button] ?: return@onNative false
             if (!player.interfaceManager.close()) return@onNative true
 
-            queueScript(player, 1, QueueStrength.SOFT) {
+            queueScript(player, 1, QueueStrength.WEAK) {
                 if (getStatLevel(player, Skills.MAGIC) < bolts.level) {
                     sendMessage(player, "You need a level of ${bolts.level} to cast this spell.")
                     return@queueScript stopExecuting(player)
