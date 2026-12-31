@@ -76,7 +76,7 @@ abstract class ClueScroll(
      * @param player the player.
      */
     open fun read(player: Player) {
-        if (player.interfaceManager.isOpened()) {
+        if (player.interfaceManager.hasModalOpen()) {
             player.sendMessage("Please finish what you're doing first.")
             return
         }

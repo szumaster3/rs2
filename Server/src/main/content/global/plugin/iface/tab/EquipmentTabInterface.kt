@@ -88,6 +88,17 @@ class EquipmentTabInterface : InterfaceListener {
             if (equipmentSlot != null) {
                 if (slot == -1) handleEquipmentOperation(player, operation, equipmentSlot, itemID)
             } else if (operation == InterfaceOperation.OP1 && slot == -1) {
+                // Interruption:
+                // https://youtu.be/hOpvPoVZuGg?si=LWUP0qVj52QBilgF&t=136
+                if (player.interfaceManager.hasModalOpen()) {
+                    val message = if (buttonID == 42) {
+                        "Please finish what you're doing before opening the price checker."
+                    } else {
+                        "Please finish what you're doing first."
+                    }
+                    sendMessage(player, message)
+                    return@onNative true
+                }
                 when (buttonID) {
                     39 -> openInterface(player, Components.EQUIP_SCREEN2_667)
                     45 -> openInterface(player, ITEMS_KEPT_ON_DEATH_102)

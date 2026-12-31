@@ -155,7 +155,7 @@ class BeatenBook : InteractionListener {
 
     override fun defineListeners() {
         on(Items.BEATEN_BOOK_9717, IntType.ITEM, "read") { player, _ ->
-            if (player.interfaceManager.isOpened()) {
+            if (player.interfaceManager.hasModalOpen()) {
                 sendMessage(player, "Please finish what you're doing first.")
                 return@on true
             }
