@@ -28,6 +28,7 @@ internal object GameAttributes {
     const val POH_PORTAL = "poh_entry"
     const val CON_PORTAL_DIR = "con:directportal"
     const val CON_GAZE_INTO = "con:gaze-into"
+    const val CON_SEAT = "construction:seat"
     const val CON_SERVANT_CALL = "con:call"
     const val CON_FLATPACK_TIER = "construction:flatpack:tier"
     const val CON_LECTERN_OBJECT = "ttb:objectid"
