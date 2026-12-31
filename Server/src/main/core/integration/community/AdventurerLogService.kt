@@ -1,4 +1,4 @@
-package core.integration.web
+package core.integration.community
 
 import com.google.gson.Gson
 import com.google.gson.JsonArray
@@ -22,7 +22,7 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
-object AdventurerLog {
+object AdventurerLogService {
     private val gson = Gson()
     private val jsonFileLock = Any()
     private val savedProfiles = AtomicInteger()
