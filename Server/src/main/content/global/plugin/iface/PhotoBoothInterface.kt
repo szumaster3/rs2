@@ -2,7 +2,7 @@ package content.global.plugin.iface
 
 import core.api.*
 import content.region.asgarnia.falador.dialogue.IconisDialogue
-import core.PlayerAvatarStore
+import core.integration.community.PlayerAvatarManager
 import core.game.component.Component
 import core.game.dialogue.Chathead
 import java.io.ByteArrayOutputStream
@@ -217,7 +217,7 @@ class PhotoBoothInterface : InterfaceListener, InteractionListener, LogoutListen
                 val head = readImage(input, 113, 117)
                 val body = readImage(input, 129, 210)
                 require(input.available() == 0)
-                PlayerAvatarStore.save(player.name, head, body)
+                PlayerAvatarManager.save(player.name, head, body)
                 setAttribute(player, "/save:$PHOTO_SNAPSHOT", upload.appearance)
                 setAttribute(player, "/save:$NEXT_PHOTO", System.currentTimeMillis() + COOLDOWN)
                 closeInterface(player)

@@ -11,7 +11,7 @@ import core.game.interaction.InteractionListeners
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.SpellBookManager
 import core.game.node.entity.player.link.emote.Emotes
-import core.integration.web.AdventurerLog
+import core.integration.community.AdventurerLogService
 import core.game.world.GameWorld
 import core.game.world.map.RegionManager
 import core.game.world.repository.Repository
@@ -74,7 +74,7 @@ object LoginConfiguration {
         setupItems(player)
         setupSpellBook(player)
         setConfigs(player)
-        AdventurerLog.enterWorld(player)
+        AdventurerLogService.enterWorld(player)
     }
 
     /**

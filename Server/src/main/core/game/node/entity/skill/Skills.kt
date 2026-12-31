@@ -20,7 +20,7 @@ import core.game.node.item.Item
 import core.game.world.GameWorld.settings
 import core.game.world.GameWorld.ticks
 import core.game.world.repository.Repository.sendNews
-import core.integration.web.AdventurerLog
+import core.integration.community.AdventurerLogService
 import core.net.packet.PacketRepository
 import core.net.packet.QuickChat
 import core.net.packet.out.Encoders578
@@ -236,7 +236,7 @@ class Skills(
                 player!!.updateAppearance()
                 updateCombatLevel()
                 levelup(player, slot, amount, previousCombatLevel)
-                AdventurerLog.record(player, "skill", "Levelled up ${SKILL_NAME[slot]}.", "I levelled my ${SKILL_NAME[slot]} skill, I am now level $newLevel.")
+                AdventurerLogService.record(player, "skill", "Levelled up ${SKILL_NAME[slot]}.", "I levelled my ${SKILL_NAME[slot]} skill, I am now level $newLevel.")
             }
         }
         if (entity is Player) {

@@ -11,7 +11,7 @@ import core.game.world.GameWorld.shutdownListeners
 import core.game.world.GameWorld.worldPersists
 import core.game.world.repository.Repository.disconnectionQueue
 import core.game.world.repository.Repository.players
-import core.integration.web.AdventurerLog
+import core.integration.community.AdventurerLogService
 import core.storage.WorldStorageProvider
 import core.tools.Log
 import java.io.File
@@ -67,7 +67,7 @@ class SystemTermination {
                 PlayerSaveQueue.flush()
                 check(disconnectionQueue.isEmpty()) { "Some player saves could not be captured during shutdown." }
             } finally {
-                AdventurerLog.stop()
+                AdventurerLogService.stop()
                 WorldStorageProvider.stop()
             }
         }

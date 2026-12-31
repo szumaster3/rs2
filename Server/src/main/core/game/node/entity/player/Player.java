@@ -69,7 +69,7 @@ import core.game.world.update.flag.EntityFlag;
 import core.game.world.update.flag.PlayerFlag;
 import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
-import core.integration.web.AdventurerLog;
+import core.integration.community.AdventurerLogService;
 import core.net.IoSession;
 import core.net.packet.PacketRepository;
 import core.net.packet.out.Encoders578;
@@ -415,7 +415,7 @@ public class Player extends Entity {
         if (!logoutListeners.isEmpty()) {
             logoutListeners.forEach((key, method) -> method.invoke(this));
         }
-        AdventurerLog.leaveWorld(this);
+        AdventurerLogService.leaveWorld(this);
 
         if (familiarManager.hasFamiliar()) {
             familiarManager.getFamiliar().clear();
@@ -511,7 +511,7 @@ public class Player extends Entity {
     @Override
     public void tick() {
         super.tick();
-        AdventurerLog.tick(this);
+        AdventurerLogService.tick(this);
         settings.updateRest();
         musicPlayer.tick();
         if (getAttribute("fire:immune", 0) > 0) {

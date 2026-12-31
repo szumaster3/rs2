@@ -1,5 +1,6 @@
-package core
+package core.integration.community
 
+import core.ServerConstants
 import java.awt.image.BufferedImage
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -9,7 +10,7 @@ import javax.imageio.ImageIO
 /**
  * Stores rendered Photo Booth images locally.
  */
-object PlayerAvatarStore {
+object PlayerAvatarManager {
     @Synchronized
     fun save(username: String, head: BufferedImage, body: BufferedImage) {
         val name = username.lowercase(Locale.ROOT)

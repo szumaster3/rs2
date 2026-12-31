@@ -5,7 +5,7 @@ import content.data.Quests
 import core.cache.def.impl.QuestDefinition
 import core.game.component.Component
 import core.game.node.entity.player.Player
-import core.integration.web.AdventurerLog
+import core.integration.community.AdventurerLogService
 import core.plugin.Plugin
 import core.plugin.PluginManifest
 import core.plugin.PluginType
@@ -68,7 +68,7 @@ abstract class Quest(
 
         setQuestStage(player, this.name, 100)
         player.questRepository.incrementPoints(questPoints)
-        AdventurerLog.record(player, "quest", "Quest complete: $name", "I completed $name.")
+        AdventurerLogService.record(player, "quest", "Quest complete: $name", "I completed $name.")
         updateQuestTab(player)
         player.interfaceManager.open(Component(REWARD_COMPONENT).setUncloseEvent { p, c ->
             questCloseEvent(p, c)
