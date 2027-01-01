@@ -304,28 +304,12 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
         define(
             name = "dumpregionobjects",
             privilege = Privilege.ADMIN,
-            usage = "::dumpregionobjects",
-            description = "Dump all scenery objects, types, rotations and locations within the current region."
-        ) { player, _ ->
+            usage = "::dumpregionobjects (all)",
+            description = "Dump scenery objects within the current region. Use 'all' to include every object from the landscape archive."
+        ) { player, args ->
 
-            // RegionPlane.objects stores only one object at each coordinate of a given floor.
-            // LandscapeParser filters objects based on available interactions and definition priority.
-
+            val all = args.getOrNull(1)?.equals("all", ignoreCase = true) == true
             val regionId = player.location.regionId
-            val regionX = regionId shr 8
-            val regionY = regionId and 0xFF
-
-            val baseX = regionX shl 6
-            val baseY = regionY shl 6
-
-            val archiveName = "l${regionX}_${regionY}"
-            val index = Cache.getIndexes()[5]
-            val archiveId = index!!.getArchiveId(archiveName)
-
-            if (archiveId == -1) {
-                reject(player, "Landscape archive $archiveName does not exist.")
-                return@define
-            }
 
             val exportDir = File("dumps")
             if (!exportDir.exists()) exportDir.mkdirs()
@@ -333,109 +317,159 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
             val timestamp = LocalDateTime.now()
                 .format(DateTimeFormatter.ofPattern("dd-MM_HH-mm"))
 
-            val dump = File(exportDir, "objects_region=${regionId}_$timestamp.txt")
+            val suffix = if (all) "_all" else ""
+            val dump = File(exportDir, "objects_region=${regionId}${suffix}_$timestamp.txt")
 
-            GlobalScope.launch {
-                try {
-                    val landscape = index.getFileData(
-                        archiveId,
-                        0,
-                        XteaParser.getRegionXTEA(regionId)
-                    )
+            if (all) {
+                val regionX = regionId shr 8
+                val regionY = regionId and 0xFF
 
-                    if (landscape == null || landscape.size < 4) {
-                        player.debug("Failed to unpack landscape $archiveName.")
-                        return@launch
-                    }
+                val baseX = regionX shl 6
+                val baseY = regionY shl 6
 
-                    val buffer = ByteBuffer.wrap(landscape)
+                val archiveName = "l${regionX}_${regionY}"
+                val index = Cache.getIndexes()[5]!!
+                val archiveId = index.getArchiveId(archiveName)
 
-                    var found = 0
-                    var objectId = -1
+                if (archiveId == -1) {
+                    reject(player, "Landscape archive $archiveName does not exist.")
+                    return@define
+                }
 
-                    dump.bufferedWriter().use { writer ->
+                GlobalScope.launch {
+                    try {
+                        val landscape = index.getFileData(
+                            archiveId,
+                            0,
+                            XteaParser.getRegionXTEA(regionId)
+                        )
 
-                        writer.write("Region: $regionId")
-                        writer.newLine()
-
-                        writer.write("Landscape: $archiveName")
-                        writer.newLine()
-
-                        writer.write("Archive ID: $archiveId")
-                        writer.newLine()
-                        writer.newLine()
-
-                        while (true) {
-                            val idOffset = ByteBufferUtils.getBigSmart(buffer)
-                            if (idOffset == 0) break
-
-                            objectId += idOffset
-
-                            var packedLocation = 0
-
-                            while (true) {
-                                val locationOffset = ByteBufferUtils.getSmart(buffer)
-                                if (locationOffset == 0) break
-
-                                packedLocation += locationOffset - 1
-
-                                val localY = packedLocation and 0x3F
-                                val localX = (packedLocation shr 6) and 0x3F
-                                val z = packedLocation shr 12
-
-                                val configuration = buffer.get().toInt() and 0xFF
-                                val type = configuration shr 2
-                                val rotation = configuration and 0x3
-
-                                val location = Location.create(
-                                    baseX + localX,
-                                    baseY + localY,
-                                    z
-                                )
-
-                                val scenery = Scenery(
-                                    objectId,
-                                    location,
-                                    type,
-                                    rotation
-                                )
-
-                                val name = scenery.name.uppercase()
-                                    .replace(Regex("[^A-Z0-9]+"), "_")
-                                    .trim('_')
-
-                                val category = when (type) {
-                                    in 0..3 -> "WALL"
-                                    in 4..8 -> "WALL_DECORATION"
-                                    in 9..21 -> "SCENERY"
-                                    22 -> "GROUND_DECORATION"
-                                    else -> "UNKNOWN"
-                                }
-
-                                writer.write(
-                                    "[region=$regionId] | " +
-                                            "Scenery.${name}_$objectId | " +
-                                            "Type=$type | " +
-                                            "Rotation=$rotation | " +
-                                            "Category=$category | " +
-                                            "Location.create(${location.x},${location.y},${location.z})"
-                                )
-
-                                writer.newLine()
-                                found++
-                            }
+                        if (landscape == null || landscape.size < 4) {
+                            player.debug("Failed to unpack landscape $archiveName.")
+                            return@launch
                         }
 
-                        writer.newLine()
-                        writer.write("Total objects: $found")
-                        writer.newLine()
+                        val buffer = ByteBuffer.wrap(landscape)
+                        val namePattern = Regex("[^A-Z0-9]+")
+
+                        var found = 0
+                        var objectId = -1
+
+                        dump.bufferedWriter().use { writer ->
+                            writer.write("Region: $regionId")
+                            writer.newLine()
+                            writer.write("Landscape: $archiveName")
+                            writer.newLine()
+                            writer.write("Archive ID: $archiveId")
+                            writer.newLine()
+                            writer.newLine()
+
+                            while (true) {
+                                val idOffset = ByteBufferUtils.getBigSmart(buffer)
+                                if (idOffset == 0) break
+
+                                objectId += idOffset
+                                var packedLocation = 0
+
+                                while (true) {
+                                    val locationOffset = ByteBufferUtils.getSmart(buffer)
+                                    if (locationOffset == 0) break
+
+                                    packedLocation += locationOffset - 1
+
+                                    val localY = packedLocation and 0x3F
+                                    val localX = (packedLocation shr 6) and 0x3F
+                                    val z = packedLocation shr 12
+
+                                    val configuration = buffer.get().toInt() and 0xFF
+                                    val type = configuration shr 2
+                                    val rotation = configuration and 0x3
+
+                                    val location = Location.create(
+                                        baseX + localX,
+                                        baseY + localY,
+                                        z
+                                    )
+
+                                    val scenery = Scenery(
+                                        objectId,
+                                        location,
+                                        type,
+                                        rotation
+                                    )
+
+                                    val name = scenery.name.uppercase()
+                                        .replace(namePattern, "_")
+                                        .trim('_')
+
+                                    val category = when (type) {
+                                        in 0..3 -> "WALL"
+                                        in 4..8 -> "WALL_DECORATION"
+                                        in 9..21 -> "SCENERY"
+                                        22 -> "GROUND_DECORATION"
+                                        else -> "UNKNOWN"
+                                    }
+
+                                    writer.write(
+                                        "[region=$regionId] | " +
+                                                "Scenery.${name}_$objectId | " +
+                                                "Type=$type | " +
+                                                "Rotation=$rotation | " +
+                                                "Category=$category | " +
+                                                "Location.create(${location.x},${location.y},${location.z})"
+                                    )
+
+                                    writer.newLine()
+                                    found++
+                                }
+                            }
+
+                            writer.newLine()
+                            writer.write("Total objects: $found")
+                            writer.newLine()
+                        }
+
+                        player.debug("Saved $found objects from region $regionId -> ${dump.path}")
+                    } catch (e: Exception) {
+                        player.debug("Failed to dump region $regionId: ${e.message}")
+                        e.printStackTrace()
+                    }
+                }
+            } else {
+                val region = RegionManager.regionCache.values.firstOrNull { it.id == regionId }
+
+                if (region == null) {
+                    reject(player, "Region $regionId is not loaded.")
+                    return@define
+                }
+
+                GlobalScope.launch {
+                    var found = 0
+
+                    dump.bufferedWriter().use { writer ->
+                        for (z in 0..3) {
+                            val plane = region.planes[z] ?: continue
+                            val grid = plane.objects ?: continue
+
+                            for (x in 0 until RegionPlane.REGION_SIZE) {
+                                for (y in 0 until RegionPlane.REGION_SIZE) {
+                                    val scenery = grid[x][y] ?: continue
+                                    val loc = Scenery(scenery)
+
+                                    writer.write(
+                                        "[region=$regionId] | " +
+                                                "Scenery.${loc.name.uppercase()}_${scenery.id} | " +
+                                                "Location.create(${loc.location.x},${loc.location.y},${loc.location.z})"
+                                    )
+
+                                    writer.newLine()
+                                    found++
+                                }
+                            }
+                        }
                     }
 
                     player.debug("Saved $found objects from region $regionId -> ${dump.path}")
-
-                } catch (e: Exception) {
-                    player.debug("Failed to dump region $regionId: ${e.message}")
-                    e.printStackTrace()
                 }
             }
         }
@@ -684,19 +718,18 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
                     val file = File(exportDir, "quests_dump.txt")
 
                     file.bufferedWriter().use { writer ->
-                        writer.write("=== QUEST DUMP ===\n")
                         writer.write("Total quests: ${quests.size}\n\n")
-
+                        writer.write(" \n")
                         for (quest in quests) {
                             writer.write("Name: ${quest.name}\n")
                             writer.write("Index: ${quest.index}\n")
                             writer.write("QuestPoints: ${quest.questPoints}\n")
                             writer.write("Configs: ${quest.configs.joinToString(", ")}\n")
-                            writer.write("----------------------------------------\n")
+                            writer.write(" \n")
                         }
                     }
 
-                    player.debug("Dumped ${quests.size} quests -> ${file.path}")
+                    player.debug("Dumped [${quests.size}] quests -> [${file.path}]")
 
                 } catch (e: Exception) {
                     player.debug("Error while dumping quests: ${e.message}")
@@ -736,7 +769,7 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
                 }
             }
 
-            player.debug("Exported ${definitions.size} scenery definitions -> ${dump.path}")
+            player.debug("Exported [${definitions.size}] scenery definitions -> [${dump.path}]")
         }
 
         /*
@@ -747,15 +780,16 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
             name = "findobjects_all",
             privilege = Privilege.ADMIN,
             usage = "::findobjects_all",
-            description = ""
+            description = "Export scenery objects grouped by their available options."
         ) { player, _ ->
 
             val objectOptions = arrayOf("activate", "add", "adjust-temperature", "admire", "ascend", "attack", "bait", "bang", "bank", "block", "board", "board ( pay 10 )", "break", "build", "buy", "call", "capture", "cast", "cast-alchemy", "cast-teleport", "change", "check", "choose", "chop", "chop down", "chop-down", "churn", "climb", "climb down", "climb up", "climb-across", "climb-down", "climb-into", "climb-off", "climb-on", "climb-out", "climb-over", "climb-through", "climb-under", "climb-up", "close", "collapse", "collect", "collect-from", "construct", "continue-trek", "control", "convert", "count", "count-plunder", "crack", "craft", "craft-rune", "crawl", "crawl-down", "crawl-through", "crawl-under", "cross", "cross-bridge", "cut", "cut down", "cut-branch", "cut-down", "cut-wood", "deposit", "deposit-all", "descend", "destroy", "dig", "dig-below", "dig-up", "dip-egg", "dive", "dive in", "drink from", "drink-from", "dunk", "empty", "enter", "enter-cloud", "escape", "escape-event", "evade-event", "examine", "exchange", "exit", "exit-cave", "exit-room", "exit-through", "fill", "fill-bucket", "fill-buckets", "fire", "fire-at", "fish-in", "fix", "flag", "flush", "fly", "follow", "forfeit", "free", "get in", "get-spikes", "go-down", "go-through", "go-through-wall", "go-up", "grab", "grapple", "guide", "hack", "hidden", "hide-behind", "hide-in", "history", "hit", "infuse-pouch", "inspect", "investigate", "j-mod options", "jump", "jump off", "jump-across", "jump-down", "jump-from", "jump-on", "jump-onto", "jump-over", "jump-through", "jump-to", "jump-up", "knock", "knock-at", "lean against", "leave", "leave through", "leave tomb", "leave-warren", "levitate", "light", "listen-at", "listen-to", "load", "look", "look at", "look in", "look-at", "look-in", "look-inside", "look-into", "look-over", "look-under", "look-up", "loot", "lure", "make-canoe", "make-wish", "milk", "mine", "mine-through", "move", "move-creature", "net", "observe", "open", "operate", "paint-bauble", "pan", "pass", "pass-through", "pay-fare", "pay-toll(10gp)", "pay-toll(2-ecto)", "pedal", "peek-in", "pick", "pick-from", "pick-fruit", "pick-leaf", "pick-lock", "pick-up", "play", "plunder", "pray", "pray at", "pray-at", "press", "process", "prod", "prospect", "pull", "pull up", "pull-down", "pump", "push", "push through", "push-through", "push-up", "put-inside", "put-ore-on", "quick-leave", "quick-pass", "quick-pay(100)", "raise", "reach", "read", "read-book", "read-plaque on", "refuel", "remove-coal", "renew-points", "repair", "return", "return-to-burgh", "revert-crystal", "ride", "ring", "ring-bell", "rotate", "rummage", "say-name", "search", "search for traps", "set-trap", "sets", "shake", "shoot", "shoot-at", "shout-in", "shout-through", "shut", "sing-glass", "slash", "slide", "slide-down", "smash", "smash-to-bits", "smelt", "smelt-ore", "spectate", "spin", "squeeze-past", "squeeze-through", "squeeze-under", "status", "steal", "steal from", "steal-cowbell", "steal-from", "step", "step-into", "step-off", "step-on", "step-over", "stock-up", "store", "store-plunder", "study", "swim", "swim to", "swing", "swing across", "swing-across", "swing-on", "tag", "take", "take from", "take treasure", "take-armour", "take-arrows", "take-axe", "take-barrier", "take-beam", "take-beer", "take-bow", "take-bowl", "take-bucket", "take-clay", "take-coffin", "take-crackers", "take-decoration", "take-egg", "take-food", "take-from", "take-honey", "take-log", "take-meat", "take-potion", "take-pouch", "take-powder", "take-pulley-beam", "take-rock", "take-rope", "take-runes", "take-seed", "take-sigil", "take-stone", "take-tofu", "take-tool", "take-vial", "take-weapon", "take-worms", "talk to", "talk-into", "talk-through", "talk-to", "taunt-through", "teeth-grip", "teleport", "throw", "touch", "travel", "tread-softly", "turn", "turn-left", "turn-right", "unlock", "untie", "use", "use-quickly", "vent", "view", "view-game", "walk through", "walk-across", "walk-down", "walk-here", "walk-on", "walk-through", "walk-up", "watch", "weave", "wind", "worship")
 
-            val exportDir = File("dumps")
+            val exportDir = File("dumps/scenery/")
             if (!exportDir.exists()) exportDir.mkdirs()
 
             GlobalScope.launch {
+                val namePattern = Regex("[^A-Z0-9]+")
                 val optionMap = objectOptions.associateWith { mutableListOf<String>() }.toMutableMap()
 
                 for (region in RegionManager.regionCache.values) {
@@ -770,7 +804,8 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
                                     val lowerOption = option.lowercase()
                                     if (optionMap.containsKey(lowerOption)) {
                                         val loc = scenery.location
-                                        val entry = "[${scenery.id}] - (${loc.x}, ${loc.y}, ${loc.z}) [region=${region.id}, name=${def.name}]"
+                                        val name = def.name.uppercase().replace(namePattern, "_").trim('_')
+                                        val entry = "[region=${region.id}] | Scenery.${name}_${scenery.id} | Location.create(${loc.x},${loc.y},${loc.z})"
                                         optionMap[lowerOption]?.add(entry)
                                     }
                                 }
@@ -802,7 +837,7 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
             name = "listobjectoptions",
             privilege = Privilege.ADMIN,
             usage = "::listobjectoptions",
-            description = ""
+            description = "List unique scenery options in loaded regions."
         ) { player, _ ->
 
             val exportDir = File("dumps")
@@ -833,7 +868,7 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
                     optionsSet.sorted().forEach { writer.write("\"$it\"\n") }
                 }
 
-                player.debug("Saved ${optionsSet.size} unique object options -> ${dumpCsv.path}")
+                player.debug("Saved [${optionsSet.size}] unique object options -> [${dumpCsv.path}]")
             }
         }
 
@@ -860,6 +895,7 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
             val dump = File(exportDir, "objects_list_opt=${option}_$timestamp.txt")
 
             GlobalScope.launch {
+                val namePattern = Regex("[^A-Z0-9]+")
                 var found = 0
                 dump.bufferedWriter().use { writer ->
                     for (region in RegionManager.regionCache.values) {
@@ -875,8 +911,9 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
                                     if (matchedOption != null) {
                                         found++
                                         val loc = scenery.location
+                                        val name = def.name.uppercase().replace(namePattern, "_").trim('_')
                                         writer.write(
-                                            "[${scenery.id}] - (${loc.x}, ${loc.y}, ${loc.z}) [region=${region.id}, name=${def.name}, option=$matchedOption]\n"
+                                            "[region=${region.id}] | Scenery.${name}_${scenery.id} | Option=$matchedOption | Location.create(${loc.x},${loc.y},${loc.z})\n"
                                         )
                                     }
                                 }

@@ -193,14 +193,21 @@ object GameWorld {
         SceneryDefinition.getDefinitions().values.forEach(Consumer { obj: SceneryDefinition -> obj.examine })
 
         if (ServerConstants.PRELOAD_MAP) {
+            val index = Cache.getIndexes()[5]!!
             var count = 0
-            (6230..15416).forEach { id ->
-                RegionManager.forId(id).also {
-                    Region.load(it)
+
+            for (regionX in 0..255) {
+                for (regionY in 0..255) {
+                    if (index.getArchiveId("m${regionX}_${regionY}") == -1) continue
+                    if (index.getArchiveId("l${regionX}_${regionY}") == -1) continue
+
+                    val regionId = (regionX shl 8) or regionY
+                    Region.load(RegionManager.forId(regionId))
                     count++
                 }
             }
-            log(GameWorld::class.java, Log.INFO, "Preload $count regions.")
+
+            log(GameWorld::class.java, Log.INFO, "Preloaded [$count] regions.")
         }
 
         System.gc()
