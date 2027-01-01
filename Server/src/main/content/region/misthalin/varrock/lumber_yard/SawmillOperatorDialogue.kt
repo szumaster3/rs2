@@ -1,4 +1,4 @@
-package content.region.misthalin.sawmill.dialogue
+package content.region.misthalin.varrock.lumber_yard
 
 import content.data.Quests
 import content.global.skill.construction.item.PlankType

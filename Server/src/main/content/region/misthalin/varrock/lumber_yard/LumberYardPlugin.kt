@@ -1,6 +1,5 @@
-package content.region.misthalin.sawmill.plugin
+package content.region.misthalin.varrock.lumber_yard
 
-import content.region.misthalin.sawmill.dialogue.SawmillOperatorDialogue
 import core.api.*
 import core.game.dialogue.Chathead
 import core.game.interaction.IntType
