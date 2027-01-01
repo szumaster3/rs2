@@ -1,6 +1,6 @@
 package content.region.kandarin.feldip_hills.gutanoth.plugin
 
-import content.global.skill.thieving.PickpocketPlugin
+import content.global.skill.gather.SkillUtils
 import content.region.kandarin.feldip_hills.quest.zogre_flesh_eaters.npc.BrentleVahnNPC
 import content.region.kandarin.feldip_hills.quest.zogre_flesh_eaters.npc.SlashBashNPC
 import content.region.kandarin.feldip_hills.quest.zogre_flesh_eaters.plugin.ZogreUtils
@@ -11,11 +11,11 @@ import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
-import core.game.node.entity.combat.ImpactHandler
+import core.game.node.entity.player.Player
+import core.game.node.scenery.Scenery as WorldScenery
 import core.game.node.entity.player.link.TeleportManager
 import core.game.node.entity.skill.Skills
 import core.game.system.task.Pulse
-import core.game.system.timer.impl.Disease
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.tools.BLUE
@@ -155,143 +155,51 @@ class GutanothPlugin : InteractionListener {
          */
 
         on(COFFIN, IntType.SCENERY, "pick-lock") { player, node ->
-            val sceneryId = node.asScenery()
-            val lootTable = OgreCoffin.forId(sceneryId.id) ?: return@on false
+            val scenery = node.asScenery()
+            val coffin = OgreCoffin.forId(scenery.id) ?: return@on false
+            if (!canAccessCoffin(player)) return@on true
+            if (!canPickCoffin(player)) return@on true
 
-            if (getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) < 14) {
-                sendNPCDialogue(
-                    player,
-                    NPCs.ZOGRE_OGRE_GUARD_2042,
-                    "Yous best not touch dem till yous chat wiv Grish - use look at dem again more when yous do stuff for Grish.",
-                    Chathead.OLD_DEFAULT,
-                )
-                return@on false
-            }
-
-            if (player.inCombat()) {
-                sendMessage(player, "You're in mortal danger, thieving is the last thing on your mind.")
-                return@on false
-            }
-
-            if (freeSlots(player) == 0) {
-                sendMessage(player, "You have no space in your inventory for any items you might find.")
-                return@on false
-            }
-
-            if (getStatLevel(player, Skills.THIEVING) < 20) {
-                sendDialogue(player, "You need an Thieving level of at least 20 to do this.")
-                return@on false
-            }
-
-            lock(player, 3)
-            animate(player, Animations.HUMAN_PICKUPTABLE_832)
-            sendMessage(player, "You attempt to pick the lock on the coffin.")
-            queueScript(player,2,QueueStrength.NORMAL) { _ ->
-                val loot = PickpocketPlugin.pickpocketRoll(player, 84.0, 240.0, lootTable)?.firstOrNull()
-                if (loot != null) {
-                    sendMessage(player, "You unlock the coffin...")
-
-                    if (inInventory(player, Items.LOCKPICK_1523)) {
-                        sendMessage(player, "Your lockpick snaps.")
+            if (!getAttribute(player, "/save:zogre:coffin-warning", false)) {
+                openDialogue(player, object : DialogueFile() {
+                    override fun handle(componentID: Int, buttonID: Int) {
+                        when (stage) {
+                            0 -> dialogue("You see a sign nearby which catches your attention.").also { stage++ }
+                            1 -> dialogue("<col=000080>~ All yous creatures leaves dem dead-uns boxes alone...else yous", "gonna get bashed and shoved down da under-earth wiv da zogries,", "yous gonna get da sickies by da zogries and end up a <col=800000>dead-un<col=000080>! ~").also { stage++ }
+                            2 -> options("Yes, I'll continue picking the lock.", "No, I've had second thoughts.", title = "Are you sure you want to pick the lock?").also { stage++ }
+                            3 -> {
+                                end()
+                                if (buttonID == 1 && scenery.isActive && canPickCoffin(player)) {
+                                    setAttribute(player, "/save:zogre:coffin-warning", true)
+                                    pickCoffin(player, scenery, coffin)
+                                }
+                            }
+                        }
                     }
-                    val newId =
-                        if (sceneryId.id == Scenery.OGRE_COFFIN_6848)
-                            Scenery.OGRE_COFFIN_6890
-                        else
-                            Scenery.OGRE_COFFIN_6851
-
-                    replaceScenery(sceneryId, newId, 2)
-                    addItemOrDrop(player, loot.id, loot.amount)
-                    rewardXP(player, Skills.THIEVING, 1.0)
-                    if (loot.id in intArrayOf(Items.FAYRG_BONES_4830, Items.RAURG_BONES_4832, Items.OURG_BONES_4834, Items.ZOGRE_BONES_4812)) {
-                        sendItemDialogue(player, loot.id, "You find some ancestral ${getItemName(loot.id)}.")
-                        sendMessage(player, "You find some ancestral ${getItemName(loot.id)}.")
-                    } else {
-                        sendItemDialogue(player, if (loot.id == Items.COINS_995) Items.COINS_8897 else loot.id, "You find something...")
-                    }
-                } else {
-                    sendMessage(player, "You fail to pick the lock - your fingers get numb from fumbling with the lock.")
-                    if (RandomFunction.random(100) <= 4) {
-                        sendMessage(player, "Your clumsiness releases a disease ridden spore cloud.")
-                        registerTimer(player, spawnTimer<Disease>())
-                    }
-                    val rollDamage = (1..4).random()
-                    if (RandomFunction.roll(1)) {
-                        impact(player, rollDamage, ImpactHandler.HitsplatType.NORMAL)
-                    }
-                    rewardXP(player, Skills.THIEVING, 1.0)
-                }
-                return@queueScript stopExecuting(player)
+                })
+            } else {
+                pickCoffin(player, scenery, coffin)
             }
             return@on true
         }
 
-        /*
-         * Handles opening ogre coffins with a key.
-         */
-
         on(COFFIN, IntType.SCENERY, "open") { player, node ->
-            val sceneryId = node.asScenery()
-            val loot = OgreCoffin.forId(sceneryId.id)?.roll()?.firstOrNull() ?: return@on false
-
-            if (getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) < 14) {
-                sendNPCDialogue(
-                    player,
-                    NPCs.ZOGRE_OGRE_GUARD_2042,
-                    "Yous best not touch dem till yous chat wiv Grish - use look at dem again more when yous do stuff for Grish.",
-                    Chathead.OLD_DEFAULT
-                )
-                return@on false
-            }
-
-            if (player.inCombat()) {
-                sendMessage(player, "You're in mortal danger, thieving is the last thing on your mind.")
-                return@on false
-            }
-            if (freeSlots(player) == 0) {
-                sendMessage(player, "You have no space in your inventory for any items you might find.")
-                return@on false
-            }
-
+            val scenery = node.asScenery()
+            val coffin = OgreCoffin.forId(scenery.id) ?: return@on false
+            if (!canAccessCoffin(player)) return@on true
             if (!inInventory(player, Items.OGRE_COFFIN_KEY_4850)) {
-                sendMessage(player, "You need an ogre key to open the coffin.")
-            } else {
-                lock(player, 3)
-                animate(player, Animations.HUMAN_PICKUPTABLE_832)
-                sendMessage(player, "You unlock the coffin with your zogre coffin key...")
-                queueScript(player, 2, QueueStrength.NORMAL) { _ ->
-                    if (!removeItem(player, Items.OGRE_COFFIN_KEY_4850)) return@queueScript stopExecuting(player)
+                sendDialogue(player, "The lid to the coffin feels very solid, it won't budge. However, you can see a very crude lock mechanism, maybe a key will open it?")
+                return@on true
+            }
+            lock(player, 3)
+            animate(player, Animations.HUMAN_PICKUPTABLE_832)
+            sendMessage(player, "You unlock the coffin with your zogre coffin key...")
+            queueScript(player, 2, QueueStrength.NORMAL) {
+                if (scenery.isActive && removeItem(player, Items.OGRE_COFFIN_KEY_4850)) {
                     sendMessage(player, "The key crumbles in the lock!")
-
-                    val newId =
-                        if (sceneryId.id == Scenery.OGRE_COFFIN_6848)
-                            Scenery.OGRE_COFFIN_6890
-                        else
-                            Scenery.OGRE_COFFIN_6851
-
-                    replaceScenery(sceneryId, newId, 2)
-
-                    addItemOrDrop(player, loot.id, loot.amount)
-
-                    if (loot.id in intArrayOf(
-                            Items.FAYRG_BONES_4830,
-                            Items.RAURG_BONES_4832,
-                            Items.OURG_BONES_4834,
-                            Items.ZOGRE_BONES_4812
-                        )
-                    ) {
-                        sendItemDialogue(player, loot.id, "You find some ancestral ${getItemName(loot.id)}.")
-                        sendMessage(player, "You find some ancestral ${getItemName(loot.id)}.")
-                    } else {
-                        sendItemDialogue(
-                            player,
-                            if (loot.id == Items.COINS_995) Items.COINS_8897 else loot.id,
-                            "You find something..."
-                        )
-                    }
-
-                    return@queueScript stopExecuting(player)
+                    lootCoffin(player, scenery, coffin)
                 }
+                return@queueScript stopExecuting(player)
             }
             return@on true
         }
@@ -522,4 +430,81 @@ class GutanothPlugin : InteractionListener {
             return@on true
         }
     }
+
+    private fun canAccessCoffin(player: Player): Boolean {
+        if (getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) >= 14) return true
+        sendNPCDialogue(player, NPCs.ZOGRE_OGRE_GUARD_2042,
+            "Yous best not touch dem till yous chat wiv Grish - use look at dem again more when yous do stuff for Grish.", Chathead.OLD_DEFAULT)
+        return false
+    }
+
+    private fun canPickCoffin(player: Player): Boolean {
+        if (freeSlots(player) == 0) {
+            sendMessage(player, "You have no space in your inventory for any loot you might find.")
+            return false
+        }
+        if (player.inCombat()) {
+            sendMessage(player, "You're in mortal danger, thieving is the last thing on your mind.")
+            return false
+        }
+        if (getDynLevel(player, Skills.THIEVING) < 20) {
+            sendDialogue(player, "You need a Thieving level of at least 20 to do this.")
+            return false
+        }
+        return true
+    }
+
+    private fun pickCoffin(player: Player, scenery: WorldScenery, coffin: OgreCoffin) {
+        lock(player, 3)
+        animate(player, Animations.HUMAN_PICKUPTABLE_832)
+        sendMessage(player, "You attempt to pick the lock on the coffin.")
+        queueScript(player, 2, QueueStrength.NORMAL) {
+            if (!scenery.isActive) return@queueScript stopExecuting(player)
+            val hasLockpick = inInventory(player, Items.LOCKPICK_1523)
+            // TODO: 578 Source https://x.com/JagexAsh/status/1807725729582301427
+            val success = SkillUtils.statRandom(player, Skills.THIEVING, 0, if (hasLockpick) 191 else 127)
+            if (RandomFunction.random(100) < 5) {
+                sendMessage(player, "Your clumsiness releases a disease ridden spore cloud.")
+                applyDisease(player)
+            }
+            if (success) {
+                sendMessage(player, "You unlock the coffin...")
+                rewardXP(player, Skills.THIEVING, 27.0)
+                lootCoffin(player, scenery, coffin)
+            } else {
+                sendMessage(player, "You fail to pick the lock - your fingers get numb from fumbling with the lock.")
+                player.skills.updateLevel(Skills.THIEVING, -(1..4).random(), 0)
+                rewardXP(player, Skills.THIEVING, 0.5)
+                // TODO source
+            }
+            return@queueScript stopExecuting(player)
+        }
+    }
+
+    private fun lootCoffin(player: Player, scenery: WorldScenery, coffin: OgreCoffin) {
+        val newId = if (scenery.id == Scenery.OGRE_COFFIN_6848) Scenery.OGRE_COFFIN_6890 else Scenery.OGRE_COFFIN_6851
+        replaceScenery(scenery, newId, 2)
+        val bones = coffin.bones.roll(player).firstOrNull()
+        val loot = coffin.table.roll(player).firstOrNull()
+        var foundBones = false
+        if (bones != null) {
+            if (addItem(player, bones.id, bones.amount)) {
+                val type = if (bones.id == Items.ZOGRE_BONES_4812) "standard" else "ancestral"
+                val message = "You find some $type ${getItemName(bones.id)}."
+                sendMessage(player, message)
+                sendItemDialogue(player, bones.id, message)
+                foundBones = true
+            } else {
+                sendMessage(player, "You have no more inventory space for the items you found.")
+            }
+        }
+        if (loot != null) {
+            if (!addItem(player, loot.id, loot.amount)) {
+                sendMessage(player, "You have no more inventory space for the items you found.")
+            } else if (!foundBones) {
+                sendItemDialogue(player, if (loot.id == Items.COINS_995) Items.COINS_8897 else loot.id, "You find something...")
+            }
+        }
+    }
+
 }
