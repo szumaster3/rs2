@@ -2,6 +2,7 @@ package content.region.karamja.brimhaven.plugin
 
 import content.data.skill.SkillingTool
 import content.global.skill.agility.AgilityHandler
+import content.global.skill.gather.woodcutting.WoodcuttingNode
 import core.api.*
 import core.game.global.action.ClimbActionHandler
 import core.game.node.entity.player.Player
@@ -88,7 +89,7 @@ object BrimhavenUtils {
 
     @JvmStatic
     fun handleVines(player: Player, node: Scenery) {
-        val level = 10 + (node.id - 5103) * 6
+        val level = WoodcuttingNode.forId(node.id)?.level ?: return
         if (player.skills.getLevel(Skills.WOODCUTTING) < level) {
             sendMessage(player, "You need a Woodcutting level of $level to chop down this vine.")
             return

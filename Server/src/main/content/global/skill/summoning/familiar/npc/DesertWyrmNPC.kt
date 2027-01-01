@@ -123,8 +123,8 @@ class DesertWyrmNPC @JvmOverloads constructor(
                 }
 
                 return rocks
-                    .filter { (MiningNode.forId(it.id)?.ordinal ?: Int.MAX_VALUE) < MiningNode.SILVER_ORE_0.ordinal }
-                    .maxByOrNull { MiningNode.forId(it.id)!!.ordinal }
+                    .filter { (MiningNode.forId(it.id)?.level ?: Int.MAX_VALUE) < 20 }
+                    .maxByOrNull { MiningNode.forId(it.id)!!.level }
             }
         })
     }

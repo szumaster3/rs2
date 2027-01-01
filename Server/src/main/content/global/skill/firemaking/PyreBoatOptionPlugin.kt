@@ -214,6 +214,9 @@ class PyreBoatOptionPlugin : OptionHandler() {
             SkillingTool.ADAMANT_AXE -> Animation.create(Animations.ECO_VINE_CREATURE_WALK_3286)
             SkillingTool.RUNE_AXE    -> Animation.create(Animations.ECO_VINE_CREATURE_BURROW_UP_3285)
             SkillingTool.DRAGON_AXE  -> Animation.create(Animations.JARO_PLAYER_WOODCUTTING_STEEL_AXE_3292)
+            SkillingTool.INFERNO_ADZE -> Animation.create(Animations.MAH5_CUTSCENE_ZAMORAK_WARRIOR_FIGHT_A_10248)
+            SkillingTool.SACRED_CLAY_AXE -> Animation.create(Animations.HUMAN_OGRE_TURNING_SPIT_ROAST_10992)
+            SkillingTool.VOLATILE_CLAY_AXE -> Animation.create(Animations.MAH5_MAHJARATT_TRANSFORM_TO_FLESH_10993)
             else -> null
         }
 

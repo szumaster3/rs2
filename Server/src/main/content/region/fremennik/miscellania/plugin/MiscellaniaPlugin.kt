@@ -122,7 +122,7 @@ class MiscellaniaPlugin : InteractionListener {
             return@on true
         }
 
-        on(NPCs.MISC_ETC_FARMER_3917, IntType.NPC, "talk-to") { player, node ->
+        on(intArrayOf(NPCs.MISC_LUMBERJACK_1395,NPCs.MISC_ETC_CARPENTER_3916,NPCs.MISC_ETC_FARMER_3917), IntType.NPC, "talk-to") { player, node ->
             sendNPCDialogue(player, node.id, "Hey! This is the Queen's farm. You'll need her approval to make use of it.")
             return@on true
         }

@@ -1,12 +1,12 @@
 package content.global.skill.gather.mining
 
-import content.data.Quests
-
 import content.data.GameAttributes
+import content.data.Quests
 import content.data.skill.SkillingTool
-import content.global.skill.gather.SkillUtils
-import content.data.EnchantedJewellery
 import content.global.activity.shooting_star.timer.ShootingStarBonusTimer
+import content.global.skill.gather.delayAttempt
+import content.global.skill.gather.readyToGather
+import content.global.skill.gather.rewardGatheringXP
 import content.region.islands.tutorial_island.plugin.TutorialStage
 import core.api.*
 import core.game.event.ResourceProducedEvent
@@ -14,53 +14,35 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
 import core.game.node.Node
-import core.game.node.entity.npc.drop.DropFrequency
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
-import core.game.node.item.ChanceItem
-import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
+import core.game.world.GameWorld
+import core.game.world.map.Location
 import core.game.world.map.zone.ZoneBorders
 import core.tools.RandomFunction
 import core.tools.prependArticle
 import shared.consts.Items
+import shared.consts.NPCs
+import shared.consts.Scenery
 
-/**
- * @author: bushtail (original ProspectListener)
- */
+private const val AWARD_ORE = 3
+
 class MiningPlugin : InteractionListener {
-    private val witchavenDungeon = ZoneBorders(2728, 9696, 2742, 9681)
-    private val gemRewards = arrayOf(
-        ChanceItem(Items.UNCUT_SAPPHIRE_1623, 1, DropFrequency.COMMON),
-        ChanceItem(Items.UNCUT_EMERALD_1621, 1, DropFrequency.COMMON),
-        ChanceItem(Items.UNCUT_RUBY_1619, 1, DropFrequency.UNCOMMON),
-        ChanceItem(Items.UNCUT_DIAMOND_1617, 1, DropFrequency.RARE),
-    )
+    private val MiningMagnusRockLocation = Location(2526, 3892, 0)
 
     override fun defineListeners() {
-
-        /*
-         * Handles mining the resources.
-         */
-
         defineInteraction(
             IntType.SCENERY,
-            MiningNode.values().map { it.id }.toIntArray(),
+            MiningNode.mineIds,
             "mine",
             persistent = true,
-            allowedDistance = 1,
-            approach = { player, _, _ ->
-                apRange(player, -1)
-                false
-            },
-            operate = ::handleMining,
+            allowedDistance = -1,
+            handler = ::handleMining,
         )
 
-        /*
-         * Handles prospecting the resources.
-         */
-
+        // bushtail (original ProspectListener)
         on(IntType.SCENERY, "prospect") { player, node ->
             val rock = MiningNode.forId(node.asScenery().id)
 
@@ -71,18 +53,13 @@ class MiningPlugin : InteractionListener {
 
             sendMessage(player, "You examine the rock for ores...")
 
-            val message = when (rock.identifier) {
-                13.toByte() -> "This rock contains gems."
-                15.toByte() -> "This rock is sandstone."
-                16.toByte() -> "This rock is granite."
-                18.toByte() -> "This rock contains a magical kind of stone."
-                19.toByte() -> "This rock contains obsidian."
+            val message = when (rock.type) {
+                Ore.GEM -> "This rock contains gems."
+                Ore.SANDSTONE -> "This rock is sandstone."
+                Ore.GRANITE -> "This rock is granite."
+                Ore.MAGIC_STONE -> "This rock contains a magical kind of stone."
+                Ore.OBSIDIAN -> "This rock contains obsidian."
                 else -> "This rock contains ${getItemName(rock.reward).lowercase()}."
-            }
-
-            if (rock.identifier == 1.toByte() || rock.identifier == 2.toByte()) {
-                sendMessage(player, message,3)
-                return@on true
             }
 
             queueScript(player, 3, QueueStrength.WEAK) {
@@ -92,220 +69,155 @@ class MiningPlugin : InteractionListener {
 
             return@on true
         }
-
     }
-
-    /*
-    private fun destroyPickaxe(player: Player, pickaxe: SkillingTool) {
-        val radius = 2
-        val randomOffsetX = RandomFunction.random(-radius, radius)
-        val randomOffsetY = RandomFunction.random(-radius, radius)
-        val newLocation = player.location.transform(randomOffsetX, randomOffsetY, 0)
-
-        val path = Pathfinder.find(player.location, newLocation)
-        val destination = path.points.last()
-
-        val headSpawn = Location(destination.x, destination.y, player.location.z)
-
-        val pickHead = when (PickaxeHead.getProduct()) {
-            Items.BRONZE_PICKAXE_1265.asItem() -> Items.PICKAXE_HEAD_480
-            Items.IRON_PICKAXE_1267.asItem() -> Items.PICKAXE_HEAD_482
-            Items.STEEL_PICKAXE_1269.asItem() -> Items.PICKAXE_HEAD_484
-            Items.MITHRIL_PICKAXE_1273.asItem() -> Items.PICKAXE_HEAD_486
-            Items.ADAMANT_PICKAXE_1271.asItem() -> Items.PICKAXE_HEAD_488
-            Items.RUNE_PICKAXE_1275.asItem() -> Items.PICKAXE_HEAD_490
-            else -> {
-                log(this.javaClass, Log.ERR, "Unrecognized pickaxe for id: ${PickaxeHead.getProduct()}")
-                return
-            }
-        }
-
-       if (pickaxeHead != null) {
-            var pickaxe = pickaxeHead.pickaxe.toInt()
-            if (inEquipment(player, pickaxe)) {
-                removeItem(player, pickaxe, Container.EQUIPMENT)
-                addItem(player, Items.PICKAXE_HANDLE_466, pickaxe.asItem().slot, Container.EQUIPMENT)
-                player.equipment.refresh()
-            } else if (inInventory(player, pickaxe)) {
-                replaceSlot(player, pickaxe.asItem().slot, Item(Items.PICKAXE_HANDLE_466))
-                addItem(player, Items.PICKAXE_HANDLE_466)
-            }
-        } else {
-            log(this.javaClass, Log.ERR, "Could not find PickaxeHead for id [$pickHead]")
-        }
-        playAudio(player, Sounds.LOST_PICKAXE_2306)
-        sendMessage(player, colorize("%RThe head of your pickaxe snaps off and goes flying!"))
-        GroundItemManager.create(Item(pickHead), headSpawn, player)
-    }
-     */
 
     private fun handleMining(player: Player, node: Node, state: Int): Boolean {
-        val resource = MiningNode.forId(node.id) ?: return true
-        val isEssence = resource.id == shared.consts.Scenery.RUNE_ESSENCE_2491 ||
-                resource.id == shared.consts.Scenery.ROCK_16684 // Lunar essence rock.
-        val isGems = resource.identifier == MiningNode.GEM_ROCK_0.identifier
-        val isGranite = resource.identifier == MiningNode.GRANITE.identifier
-        val isSandstone = resource.identifier == MiningNode.SANDSTONE.identifier
-        val isMagicStone = resource.identifier == MiningNode.MAGIC_STONE_0.identifier
-        val isObsidian = resource.identifier == MiningNode.OBSIDIAN_0.identifier
-        val isTutorialIsland = getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)
-
-        if (!finishedMoving(player)) {
-            return true
+        if (!finishedMoving(player)) return restartScript(player)
+        val resource = MiningNode.forId(node.id)
+        if (resource == null) {
+            sendMessage(player, "There is no ore currently available in this rock.")
+            return clearScripts(player)
         }
-
         val tool = getUsablePickaxe(player, resource, node) ?: return clearScripts(player)
-        if (state == 0) {
+        val isEssence = resource.type == Ore.ESSENCE
+        val isGems = resource.type == Ore.GEM
+        val isObsidian = resource.type == Ore.OBSIDIAN
+        val animation = when (resource.type) {
+            Ore.ESSENCE -> tool.wallAnimation
+            Ore.DAEYALT -> tool.veinAnimation
+            Ore.OBSIDIAN -> tool.highAnimation
+            else -> tool.animation
+        }
+        val ready = readyToGather(player, state, { tool.miningDelay }) {
             if (!isEssence) {
-                val message = if (isObsidian) {
-                    "You swing your pick at the wall."
-                } else {
-                    "You swing your pickaxe at the rock."
-                }
-                sendMessage(player, message)
+                sendMessage(player, if (isObsidian) "You swing your pick at the wall." else "You swing your pick at the rock.")
             }
+            animate(player, animation)
+        }
+        if (!ready) return false
 
-            anim(player, resource, tool)
-            return delayScript(player, getInitialDelay(resource, tool))
+        val glory = when (getItemFromEquipment(player, EquipmentSlot.NECK)?.id) {
+            Items.AMULET_OF_GLORY_1_1706, Items.AMULET_OF_GLORY_2_1708,
+            Items.AMULET_OF_GLORY_3_1710, Items.AMULET_OF_GLORY_4_1712,
+            Items.AMULET_OF_GLORY_T1_10360, Items.AMULET_OF_GLORY_T2_10358,
+            Items.AMULET_OF_GLORY_T3_10356, Items.AMULET_OF_GLORY_T4_10354 -> true
+            else -> false
+        }
+        val normal = resource.type in Ore.COPPER..Ore.RUNITE || resource.type == Ore.PUNISHMENT
+        val ore = when {
+            state == AWARD_ORE -> resource.reward
+            normal && GameWorld.settings?.isMembers == true && RandomFunction.roll(if (glory) 86 else 256) -> {
+                val gem = when (RandomFunction.random(128)) {
+                    in 0..1 -> Items.UNCUT_DIAMOND_1617
+                    in 2..9 -> Items.UNCUT_RUBY_1619
+                    in 10..25 -> Items.UNCUT_EMERALD_1621
+                    in 26..57 -> Items.UNCUT_SAPPHIRE_1623
+                    else -> null
+                }
+                if (gem != null) {
+                    addItem(player, gem)
+                    sendMessage(player, "You just found ${prependArticle(getItemName(gem).lowercase())}!")
+                    if (freeSlots(player) == 0) return clearScripts(player)
+                }
+                null
+            }
+            else -> rollOre(player, resource, tool, glory)
+        }
+        if (ore == null) {
+            if (animationFinished(player)) animate(player, animation)
+            return delayAttempt(player, tool.miningDelay)
         }
 
-        anim(player, resource, tool)
-        if (!checkReward(player, resource, tool)) {
-            return delayScript(player, if (resource.successRates != null && tool.miningRate != null) getDelay(resource, tool) - 1 else getDelay(resource, tool))
+        // get_ore_normal has one extra tick before depletion. Fast rocks and gems do not.
+        if (normal && resource.type != Ore.IRON && state != AWARD_ORE) {
+            setCurrentScriptState(player, AWARD_ORE)
+            return delayScript(player, 0)
         }
+        if (!isEssence) clearScripts(player)
+        var reward = ore
+        val rewardAmount = calculateRewardAmount(player, isEssence, reward)
+        val experience = when (reward) {
+            Items.GRANITE_2KG_6981 -> 60.0
+            Items.GRANITE_5KG_6983 -> 75.0
+            Items.SANDSTONE_2KG_6973 -> 40.0
+            Items.SANDSTONE_5KG_6975 -> 50.0
+            Items.SANDSTONE_10KG_6977 -> 60.0
+            else -> resource.experience
+        }
+        rewardGatheringXP(player, Skills.MINING, tool, experience * rewardAmount)
 
-        var reward = resource.reward
-        var rewardAmount: Int
-        if (reward > 0) {
-            reward = calculateReward(player, resource, isEssence, isGems, reward)
-            rewardAmount = calculateRewardAmount(player, isEssence, reward)
-
-            val experience = resource.experience * rewardAmount
-            rewardXP(player, Skills.MINING, experience)
-
-            if (reward == Items.CLAY_434) {
-                val bracelet = getItemFromEquipment(player, EquipmentSlot.HANDS)
-                if (bracelet != null && bracelet.id == Items.BRACELET_OF_CLAY_11074) {
-                    var charges = player.getAttribute("jewellery-charges:bracelet-of-clay", 28)
-                    charges--
-                    reward = Items.SOFT_CLAY_1761
-                    sendMessage(player, "Your bracelet of clay softens the clay for you.")
-                    if (charges <= 0) {
-                        if (removeItem(player, bracelet, Container.EQUIPMENT)) {
-                            sendMessage(player, "Your bracelet of clay crumbles to dust.")
-                            charges = 28
-                        }
+        if (reward == Items.CLAY_434) {
+            val bracelet = getItemFromEquipment(player, EquipmentSlot.HANDS)
+            if (bracelet != null && bracelet.id == Items.BRACELET_OF_CLAY_11074) {
+                var charges = player.getAttribute("jewellery-charges:bracelet-of-clay", 28)
+                charges--
+                reward = Items.SOFT_CLAY_1761
+                sendMessage(player, "Your bracelet of clay softens the clay for you.")
+                if (charges <= 0) {
+                    if (removeItem(player, bracelet, Container.EQUIPMENT)) {
+                        sendMessage(player, "Your bracelet of clay crumbles to dust.")
+                        charges = 28
                     }
-                    setAttribute(player, "/save:jewellery-charges:bracelet-of-clay", charges)
                 }
-            }
-
-            if (reward == Items.GOLD_ORE_444 && inBorders(player, witchavenDungeon)) {
-                reward = Items.PERFECT_GOLD_ORE_446
-            }
-
-            val rewardName = if (reward == Items.PERFECT_GOLD_ORE_446) {
-                getItemName(Items.GOLD_ORE_444).lowercase()
-            } else {
-                getItemName(reward).lowercase()
-            }
-
-            if (!isTutorialIsland) {
-                val tutStage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
-                sendChatboxMessage(player, "You manage to mine some ${rewardName.lowercase()}.")
-                TutorialStage.load(player, tutStage)
-            } else if (isGems) {
-                sendMessage(player, "You get ${prependArticle(rewardName)}.")
-            } else if (isGranite) {
-                sendMessage(player, "You manage to quarry some granite.")
-            } else if (isSandstone) {
-                sendMessage(player, "You manage to quarry some sandstone.")
-            } else if (isMagicStone) {
-                sendMessage(player, "You manage to mine some stone.")
-            } else if (isObsidian) {
-                sendMessage(player, "You manage to mine some obsidian.")
-            } else if (!isEssence) {
-                sendMessage(player, "You manage to mine some ${rewardName.lowercase()}.")
-            }
-
-            addItemOrDrop(player, reward, rewardAmount)
-            player.dispatch(ResourceProducedEvent(reward, rewardAmount, node))
-            if (!isEssence) {
-                var chance = 282
-                val ring = getItemFromEquipment(player, EquipmentSlot.RING)
-                if (ring != null && ring.name.lowercase().contains("ring of wealth")) {
-                    chance = (chance / 1.5).toInt()
-                }
-                val necklace = getItemFromEquipment(player, EquipmentSlot.NECK)
-                if (necklace != null && necklace.id in Items.AMULET_OF_GLORY_1705..Items.AMULET_OF_GLORY_4_1713) {
-                    chance = (chance / 1.5).toInt()
-                }
-
-                if (RandomFunction.roll(chance)) {
-                    val gem = gemRewards.random()
-                    sendMessage(player, "You find a ${gem.name}!")
-                    if (freeSlots(player) == 0) {
-                        sendMessage(
-                            player,
-                            "You do not have enough space in your inventory, so you drop the gem on the floor.",
-                        )
-                    }
-                    addItemOrDrop(player, gem.id)
-                }
+                setAttribute(player, "/save:jewellery-charges:bracelet-of-clay", charges)
             }
         }
 
-        /*
-         * Handles obsidian respawn.
-         */
-
-        if (resource.id == shared.consts.Scenery.OBSIDIAN_WALL_31229 && !isEssence && resource.respawnRate != 0) {
-            SceneryBuilder.replaceWithTempBeforeNew(
-                node.asScenery(),
-                node.asScenery().transform(shared.consts.Scenery.OBSIDIAN_WALL_31230),
-                node.asScenery().transform(shared.consts.Scenery.OBSIDIAN_WALL_9376),
-                resource.respawnDuration,
-                true,
-            )
-            return true
+        if (reward == Items.GOLD_ORE_444 && inZone(player, "WitchavenDungeonMapArea")) {
+            reward = Items.PERFECT_GOLD_ORE_446
         }
 
-        /*
-         * Handles gem rocks.
-         */
+        val rewardName = if (reward == Items.PERFECT_GOLD_ORE_446) {
+            getItemName(Items.GOLD_ORE_444).lowercase()
+        } else {
+            getItemName(reward).lowercase()
+        }
 
-        if (resource.id in shared.consts.Scenery.GEM_ROCK_9030..shared.consts.Scenery.GEM_ROCK_9032) {
+        if (!getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)) {
+            val tutStage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
+            sendChatboxMessage(player, "You manage to mine some $rewardName.")
+            TutorialStage.load(player, tutStage)
+        } else if (isGems) {
+            sendMessage(player, "You get ${prependArticle(rewardName)}.")
+        } else if (resource.type == Ore.GRANITE) {
+            sendMessage(player, "You manage to quarry some granite.")
+        } else if (resource.type == Ore.SANDSTONE) {
+            sendMessage(player, "You manage to quarry some sandstone.")
+        } else if (resource.type == Ore.MAGIC_STONE) {
+            sendMessage(player, "You manage to mine some stone.")
+        } else if (isObsidian) {
+            sendMessage(player, "You manage to mine some obsidian.")
+        } else if (!isEssence) {
+            sendMessage(player, "You manage to mine some $rewardName.")
+        }
+
+        addItemOrDrop(player, reward, rewardAmount)
+        player.dispatch(ResourceProducedEvent(reward, rewardAmount, node))
+        if (isEssence) {
+            if (freeSlots(player) == 0) return clearScripts(player)
+            if (animationFinished(player)) animate(player, animation)
+            return delayAttempt(player, tool.miningDelay)
+        }
+
+        val rock = node.asScenery()
+        val restore = when {
+            resource.id == Scenery.DAEYALT_ROCKS_17964 -> Scenery.DAEYALT_ROCKS_17962
+            resource.id == Scenery.OBSIDIAN_WALL_31229 -> Scenery.OBSIDIAN_WALL_9376
+            resource.id in Scenery.GEM_ROCK_9030..Scenery.GEM_ROCK_9032 -> resource.emptyId
+            resource == MiningNode.LIMESTONE_2 -> MiningNode.LIMESTONE_0.id
+            else -> null
+        }
+        if (restore != null) {
+            val jungle = resource.type == Ore.GEM
+            val empty = if (jungle) resource.emptyId + 4 else resource.emptyId
             SceneryBuilder.replaceWithTempBeforeNew(
-                node.asScenery(),
-                node.asScenery().transform(resource.emptyId + 4),
-                node.asScenery().transform(resource.emptyId),
-                25,
-                true,
+                rock, rock.transform(empty), rock.transform(restore),
+                if (jungle) 25 else resource.respawnDuration, true,
             )
-        } else if (!isEssence && resource.respawnRate != 0) {
-            /*
-             * Limestone respawn.
-             */
-            if (resource == MiningNode.LIMESTONE_2) {
-                SceneryBuilder.replaceWithTempBeforeNew(
-                    node.asScenery(),
-                    Scenery(resource.emptyId, node.asScenery().location, node.asScenery().type, node.asScenery().rotation),
-                    Scenery(MiningNode.LIMESTONE_0.id, node.asScenery().location, node.asScenery().type, node.asScenery().rotation),
-                    resource.respawnDuration,
-                    true,
-                )
-            } else {
-                /*
-                 * Normal mining node respawn.
-                 */
-                SceneryBuilder.replace(
-                    node.asScenery(),
-                    Scenery(resource.emptyId, node.asScenery().location, node.asScenery().type, node.asScenery().rotation),
-                    resource.respawnDuration,
-                )
-            }
-            node.isActive = false
-            return true
+        } else if (resource.type == Ore.DAEYALT) {
+            replaceScenery(rock, resource.emptyId, -1)
+        } else if (resource.type.respawn > 0) {
+            replaceScenery(rock, resource.emptyId, resource.respawnDuration)
         }
         return true
     }
@@ -347,90 +259,38 @@ class MiningPlugin : InteractionListener {
         return amount
     }
 
-    private fun calculateReward(player: Player, resource: MiningNode, isMiningEssence: Boolean, isMiningGems: Boolean, reward: Int): Int {
-        var reward = reward
-
-        if (resource == MiningNode.SANDSTONE || resource == MiningNode.GRANITE) {
-            val value = RandomFunction.randomize(if (resource == MiningNode.GRANITE) 3 else 4)
-            reward += value shl 1
-            rewardXP(player, Skills.MINING, value * 10.toDouble())
-        } else if (isMiningEssence && getDynLevel(player, Skills.MINING) >= 30) {
-            reward = Items.PURE_ESSENCE_7936
-        } else if (isMiningGems) {
-            reward = RandomFunction.rollWeightedChanceTable(MiningNode.GEM_ROCK_REWARD).id
-        }
-
-        return reward
-    }
-
-    private fun checkReward(player: Player, resource: MiningNode?, tool: SkillingTool): Boolean {
-        val rates = resource?.successRates
-        if (rates != null && tool.miningRate != null) {
-            val necklace = getItemFromEquipment(player, EquipmentSlot.NECK)?.id
-            val glory = necklace != null && (necklace in EnchantedJewellery.AMULET_OF_GLORY.ids ||
-                    necklace in EnchantedJewellery.AMULET_OF_GLORY_T.ids)
-            val multiplier = if (rates == MiningRates.GEM_ROCK && glory) 3 else 1
-            val effectiveLevel = getDynLevel(player, Skills.MINING) + getFamiliarBoost(player, Skills.MINING)
-            return SkillUtils.statRandom(effectiveLevel, rates.low * multiplier, rates.high * multiplier)
-        }
-        // TODO: unverified rates or timing for this resource/tool combination.
-        val level = 1 + getDynLevel(player, Skills.MINING) + getFamiliarBoost(player, Skills.MINING)
-        val hostRatio = Math.random() * (100.0 * resource!!.rate)
-        val clientRatio = Math.random() * ((level - resource.level) * (1.0 + tool.ratio))
-
-        return hostRatio < clientRatio
-    }
-
-    /**
-     * Schedules the first mining attempt independently of the animation.
-     * Interaction scripts execute after their scheduled tick, so zero permits
-     * the first ore roll on the following tick.
-     */
-    private fun getInitialDelay(resource: MiningNode, tool: SkillingTool): Int =
-        when (resource.identifier) {
-            MiningNode.RUNE_ESSENCE_0.identifier,
-            MiningNode.MAGIC_STONE_0.identifier,
-            MiningNode.OBSIDIAN_0.identifier -> getDelay(resource, tool)
-            else -> 0
-        }
-
-    fun getDelay(resource: MiningNode, tool: SkillingTool): Int {
-        if (resource.successRates != null ||
-            resource == MiningNode.RUNE_ESSENCE_0 ||
-            resource == MiningNode.RUNE_ESSENCE_1
-        ) {
-            tool.miningRate?.let { return it }
-        }
-
-        if (resource == MiningNode.RUNE_ESSENCE_0 ||
-            resource == MiningNode.RUNE_ESSENCE_1
-        ) {
-            if (tool == SkillingTool.INFERNO_ADZE2) {
-                return if (RandomFunction.random(2) == 0) 1 else 2
+    private fun rollOre(player: Player, resource: MiningNode, tool: SkillingTool, glory: Boolean): Int? {
+        val level = getDynLevel(player, Skills.MINING) + getFamiliarBoost(player, Skills.MINING)
+        val rates = resource.successRates
+        when (resource.type) {
+            Ore.GRANITE -> return when {
+                MiningRates.GRANITE_5KG.success(level) -> Items.GRANITE_5KG_6983
+                MiningRates.GRANITE_2KG.success(level) -> Items.GRANITE_2KG_6981
+                MiningRates.GRANITE_500G.success(level) -> Items.GRANITE_500G_6979
+                else -> null
             }
+            Ore.SANDSTONE -> return when {
+                MiningRates.SANDSTONE_10KG.success(level) -> Items.SANDSTONE_10KG_6977
+                MiningRates.SANDSTONE_5KG.success(level) -> Items.SANDSTONE_5KG_6975
+                MiningRates.SANDSTONE_2KG.success(level) -> Items.SANDSTONE_2KG_6973
+                MiningRates.SANDSTONE_1KG.success(level) -> Items.SANDSTONE_1KG_6971
+                else -> null
+            }
+            else -> Unit
         }
-
-        return 4
-    }
-
-    fun anim(player: Player, resource: MiningNode?, tool: SkillingTool) {
-        if (animationFinished(player)) {
-            animate(
-                player,
-                tool.animation + when (resource?.identifier) {
-                    14.toByte() -> 6128// Essences
-                    19.toByte() -> 9718// Obsidian
-                    else -> 0
-                },
-            )
+        if (rates != null && tool.miningRate != null) {
+            if (!rates.success(level, if (resource.type == Ore.GEM && glory) 3 else 1)) return null
+        } else {
+            // Legacy fallback for resources and minigame tools without a reference table.
+            val difficulty = RandomFunction.randomDouble(100.0) * resource.type.rate
+            if (difficulty >= RandomFunction.randomDouble(1.0) * (level + 1 - resource.level) * (1.0 + tool.ratio)) return null
+        }
+        return when (resource.type) {
+            Ore.ESSENCE -> if (GameWorld.settings?.isMembers == true && getDynLevel(player, Skills.MINING) >= 30) Items.PURE_ESSENCE_7936 else resource.reward
+            Ore.GEM -> RandomFunction.rollWeightedChanceTable(MiningNode.GEM_ROCK_REWARD).id
+            else -> resource.reward
         }
     }
-
-    /**
-     * Checks all requirements for mining a [resource] by [player].
-     */
-    fun checkRequirements(player: Player, resource: MiningNode, node: Node): Boolean =
-        getUsablePickaxe(player, resource, node) != null
 
     private fun getUsablePickaxe(player: Player, resource: MiningNode, node: Node): SkillingTool? {
         val usablePickaxe = SkillingTool.getPickaxe(player)
@@ -439,62 +299,58 @@ class MiningPlugin : InteractionListener {
             return null
         }
 
-        if (player.getSkills().getLevel(Skills.MINING) < resource.level) {
+        if (getDynLevel(player, Skills.MINING) < resource.level) {
             sendMessage(player, "You need a Mining level of ${resource.level} to mine this rock.")
             return null
         }
 
         if (usablePickaxe == null) {
-            sendMessage(player, "You need a pickaxe to mine this rock. " + "You do not have a pickaxe which you have the Mining level to use.")
+            sendMessage(player, "You need a pickaxe to mine this rock. You do not have a pickaxe which you have the Mining level to use.")
             return null
         }
 
-        if (resource.identifier == 19.toByte() && !hasRequirement(player, Quests.TOKTZ_KET_DILL.questName)) {
+        if (resource.type == Ore.DAEYALT && !hasRequirement(player, Quests.DARKNESS_OF_HALLOWVALE.questName)) return null
+        if (resource.type == Ore.LUNAR && !hasRequirement(player, Quests.LUNAR_DIPLOMACY.questName)) return null
+        if (resource.type == Ore.ESSENCE && !isQuestComplete(player, Quests.RUNE_MYSTERIES.questName)) {
+            sendMessage(player, "You need to complete Rune Mysteries before you can mine rune essence.")
+            return null
+        }
+        if (resource.type == Ore.COAL && node.location == MiningMagnusRockLocation) {
+            sendMessage(player, "Mining Magnus is already mining that.")
+            return null
+        }
+
+        val regionId = player.location.regionId
+        if (regionId == 10044) {
+            sendNPCDialogue(player, NPCs.MISC_MINER_1396, "Hey! These are the King's coal rocks. You'll need his approval to make use of them.")
+            return null
+        }
+
+        if (resource.type == Ore.OBSIDIAN && !hasRequirement(player, Quests.TOKTZ_KET_DILL.questName)) {
             sendDialogue(player, "You do not know the technique to mine stone slabs.")
             return null
         }
 
-        if (resource.identifier == 19.toByte() && (usablePickaxe == SkillingTool.INFERNO_ADZE || usablePickaxe == SkillingTool.INFERNO_ADZE2)) {
+        if (resource.type == Ore.OBSIDIAN && usablePickaxe == SkillingTool.INFERNO_ADZE2) {
             sendDialogue(player, "I don't think I should use the Inferno Adze in here.")
             return null
         }
 
         if (freeSlots(player) == 0) {
             val prefix = "Your inventory is too full to hold any more"
-            val message = when (resource.identifier) {
-                4.toByte()  -> "$prefix limestone."
-                13.toByte() -> "$prefix gems."
-                14.toByte() -> "$prefix essence."
-                15.toByte() -> "$prefix sandstone."
-                16.toByte() -> "$prefix granite."
-                19.toByte() -> "$prefix obsidian."
+            val message = when (resource.type) {
+                Ore.LIMESTONE -> "$prefix limestone."
+                Ore.GEM -> "$prefix gems."
+                Ore.ESSENCE -> "$prefix essence."
+                Ore.SANDSTONE -> "$prefix sandstone."
+                Ore.GRANITE -> "$prefix granite."
+                Ore.OBSIDIAN -> "$prefix obsidian."
                 else -> "$prefix ${getItemName(resource.reward).lowercase()}."
             }
             sendDialogue(player, message)
             return null
         }
+
         return if (node.isActive) usablePickaxe else null
     }
-
 }
-
-/*
-
- Essence
- * Animations.DUNGEON_ULTHVEN_CRASSIAN_LEVIATHAN_DESPAWN_REVERSED_6753
- * Animations.DUNGEON_ED3_GHOST_MASUTA_COMBAT_2012_ABILITY_STRENGTH_ULTIMATE_PULVERISE_TWO_HANDED_MAUL_6754
- * Animations.ED3_OREB_MAGIC_ATTACK_6755
- * Animations.ED3_OREB_POWER_BLAST_ATTACK_6756
- * Animations.ED3_BOGGOTH_DEATH_6757
- * Animations.ED3_ULTHVEN_KEITH_DEATH_WATER_6758
- * Animations.HUMAN_MINING_FIREDUP_ADZE_WALL_10223
-
- Obsidian
- * Animations.STAR_PLAYER_MINING_HIGH_BRONZE_10343
- * Animations.STAR_PLAYER_MINING_HIGH_IRON_10344
- * Animations.STAR_PLAYER_MINING_HIGH_STEEL_10345
- * Animations.STAR_PLAYER_MINING_HIGH_MITHRIL_10346
- * Animations.STAR_PLAYER_MINING_HIGH_ADAMANT_10347
- * Animations.STAR_PLAYER_MINING_HIGH_RUNE_10342
-
-*/

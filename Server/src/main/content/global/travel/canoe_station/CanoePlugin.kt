@@ -56,16 +56,17 @@ class CanoePlugin : InteractionListener, InterfaceListener {
             SkillingTool.ADAMANT_AXE -> Animation(Animations.BRUT_HUMAN_CANOEING_CARVE_ADAMANT_AXE_6739)
             SkillingTool.RUNE_AXE -> Animation(Animations.BRUT_HUMAN_CANOEING_CARVE_RUNE_AXE_6738)
             SkillingTool.DRAGON_AXE -> Animation(Animations.BRUT_HUMAN_CANOEING_CARVE_DRAGON_AXE_6745)
+            SkillingTool.INFERNO_ADZE -> Animation(Animations.BRUT_HUMAN_CANOEING_CARVE_FIREDUP_ADZE_10249)
+            SkillingTool.SACRED_CLAY_AXE -> Animation(Animations.BRUT_HUMAN_CANOEING_CARVE_SC_REWARD_AXE_11060)
+            SkillingTool.VOLATILE_CLAY_AXE -> Animation(Animations.BRUT_HUMAN_CANOEING_CARVE_SC_REWARD_VOLATILE_AXE_11061)
             else -> Animation(axe.animation)
         }
 
         fun checkSuccess(player: Player, canoe: CanoeType, axe: SkillingTool): Boolean {
             val level = getDynLevel(player, Skills.WOODCUTTING) + getFamiliarBoost(player, Skills.WOODCUTTING)
             val hostRatio = RandomFunction.randomDouble(100.0)
-            val lowMod = if (axe == SkillingTool.BLACK_AXE) canoe.tierModLow / 2 else canoe.tierModLow
-            val highMod = if (axe == SkillingTool.BLACK_AXE) canoe.tierModHigh / 2 else canoe.tierModHigh
-            val low = canoe.baseLow + axe.ordinal * lowMod
-            val high = canoe.baseHigh + axe.ordinal * highMod
+            val low = canoe.baseLow + axe.woodcuttingTier * canoe.tierModLow
+            val high = canoe.baseHigh + axe.woodcuttingTier * canoe.tierModHigh
             val chance = RandomFunction.getSkillSuccessChance(low, high, level)
             return hostRatio < chance
         }

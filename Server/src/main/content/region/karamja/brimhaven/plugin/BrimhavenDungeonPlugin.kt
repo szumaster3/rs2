@@ -1,6 +1,7 @@
 package content.region.karamja.brimhaven.plugin
 
 import content.global.skill.agility.AgilityHandler
+import content.global.skill.gather.woodcutting.WoodcuttingNode
 import content.region.karamja.brimhaven.plugin.BrimhavenUtils
 import core.api.*
 import core.game.dialogue.Chathead
@@ -65,7 +66,7 @@ class BrimhavenDungeonPlugin : InteractionListener {
          * Handles chopping through vines.
          */
 
-        on(VINE, IntType.SCENERY, "chop-down") { player, node ->
+        on(WoodcuttingNode.vineIds, IntType.SCENERY, "chop-down") { player, node ->
             BrimhavenUtils.handleVines(player, node.asScenery())
             return@on true
         }
@@ -102,7 +103,6 @@ class BrimhavenDungeonPlugin : InteractionListener {
         private const val SANIBOCH = NPCs.SANIBOCH_1595
         private const val ENTRANCE = Scenery.DUNGEON_ENTRANCE_5083
         private const val EXIT = Scenery.EXIT_5084
-        private val VINE = intArrayOf(Scenery.VINES_5103, Scenery.VINES_5104, Scenery.VINES_5105, Scenery.VINES_5106, Scenery.VINES_5107)
         private val STEPPING_STONE = intArrayOf(Scenery.STEPPING_STONE_5110, Scenery.STEPPING_STONE_5111)
         private val STAIRS = intArrayOf(Scenery.STAIRS_5094, Scenery.STAIRS_5096, Scenery.STAIRS_5097, Scenery.STAIRS_5098)
         private val LOG_BALANCE = intArrayOf(Scenery.LOG_BALANCE_5088, Scenery.LOG_BALANCE_5090)

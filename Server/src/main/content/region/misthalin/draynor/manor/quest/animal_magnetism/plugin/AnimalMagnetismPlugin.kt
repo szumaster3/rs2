@@ -188,11 +188,11 @@ class AnimalMagnetismPlugin : OptionHandler() {
 
                         if (getQuestStage(player, Quests.ANIMAL_MAGNETISM.questName) <= 28) {
                             val tool = getAxe(player)
-                            if (tool == null || tool.ordinal < 4) {
+                            if (tool == null || tool.woodcuttingTier < 3.0) {
                                 sendMessage(player, "You don't have the required axe in order to do that.")
                                 return true
                             }
-                            val animation = getAnimation(tool.animation)
+                            val animation = getAnimation(tool.id) ?: Animation(tool.animation, Priority.HIGH)
                             player.animate(animation, 2)
                             if (getQuestStage(player, Quests.ANIMAL_MAGNETISM.questName) == 28) {
                                setQuestStage(player, Quests.ANIMAL_MAGNETISM.questName, 29)
@@ -243,6 +243,7 @@ class AnimalMagnetismPlugin : OptionHandler() {
         }
 
         private fun getAnimation(itemId: Int): Animation? {
+            if (itemId == Items.INFERNO_ADZE_13661) return Animation(Animations.POSSESSED_SWORD_FLINCH_10247, Priority.HIGH)
             for (i in IDS.indices) {
                 if (IDS[i] == itemId) {
                     return Animation(Animations.POSSESSED_SWORD_ATTACK_5366 + i, Priority.HIGH)

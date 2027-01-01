@@ -33,8 +33,9 @@ object SkillUtils {
      */
     @JvmStatic
     fun statRandom(level: Int, low: Int, high: Int): Boolean {
-        val chance = Math.floorDiv(low * (99 - level), 98) +
-                Math.floorDiv(high * (level - 1), 98) + 1
+        val current = level.coerceAtMost(99)
+        val chance = Math.floorDiv(low * (99 - current), 98) +
+            Math.floorDiv(high * (current - 1), 98) + 1
         return chance > RandomFunction.random(256)
     }
 
@@ -48,10 +49,9 @@ object SkillUtils {
             return statRandom(level, low, high)
         }
 
-        val lowMod = if (tool == SkillingTool.BLACK_AXE) resource.tierModLow / 2 else resource.tierModLow
-        val highMod = if (tool == SkillingTool.BLACK_AXE) resource.tierModHigh / 2 else resource.tierModHigh
-        val low = resource.baseLow + tool.ordinal * lowMod
-        val high = resource.baseHigh + tool.ordinal * highMod
+        val tree = resource.type
+        val low = tree.baseLow + tool.woodcuttingTier * tree.tierModLow
+        val high = tree.baseHigh + tool.woodcuttingTier * tree.tierModHigh
         return RandomFunction.randomDouble(100.0) < RandomFunction.getSkillSuccessChance(low, high, level)
     }
 

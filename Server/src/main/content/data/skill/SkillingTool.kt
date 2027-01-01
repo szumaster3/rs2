@@ -4,6 +4,7 @@ import core.api.EquipmentSlot
 import core.api.inEquipmentOrInventory
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
+import core.tools.RandomFunction
 import shared.consts.Animations
 import shared.consts.Items
 
@@ -11,36 +12,40 @@ import shared.consts.Items
  * Represents a skilling tool items.
  * @author Emperor
  */
-enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val animation: Int, val miningRate: Int? = null) {
+enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val animation: Int, val miningRate: Int? = null, private val ivy: Int? = null, private val wall: Int? = null, private val high: Int? = null, private val vein: Int? = null, ) {
     // Axes.
-    BRONZE_AXE(Items.BRONZE_HATCHET_1351, 1, 0.05, Animations.CLAN_FIELD_PLAYERDESTROYBARRIER_HATCHET_ANMA_879),
-    IRON_AXE(Items.IRON_HATCHET_1349, 1, 0.1, Animations.JARO_PLAYER_WOODCUTTING_ANMA_AXE_877),
-    STEEL_AXE(Items.STEEL_HATCHET_1353, 6, 0.2, Animations.DIV_WOODCUTTING_ANMA_AXE_875),
-    BLACK_AXE(Items.BLACK_HATCHET_1361, 6, 0.25, Animations.WC_UPDATE09_PLAYER_CUTTING_IVY_ANMA_AXE_873),
-    MITHRIL_AXE(Items.MITHRIL_HATCHET_1355, 21, 0.30, Animations.WC_UPDATE09_PLAYER_WOODCUTTING_HOLLOW_TREE_ANMA_AXE_871),
-    ADAMANT_AXE(Items.ADAMANT_HATCHET_1357, 31, 0.45, Animations.HUMAN_WOODCUTTING_ANMA_AXE_2013_UPDATE_CRYSTAL_869),
-    RUNE_AXE(Items.RUNE_HATCHET_1359, 41, 0.65, Animations.HUMAN_WOODCUTTING_ANMA_AXE_2013_UPDATE_867),
-    DRAGON_AXE(Items.DRAGON_HATCHET_6739, 61, 0.85, Animations.HUMAN_WOODCUTTING_ANMA_AXE_ABYSSAL_PRIORITIES_2846),
-    INFERNO_ADZE(Items.INFERNO_ADZE_13661, 61, 0.85, Animations.FIREDUP_ADZE_WOODCUT_SUCCESS_10251),
+    BRONZE_AXE(Items.BRONZE_HATCHET_1351, 1, 0.05, Animations.CLAN_FIELD_PLAYERDESTROYBARRIER_HATCHET_ANMA_879, ivy = Animations.WC_UPDATE09_PLAYER_CUTTING_IVY_BRONZE_AXE_12322),
+    IRON_AXE(Items.IRON_HATCHET_1349, 1, 0.1, Animations.JARO_PLAYER_WOODCUTTING_ANMA_AXE_877, ivy = Animations.WC_UPDATE09_PLAYER_CUTTING_IVY_IRON_AXE_2847),
+    STEEL_AXE(Items.STEEL_HATCHET_1353, 6, 0.2, Animations.DIV_WOODCUTTING_ANMA_AXE_875, ivy = Animations.WC_UPDATE09_PLAYER_CUTTING_IVY_STEEL_AXE_880),
+    BLACK_AXE(Items.BLACK_HATCHET_1361, 6, 0.25, Animations.WC_UPDATE09_PLAYER_CUTTING_IVY_ANMA_AXE_873, ivy = Animations.WC_UPDATE09_PLAYER_CUTTING_IVY_BLACK_AXE_878),
+    MITHRIL_AXE(Items.MITHRIL_HATCHET_1355, 21, 0.30, Animations.WC_UPDATE09_PLAYER_WOODCUTTING_HOLLOW_TREE_ANMA_AXE_871, ivy = Animations.WC_UPDATE09_PLAYER_CUTTING_IVY_MITHRIL_AXE_876),
+    ADAMANT_AXE(Items.ADAMANT_HATCHET_1357, 31, 0.45, Animations.HUMAN_WOODCUTTING_ANMA_AXE_2013_UPDATE_CRYSTAL_869, ivy = Animations.WC_UPDATE09_PLAYER_CUTTING_IVY_ADAMANT_AXE_874),
+    RUNE_AXE(Items.RUNE_HATCHET_1359, 41, 0.65, Animations.HUMAN_WOODCUTTING_ANMA_AXE_2013_UPDATE_867, ivy = Animations.WC_UPDATE09_PLAYER_CUTTING_IVY_RUNE_AXE_872),
+    DRAGON_AXE(Items.DRAGON_HATCHET_6739, 61, 0.85, Animations.HUMAN_WOODCUTTING_ANMA_AXE_ABYSSAL_PRIORITIES_2846, ivy = Animations.WC_UPDATE09_PLAYER_CUTTING_IVY_DRAGON_AXE_870),
+    INFERNO_ADZE(Items.INFERNO_ADZE_13661, 61, 0.85, Animations.FIREDUP_ADZE_WOODCUT_SUCCESS_10251, ivy = Animations.WC_UPDATE09_PLAYER_CUTTING_IVY_FIREDUP_ADZE_12323),
     AXE_CLASS1(Items.HATCHET_CLASS_1_14132, 1, 0.1, Animations.SC_COLLECT_CLAY_WOODCUT_1_10603),
     AXE_CLASS2(Items.HATCHET_CLASS_2_14134, 20, 0.3, Animations.SC_COLLECT_CLAY_WOODCUT_2_10604),
     AXE_CLASS3(Items.HATCHET_CLASS_3_14136, 40, 0.65, Animations.SC_COLLECT_CLAY_WOODCUT_3_10605),
     AXE_CLASS4(Items.HATCHET_CLASS_4_14138, 60, 0.85, Animations.SC_COLLECT_CLAY_WOODCUT_4_10606),
     AXE_CLASS5(Items.HATCHET_CLASS_5_14140, 80, 1.0, Animations.SC_COLLECT_CLAY_WOODCUT_5_10607),
+    SACRED_CLAY_AXE(Items.SACRED_CLAY_HATCHET_14108, 40, 0.65, 1905, ivy = Animations.WC_UPDATE09_PLAYER_CUTTING_IVY_SC_REWARD_AXE_12324),
+    VOLATILE_CLAY_AXE(Items.VOLATILE_CLAY_HATCHET_14100, 40, 0.65, 1907, ivy = Animations.WC_UPDATE09_PLAYER_CUTTING_IVY_SC_REWARD_VOLATILE_AXE_12325),
     // Pickaxes.
-    BRONZE_PICKAXE(Items.BRONZE_PICKAXE_1265, 1, 0.05, 625, 7),
-    IRON_PICKAXE(Items.IRON_PICKAXE_1267, 1, 0.1, 626, 6),
-    STEEL_PICKAXE(Items.STEEL_PICKAXE_1269, 6, 0.2, 627, 5),
-    MITHRIL_PICKAXE(Items.MITHRIL_PICKAXE_1273, 21, 0.30, 629, 4),
-    ADAMANT_PICKAXE(Items.ADAMANT_PICKAXE_1271, 31, 0.45, 628, 3),
-    RUNE_PICKAXE(Items.RUNE_PICKAXE_1275, 41, 0.65, 624, 2),
-    DRAGON_PICKAXE(Items.DRAGON_PICKAXE_15259, 61, 0.90, 12118),
-    INFERNO_ADZE2(Items.INFERNO_ADZE_13661, 61, 1.0, Animations.HUMAN_MINING_FIREDUP_ADZE_10222),
+    BRONZE_PICKAXE(Items.BRONZE_PICKAXE_1265, 1, 0.05, 625, 7, wall = 6753, high = Animations.STAR_PLAYER_MINING_HIGH_BRONZE_10343, vein = Animations.SANG_MINING_WALL_BRONZE_PICKAXE_4761),
+    IRON_PICKAXE(Items.IRON_PICKAXE_1267, 1, 0.1, 626, 6, wall = 6754, high = Animations.STAR_PLAYER_MINING_HIGH_IRON_10344, vein = Animations.SANG_MINING_WALL_IRON_PICKAXE_4762),
+    STEEL_PICKAXE(Items.STEEL_PICKAXE_1269, 6, 0.2, 627, 5, wall = 6755, high = Animations.STAR_PLAYER_MINING_HIGH_STEEL_10345, vein = Animations.SANG_MINING_WALL_STEEL_PICKAXE_4763),
+    MITHRIL_PICKAXE(Items.MITHRIL_PICKAXE_1273, 21, 0.30, 629, 4, wall = 6757, high = Animations.STAR_PLAYER_MINING_HIGH_MITHRIL_10346, vein = Animations.SANG_MINING_WALL_MITHRIL_PICKAXE_4765),
+    ADAMANT_PICKAXE(Items.ADAMANT_PICKAXE_1271, 31, 0.45, 628, 3, wall = 6756, high = Animations.STAR_PLAYER_MINING_HIGH_ADAMANT_10347, vein = Animations.SANG_MINING_WALL_ADAMANT_PICKAXE_4764),
+    RUNE_PICKAXE(Items.RUNE_PICKAXE_1275, 41, 0.65, 624, 2, wall = 6752, high = Animations.STAR_PLAYER_MINING_HIGH_RUNE_10342, vein = Animations.SANG_MINING_WALL_RUNE_PICKAXE_4760),
+    DRAGON_PICKAXE(Items.DRAGON_PICKAXE_15259, 61, 0.90, 12189, 2, wall = 6758, high = Animations.STAR_PLAYER_MINING_HIGH_DRAGON_12191, vein = Animations.SANG_MINING_WALL_DRAGON_PICKAXE_4766),
+    INFERNO_ADZE2(Items.INFERNO_ADZE_13661, 41, 0.65, Animations.HUMAN_MINING_FIREDUP_ADZE_10222, 2, wall = Animations.HUMAN_MINING_FIREDUP_ADZE_WALL_10223, high = 10348, vein = Animations.SANG_MINING_WALL_FIREDUP_ADZE_10225),
+    SACRED_CLAY_PICKAXE(Items.SACRED_CLAY_PICKAXE_14107, 40, 0.65, 11019, 2, wall = 11020, high = 11024, vein = 11023),
+    VOLATILE_CLAY_PICKAXE(Items.VOLATILE_CLAY_PICKAXE_14099, 40, 0.65, 11019, 2, wall = 11020, high = 11024, vein = 11023),
     PICKAXE_CLASS1(Items.PICKAXE_CLASS_1_14122, 1, 0.1, Animations.SC_COLLECT_CLAY_PICKAXE_1_10608),
     PICKAXE_CLASS2(Items.PICKAXE_CLASS_2_14124, 20, 0.3, Animations.SC_COLLECT_CLAY_PICKAXE_2_10609),
     PICKAXE_CLASS3(Items.PICKAXE_CLASS_3_14126, 40, 0.65, Animations.SC_COLLECT_CLAY_PICKAXE_3_10610),
     PICKAXE_CLASS4(Items.PICKAXE_CLASS_4_14128, 60, 0.85, Animations.SC_COLLECT_CLAY_PICKAXE_4_10611),
-    PICKAXE_CLASS5(Items.PICKAXE_CLASS_5_14130, 80, 1.0, Animations.SC_COLLECT_CLAY_HARPOON_1_10613),
+    PICKAXE_CLASS5(Items.PICKAXE_CLASS_5_14130, 80, 1.0, Animations.SC_COLLECT_CLAY_PICKAXE_5_10612),
     // Harpoons.
     HARPOON_CLASS1(Items.HARPOON_CLASS_1_14142, 1, 0.1, Animations.SC_COLLECT_CLAY_HARPOON_1_10613),
     HARPOON_CLASS2(Items.HARPOON_CLASS_2_14144, 20, 0.3, Animations.SC_COLLECT_CLAY_HARPOON_2_10614),
@@ -76,12 +81,35 @@ enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val anim
     RED_TOPAZ_MACHETE(Items.RED_TOPAZ_MACHETE_6317, 1, 0.38, Animations.TBW_CLEANUP_PLAYER_HACK_REDTOPAZ_6087),
     ;
 
+    // miningRate is the action clock offset. A repeat includes the tick that re-arms it.
+    val miningDelay: Int
+        get() = if (this == DRAGON_PICKAXE && RandomFunction.roll(6)) 1 else miningRate ?: 3
+
+    val ivyAnimation get() = ivy ?: animation
+    val wallAnimation get() = wall ?: animation
+    val veinAnimation get() = vein ?: animation
+    val highAnimation get() = high ?: animation
+
+    // Legacy success curves use axe tiers, independent of enum order.
+    val woodcuttingTier: Double
+        get() = when (this) {
+            BRONZE_AXE -> 0.0
+            IRON_AXE, AXE_CLASS1 -> 1.0
+            STEEL_AXE -> 2.0
+            BLACK_AXE -> 2.5
+            MITHRIL_AXE, AXE_CLASS2 -> 3.0
+            ADAMANT_AXE -> 4.0
+            RUNE_AXE, SACRED_CLAY_AXE, VOLATILE_CLAY_AXE, AXE_CLASS3 -> 5.0
+            DRAGON_AXE, INFERNO_ADZE, AXE_CLASS4, AXE_CLASS5 -> 6.0
+            else -> 0.0
+        }
+
     companion object {
         private val byId = values().reversed().associateBy { it.id }
         private val hatchetPriority =
-            arrayOf(AXE_CLASS5, AXE_CLASS4, DRAGON_AXE, AXE_CLASS3, RUNE_AXE, ADAMANT_AXE, AXE_CLASS2, MITHRIL_AXE, BLACK_AXE, STEEL_AXE, AXE_CLASS1, IRON_AXE, BRONZE_AXE)
+            arrayOf(AXE_CLASS5, AXE_CLASS4, INFERNO_ADZE, DRAGON_AXE, AXE_CLASS3, VOLATILE_CLAY_AXE, SACRED_CLAY_AXE, RUNE_AXE, ADAMANT_AXE, AXE_CLASS2, MITHRIL_AXE, BLACK_AXE, STEEL_AXE, AXE_CLASS1, IRON_AXE, BRONZE_AXE)
         private val pickaxePriority =
-            arrayOf(PICKAXE_CLASS5, DRAGON_PICKAXE, PICKAXE_CLASS4, RUNE_PICKAXE, PICKAXE_CLASS3, ADAMANT_PICKAXE, PICKAXE_CLASS2, MITHRIL_PICKAXE, STEEL_PICKAXE, PICKAXE_CLASS1, IRON_PICKAXE, BRONZE_PICKAXE)
+            arrayOf(PICKAXE_CLASS5, DRAGON_PICKAXE, PICKAXE_CLASS4, INFERNO_ADZE2, VOLATILE_CLAY_PICKAXE, SACRED_CLAY_PICKAXE, RUNE_PICKAXE, PICKAXE_CLASS3, ADAMANT_PICKAXE, PICKAXE_CLASS2, MITHRIL_PICKAXE, STEEL_PICKAXE, PICKAXE_CLASS1, IRON_PICKAXE, BRONZE_PICKAXE)
         private val harpoonPriority =
             arrayOf(HARPOON_CLASS5, HARPOON_CLASS4, HARPOON_CLASS3, HARPOON_CLASS2, HARPOON_CLASS1)
         private val butterflyNetPriority =
@@ -90,7 +118,7 @@ enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val anim
             arrayOf(SACRED_CLAY_BOW, SEERCULL, MAGIC_SHORTBOW, MAGIC_LONGBOW, YEW_SHORTBOW, YEW_LONGBOW, MAPLE_SHORTBOW, MAPLE_LONGBOW, WILLOW_SHORTBOW, WILLOW_LONGBOW, OAK_LONGBOW, OAK_SHORTBOW, SHORTBOW, LONGBOW, TRAINING_BOW)
         private val machetePriority =
             arrayOf(RED_TOPAZ_MACHETE, JADE_MACHETE, OPAL_MACHETE, MACHETE)
-        private val pickaxeTools = pickaxePriority + INFERNO_ADZE2
+        val hatchetIds = hatchetPriority.map { it.id }.toIntArray()
 
         /**
          * Finds tool by item id.
@@ -99,31 +127,28 @@ enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val anim
         fun forId(itemId: Int): SkillingTool? = byId[itemId]
 
         /**
+         * Checks whether the player has a hatchet.
+         */
+        @JvmStatic
+        fun hasAxe(player: Player): Boolean {
+            return hatchetPriority.any {
+                inEquipmentOrInventory(player, it.id)
+            }
+        }
+
+        /**
          * Returns the axe the player can use.
          */
         @JvmStatic
-        fun getAxe(player: Player): SkillingTool? {
-            var tool: SkillingTool? = null
-            for (hatchet in hatchetPriority) {
-                if (checkTool(player, Skills.WOODCUTTING, hatchet)) {
-                    tool = hatchet
-                    break
-                }
-            }
-            if (checkTool(player, Skills.WOODCUTTING, INFERNO_ADZE)) {
-                if (player.getSkills().getLevel(Skills.FIREMAKING) >= 92) {
-                    tool = INFERNO_ADZE
-                }
-            }
-            return tool
-        }
+        fun getAxe(player: Player): SkillingTool? =
+            hatchetPriority.firstOrNull { checkTool(player, Skills.WOODCUTTING, it) }
 
         /**
          * Checks whether the player has a pickaxe.
          */
         @JvmStatic
         fun hasPickaxe(player: Player): Boolean {
-            return pickaxeTools.any {
+            return pickaxePriority.any {
                 inEquipmentOrInventory(player, it.id)
             }
         }
@@ -132,21 +157,8 @@ enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val anim
          * Returns the pickaxe the player can use.
          */
         @JvmStatic
-        fun getPickaxe(player: Player): SkillingTool? {
-            var tool: SkillingTool? = null
-            for (pickaxe in pickaxePriority) {
-                if (checkTool(player, Skills.MINING, pickaxe)) {
-                    tool = pickaxe
-                    break
-                }
-            }
-            if (checkTool(player, Skills.MINING, INFERNO_ADZE2)) {
-                if (player.getSkills().getLevel(Skills.FIREMAKING) >= 92) {
-                    tool = INFERNO_ADZE2
-                }
-            }
-            return tool
-        }
+        fun getPickaxe(player: Player): SkillingTool? =
+            pickaxePriority.firstOrNull { checkTool(player, Skills.MINING, it) }
 
         /**
          * Returns the harpoon the player can use.
@@ -228,6 +240,7 @@ enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val anim
          */
         @JvmStatic
         fun checkTool(player: Player, skillId: Int, tool: SkillingTool): Boolean {
+            if (tool.id == Items.INFERNO_ADZE_13661 && player.skills.getLevel(Skills.FIREMAKING) < 92) return false
             if (player.getSkills().getStaticLevel(skillId) < tool.level) {
                 return false
             }
