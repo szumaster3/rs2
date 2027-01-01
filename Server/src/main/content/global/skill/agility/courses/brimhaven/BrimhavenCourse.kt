@@ -1,9 +1,8 @@
 package content.global.skill.agility.courses.brimhaven
 
+import content.global.skill.agility.AgilityCourse
 import content.global.skill.agility.AgilityHandler
 import core.api.animate
-import core.api.forceMove
-import core.api.refreshAppearance
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
 import core.game.node.Node
@@ -34,7 +33,7 @@ class BrimhavenCourse : OptionHandler() {
                 start = scenery.location.transform(dir.stepX shl 1, dir.stepY shl 1, 0)
                 val end = scenery.location.transform(-dir.stepX * 3, -dir.stepY * 3, 0)
                 if (AgilityHandler.hasFailed(player, 1, 0.1)) {
-                    AgilityHandler.failWalk(player, 2, start, start.transform(-dir.stepX, -dir.stepY, 0), player.location.transform(0, 0, -3), Animation.create(Animations.HUMAN_ROPESWING_LONG_MISS_1105), 26, getHitAmount(player), "You missed the rope!", endAnimation = Animation.RESET)
+                    AgilityHandler.failWalk(player, 2, start, start.transform(-dir.stepX, -dir.stepY, 0), player.location.transform(0, 0, -3), Animation.create(Animations.HUMAN_ROPESWING_LONG_MISS_1105), 26, AgilityCourse.getHitAmount(player), "You missed the rope!", endAnimation = Animation.RESET)
                     return true
                 }
                 AgilityHandler.forceWalk(player, -1, start, end, Animation.create(Animations.HUMAN_ROPESWING_LONG_751), 25, getExp(player, 20.0), null)
@@ -43,6 +42,9 @@ class BrimhavenCourse : OptionHandler() {
                         var finish: Boolean = false
 
                         override fun pulse(): Boolean {
+                            if (!AgilityHandler.alive(player)) {
+                                return true
+                            }
                             if (!finish) {
                                 player.packetDispatch.sendSceneryAnimation(scenery, Animation.create(Animations.ELEMENTAL_PIPE_END_1052))
                                 finish = true
@@ -66,7 +68,7 @@ class BrimhavenCourse : OptionHandler() {
                 start = player.location
                 if (AgilityHandler.hasFailed(player, 1, 0.05)) {
                     val end = start.transform(dir)
-                    AgilityHandler.failWalk(player, 2, start, end, end, Animation.create(Animations.HUMAN_LOWWALL_FAIL_1106), 15, getHitAmount(player), "You lost your balance!")
+                    AgilityHandler.failWalk(player, 2, start, end, end, Animation.create(Animations.HUMAN_LOWWALL_FAIL_1106), 15, AgilityCourse.getHitAmount(player), "You lost your balance!")
                     AgilityHandler.forceWalk(player, -1, end, player.location, Animation.create(819), 10, 0.0, null, 4)
                     return true
                 }
@@ -171,43 +173,26 @@ class BrimhavenCourse : OptionHandler() {
                 direction = Direction.get(direction.toInteger() + 2 and 3)
             }
             val m = mod
-            player.lock(5)
             val dir = direction
             val faceDirection = Direction.get(scenery.direction.toInteger() - 1 and 3)
             val start = player.location
-            player.appearance.setAnimations(Animation.create(1118 + m))
-            refreshAppearance(player)
-            AgilityHandler.climb(player, -1, Animation(1117 + m), start.transform(dir), 0.0, null)
-            player.logoutListeners["brimcourse"] = { p: Player ->
-                p.location = start
+            fun cross(step: Int) {
+                val from = start.transform(dir, step)
+                if (step == 1 && AgilityHandler.hasFailed(player, 1, 0.15)) {
+                    AgilityHandler.fail(player, 2, from.transform(0, 0, -3), Animation.create(1119 + m), AgilityCourse.getHitAmount(player), "You missed a hand hold!")
+                    return
+                }
+                val animation = when (step) {
+                    0 -> 1117 + m
+                    6 -> 1120 + m
+                    else -> 1118 + m
+                }
+                AgilityHandler.move(player, from, from.transform(dir), 60, animation, direction = faceDirection, recovery = start) {
+                    if (step < 6) cross(step + 1)
+                    else core.api.rewardXP(player, Skills.AGILITY, getExp(player, 22.0))
+                }
             }
-            Pulser.submit(
-                object : Pulse(3, player) {
-                    var last: Location = start.transform(dir)
-                    var count: Int = 0
-
-                    override fun pulse(): Boolean {
-                        if (++count == 1) {
-                            if (AgilityHandler.hasFailed(player, 1, 0.15)) {
-                                player.appearance.setAnimations()
-                                refreshAppearance(player)
-                                AgilityHandler.fail(player, 2, last.transform(0, 0, -3), Animation.create(1119 + m), getHitAmount(player), "You missed a hand hold!")
-                                player.logoutListeners.remove("brimcourse")
-                                return true
-                            }
-                        } else if (count == 6) {
-                            player.appearance.setAnimations()
-                            refreshAppearance(player)
-                            AgilityHandler.forceWalk(player, -1, last, last.transform(dir), Animation.create(1120 + m), 5, getExp(player, 22.0), null, direction = faceDirection)
-                            player.logoutListeners.remove("brimcourse")
-                            return true
-                        }
-                        player.logoutListeners.remove("brimcourse")
-                        AgilityHandler.forceWalk(player, -1, last, last.transform(dir).also { last = it }, Animation.create(1118 + m), 5, 0.0, null, direction = faceDirection)
-                        return false
-                    }
-                },
-            )
+            cross(0)
         }
 
         private fun handleBalancingRope(player: Player, scenery: Scenery) {
@@ -218,8 +203,11 @@ class BrimhavenCourse : OptionHandler() {
                 AgilityHandler.forceWalk(player, -1, player.location, end, Animation.create(Animations.HUMAN_WALK_LOGBALANCE_762), 10, 0.0, null)
                 Pulser.submit(object : Pulse(2, player) {
                         override fun pulse(): Boolean {
+                            if (!AgilityHandler.alive(player)) {
+                                return true
+                            }
                             val d = Direction.get((dir.toInteger() + 3) % 4)
-                            AgilityHandler.fail(player, 2, player.location.transform(d.stepX shl 1, d.stepY shl 1, -3), Animation.create(Animations.HUMAN_WALK_LOGBALANCE_STUMBLE_764), getHitAmount(player), "You lost your balance!")
+                            AgilityHandler.fail(player, 2, player.location.transform(d.stepX shl 1, d.stepY shl 1, -3), Animation.create(Animations.HUMAN_WALK_LOGBALANCE_STUMBLE_764), AgilityCourse.getHitAmount(player), "You lost your balance!")
                             return true
                         }
                     },)
@@ -233,39 +221,18 @@ class BrimhavenCourse : OptionHandler() {
             val dir = Direction.get((scenery.direction.toInteger() + 2) % 4)
             val start = player.location
             animate(player, Animations.HUMAN_MONKEYBARS_ON_742)
-            forceMove(player, start.transform(dir), start.transform(dir, 2), 30, 30, dir, Animations.HUMAN_MONKEYBARS_WALK_744)
-            player.logoutListeners["brimcourse"] = { p: Player ->
-                p.location = start
-            }
-            Pulser.submit(
-                object : Pulse(2, player) {
-                    var failed: Boolean = false
-                    var count: Int = 0
-
-                    override fun pulse(): Boolean {
-                        if (++count == 1) {
-                            if (AgilityHandler.hasFailed(player, 1, 0.15).also { failed = it }) {
-                                delay = 1
-                                player.animate(Animation.create(Animations.HUMAN_MONKEYBARS_OFF_743))
-                                return false
-                            }
-                            delay = 7
-                            AgilityHandler.walk(player, -1, player.location.transform(dir), player.location.transform(dir.stepX * 7, dir.stepY * 7, 0), Animation.create(Animations.BOLT_IMPACT_662), 0.0, null)
-                        } else if (count == 2 && failed) {
-                            player.appearance.setAnimations()
-                            refreshAppearance(player)
-                            AgilityHandler.fail(player, 2, player.location.transform(0, 0, -3), Animation.create(Animations.HUMAN_FALLING_4_768), getHitAmount(player), "You missed a hand hold!")
-                            player.logoutListeners.remove("brimcourse")
-                            return true
-                        } else {
-                            player.logoutListeners.remove("brimcourse")
-                            AgilityHandler.forceWalk(player, -1, player.location, player.location.transform(dir), Animation.create(Animations.HUMAN_MONKEYBARS_OFF_743), 10, getExp(player, 14.0), null)
-                            return true
-                        }
-                        return false
+            val first = start.transform(dir, 2)
+            AgilityHandler.move(player, start.transform(dir), first, 30, Animations.HUMAN_MONKEYBARS_WALK_744, 30, dir, start) {
+                if (AgilityHandler.hasFailed(player, 1, 0.15)) {
+                    animate(player, Animations.HUMAN_MONKEYBARS_OFF_743)
+                    AgilityHandler.fail(player, 2, first.transform(0, 0, -3), Animation.create(Animations.HUMAN_FALLING_4_768), AgilityCourse.getHitAmount(player), "You missed a hand hold!")
+                } else {
+                    val last = start.transform(dir, 7)
+                    AgilityHandler.move(player, first, last, 150, Animations.BOLT_IMPACT_662, recovery = start) {
+                        AgilityHandler.forceWalk(player, -1, last, last.transform(dir), Animation.create(Animations.HUMAN_MONKEYBARS_OFF_743), 10, getExp(player, 14.0), null)
                     }
-                },
-            )
+                }
+            }
         }
 
         private fun handleBalancingLedge(player: Player, scenery: Scenery) {
@@ -279,8 +246,11 @@ class BrimhavenCourse : OptionHandler() {
                 Pulser.submit(
                     object : Pulse(2, player) {
                         override fun pulse(): Boolean {
+                            if (!AgilityHandler.alive(player)) {
+                                return true
+                            }
                             val d = Direction.get((dir.toInteger() + 1) % 4)
-                            AgilityHandler.fail(player, 1, player.location.transform(d.stepX, d.stepY, -3), Animation.create(761 - diff), getHitAmount(player), "You lost your balance!")
+                            AgilityHandler.fail(player, 1, player.location.transform(d.stepX, d.stepY, -3), Animation.create(761 - diff), AgilityCourse.getHitAmount(player), "You lost your balance!")
                             return true
                         }
                     },
@@ -305,9 +275,12 @@ class BrimhavenCourse : OptionHandler() {
                         var finish: Boolean = false
 
                         override fun pulse(): Boolean {
+                            if (!AgilityHandler.alive(player)) {
+                                return true
+                            }
                             if (!finish) {
                                 delay = 2
-                                AgilityHandler.fail(player, 1, player.location.transform(0, 0, -3), Animation.create(Animations.HUMAN_ACTOR_REST_TOO_HOT_SIT_189), getHitAmount(player), "You stepped on a broken piece of plank!")
+                                AgilityHandler.fail(player, 1, player.location.transform(0, 0, -3), Animation.create(Animations.HUMAN_ACTOR_REST_TOO_HOT_SIT_189), AgilityCourse.getHitAmount(player), "You stepped on a broken piece of plank!")
                                 finish = true
                                 return false
                             }
@@ -323,40 +296,19 @@ class BrimhavenCourse : OptionHandler() {
 
         private fun handlePillarObstacle(player: Player, scenery: Scenery) {
             val dir = Direction.getLogicalDirection(player.location, scenery.location)
-            AgilityHandler.forceWalk(player, -1, player.location, scenery.location, Animation.create(Animations.HUMAN_SPOT_JUMP_741), 10, 0.0, null)
-            val start = player.location
-            player.logoutListeners["brimcourse"] = { p: Player ->
-                p.location = start
+            val origin = player.location
+            fun jump(step: Int) {
+                val end = scenery.location.transform(dir, step)
+                AgilityHandler.move(player, player.location, end, 30, Animations.HUMAN_SPOT_JUMP_741, recovery = origin) {
+                    if (step == 0 && AgilityHandler.hasFailed(player, 1, 0.15)) {
+                        val d = Direction.get((dir.toInteger() + 3) % 4)
+                        AgilityHandler.fail(player, 2, end.transform(d.stepX shl 1, d.stepY shl 1, -3),
+                            Animation.create(Animations.HUMAN_WALK_LOGBALANCE_STUMBLE_764), AgilityCourse.getHitAmount(player), "You lost your balance!")
+                    } else if (step < 6) jump(step + 1)
+                    else core.api.rewardXP(player, Skills.AGILITY, getExp(player, 18.0))
+                }
             }
-            player.lock(12)
-            Pulser.submit(
-                object : Pulse(2, player) {
-                    var count: Int = 0
-
-                    override fun pulse(): Boolean {
-                        if (count == 0 && AgilityHandler.hasFailed(player, 1, 0.15)) {
-                            val d = Direction.get((dir.toInteger() + 3) % 4)
-                            player.unlock()
-                            player.lock(2)
-                            AgilityHandler.fail(player, 2, player.location.transform(d.stepX shl 1, d.stepY shl 1, -3), Animation.create(Animations.HUMAN_WALK_LOGBALANCE_STUMBLE_764), getHitAmount(player), "You lost your balance!")
-                            player.logoutListeners.remove("brimcourse")
-                            return true
-                        }
-                        AgilityHandler.forceWalk(
-                            player,
-                            -1,
-                            player.location,
-                            player.location.transform(dir),
-                            Animation.create(Animations.HUMAN_SPOT_JUMP_741),
-                            10,
-                            if (count == 5) getExp(player, 18.0) else 0.0,
-                            null,
-                        )
-                        player.logoutListeners.remove("brimcourse")
-                        return ++count == 6
-                    }
-                },
-            )
+            jump(0)
         }
 
         private fun handleLogBalance(player: Player, scenery: Scenery) {
@@ -368,8 +320,11 @@ class BrimhavenCourse : OptionHandler() {
                 Pulser.submit(
                     object : Pulse(2, player) {
                         override fun pulse(): Boolean {
+                            if (!AgilityHandler.alive(player)) {
+                                return true
+                            }
                             val d = Direction.get((dir.toInteger() + 3) % 4)
-                            AgilityHandler.fail(player, 2, player.location.transform(d.stepX shl 1, d.stepY shl 1, -3), Animation.create(Animations.HUMAN_WALK_LOGBALANCE_STUMBLE_764), getHitAmount(player), "You lost your balance!")
+                            AgilityHandler.fail(player, 2, player.location.transform(d.stepX shl 1, d.stepY shl 1, -3), Animation.create(Animations.HUMAN_WALK_LOGBALANCE_STUMBLE_764), AgilityCourse.getHitAmount(player), "You lost your balance!")
                             return true
                         }
                     },
@@ -379,14 +334,7 @@ class BrimhavenCourse : OptionHandler() {
             AgilityHandler.walk(player, -1, player.location, player.location.transform(dir.stepX * 7, dir.stepY * 7, 0), Animation.create(Animations.GOLEM_READY_155), getExp(player, 12.0), null)
         }
 
-        private fun getExp(player: Player, exp: Double): Double = if (player.achievementDiaryManager.karamjaGlove >= 1) exp + (exp * 0.10) else exp
+        internal fun getExp(player: Player, exp: Double): Double = if (player.achievementDiaryManager.karamjaGlove >= 1) exp + (exp * 0.10) else exp
 
-        private fun getHitAmount(player: Player): Int {
-            var hit = player.getSkills().lifepoints / 12
-            if (hit < 2) {
-                hit = 2
-            }
-            return hit
-        }
     }
 }

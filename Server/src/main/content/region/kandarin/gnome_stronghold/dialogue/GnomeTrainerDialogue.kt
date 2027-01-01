@@ -1,5 +1,6 @@
 package content.region.kandarin.gnome_stronghold.dialogue
 
+import content.global.skill.agility.courses.AgileReward
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
@@ -18,6 +19,12 @@ class GnomeTrainerDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
+        options("Talk about training.", "Can I talk about rewards?")
+        stage = 20
+        return true
+    }
+
+    private fun training() {
         val rand = RandomFunction.random(0, 3)
         when (rand) {
             0 -> player(Chathead.HALF_GUILTY, "Hello there.").also { stage = 0 }
@@ -25,11 +32,11 @@ class GnomeTrainerDialogue(player: Player? = null) : Dialogue(player) {
             2 -> player(Chathead.HALF_GUILTY, "Hello how are you?").also { stage = 7 }
             3 -> player(Chathead.HALF_GUILTY, "This is fun!").also { stage = 10 }
         }
-        return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
+            20 -> if (buttonId == 1) training() else npcl(Chathead.OLD_NORMAL, AgileReward.LEGS.claim(player)).also { stage = END_DIALOGUE }
             0 -> npc(Chathead.OLD_NORMAL, "This isn't a grannies' tea party, let's see some sweat", "human. Go! Go! Go!").also { stage = END_DIALOGUE }
             3 -> npc(Chathead.OLD_NORMAL, "This, my friend, is where we train. Here we improve", "out agility. It's an essential skill.").also { stage++ }
             4 -> player(Chathead.HALF_GUILTY, "It looks easy enough.").also { stage++ }

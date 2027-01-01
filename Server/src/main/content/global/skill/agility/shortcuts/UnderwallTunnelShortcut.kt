@@ -1,6 +1,7 @@
 package content.global.skill.agility.shortcuts
 
 import content.data.Quests
+import content.global.skill.agility.AgilityHandler
 import content.region.misthalin.varrock.diary.VarrockAchievementDiary
 import core.api.*
 import core.game.interaction.IntType
@@ -25,9 +26,12 @@ class UnderwallTunnelShortcut : InteractionListener {
         private val GE_WEST = Location(3138, 3516, 0)
         private val OBJECTS = intArrayOf(Scenery.UNDERWALL_TUNNEL_9311, Scenery.UNDERWALL_TUNNEL_9312)
 
-        private val LOW_WEST = Location(2575, 3110, 0)
-        private val LOW_EAST = Location(2577, 3110, 0)
-        private val LOW_OBJECTS = intArrayOf(Scenery.UNDERWALL_TUNNEL_9302, Scenery.UNDERWALL_TUNNEL_9301)
+        private val YANILLE_SOUTH = Location(2575, 3107, 0)
+        private val YANILLE_NORTH = Location(2575, 3112, 0)
+        private val YANILLE = intArrayOf(Scenery.UNDERWALL_TUNNEL_9302, Scenery.UNDERWALL_TUNNEL_9301)
+        private val FALADOR = intArrayOf(Scenery.UNDERWALL_TUNNEL_9309, Scenery.UNDERWALL_TUNNEL_9310)
+        private val FALADOR_SOUTH = Location(2948, 3309, 0)
+        private val FALADOR_NORTH = Location(2948, 3313, 0)
         private const val SWAN_OBJECT = Scenery.HOLE_14922
 
         private const val ENTER = Animations.AGILTY_SHORTCUT_ENTER_HOLE_2589
@@ -38,15 +42,23 @@ class UnderwallTunnelShortcut : InteractionListener {
     }
 
     override fun defineListeners() {
-        on(LOW_OBJECTS, IntType.SCENERY, "climb-under", "climb-into") { player, node ->
+        on(YANILLE, IntType.SCENERY, "climb-under", "climb-into") { player, node ->
             if (getDynLevel(player, Skills.AGILITY) < 16) {
                 sendMessage(player, "You need an Agility level of at least 16 to climb under this wall.")
                 return@on true
             }
-            val eastbound = node.id == Scenery.UNDERWALL_TUNNEL_9301
-            val destination = if (eastbound) LOW_EAST else LOW_WEST
-            val direction = if (eastbound) Direction.EAST else Direction.WEST
-            traverse(player, node.location, destination, direction)
+            val north = node.id == Scenery.UNDERWALL_TUNNEL_9301
+            traverse(player, node.location, if (north) YANILLE_NORTH else YANILLE_SOUTH, if (north) Direction.NORTH else Direction.SOUTH)
+            true
+        }
+
+        on(FALADOR, IntType.SCENERY, "climb-into") { player, node ->
+            if (getDynLevel(player, Skills.AGILITY) < 26) {
+                sendMessage(player, "You need an Agility level of at least 26 to climb under this wall.")
+                return@on true
+            }
+            val north = node.id == Scenery.UNDERWALL_TUNNEL_9309
+            traverse(player, node.location, if (north) FALADOR_NORTH else FALADOR_SOUTH, if (north) Direction.NORTH else Direction.SOUTH)
             true
         }
 
@@ -80,10 +92,11 @@ class UnderwallTunnelShortcut : InteractionListener {
     private fun traverse(player: Player, entrance: Location, destination: Location, direction: Direction, onArrival: (() -> Unit)? = null) {
         queueScript(player, 0, QueueStrength.STRONG) {
             if (!finishedMoving(player)) return@queueScript keepRunning(player)
+            val origin = player.location
             animate(player, ENTER, true)
-            forceMove(player, entrance, entrance, ENTER_CYCLES, 0, direction, ENTER) {
+            AgilityHandler.move(player, entrance, entrance, 0, ENTER, ENTER_CYCLES, direction, origin) {
                 animate(player, TRAVEL, true)
-                forceMove(player, destination, destination, TRAVEL_CYCLES, 0, direction, TRAVEL) {
+                AgilityHandler.move(player, destination, destination, 0, TRAVEL, TRAVEL_CYCLES, direction, origin) {
                     val exit = Animation(EXIT)
                     animate(player, exit, true)
                     player.lock((exit.definition?.fullDurationTicks ?: exit.duration) + 1)
@@ -95,8 +108,11 @@ class UnderwallTunnelShortcut : InteractionListener {
     }
 
     override fun defineDestinationOverrides() {
-        setDest(IntType.SCENERY, LOW_OBJECTS, "climb-under", "climb-into") { _, node ->
-            if (node.id == Scenery.UNDERWALL_TUNNEL_9302) LOW_EAST else LOW_WEST
+        setDest(IntType.SCENERY, FALADOR, "climb-into") { _, node ->
+            if (node.id == Scenery.UNDERWALL_TUNNEL_9309) FALADOR_SOUTH else FALADOR_NORTH
+        }
+        setDest(IntType.SCENERY, YANILLE, "climb-under", "climb-into") { _, node ->
+            if (node.id == Scenery.UNDERWALL_TUNNEL_9302) YANILLE_NORTH else YANILLE_SOUTH
         }
 
         setDest(IntType.SCENERY, intArrayOf(SWAN_OBJECT), "enter") { _, node ->

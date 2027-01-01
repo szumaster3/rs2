@@ -36,7 +36,8 @@ class WerewolfCourseListener : InteractionListener {
             }
 
             if (!anyInEquipment(player, Items.RING_OF_CHAROS_4202, Items.RING_OF_CHAROS_A_6465)
-                || getDynLevel(player, Skills.AGILITY) < 60) {
+                || getDynLevel(player, Skills.AGILITY) < 25
+                || !hasRequirement(player, content.data.Quests.CREATURE_OF_FENKENSTRAIN.questName)) {
                 sendNPCDialogueLines(
                     player,
                     NPCs.WAA_WEREWOLF_GUARD_1665,
@@ -71,7 +72,12 @@ class WerewolfCourseListener : InteractionListener {
             return@on true
         }
 
-        on(AGILITY_TRAINER, IntType.NPC, "Give-Stick") { player, node ->
+        on(Scenery.LADDER_5130, IntType.SCENERY, "climb-up") { player, _ ->
+            teleport(player, Location(3543, 3463, 0))
+            return@on true
+        }
+
+        on(AGILITY_TRAINER, IntType.NPC, "give-stick") { player, node ->
             if (inInventory(player, Items.STICK_4179)) {
                 val stickAmount = amountInInventory(player, Items.STICK_4179)
                 removeAll(player, Item(Items.STICK_4179, stickAmount), Container.INVENTORY)
@@ -87,9 +93,9 @@ class WerewolfCourseListener : InteractionListener {
     private class AgilityTrainerDialogue : DialogueFile() {
         override fun handle(componentID: Int, buttonID: Int) {
             when(stage) {
-                0 -> npcl(Chathead.CHILD_NORMAL, "Have you brought the stick yet?").also { stage++ }
+                0 -> npcl(Chathead.WEREWOLF_THINKING, "Have you brought the stick yet?").also { stage++ }
                 1 -> player(Chathead.EXTREMELY_SHOCKED, "What stick?").also { stage++ }
-                2 -> npcl(Chathead.CHILD_NORMAL, "Come on, get round that course - I need something to chew!").also { stage++ }
+                2 -> npcl(Chathead.WEREWOLF_NORMAL, "Come on, get round that course - I need something to chew!").also { stage++ }
                 3 -> end()
             }
         }

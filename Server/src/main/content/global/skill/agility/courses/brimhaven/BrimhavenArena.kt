@@ -1,5 +1,7 @@
 package content.global.skill.agility.courses.brimhaven
 
+import content.data.Quests
+import core.api.hasRequirement
 import core.api.removeAttribute
 import core.api.setAttribute
 import core.api.setVarbit
@@ -35,6 +37,7 @@ import shared.consts.Items
 import shared.consts.Animations
 import shared.consts.Components
 import shared.consts.Vars
+import shared.consts.Scenery as Locs
 
 /**
  * @author Emperor
@@ -44,6 +47,9 @@ class BrimhavenArena : MapZone("Brimhaven agility arena", true), Plugin<Any?> {
 
     private fun setDispenser(player: Player) {
         if (!player.getAttribute("brim-tagged", false)) {
+            if (player.getAttribute("brim-tagcount", 0) > 0) {
+                player.packetDispatch.sendMessage("You missed a pillar. Tag two in a row to earn another ticket.")
+            }
             setAttribute(player, "brim-tagcount", 0)
         }
         setAttribute(player, "brim-tagged", false)
@@ -80,28 +86,29 @@ class BrimhavenArena : MapZone("Brimhaven agility arena", true), Plugin<Any?> {
     }
 
     override fun leave(e: Entity, logout: Boolean): Boolean {
-        if (e is Player && !logout) {
+        if (e is Player) {
             val player = e
             player.interfaceManager.closeOverlay()
             removeAttribute(player, "brim-tag")
             removeAttribute(player, "brim-tagcount")
+            removeAttribute(player, "brim-tagged")
             val iconSlot = player.getAttribute("brim-icon", -1)
             if (iconSlot > -1) {
                 HintIconManager.removeHintIcon(player, iconSlot)
                 removeAttribute(player, "brim-icon")
             }
         }
-        return super.enter(e)
+        return super.leave(e, logout)
     }
 
     override fun interact(entity: Entity, node: Node, option: Option): Boolean {
         if (node is Scenery) {
             val `object` = node
-            if (`object`.id == 3610) {
+            if (`object`.id == Locs.CLIMBING_ROPE_3610) {
                 ClimbActionHandler.climb(entity as Player, Animation.create(Animations.HUMAN_REACHFORLADDER_828), `object`.location.transform(0, 0, 3))
                 return true
             }
-            if (`object`.id == 3608 || `object`.id == 3581) {
+            if (`object`.id == Locs.TICKET_DISPENSER_3608 || `object`.id == Locs.TICKET_DISPENSER_3581) {
                 val player = entity as Player
                 if (`object`.location != DISPENSERS[player.getAttribute("brim-tag", 0)]) {
                     player.packetDispatch.sendMessage("Tag the pillar indicated by the yellow arrow to get an Agility ticket.")
@@ -116,9 +123,8 @@ class BrimhavenArena : MapZone("Brimhaven agility arena", true), Plugin<Any?> {
                 setAttribute(player, "brim-tagcount", tags)
                 setVarbit(player, Vars.VARBIT_BRIMHAVEN_AGILITY_ARENA_DISPENSER_TAGGED_4456, 1)
                 if (tags > 1) {
-                    val amount = 1
-                    if (!player.inventory.add(Item(TICKET.id, amount))) {
-                        GroundItemManager.create(GroundItem(Item(TICKET.id, amount), player.location, player))
+                    if (!player.inventory.add(Item(TICKET.id))) {
+                        GroundItemManager.create(GroundItem(Item(TICKET.id), player.location, player))
                     }
                     player.achievementDiaryManager.finishTask(player, DiaryType.KARAMJA, 1, 0)
                     player.dialogueInterpreter.sendItemMessage(TICKET.id, "You have received an Agility Arena Ticket!")
@@ -225,20 +231,15 @@ class BrimhavenArena : MapZone("Brimhaven agility arena", true), Plugin<Any?> {
                     if (GameWorld.ticks % ticks == 0) {
                         sawBladeActive = !sawBladeActive
                         if (sawBladeActive) {
-                            var `object` = getObject(3, 2788, 9579)
-                            SceneryBuilder.replace(`object`, `object`!!.transform(3567, `object`.rotation, 10), ticks)
-                            `object` = getObject(3, 2789, 9579)
-                            SceneryBuilder.replace(`object`, `object`!!.transform(0), ticks)
-
-                            `object` = getObject(3, 2783, 9551)
-                            SceneryBuilder.replace(`object`, `object`!!.transform(3567, `object`.rotation, 10), ticks)
-                            `object` = getObject(3, 2783, 9552)
-                            SceneryBuilder.replace(`object`, `object`!!.transform(0), ticks)
-
-                            `object` = getObject(3, 2761, 9584)
-                            SceneryBuilder.replace(`object`, `object`!!.transform(3567, `object`.rotation, 10), ticks)
-                            `object` = getObject(3, 2761, 9585)
-                            SceneryBuilder.replace(`object`, `object`!!.transform(0), ticks)
+                            fun activate(x: Int, y: Int, dx: Int, dy: Int) {
+                                val blade = getObject(3, x, y) ?: return
+                                val adjacent = getObject(3, x + dx, y + dy) ?: return
+                                SceneryBuilder.replace(blade, blade.transform(Locs.BLADE_3567, blade.rotation, 10), ticks)
+                                SceneryBuilder.replace(adjacent, adjacent.transform(0), ticks)
+                            }
+                            activate(2788, 9579, 1, 0)
+                            activate(2783, 9551, 0, 1)
+                            activate(2761, 9584, 0, 1)
                         }
                     }
                     return false
@@ -271,7 +272,9 @@ class BrimhavenArena : MapZone("Brimhaven agility arena", true), Plugin<Any?> {
     override fun fireEvent(identifier: String, vararg args: Any): Any? = null
 
     companion object {
-            private val LOCATION_TRAPS: MutableMap<Location, MovementHook> = HashMap()
+        fun freeEntry(player: Player) = hasRequirement(player, Quests.ROCKING_OUT.questName, message = false)
+
+        private val LOCATION_TRAPS: MutableMap<Location, MovementHook> = HashMap()
         private val OVERLAY = Component(Components.AGILITYARENA_OVERLAY_5)
         private val DISPENSERS = arrayOfNulls<Location>(24)
         private val TICKET = Item(Items.AGILITY_ARENA_TICKET_2996)
@@ -293,12 +296,12 @@ class BrimhavenArena : MapZone("Brimhaven agility arena", true), Plugin<Any?> {
                         if (`object` != null) {
                             SceneryBuilder.replace(
                                 `object`,
-                                `object`.transform(if (avail) 3573 else 3576),
+                                `object`.transform(if (avail) Locs.PLANK_3573 else Locs.PLANK_3576),
                             )
                         }
                     }
-                    getObject(set.entrance[i])!!.charge = if (avail) 1000 else 500
-                    getObject(set.exit[i])!!.charge = if (avail) 1000 else 500
+                    getObject(set.entrance[i])?.charge = if (avail) 1000 else 500
+                    getObject(set.exit[i])?.charge = if (avail) 1000 else 500
                 }
             }
         }

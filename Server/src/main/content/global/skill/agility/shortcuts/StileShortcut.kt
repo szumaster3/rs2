@@ -1,6 +1,9 @@
 package content.global.skill.agility.shortcuts
 
+import content.global.skill.agility.AgilityHandler
 import core.api.*
+import core.game.world.GameWorld
+import shared.consts.Animations
 import core.api.utils.Vector
 import core.game.activity.ActivityManager
 import core.game.interaction.IntType
@@ -27,8 +30,10 @@ class StileShortcut : InteractionListener {
 
             closeAllInterfaces(p)
             p.walkingQueue.reset()
-            p.walkingQueue.addPath(startLoc.x, startLoc.y)
-            forceMove(p, startLoc, endLoc, 0, animationCycles(839), direction, 839) {
+            val animation = Animations.HUMAN_WALK_STYLE_839
+            AgilityHandler.move(p, startLoc, endLoc, animationCycles(animation), animation,
+                approach = core.tools.ticksToCycles(1), direction = direction, recovery = p.location) {
+                if (GameWorld.settings?.isMembers == true) rewardXP(p, Skills.AGILITY, 3.0)
                 val end = endLoc.transform(direction, 1)
                 p.walkingQueue.reset()
                 p.walkingQueue.addPath(end.x, end.y)

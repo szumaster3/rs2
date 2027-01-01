@@ -45,7 +45,8 @@ abstract class AgilityShortcut(
 
     override fun handle(player: Player, node: Node, option: String): Boolean {
         if (!checkRequirements(player)) return true
-        run(player, node.asScenery(), option, checkFail(player, node.asScenery(), option))
+        val failed = canFail && AgilityHandler.hasFailed(player, level, failChance)
+        run(player, node.asScenery(), option, failed)
         return true
     }
 
@@ -75,19 +76,6 @@ abstract class AgilityShortcut(
             return false
         }
         return true
-    }
-
-    /**
-     * Check if the shortcut attempt has failed based on chance.
-     *
-     * @param player The player attempting the shortcut.
-     * @param scenery The obstacle scenery.
-     * @param option The chosen interaction option.
-     * @return True if the attempt failed, false otherwise.
-     */
-    private fun checkFail(player: Player, scenery: Scenery, option: String): Boolean {
-        if (!canFail) return false
-        return AgilityHandler.hasFailed(player, level, failChance)
     }
 
     /**

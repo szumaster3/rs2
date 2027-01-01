@@ -1,5 +1,6 @@
 package content.global.skill.agility.courses.brimhaven
 
+import content.global.skill.agility.AgilityCourse
 import content.global.skill.agility.AgilityHandler
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
@@ -19,7 +20,7 @@ class SpinningBlades : MovementHook {
 
     override fun handle(e: Entity, l: Location): Boolean {
         val dir = e.direction
-        val player = e as Player
+        val player = e as? Player ?: return true
         val start = l.transform(-dir.stepX, -dir.stepY, 0)
         e.lock(5)
         if (e.isPlayer()) {
@@ -31,6 +32,10 @@ class SpinningBlades : MovementHook {
         Pulser.submit(
             object : Pulse(3, e) {
                 override fun pulse(): Boolean {
+                    if (!AgilityHandler.alive(player)) {
+                        player.logoutListeners.remove("spin-blades")
+                        return true
+                    }
                     sendObjectAnimation(player, l)
                     if (AgilityHandler.hasFailed(player, 40, 0.15)) {
                         if (player.getSkills().getLevel(Skills.AGILITY) < 40) {
@@ -38,10 +43,7 @@ class SpinningBlades : MovementHook {
                                 "You need an Agility of at least 40 to get past this trap!",
                             )
                         }
-                        var hit = player.getSkills().lifepoints / 12
-                        if (hit < 2) {
-                            hit = 2
-                        }
+                        val hit = AgilityCourse.getHitAmount(player)
                         AgilityHandler.failWalk(
                             player,
                             1,
@@ -62,7 +64,7 @@ class SpinningBlades : MovementHook {
                             l.transform(dir.stepX shl 1, dir.stepY shl 1, 0),
                             Animation.create(Animations.AGILITYARENA_DIVE_PLAYER_1115),
                             20,
-                            26.0,
+                            BrimhavenCourse.getExp(player, 28.0),
                             null,
                         )
                     }

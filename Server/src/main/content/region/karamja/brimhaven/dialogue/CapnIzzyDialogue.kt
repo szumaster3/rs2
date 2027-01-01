@@ -1,5 +1,6 @@
 package content.region.karamja.brimhaven.dialogue
 
+import content.global.skill.agility.courses.brimhaven.BrimhavenArena
 import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.Chathead
@@ -14,6 +15,11 @@ import shared.consts.NPCs
 class CapnIzzyDialogue(private val it: Int) : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {
+        if ((it == 2 || (it == 0 && stage == 30)) && BrimhavenArena.freeEntry(player!!)) {
+            npcl(Chathead.HAPPY, "Ye've earned free entry, matey! Go straight down the ladder.")
+            stage = END_DIALOGUE
+            return
+        }
         when (it) {
             0 -> when (stage) {
                 0 -> playerl(Chathead.HAPPY, "Ahoy Cap'n!").also { stage++ }
@@ -47,7 +53,7 @@ class CapnIzzyDialogue(private val it: Int) : DialogueFile() {
                 12 -> npcl(Chathead.NEUTRAL, "It were the biggest thing I'd ever seen! it must've been at least a league from side to side!").also { stage++ }
                 13 -> npcl(Chathead.NEUTRAL, "It made me list, I were that excited!").also { stage++ }
                 14 -> npcl(Chathead.NEUTRAL, "I'd found a huge cave with all these platforms. I reckon it be an ancient civilisation that made it. I had " + "to be mighty careful as there was these traps everywhere! Dangerous it was!").also { stage++ }
-                15 -> npcl(Chathead.NEUTRAL, "Entrance is only 200 coins!").also { stage = 5 }
+                15 -> npcl(Chathead.NEUTRAL, if (BrimhavenArena.freeEntry(player!!)) "Ye can enter for free!" else "Entrance is only 200 coins!").also { stage = 5 }
                 20 -> npcl(Chathead.NEUTRAL, "Well, me hearty, it's simple. Ye can cross between two platforms by using the traps or obstacles " + "strung across 'em. Try and make your way to the pillar that is indicated by the flashing arrow.").also { stage++ }
                 21 -> npcl(Chathead.NEUTRAL, "Ye receive tickets for tagging more than one pillar in a row. So ye won't get a ticket from the " + "first pillar but ye will for every platform ye tag in a row after that.").also { stage++ }
                 22 -> npcl(Chathead.NEUTRAL, "If ye miss a platform ye will miss out on the next ticket so try and get every platform you can! " + "When ye be done, take the tickets to Jackie over there and she'll exchange them for more stuff!").also { stage++ }

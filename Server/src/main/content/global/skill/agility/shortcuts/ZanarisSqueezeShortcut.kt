@@ -21,16 +21,15 @@ import shared.consts.Sounds
  * @author Splinter
  */
 @Initializable
-class ZanarisSqueezeShortcut : AgilityShortcut(intArrayOf(Scenery.JUTTING_WALL_12127), 0, 0.0, "squeeze-past") {
+class ZanarisSqueezeShortcut : AgilityShortcut(intArrayOf(Scenery.JUTTING_WALL_12127), 0, 10.0, "squeeze-past") {
 
     override fun run(player: Player, scenery: core.game.node.scenery.Scenery, option: String, failed: Boolean) {
         val sc = scenery.asScenery()
         val direction = Direction.getLogicalDirection(player.location, sc.location)
         val end = player.location.transform(direction.stepX * 2, direction.stepY * 2, 0)
 
-        sendMessage(player, "You try to squeeze past.")
-
         if (!checkRequirements(player, sc.location)) return
+        sendMessage(player, "You try to squeeze past.")
 
         playAudio(player, Sounds.SQUEEZE_THROUGH_ROCKS_1310, 1, 2)
 
@@ -46,8 +45,8 @@ class ZanarisSqueezeShortcut : AgilityShortcut(intArrayOf(Scenery.JUTTING_WALL_1
                         player.location,
                         end,
                         Animation.create(157 - calculateRotation(sc.rotation, direction)),
-                        0.0,
-                        null,
+                        experience,
+                        "You squeeze safely past the wall.",
                     )
                 }
                 return true

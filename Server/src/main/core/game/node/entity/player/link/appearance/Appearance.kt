@@ -14,6 +14,7 @@ import core.game.world.update.flag.context.Animation
 import com.google.gson.JsonObject
 import shared.consts.Animations
 import shared.consts.Items
+import shared.consts.NPCs
 
 /**
  * Stores player appearance and prepares the appearance block.
@@ -31,6 +32,7 @@ class Appearance(val player: Player) {
             field = value
             appearanceCache = value.generateCache()
         }
+    private var transformation = -1
     var npcId: Int = -1
         private set
     private var renderAnimationId = DEFAULT_BAS
@@ -63,7 +65,7 @@ class Appearance(val player: Player) {
      * Applies or removes an NPC appearance and its combat properties.
      */
     fun transformNPC(id: Int) {
-        npcId = id
+        transformation = id
         setAnimations()
         if (id == -1) {
             player.setSize(1)
@@ -88,6 +90,11 @@ class Appearance(val player: Player) {
      * Selects the base animation set independently of legacy sequence configuration.
      */
     fun setAnimations() {
+        npcId = if (transformation != -1) transformation else when (player.equipment.getAsId(EquipmentContainer.SLOT_HAT)) {
+            Items.BEDSHEET_4284 -> NPCs.AHOY_GHOST_DISGUISE_1707
+            Items.BEDSHEET_4285 -> NPCs.AHOY_GHOST_DISGUISE_GREEN_1708
+            else -> -1
+        }
         if (!isNpc) {
             val weapon = player.equipment.get(EquipmentContainer.SLOT_WEAPON)
             isRidingMinecart = false

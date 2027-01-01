@@ -5,10 +5,11 @@ import core.api.*
 import core.game.container.impl.EquipmentContainer
 import core.game.interaction.MovementPulse
 import core.game.interaction.QueueStrength
+import core.game.node.entity.combat.DeathTask
+import core.game.node.entity.combat.equipment.RangeWeapon
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.impl.PulseType
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.link.TeleportManager
 import core.game.node.entity.skill.Skills
 import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
@@ -21,8 +22,8 @@ import core.tools.RED
 import core.tools.RandomFunction
 import core.tools.ticksToCycles
 import kotlin.math.ceil
-import shared.consts.Items
 import kotlin.random.Random
+import shared.consts.Items
 
 /**
  * Holds agility-related utility methods.
@@ -30,10 +31,50 @@ import kotlin.random.Random
  * @author Emperor
  */
 object AgilityHandler {
-    /**
-     * Delay between interactions.
-     */
-    var delay = 0
+    private val ropeDelays = mutableMapOf<Location, Int>()
+
+    fun useRope(location: Location): Boolean {
+        if ((ropeDelays[location] ?: 0) > GameWorld.ticks) return false
+        ropeDelays[location] = GameWorld.ticks + 2
+        return true
+    }
+
+    internal fun canGrapple(player: Player, level: Int): Boolean {
+        when {
+            getDynLevel(player, Skills.RANGE) < level || getDynLevel(player, Skills.STRENGTH) < level ->
+                sendMessage(player, "You need level $level Ranged and Strength to grapple here.")
+            player.equipment.getAsId(EquipmentContainer.SLOT_ARROWS) != Items.MITH_GRAPPLE_9419 ||
+                RangeWeapon.get(player.equipment.getAsId(EquipmentContainer.SLOT_WEAPON))?.type != 1 ->
+                sendMessage(player, "You need to equip a crossbow and a mithril grapple.")
+            else -> return true
+        }
+        return false
+    }
+
+    internal fun alive(player: Player) = player.isActive && player.skills.lifepoints > 0 && !DeathTask.isDead(player)
+
+    internal fun move(
+        player: Player, start: Location, end: Location, cycles: Int, animation: Int,
+        approach: Int = 0, direction: Direction? = null, recovery: Location? = null, arrived: () -> Unit,
+    ) {
+        if (!alive(player)) return
+        if (recovery != null) {
+            val until = GameWorld.ticks + core.tools.cyclesToTicks(approach) + core.tools.cyclesToTicks(cycles) + 2
+            registerLogoutListener(player, "agility-phase") { p ->
+                if (GameWorld.ticks <= until && !DeathTask.isDead(p) && (p.location == start || p.location == end)) p.location = recovery
+            }
+        }
+        forceMove(player, start, end, approach, cycles, direction, animation) {
+            if (!alive(player)) return@forceMove
+            resetAnimator(player)
+            // ForceMove schedules the destination before invoking its callback.
+            queueScript(player, 1, QueueStrength.SOFT) {
+                if (recovery != null) clearLogoutListener(player, "agility-phase")
+                if (alive(player) && player.location == end && player.properties.teleportLocation == null) arrived()
+                stopExecuting(player)
+            }
+        }
+    }
 
     /**
      * Determines if the player fails an agility obstacle.
@@ -67,6 +108,7 @@ object AgilityHandler {
         val approach = ticksToCycles(ceil(player.location.getDistance(start)).toInt())
         val travel = if (delay > 0) ticksToCycles(delay) else ticksToCycles(ceil(start.getDistance(end) / (speed * 0.1)).toInt())
         forceMove(player, start, end, approach, travel, direction, anim.id) {
+            if (!alive(player)) return@forceMove
             player.properties.teleportLocation = destination
             if (endAnimation == Animation.RESET) resetAnimator(player)
             else if (endAnimation != null) animate(player, endAnimation, true)
@@ -83,24 +125,26 @@ object AgilityHandler {
      */
     @JvmStatic
     fun fail(player: Player, delay: Int, destination: Location, anim: Animation?, hit: Int, message: String?) {
-        if (anim == null) return
+        val start = player.location
+        fun land() {
+            if (!alive(player) || player.location != start || player.properties.teleportLocation != null) return
+            player.properties.teleportLocation = destination
+            resetAnimator(player)
+            if (hit > 0) {
+                player.impactHandler.disabledTicks = 0
+                impact(player, hit, HitsplatType.NORMAL)
+            }
+            if (!message.isNullOrEmpty()) sendMessage(player, message)
+        }
+        if (!alive(player)) return
+        if (anim == null) return land()
         animate(player, anim, true)
-        submitWorldPulse(object : Pulse(animationDuration(anim), player) {
-            var dmg = false
-
+        val duration = if (delay > 0) delay else animationDuration(anim)
+        lock(player, duration + 1)
+        submitWorldPulse(object : Pulse(duration, player) {
             override fun pulse(): Boolean {
-                teleport(player, destination, TeleportManager.TeleportType.INSTANT)
-                resetAnimator(player)
-                if (!dmg) {
-                    if (hit > 0) {
-                        player.impactHandler.disabledTicks = 0
-                        impact(player, hit, HitsplatType.NORMAL)
-                    }
-                    message?.let { sendMessage(player, it) }
-                    dmg = true
-                }
-                this.delay = 0
-                return player.location == destination
+                land()
+                return true
             }
         })
     }
@@ -115,9 +159,10 @@ object AgilityHandler {
         speed: Int, experience: Double, message: String?, delay: Int = 0, direction: Direction? = null,
     ) {
         if (delay > 0) {
+            val origin = player.location
             lock(player, delay + 1)
             queueScript(player, delay, QueueStrength.SOFT) {
-                forceWalk(player, courseIndex, start, end, anim, speed, experience, message, 0, direction)
+                if (alive(player) && (player.location == origin || player.location == start)) forceWalk(player, courseIndex, start, end, anim, speed, experience, message, 0, direction)
                 stopExecuting(player)
             }
             return
@@ -125,6 +170,7 @@ object AgilityHandler {
         val approach = ticksToCycles(ceil(player.location.getDistance(start)).toInt())
         val travel = ticksToCycles(ceil(start.getDistance(end) / (speed * 0.1)).toInt())
         forceMove(player, start, end, approach, travel, direction, anim.id) {
+            if (!alive(player)) return@forceMove
             message?.let { sendMessage(player, it) }
             if (experience > 0.0) player.skills.addExperience(Skills.AGILITY, experience, true)
             setObstacleFlag(player, courseIndex)
@@ -141,8 +187,10 @@ object AgilityHandler {
     @JvmStatic
     fun climb(player: Player, courseIndex: Int, animation: Animation, destination: Location, experience: Double, message: String?, delay: Int = 2) {
         lock(player, delay + 1)
+        val origin = player.location
         animate(player, animation)
         queueScript(player, delay, QueueStrength.SOFT) {
+            if (!alive(player) || player.location != origin || player.properties.teleportLocation != null) return@queueScript stopExecuting(player)
             message?.let { sendMessage(player, it) }
             if (experience > 0.0) rewardXP(player, Skills.AGILITY, experience)
             teleport(player, destination)
@@ -174,7 +222,8 @@ object AgilityHandler {
         lock(player, 1 + ticks)
 
         registerLogoutListener(player, "agility") { p ->
-            p.location = start
+            if (animation != null) p.appearance.setAnimations()
+            if (!DeathTask.isDead(p) && p.location != end) p.location = start
         }
 
         animation?.let { player.appearance.setAnimations(it) }
@@ -185,10 +234,11 @@ object AgilityHandler {
                     player.appearance.setAnimations()
                     refreshAppearance(player)
                 }
+                clearLogoutListener(player, "agility")
+                if (!alive(player) || player.location != end || player.properties.teleportLocation != null) return true
                 message?.let { sendMessage(player, it) }
                 if (experience > 0.0) rewardXP(player, Skills.AGILITY, experience)
                 setObstacleFlag(player, courseIndex)
-                clearLogoutListener(player, "agility")
                 return true
             }
         })
@@ -200,10 +250,7 @@ object AgilityHandler {
     @JvmStatic
     fun setObstacleFlag(player: Player, courseIndex: Int) {
         if (courseIndex < 0) return
-        val course = player.getExtension<AgilityCourse>(AgilityCourse::class.java)
-        if (course != null && courseIndex < course.getPassedObstacles().size) {
-            course.flag(courseIndex)
-        }
+        if (alive(player)) player.getExtension<AgilityCourse>(AgilityCourse::class.java)?.flag(courseIndex)
     }
 
     /**

@@ -1,58 +1,42 @@
 package content.global.skill.agility.shortcuts
 
-import core.api.animate
-import core.api.location
-import core.api.setVarbit
-import core.api.teleport
+import content.global.skill.agility.AgilityHandler
+import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
-import core.game.system.task.Pulse
-import core.game.world.GameWorld
+import core.game.node.entity.player.Player
+import core.game.node.entity.skill.Skills
+import core.game.world.map.Location
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
 import shared.consts.Vars
 
 class DesertRockShortcut : InteractionListener {
-    private val ROCK = Scenery.ROCK_28487
-    private val ROPE = Scenery.ROPE_28490
-    private val TIE_ROPE = Animations.MYQ4_FIGHTERS_SEARCHING_COFFIN_9086
-
     override fun defineListeners() {
-        onUseWith(IntType.SCENERY, Items.ROPE_954, ROCK) { player, _, _ ->
-            animate(player, TIE_ROPE)
-            setVarbit(player, Vars.VARBIT_DESERT_ROCK_SHORTCUT_ROPE_4231, 1)
-            return@onUseWith true
+        val rope = Vars.VARBIT_DESERT_ROCK_SHORTCUT_ROPE_4231
+        onUseWith(IntType.SCENERY, Items.ROPE_954, Scenery.ROCK_28487) { player, _, _ ->
+            if (getVarbit(player, rope) != 0 || !canClimb(player)) return@onUseWith true
+            if (removeItem(player, Items.ROPE_954)) {
+                animate(player, Animations.MYQ4_FIGHTERS_SEARCHING_COFFIN_9086)
+                setVarbit(player, rope, 1)
+            }
+            true
         }
 
-        on(ROCK, IntType.SCENERY, "climb down") { player, _ ->
-            GameWorld.Pulser.submit(
-                object : Pulse() {
-                    var counter = 0
-
-                    override fun pulse(): Boolean {
-                        when (counter++) {
-                            1 -> teleport(player, location(3382, 2825, 1))
-                            2 -> {
-                                player.faceLocation(location(3382, 2823, 1))
-                                animate(player, 1772)
-                            }
-
-                            5 -> {
-                                teleport(player, location(3382, 2825, 0))
-                                return true
-                            }
-                        }
-                        return false
-                    }
-                },
-            )
-            return@on true
+        on(intArrayOf(Scenery.ROPE_28488, Scenery.ROPE_28490), IntType.SCENERY, "climb down", "climb up") { player, node ->
+            if (getVarbit(player, rope) != 1 || !canClimb(player)) return@on true
+            val down = node.id == Scenery.ROPE_28488
+            val end = if (down) Location(3382, 2826, 0) else Location(3382, 2823, 1)
+            val animation = if (down) Animations.GLO3_PLAYER_CLIMB_DOWN_ROPE_7491 else Animations.GLO3_PLAYER_CLIMB_UP_ROPE_7493
+            AgilityHandler.move(player, player.location, end, animationCycles(animation), animation, 30) {}
+            true
         }
+    }
 
-        on(ROPE, IntType.SCENERY, "climb up") { player, _ ->
-            teleport(player, location(3382, 2825, 0))
-            return@on true
-        }
+    private fun canClimb(player: Player): Boolean {
+        if (getDynLevel(player, Skills.AGILITY) >= 25) return true
+        sendMessage(player, "You need an Agility level of 25 to use this shortcut.")
+        return false
     }
 }

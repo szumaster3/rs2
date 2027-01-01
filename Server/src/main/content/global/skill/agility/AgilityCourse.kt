@@ -1,7 +1,12 @@
 package content.global.skill.agility
 
+import core.api.Event
+import core.api.registerLogoutListener
 import core.api.rewardXP
+import core.game.event.EventHook
+import core.game.event.SelfDeathEvent
 import core.game.interaction.OptionHandler
+import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.plugin.Plugin
@@ -11,9 +16,11 @@ import core.plugin.Plugin
  *
  * @author Emperor
  */
-abstract class AgilityCourse(private val player: Player?, size: Int, private val completionExperience: Double) : OptionHandler() {
+abstract class AgilityCourse(private val player: Player?, size: Int, internal val completionExperience: Double) : OptionHandler() {
 
-    private val obstaclesPassed = BooleanArray(size)
+    private val lap = LapProgress(size)
+
+    protected open fun sharedStart(previous: AgilityCourse): Int = 0
 
     @Throws(Throwable::class)
     override fun newInstance(arg: Any?): Plugin<Any> {
@@ -49,57 +56,39 @@ abstract class AgilityCourse(private val player: Player?, size: Int, private val
      * @return the agility course instance
      */
     fun getCourse(player: Player): AgilityCourse {
-        var course = player.getExtension<AgilityCourse>(AgilityCourse::class.java)
-        if (course == null || course::class != this::class) {
-            try {
-                course = createInstance(player)
-                player.addExtension(AgilityCourse::class.java, course)
-            } catch (e: Throwable) {
-                e.printStackTrace()
+        val current = player.getExtension<AgilityCourse>(AgilityCourse::class.java)
+        if (current != null && current::class == this::class) return current
+        if (current == null) {
+            player.hook(Event.SelfDeath, DeathReset)
+            registerLogoutListener(player, "agility-course") {
+                it.getExtension<AgilityCourse>(AgilityCourse::class.java)?.reset()
             }
         }
+        val course = createInstance(player)
+        if (current != null) course.lap.inherit(current.lap, course.sharedStart(current))
+        player.addExtension(AgilityCourse::class.java, course)
         return course
     }
 
-    /**
-     * Marks the course as completed if all obstacles were passed and awards experience.
-     */
-    fun finish() {
-        if (isCompleted()) {
-            if (player != null) {
-                rewardXP(player, Skills.AGILITY, completionExperience)
-                onLapComplete(player)
-            }
+    private object DeathReset : EventHook<SelfDeathEvent> {
+        override fun process(entity: Entity, event: SelfDeathEvent) {
+            if (entity !is Player) return
+            entity.getExtension<AgilityCourse>(AgilityCourse::class.java)?.reset()
+            entity.logoutListeners.remove("agility-phase")
         }
-        reset()
     }
 
     protected open fun onLapComplete(player: Player) {}
 
-    /**
-     * Checks whether all obstacles in the course have been successfully completed.
-     *
-     * @return true if the course is complete, false otherwise
-     */
-    fun isCompleted(): Boolean = obstaclesPassed.all { it }
+    internal val nextObstacle: Int get() = lap.next
 
-    /**
-     * Resets all obstacle progress for this course.
-     */
-    fun reset() {
-        obstaclesPassed.fill(false)
-    }
+    open fun reset() = lap.reset()
 
-    /**
-     * Flags a specific obstacle as completed. If it's the final obstacle, the course is finished.
-     *
-     * @param index the index of the completed obstacle
-     */
-    fun flag(index: Int) {
-        obstaclesPassed[index] = true
-        if (index == obstaclesPassed.lastIndex) {
-            finish()
-        }
+    fun flag(index: Int, failed: Boolean = false) {
+        val perfect = lap.pass(index, failed) ?: return
+        if (player == null) return
+        if (completionExperience > 0) rewardXP(player, Skills.AGILITY, completionExperience)
+        if (perfect) onLapComplete(player)
     }
 
     companion object {
@@ -114,9 +103,37 @@ abstract class AgilityCourse(private val player: Player?, size: Int, private val
             return maxOf(hit, 2)
         }
     }
+}
 
-    /**
-     * Returns the array indicating which obstacles have been passed.
-     */
-    fun getPassedObstacles(): BooleanArray = obstaclesPassed
+internal class LapProgress(private val size: Int) {
+    var next = 0
+        private set
+    private var perfect = true
+
+    fun reset() {
+        next = 0
+        perfect = true
+    }
+
+    fun inherit(previous: LapProgress, shared: Int) {
+        reset()
+        if (shared > 0 && previous.next == shared) {
+            next = shared
+            perfect = previous.perfect
+        }
+    }
+
+    // Only the final obstacle returns a result. A failed signpost still crosses the gap.
+    fun pass(index: Int, failed: Boolean = false): Boolean? {
+        if (index == 0) reset()
+        if (index != next) {
+            reset()
+            return null
+        }
+        if (failed) perfect = false
+        if (++next != size) return null
+        val result = perfect
+        reset()
+        return result
+    }
 }

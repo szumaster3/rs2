@@ -119,7 +119,7 @@ class AgilityPyramidCourse : AgilityCourse {
         } else if (scenery.location == Location(3354, 2831, 0)) {
             addConfig(player, 10869, 0, true)
         }
-        ClimbActionHandler.climb(player, null, dest!!)
+        ClimbActionHandler.climb(player, null, dest ?: return)
     }
 
     private fun handleRockClimb(
@@ -248,6 +248,7 @@ class AgilityPyramidCourse : AgilityCourse {
             Pulser.submit(
                 object : Pulse(3, player) {
                     override fun pulse(): Boolean {
+                        if (!AgilityHandler.alive(player)) return true
                         val dest = end
                         var x = 0
                         var y = 0
@@ -313,6 +314,7 @@ class AgilityPyramidCourse : AgilityCourse {
             Pulser.submit(
                 object : Pulse(2, player) {
                     override fun pulse(): Boolean {
+                        if (!AgilityHandler.alive(player)) return true
                         val dest = transformLevel(end.transform(if (!custom) 2 else 0, if (custom) -2 else 0, 0))
                         playAudio(player, Sounds.FALL_LAND_2455, 10, 50)
                         AgilityHandler.failWalk(player, 2, end, dest, dest, Animation.create(Animations.HUMAN_WALK_LOGBALANCE_STUMBLE_764), 10, 10, null)
@@ -363,17 +365,8 @@ class AgilityPyramidCourse : AgilityCourse {
             player.lock(8)
             playAudio(player, Sounds.JUMP_NO_LAND_2467, 30)
             playAudio(player, Sounds.FALL_LAND_2455, 200)
-            AgilityHandler.forceWalk(
-                player,
-                -1,
-                player.location,
-                end,
-                Animation.create(Animations.AGILITY_PYRAMID_GAP_JUMP_FALL_3068),
-                10,
-                0.0,
-                "... and miss your footing.",
-            )
-            AgilityHandler.fail(player, 8, dest, Animation.create(Animations.AGILITY_PYRAMID_GAP_JUMP_FALL_3068), 8, null)
+            AgilityHandler.failWalk(player, 8, player.location, end, dest,
+                Animation.create(Animations.AGILITY_PYRAMID_GAP_JUMP_FALL_3068), 10, 8, "... and miss your footing.")
             return
         }
         playAudio(player, Sounds.JUMP2_2462, 30)
@@ -481,6 +474,7 @@ class AgilityPyramidCourse : AgilityCourse {
             Pulser.submit(
                 object : Pulse(3, player) {
                     override fun pulse(): Boolean {
+                        if (!AgilityHandler.alive(player)) return true
                         AgilityHandler.fail(
                             player,
                             3,
@@ -512,15 +506,16 @@ class AgilityPyramidCourse : AgilityCourse {
             Pulser.submit(
                 object : Pulse(3, player, scenery) {
                     override fun pulse(): Boolean {
+                        if (!AgilityHandler.alive(player)) return true
                         if (player.location != start || DeathTask.isDead(player) || player.getSavedData().activityData.topGrabbed) return true
                         if (getVarp(player, 640) == 505 || getVarp(player, 640) == 515) {
                             player.packetDispatch.sendMessage("You find nothing on top of the pyramid.")
                             return true
                         }
+                        if (!player.inventory.add(PYRAMID_TOP, player)) return true
                         addConfig(player, 10869, 1, true)
                         player.getSavedData().activityData.topGrabbed = true
                         player.getSkills().addExperience(Skills.AGILITY, 1000.0)
-                        player.inventory.add(PYRAMID_TOP, player)
                         player.dialogueInterpreter.sendItemMessage(PYRAMID_TOP, "You find a golden pyramid!")
                         playJingle(player, 151)
                         return true

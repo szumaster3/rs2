@@ -24,17 +24,17 @@ class WerewolfGuardDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> {
                 if (!charmDialogue) {
-                    npcl(Chathead.CHILD_NORMAL, "That's none of your business, human, and I'll never tell.").also { stage++ }
+                    npcl(Chathead.WEREWOLF_NORMAL, "That's none of your business, human, and I'll never tell.").also { stage++ }
                 } else {
-                    npcl(Chathead.CHILD_NORMAL, "It's an agility course designed for lycanthropes like ourselves, my friend.").also { stage = END_DIALOGUE }
+                    npcl(Chathead.WEREWOLF_NORMAL, "It's an agility course designed for lycanthropes like ourselves, my friend.").also { stage = END_DIALOGUE }
                 }
             }
             1 -> playerl(Chathead.HALF_GUILTY, "Oh, come on - I'm only curious.").also { stage++ }
-            2 -> npcl(Chathead.CHILD_NORMAL, "If it wasn't my duty to stand here and guard our agility course from the likes of you, I would be relieving you of your life right now.").also { stage++ }
+            2 -> npcl(Chathead.WEREWOLF_NORMAL, "If it wasn't my duty to stand here and guard our agility course from the likes of you, I would be relieving you of your life right now.").also { stage++ }
             3 -> playerl(Chathead.HALF_GUILTY, "So it's an agility course, then?").also { stage++ }
-            4 -> npcl(Chathead.CHILD_NORMAL, "No ... yes ... oh blast - you didn't hear me say anything, right?").also { stage++ }
+            4 -> npcl(Chathead.WEREWOLF_THINKING, "No ... yes ... oh blast - you didn't hear me say anything, right?").also { stage++ }
             5 -> playerl(Chathead.HALF_GUILTY, "No problem. Can I come in?").also { stage++ }
-            6 -> npcl(Chathead.CHILD_NORMAL, "No, human - it's werewolves only.").also { stage = END_DIALOGUE }
+            6 -> npcl(Chathead.WEREWOLF_NORMAL, "No, human - it's werewolves only.").also { stage = END_DIALOGUE }
         }
         return true
     }

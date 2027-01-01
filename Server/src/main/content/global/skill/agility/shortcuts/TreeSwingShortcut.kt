@@ -10,7 +10,6 @@ import core.game.node.Node
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.SceneryBuilder
-import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.plugin.Initializable
 import core.plugin.Plugin
@@ -78,7 +77,7 @@ class TreeSwingShortcut : OptionHandler() {
             sendMessage(player, "You cannot do that from here.")
             return true
         }
-        if (AgilityHandler.delay > GameWorld.ticks) {
+        if (!AgilityHandler.useRope(node.location)) {
             sendMessage(player, "The rope is being used.")
             return true
         }
@@ -89,12 +88,10 @@ class TreeSwingShortcut : OptionHandler() {
         faceLocation(player, end)
         playGlobalAudio(player.location, Sounds.SWING_ACROSS_2494, 1)
         animateScenery(player, node.asScenery(), 497, true)
-        AgilityHandler.delay = GameWorld.ticks + 2
         val animId = Animations.FEVER_PLAYER_ROPE_SWING_LAND_SUCCESS_3130
         forceMove(player, player.location, end, 0, animationCycles(animId), null, animId) {
             if (experience > 0.0) player.skills.addExperience(Skills.AGILITY, experience, true)
             sendMessage(player, "You skillfully swing across.")
-            AgilityHandler.setObstacleFlag(player, 0)
         }
 
         return true

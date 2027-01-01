@@ -2,6 +2,7 @@ package content.region.karamja.brimhaven.plugin
 
 import content.region.karamja.brimhaven.dialogue.CapnIzzyDialogue
 import content.region.karamja.brimhaven.dialogue.PirateJackieDialogue
+import content.global.skill.agility.courses.brimhaven.BrimhavenArena
 import core.api.*
 import core.game.dialogue.Chathead
 import core.game.global.action.ClimbActionHandler
@@ -35,7 +36,7 @@ class BrimhavenPlugin : InteractionListener {
          */
 
         on(AGILITY_ARENA_ENTRANCE_LADDER, IntType.SCENERY, "climb-down") { player, _ ->
-            if (!getAttribute(player, "capn_izzy", false)) {
+            if (!getAttribute(player, "capn_izzy", false) && !BrimhavenArena.freeEntry(player)) {
                 openDialogue(player, CapnIzzyDialogue(1))
                 return@on true
             }

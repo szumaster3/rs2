@@ -3,6 +3,7 @@ package content.region.kandarin.gnome_stronghold.dialogue
 import content.data.Quests
 
 import core.api.*
+import content.global.skill.agility.courses.AgileReward
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
@@ -60,7 +61,7 @@ class GunnjornDialogue(player: Player? = null): Dialogue(player) {
             13 -> npcl(Chathead.FRIENDLY, "I'll keep track of your lap tallies, so you can check how you're getting on with me at any time.").also { stage++ }
             14 -> playerl(Chathead.FRIENDLY, "That's all I need for now. Bye.").also { stage++ }
             15 -> npcl(Chathead.FRIENDLY, "Bye for now. Come back if you need any help.").also { stage = END_DIALOGUE }
-            16 -> npcl(Chathead.FRIENDLY, "There's no reward for you just yet. Your lap count is only 0. It's 250 successful laps or no reward.").also { stage = END_DIALOGUE }
+            16 -> npcl(Chathead.FRIENDLY, AgileReward.TOP.claim(player)).also { stage = END_DIALOGUE }
 
             /*
              * Horror from the deep dialogue.

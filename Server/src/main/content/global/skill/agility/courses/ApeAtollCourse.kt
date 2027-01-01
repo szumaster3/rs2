@@ -5,7 +5,6 @@ import content.global.skill.agility.AgilityHandler
 import core.api.*
 import core.cache.def.impl.SceneryDefinition
 import core.game.node.Node
-import core.game.node.entity.combat.ImpactHandler
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
@@ -15,29 +14,29 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.tools.ticksToCycles
-import kotlin.math.ceil
+import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery as Objects
-import shared.consts.Animations
 
 @Initializable
 class ApeAtollCourse : AgilityCourse {
 
-    constructor() : super(null, 6, 450.0)
-    constructor(player: Player?) : super(player, 6, 450.0)
+    constructor() : super(null, 6, 300.0)
+    constructor(player: Player?) : super(player, 6, 300.0)
 
     override fun createInstance(player: Player): AgilityCourse = ApeAtollCourse(player)
 
     override fun handle(player: Player, node: Node?, option: String?): Boolean {
         val scenery = node as? Scenery ?: return false
+        if (!checkRequirements(player) || !player.location.withinDistance(scenery.location, 2)) return true
         getCourse(player)
         return when (scenery.id) {
-            Objects.STEPPING_STONE_12568 -> jumpSteppingStone(player, scenery)
-            Objects.TROPICAL_TREE_12570  -> climbUpTropicalTree(player, scenery)
-            Objects.MONKEYBARS_12573     -> crossMonkeyBars(player, scenery)
-            Objects.SKULL_SLOPE_12576    -> climbUpSkullSlope(player, scenery)
+            Objects.STEPPING_STONE_12568 -> jumpSteppingStone(player)
+            Objects.TROPICAL_TREE_12570  -> climbUpTropicalTree(player)
+            Objects.MONKEYBARS_12573     -> crossMonkeyBars(player)
+            Objects.SKULL_SLOPE_12576    -> climbUpSkullSlope(player)
             Objects.ROPE_12578           -> swingRope(player, scenery)
-            Objects.TROPICAL_TREE_12618  -> climbDownTropicalTree(player, scenery)
+            Objects.TROPICAL_TREE_12618  -> climbDownTropicalTree(player)
             else -> false
         }
     }
@@ -56,71 +55,55 @@ class ApeAtollCourse : AgilityCourse {
             sendMessage(player, "You need an Agility level of at least $level to do this.")
             return false
         }
-        if (!inEquipment(player, Items.MONKEY_GREEGREE_4024)) {
+        if (!hasRequirement(player, content.data.Quests.MONKEY_MADNESS.questName)) return false
+        if (!anyInEquipment(player, Items.MONKEY_GREEGREE_4024, Items.MONKEY_GREEGREE_4025)) {
             sendMessage(player, "You need to transform into a ninja monkey to use the ape atoll courses.")
             return false
         }
         return true
     }
 
-    private fun jumpSteppingStone(player: Player, scenery: Scenery): Boolean {
-        if (!checkRequirements(player) || !player.location.withinDistance(scenery.location, 2)) return true
+    private fun jumpSteppingStone(player: Player): Boolean {
         player.walkingQueue.reset()
 
-        player.lock(3)
-        val toTile = Location(if (player.location.x == 2755) 2753 else 2755, 2742, scenery.location.z)
-        val waterTile = Location(2756, 2746, scenery.location.z)
+        val origin = player.location
+        val stone = Location(2754, 2742, 0)
+        val end = Location(if (player.location.x == 2755) 2753 else 2755, 2742, 0)
+        val fail = getDynLevel(player, Skills.AGILITY) < 75 && AgilityHandler.hasFailed(player, 48, 0.5)
+        getCourse(player).reset()
         sendMessage(player, "You jump to the stepping stone...")
-
-        GameWorld.Pulser.submit(
-            object : Pulse(1) {
-                var pulseCount = 0
-                val fail = content.global.skill.agility.AgilityHandler.hasFailed(player, 48, 0.5)
-
-                override fun pulse(): Boolean {
-                    when (pulseCount++) {
-                        0 -> animate(player, 3481)
-                        1 -> teleport(player, Location.create(2754, 2742, 0))
-                        2 -> {
-                            if (fail) {
-                                animate(player, 3489)
-                                sendMessage(player, "...And accidentally fall to the water.")
-                                player.impactHandler.manualHit(player, 2, ImpactHandler.HitsplatType.NORMAL)
-                                forceMove(player, waterTile, waterTile, 25, 60, player.location.direction, 3489)
-                                teleport(player, Location.create(2754, 2743, 0))
-                                resetAnimator(player)
-                            } else {
-                                animate(player, 3481)
-                                teleport(player, toTile)
-                                rewardXP(player, Skills.AGILITY, 15.0)
-                                sendMessage(player, "..And made it carefully to the other side.")
-                            }
-                            return true
-                        }
-                    }
-                    return false
+        AgilityHandler.move(player, player.location, stone, animationCycles(Animations.SEQ_100_ILM_STEPPING_STONE_JUMP_TEST_3481), Animations.SEQ_100_ILM_STEPPING_STONE_JUMP_TEST_3481, recovery = origin) {
+            if (fail) {
+                AgilityHandler.fail(player, 0, Location(2754, 2743, 0), Animation(Animations.SEQ_100_ILM_STEPPING_STONE_FAIL_3489), 2, "...And accidentally fall to the water.")
+            } else {
+                AgilityHandler.move(player, stone, end, animationCycles(Animations.SEQ_100_ILM_STEPPING_STONE_JUMP_TEST_3481), Animations.SEQ_100_ILM_STEPPING_STONE_JUMP_TEST_3481, recovery = origin) {
+                    rewardXP(player, Skills.AGILITY, 40.0)
+                    if (end.x == 2753) getCourse(player).flag(0)
+                    sendMessage(player, "..And made it carefully to the other side.")
                 }
             }
-        )
+        }
         return true
     }
 
-    private fun climbUpTropicalTree(player: Player, scenery: Scenery): Boolean {
-        if (!checkRequirements(player) || !player.location.withinDistance(scenery.location, 2)) return true
+    private fun climbUpTropicalTree(player: Player): Boolean {
         player.walkingQueue.reset()
 
-        player.lock(3)
+        player.lock(4)
+        val origin = player.location
         GameWorld.Pulser.submit(
             object : Pulse(0, player) {
                 var pulseCounter = 0
 
                 override fun pulse(): Boolean {
+                    if (!AgilityHandler.alive(player) || player.location != origin) return true
                     when (pulseCounter++) {
-                        0 -> animate(player, 3487)
+                        0 -> animate(player, Animations.SEQ_100_ILM_CLIMB_TREE_3487)
                         3 -> {
                             sendMessage(player, "You climb up the tree...")
                             teleport(player, Location.create(2753, 2742, 2))
-                            rewardXP(player, Skills.AGILITY, 25.0)
+                            rewardXP(player, Skills.AGILITY, 40.0)
+                            getCourse(player).flag(1)
                             return true
                         }
                     }
@@ -131,33 +114,28 @@ class ApeAtollCourse : AgilityCourse {
         return true
     }
 
-    private fun climbUpSkullSlope(player: Player, scenery: Scenery): Boolean {
-        if (!checkRequirements(player) || !player.location.withinDistance(scenery.location, 2)) return true
+    private fun climbUpSkullSlope(player: Player): Boolean {
         if (player.location.x < 2747) return true
         player.walkingQueue.reset()
 
         lock(player, 3)
         val toTile = Location.create(2743, 2741, 0)
-        player.walkingQueue.addPath(toTile.x, toTile.y, false)
-        animate(player, 3485)
+        val origin = player.location
+        animate(player, Animations.SEQ_100_ILM_CLIMB_SLOPE_3485)
 
         GameWorld.Pulser.submit(
             object : Pulse(0, player) {
                 var pulseCounter = 0
 
                 override fun pulse(): Boolean {
+                    if (!AgilityHandler.alive(player) || player.properties.teleportLocation != null) return true
                     if (pulseCounter++ == 2) {
                         sendMessage(player, "You climb up the skull slope.")
-                        forceMove(
-                            player,
-                            player.location,
-                            toTile,
-                            25,
-                            60,
-                            player.location.direction,
-                            3489
-                        )
-                        rewardXP(player, Skills.AGILITY, 45.0)
+                        if (player.location != origin) return true
+                        AgilityHandler.move(player, origin, toTile, 60, Animations.SEQ_100_ILM_STEPPING_STONE_FAIL_3489, 25) {
+                            rewardXP(player, Skills.AGILITY, 60.0)
+                            getCourse(player).flag(3)
+                        }
                         return true
                     }
                     return false
@@ -167,8 +145,7 @@ class ApeAtollCourse : AgilityCourse {
         return true
     }
 
-    private fun crossMonkeyBars(player: Player, scenery: Scenery): Boolean {
-        if (!checkRequirements(player) || !player.location.withinDistance(scenery.location, 2)) return true
+    private fun crossMonkeyBars(player: Player): Boolean {
         player.walkingQueue.reset()
 
         player.lock(4)
@@ -183,10 +160,12 @@ class ApeAtollCourse : AgilityCourse {
                 var pulseCounter = 0
 
                 override fun pulse(): Boolean {
+                    if (!AgilityHandler.alive(player) || player.properties.teleportLocation != null) return true
                     if (pulseCounter++ == 3) {
                         sendMessage(player, "..And made it carefully to the other side.")
                         teleport(player, toTile)
-                        rewardXP(player, Skills.AGILITY, 35.0)
+                        rewardXP(player, Skills.AGILITY, 40.0)
+                        getCourse(player).flag(2)
                         return true
                     }
                     return false
@@ -197,14 +176,13 @@ class ApeAtollCourse : AgilityCourse {
     }
 
     private fun swingRope(player: Player, scenery: Scenery): Boolean {
-        if (!checkRequirements(player) || !player.location.withinDistance(scenery.location, 2)) return true
         if (player.location.x == 2756) return true
         player.walkingQueue.reset()
 
         player.lock(4)
         val toTile = Location.create(2756, 2731, scenery.location.z)
-        animate(player, 1388)
-        animateScenery(player, scenery, 2231, true)
+        animate(player, Animations.M_MONKEY_JAILOFFICER_READY_1388)
+        animateScenery(player, scenery, Animations.LOY_WEAPON_AURAS_PLAYER_CHARGE_2231, true)
         player.walkingQueue.addPath(toTile.x, toTile.y, false)
         sendMessage(player, "You skillfully swing across.")
 
@@ -213,9 +191,11 @@ class ApeAtollCourse : AgilityCourse {
                 var pulseCounter = 0
 
                 override fun pulse(): Boolean {
+                    if (!AgilityHandler.alive(player) || player.properties.teleportLocation != null) return true
                     if (pulseCounter++ == 2) {
                         teleport(player, toTile)
-                        rewardXP(player, Skills.AGILITY, 22.0)
+                        rewardXP(player, Skills.AGILITY, 100.0)
+                        getCourse(player).flag(4)
                         return true
                     }
                     return false
@@ -225,38 +205,15 @@ class ApeAtollCourse : AgilityCourse {
         return true
     }
 
-    private fun climbDownTropicalTree(player: Player, scenery: Scenery): Boolean {
-        if (!checkRequirements(player) || !player.location.withinDistance(scenery.location, 2)) return true
+    private fun climbDownTropicalTree(player: Player): Boolean {
         player.walkingQueue.reset()
 
-        player.lock()
-        val toTile = Location.create(2770, 2747, 0)
-        val toTile2 = Location.create(2770, 2747, 1)
-        player.walkingQueue.addPath(toTile.x, toTile.y, false)
-        player.walkingQueue.addPoint(2758, 2735, false)
-        animate(player, 3494)
-
-        GameWorld.Pulser.submit(
-            object : Pulse(0, player) {
-                var pulseCounter = 0
-
-                override fun pulse(): Boolean {
-                    when (pulseCounter++) {
-                        1 -> forceMove(player, player.location, toTile, 0, ticksToCycles(ceil(player.location.getDistance(toTile)).toInt()), anim = Animations.SEQ_100_ILM_MONKEY_DOWN_VINE_3494)
-                        9 -> {
-                            animate(player, 3488)
-                            sendMessage(player, "..And make it carefully to the end of it.")
-                            val travel = ticksToCycles(ceil(player.location.getDistance(toTile2)).toInt())
-                            forceMove(player, player.location, toTile2, 0, travel)
-                            player.unlock()
-                            finish()
-                            return true
-                        }
-                    }
-                    return false
-                }
-            }
-        )
+        val end = Location(2770, 2747, 0)
+        AgilityHandler.move(player, player.location, end, ticksToCycles(9), Animations.SEQ_100_ILM_MONKEY_DOWN_VINE_3494) {
+            animate(player, Animations.SEQ_100_ILM_VINE_SWING_3488)
+            sendMessage(player, "..And make it carefully to the end of it.")
+            getCourse(player).flag(5)
+        }
         return true
     }
 }

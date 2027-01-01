@@ -12,8 +12,6 @@ import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
 import core.game.world.map.Direction
 import core.game.world.map.Location
-import core.game.world.update.flag.context.Animation
-import core.tools.cyclesToTicks
 import shared.consts.Animations
 import shared.consts.Scenery
 import shared.consts.Sounds
@@ -62,26 +60,19 @@ class LogBalanceEastArdougneShortcut : InteractionListener {
             val fromWest = node.id == OBJECTS[0]
 
             playAudio(player, LOG_BALANCE_SOUND)
-            player.logoutListeners["balance-log"] = { it.location = start }
+            sendMessage(player, "You carefully make your way across the log...")
 
-            queueScript(player, 0, QueueStrength.SOFT) {
-                if (AgilityHandler.hasFailed(player, 33, 0.1)) {
-                    handleFail(player, start, fromWest)
-                } else {
-                    handleSuccess(player, start, fromWest)
-                }
-                return@queueScript true
-            }
+            if (AgilityHandler.hasFailed(player, 33, 0.1)) handleFail(player, start, fromWest)
+            else handleSuccess(player, start, fromWest)
             return@on true
         }
     }
 
     private fun handleSuccess(player: Player, start: Location, fromWest: Boolean) {
         val end = start.transform(if (fromWest) 4 else -4, 0, 0)
-        forceMove(player, start, end, 0, 90, null, BALANCE_ANIMATION)
-        {
-            resetAnimator(player)
-            clearLogoutListener(player, "balance-log")
+        AgilityHandler.move(player, start, end, 90, BALANCE_ANIMATION, recovery = start) {
+            rewardXP(player, Skills.AGILITY, 4.0)
+            sendMessage(player, "You make it safely across.")
             finishDiaryTask(player, DiaryType.ARDOUGNE, 1, 11)
         }
     }
@@ -94,40 +85,31 @@ class LogBalanceEastArdougneShortcut : InteractionListener {
         val swimmingCycle = if (fromWest) WEST_SWIM_CYCLE else EAST_SWIM_CYCLE
         val direction = if (fromWest) Direction.EAST else Direction.WEST
 
-        forceMove(player, start, Location(2600, 3336, 0), 0, 45, null, BALANCE_ANIMATION) {
-
-            player.animate(Animation(failAnim))
+        val middle = Location(2600, 3336, 0)
+        AgilityHandler.move(player, start, middle, 45, BALANCE_ANIMATION, recovery = start) {
+            animate(player, failAnim)
             queueScript(player, 1, QueueStrength.STRONG) { stage ->
-                when (stage) {
-                    0 -> {
-                        playAudio(player, WATERSPLASH_SOUND)
-                        teleport(player, FAIL_LOCATION)
-                        visualize(player, Animations.HUMAN_DROWNING_765, SPLASH_GRAPHICS)
-                        extinguishLightOnWater(player)
-                        return@queueScript delayScript(player, 2)
-                    }
-                    1 -> {
-                        val destArrive = 30
-                        forceMove(player, player.location, startLoc, 0, destArrive, Direction.SOUTH, SWIMMING_ANIMATION)
-                        return@queueScript delayScript(player, cyclesToTicks(destArrive))
-                    }
-                    2 -> {
-                        forceMove(player, startLoc, endLoc, 0, swimmingCycle, direction, SWIMMING_ANIMATION)
-                        return@queueScript delayScript(player, cyclesToTicks(swimmingCycle))
-                    }
-                    3 -> {
-                        val destArrive = 45
-                        forceMove(player, endLoc, exitLoc, 0, destArrive, direction)
-                        return@queueScript delayScript(player, cyclesToTicks(destArrive))
-                    }
-                    4 -> {
-                        resetAnimator(player)
-                        impact(player, (2..6).random(), ImpactHandler.HitsplatType.NORMAL)
-                        clearLogoutListener(player, "balance-log")
-                        return@queueScript stopExecuting(player)
-                    }
-                    else -> return@queueScript stopExecuting(player)
+                if (!AgilityHandler.alive(player)) return@queueScript stopExecuting(player)
+                if (stage == 0) {
+                    if (player.location != middle) return@queueScript stopExecuting(player)
+                    sendMessage(player, "You lose your footing and fall into the river!")
+                    playAudio(player, WATERSPLASH_SOUND)
+                    teleport(player, FAIL_LOCATION)
+                    visualize(player, Animations.HUMAN_DROWNING_765, SPLASH_GRAPHICS)
+                    extinguishLightOnWater(player)
+                    return@queueScript delayScript(player, 2)
                 }
+                if (player.location == FAIL_LOCATION) {
+                    AgilityHandler.move(player, FAIL_LOCATION, startLoc, 30, SWIMMING_ANIMATION, direction = Direction.SOUTH, recovery = start) {
+                        AgilityHandler.move(player, startLoc, endLoc, swimmingCycle, SWIMMING_ANIMATION, direction = direction, recovery = start) {
+                            AgilityHandler.move(player, endLoc, exitLoc, 45, Animations.HUMAN_WALK_819, direction = direction, recovery = start) {
+                                rewardXP(player, Skills.AGILITY, 2.0)
+                                impact(player, (2..6).random(), ImpactHandler.HitsplatType.NORMAL)
+                            }
+                        }
+                    }
+                }
+                stopExecuting(player)
             }
         }
     }

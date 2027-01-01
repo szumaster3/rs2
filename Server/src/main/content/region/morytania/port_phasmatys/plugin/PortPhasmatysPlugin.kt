@@ -64,8 +64,7 @@ class PortPhasmatysPlugin : InteractionListener {
          */
 
         onEquip(BEDSHEET_BROWN) { player, _ ->
-            if (inEquipment(player, BEDSHEET_GREEN)) return@onEquip false
-            player.appearance.transformNPC(1707)
+            if (player.appearance.isNpc || inEquipment(player, BEDSHEET_GREEN)) return@onEquip false
             return@onEquip true
         }
 
@@ -74,24 +73,13 @@ class PortPhasmatysPlugin : InteractionListener {
          */
 
         onEquip(BEDSHEET_GREEN) { player, _ ->
-            if (inEquipment(player, BEDSHEET_BROWN)) return@onEquip false
+            if (player.appearance.isNpc || inEquipment(player, BEDSHEET_BROWN)) return@onEquip false
             if (inBorders(player, 3673, 9955, 3685, 9964) || inBorders(player, 3650, 3456, 3737, 3508)) {
-                player.appearance.transformNPC(NPCs.AHOY_GHOST_DISGUISE_GREEN_1708)
                 return@onEquip true
             } else {
                 sendDialogue(player, "You can only wear the bedsheet inside Port Phasmatys.")
                 return@onEquip false
             }
-        }
-
-        /*
-         * Handles unequip the bedsheet.
-         */
-
-        onUnequip(BOTH_BEDSHEET) { player, _ ->
-            player.appearance.transformNPC(-1)
-            refreshAppearance(player)
-            return@onUnequip true
         }
 
         /*
@@ -243,7 +231,6 @@ class PortPhasmatysPlugin : InteractionListener {
     }
 
     companion object {
-        private val BOTH_BEDSHEET = intArrayOf(Items.BEDSHEET_4284, Items.BEDSHEET_4285)
         private const val CAPTAIN = Scenery.PIRATE_CAPTAIN_5287
         private const val GHOST = NPCs.AHOY_DISCIPLE_1686
         private const val SLIME_BUCKET = Items.BUCKET_OF_SLIME_4286

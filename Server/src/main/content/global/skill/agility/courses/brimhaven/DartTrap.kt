@@ -1,5 +1,6 @@
 package content.global.skill.agility.courses.brimhaven
 
+import content.global.skill.agility.AgilityCourse
 import content.global.skill.agility.AgilityHandler
 import core.game.node.entity.Entity
 import core.game.node.entity.impl.Projectile
@@ -24,7 +25,7 @@ class DartTrap : MovementHook {
 
     override fun handle(e: Entity, l: Location): Boolean {
         val dir = e.direction
-        val player = e as Player
+        val player = e as? Player ?: return true
         val start = l.transform(-dir.stepX, -dir.stepY, 0)
         e.lock(6)
         if (e.isPlayer()) {
@@ -39,6 +40,10 @@ class DartTrap : MovementHook {
                 var count: Int = 0
 
                 override fun pulse(): Boolean {
+                    if (!AgilityHandler.alive(player)) {
+                        player.logoutListeners.remove("dart-trap")
+                        return true
+                    }
                     if (++count == 1) {
                         if (AgilityHandler.hasFailed(player, 40, 0.15).also { failed = it }) {
                             if (player.getSkills().getLevel(Skills.AGILITY) < 40) {
@@ -53,10 +58,7 @@ class DartTrap : MovementHook {
                         }
                     } else if (count == 2) {
                         if (failed) {
-                            var hit = player.getSkills().lifepoints / 12
-                            if (hit < 2) {
-                                hit = 2
-                            }
+                            val hit = AgilityCourse.getHitAmount(player)
                             delay = 1
                             AgilityHandler.failWalk(player, 1, l, start, start, Animation.create(Animations.AGILITYARENA_PLAYER_SPIKEDBACK_1114), 10, hit, null, direction = dir)
                         } else {
@@ -87,13 +89,14 @@ class DartTrap : MovementHook {
                         }
                     } else if (count == 3) {
                         if (failed) {
+                            PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, CameraContext(player, CameraContext.CameraType.RESET, 0, 0, 0, 0, 0))
                             player.packetDispatch.sendMessage("You were hit by some darts, something on them makes you feel dizzy!")
                             player.getSkills().updateLevel(Skills.AGILITY, -(2 + RandomFunction.randomize(2)), 0)
                             player.logoutListeners.remove("dart-trap")
                             return true
                         }
                         delay = 2
-                        AgilityHandler.walk(player, -1, l, l.transform(dir.stepX shl 1, dir.stepY shl 1, 0), null, 30.0, null)
+                        AgilityHandler.walk(player, -1, l, l.transform(dir.stepX shl 1, dir.stepY shl 1, 0), null, BrimhavenCourse.getExp(player, 30.0), null)
                     } else if (count == 4) {
                         PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, CameraContext(player, CameraContext.CameraType.RESET, 0, 0, 0, 0, 0))
                         player.logoutListeners.remove("dart-trap")

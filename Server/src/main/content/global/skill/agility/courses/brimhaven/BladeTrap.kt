@@ -20,7 +20,7 @@ class BladeTrap : MovementHook {
     override fun handle(e: Entity, l: Location): Boolean {
         if (BrimhavenArena.sawBladeActive) {
             val dir = e.direction
-            val player = e as Player
+            val player = e as? Player ?: return true
             val start = l.transform(-dir.stepX, -dir.stepY, 0)
             e.lock(5)
             if (e.isPlayer()) {
@@ -32,6 +32,10 @@ class BladeTrap : MovementHook {
             Pulser.submit(
                 object : Pulse(2, e) {
                     override fun pulse(): Boolean {
+                    if (!AgilityHandler.alive(player)) {
+                        player.logoutListeners.remove("blade-trap")
+                        return true
+                    }
                         var direction = dir
                         var d = Direction.get(direction.toInteger() + 2 and 3)
                         if (getObject(player.location.transform(dir)) != null) {

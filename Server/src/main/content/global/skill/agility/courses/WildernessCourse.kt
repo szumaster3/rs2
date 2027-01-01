@@ -7,7 +7,6 @@ import core.cache.def.impl.SceneryDefinition
 import core.game.global.action.DoorActionHandler
 import core.game.node.Node
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.link.TeleportManager
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
 import core.game.system.task.Pulse
@@ -17,6 +16,7 @@ import core.game.world.map.RegionManager
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import shared.consts.Animations
+import shared.consts.Scenery as Locs
 
 /**
  * @author Woah
@@ -34,17 +34,17 @@ class WildernessCourse : AgilityCourse {
         val scenery = node as Scenery
 
         when (scenery.id) {
-            2309 -> handleEntrance(player, scenery)
-            2307, 2308 -> {
+            Locs.DOOR_2309 -> handleEntrance(player, scenery)
+            Locs.GATE_2307, Locs.GATE_2308 -> {
                 DoorActionHandler.handleAutowalkDoor(player, scenery)
                 handleEntranceObstacle(player, scenery)
             }
 
-            2288 -> handlePipe(player, scenery)
-            2283 -> handleRopeSwing(player, scenery)
-            37704 -> handleSteppingStones(player, scenery)
-            2297 -> handleLogBalance(player, scenery)
-            2328 -> handleRockClimb(player, scenery)
+            Locs.OBSTACLE_PIPE_2288 -> handlePipe(player, scenery)
+            Locs.ROPESWING_2283 -> handleRopeSwing(player, scenery)
+            Locs.STEPPING_STONE_37704 -> handleSteppingStones(player, scenery)
+            Locs.LOG_BALANCE_2297 -> handleLogBalance(player, scenery)
+            Locs.ROCKS_2328 -> handleRockClimb(player, scenery)
         }
         return true
     }
@@ -67,12 +67,13 @@ class WildernessCourse : AgilityCourse {
                 val fail = AgilityHandler.hasFailed(player, 1, 0.3)
 
                 override fun pulse(): Boolean {
+                    if (!AgilityHandler.alive(player)) return true
                     when (++counter) {
                         2 -> {
                             val end =
                                 if (fail) {
                                     Location.create(2998, 3924, 0)
-                                } else if (scenery.id < 2309) {
+                                } else if (scenery.id != Locs.DOOR_2309) {
                                     Location.create(
                                         2998,
                                         3917,
@@ -81,7 +82,7 @@ class WildernessCourse : AgilityCourse {
                                 } else {
                                     Location.create(2998, 3930, 0)
                                 }
-                            val start = if (scenery.id < 2309) player.location else Location.create(2998, 3917, 0)
+                            val start = if (scenery.id != Locs.DOOR_2309) player.location else Location.create(2998, 3917, 0)
                             sendMessage(player, "You go through the gate and try to edge over the ridge...")
                             AgilityHandler.walk(
                                 player,
@@ -90,7 +91,7 @@ class WildernessCourse : AgilityCourse {
                                 end,
                                 Animation.create(Animations.GOLEM_READY_155),
                                 if (fail) 0.0 else 15.00,
-                                if (fail) "You lose your footing and fail into the wolf pit." else "You skillfully balance across the ridge...",
+                                if (fail) "You lose your footing and fall into the wolf pit." else "You skillfully balance across the ridge...",
                             )
                         }
 
@@ -99,8 +100,8 @@ class WildernessCourse : AgilityCourse {
                                 AgilityHandler.fail(
                                     player,
                                     0,
-                                    player.location.transform(if (scenery.id < 2309) -2 else 2, 0, 0),
-                                    Animation.create(if (scenery.id < 2309) 771 else 771),
+                                    player.location.transform(if (scenery.id != Locs.DOOR_2309) -2 else 2, 0, 0),
+                                    Animation.create(Animations.HUMAN_WOBBLEANDFALL_R_771),
                                     getHitAmount(player),
                                     null,
                                 )
@@ -111,14 +112,12 @@ class WildernessCourse : AgilityCourse {
                         15 -> player.lock(3)
                         16 -> {
                             val doorLoc =
-                                if (scenery.id <
-                                    2309
-                                ) {
+                                if (scenery.id != Locs.DOOR_2309) {
                                     Location(2998, 3917, 0)
                                 } else {
                                     Location(2998, 3931, 0)
                                 }
-                            DoorActionHandler.handleAutowalkDoor(player, RegionManager.getObject(doorLoc)!!)
+                            RegionManager.getObject(doorLoc)?.let { DoorActionHandler.handleAutowalkDoor(player, it) }
                             return true
                         }
                     }
@@ -137,92 +136,25 @@ class WildernessCourse : AgilityCourse {
             sendDialogue(player, "You need an Agility level of at least 49 to do this.")
             return
         }
-        player.lock(10)
-        GameWorld.Pulser.submit(
-            object : Pulse(1, player) {
-                var counter = 0
-
-                override fun pulse(): Boolean {
-                    val x = 3004
-                    when (counter++) {
-                        0 -> {
-                            AgilityHandler.forceWalk(
-                                player,
-                                -1,
-                                Location.create(x, 3937, 0),
-                                Location.create(x, 3940, 0),
-                                Animation.create(Animations.HUMAN_DOUBLEPIPESQUEEZE_10580),
-                                15,
-                                0.0,
-                                null,
-                                1,
-                            )
-                            player.teleporter.send(
-                                Location.create(3004, 3947, 0),
-                                TeleportManager.TeleportType.INSTANT,
-                                TeleportManager.WILDERNESS_TELEPORT,
-                            )
-                            AgilityHandler.forceWalk(
-                                player,
-                                0,
-                                Location.create(x, 3948, 0),
-                                Location.create(x, 3950, 0),
-                                Animation.create(Animations.HUMAN_PIPEUNSQUEEZE_10579),
-                                20,
-                                12.5,
-                                null,
-                                5,
-                            )
-                            return true
-                        }
-
-                        2 -> {
-                            player.teleporter.send(
-                                Location.create(3004, 3947, 0),
-                                TeleportManager.TeleportType.INSTANT,
-                                TeleportManager.WILDERNESS_TELEPORT,
-                            )
-                            AgilityHandler.forceWalk(
-                                player,
-                                0,
-                                Location.create(x, 3948, 0),
-                                Location.create(x, 3950, 0),
-                                Animation.create(Animations.HUMAN_PIPEUNSQUEEZE_10579),
-                                20,
-                                12.5,
-                                null,
-                                5,
-                            )
-                            return true
-                        }
-
-                        3 -> {
-                            AgilityHandler.forceWalk(
-                                player,
-                                0,
-                                Location.create(x, 3948, 0),
-                                Location.create(x, 3950, 0),
-                                Animation.create(Animations.HUMAN_PIPEUNSQUEEZE_10579),
-                                20,
-                                12.5,
-                                null,
-                                5,
-                            )
-                            return true
-                        }
-                    }
-                    return true
+        val start = Location(3004, 3937, 0)
+        val inside = Location(3004, 3940, 0)
+        val exit = Location(3004, 3948, 0)
+        AgilityHandler.move(player, start, inside, 120, Animations.HUMAN_DOUBLEPIPESQUEEZE_10580, 30, recovery = start) {
+            AgilityHandler.move(player, inside, exit, 60, Animations.HUMAN_CRAWLING_844, recovery = start) {
+                AgilityHandler.move(player, exit, Location(3004, 3950, 0), 90, Animations.HUMAN_PIPEUNSQUEEZE_10579, recovery = start) {
+                    rewardXP(player, Skills.AGILITY, 12.5)
+                    getCourse(player).flag(0)
                 }
-            },
-        )
+            }
+        }
     }
 
     private fun handleRopeSwing(player: Player, scenery: Scenery) {
-        if (player.location.y < 3554) {
+        if (player.location.y != 3953) {
             sendMessage(player, "You cannot do that from here.")
             return
         }
-        if (AgilityHandler.delay > GameWorld.ticks) {
+        if (!AgilityHandler.useRope(scenery.location)) {
             sendMessage(player, "The rope is being used.")
             return
         }
@@ -237,7 +169,6 @@ class WildernessCourse : AgilityCourse {
             )
             return
         }
-        AgilityHandler.delay = GameWorld.ticks + 2
         player.packetDispatch.sendSceneryAnimation(scenery, Animation.create(Animations.ROPESWING_LONG_497), true)
         AgilityHandler.forceWalk(
             player,
@@ -253,46 +184,26 @@ class WildernessCourse : AgilityCourse {
     }
 
     private fun handleSteppingStones(player: Player, scenery: Scenery) {
-        lock(player, 50)
         val fail = AgilityHandler.hasFailed(player, 1, 0.3)
-        val origLoc = player.location
-        registerLogoutListener(player, "steppingstone") { p ->
-            player.location = origLoc
-        }
-        submitWorldPulse(
-            object : Pulse(2, player) {
-                var counter = 0
-
-                override fun pulse(): Boolean {
-                    if (counter == 3 && fail) {
-                        AgilityHandler.fail(
-                            player,
-                            -1,
-                            Location.create(3001, 3963, 0),
-                            Animation.create(Animations.HUMAN_WOBBLEANDFALL_R_771),
-                            (player.skills.lifepoints * 0.26).toInt(),
-                            "...You lose your footing and fall into the lava.",
-                        )
-                        return true
-                    }
-                    AgilityHandler.forceWalk(
-                        player,
-                        if (counter == 5) 2 else -1,
-                        player.location,
-                        player.location.transform(-1, 0, 0),
-                        Animation.create(Animations.HUMAN_SPOT_JUMP_741),
-                        10,
-                        if (counter == 5) 20.0 else 0.0,
-                        if (counter != 0) null else "You carefully start crossing the stepping stones...",
-                    )
-                    if (++counter == 6) {
-                        unlock(player)
-                        clearLogoutListener(player, "steppingstone")
-                    }
-                    return counter == 6
+        val origin = player.location
+        fun jump(step: Int) {
+            val from = origin.transform(-step, 0, 0)
+            if (step == 3 && fail) {
+                AgilityHandler.fail(player, 0, Location(3001, 3963, 0),
+                    Animation.create(Animations.HUMAN_WOBBLEANDFALL_R_771), (player.skills.lifepoints * 0.266).toInt(),
+                    "...You lose your footing and fall into the lava.")
+                return
+            }
+            AgilityHandler.move(player, from, from.transform(-1, 0, 0), 30, Animations.HUMAN_SPOT_JUMP_741, recovery = origin) {
+                if (step < 5) jump(step + 1)
+                else {
+                    rewardXP(player, Skills.AGILITY, 20.0)
+                    getCourse(player).flag(2)
                 }
-            },
-        )
+            }
+        }
+        sendMessage(player, "You carefully start crossing the stepping stones...")
+        jump(0)
     }
 
     private fun handleLogBalance(player: Player, scenery: Scenery) {
@@ -312,6 +223,7 @@ class WildernessCourse : AgilityCourse {
             GameWorld.Pulser.submit(
                 object : Pulse(5, player) {
                     override fun pulse(): Boolean {
+                        if (player.location != end || !AgilityHandler.alive(player)) return true
                         player.faceLocation(Location.create(2998, 3944, 0))
                         AgilityHandler.fail(
                             player,
@@ -340,35 +252,28 @@ class WildernessCourse : AgilityCourse {
             0.0,
             "You reach the top.",
         )
-        GameWorld.Pulser.submit(
-            object : Pulse(4, player) {
-                override fun pulse(): Boolean {
-                    player.animator.reset()
-                    return true
-                }
-            },
-        )
     }
 
     override fun getDestination(node: Node, n: Node): Location? {
         when (n.id) {
-            2283 -> return Location.create(3005, 3953, 0)
-            37704 -> return Location.create(3002, 3960, 0)
-            2297 -> return Location.create(3002, 3945, 0)
-            2328 -> return n.location.transform(0, 1, 0)
+            Locs.OBSTACLE_PIPE_2288 -> if (n.location.y == 3938) return Location(3004, 3937, 0)
+            Locs.ROPESWING_2283 -> return Location.create(3005, 3953, 0)
+            Locs.STEPPING_STONE_37704 -> return Location.create(3002, 3960, 0)
+            Locs.LOG_BALANCE_2297 -> return Location.create(3002, 3945, 0)
+            Locs.ROCKS_2328 -> return n.location.transform(0, 1, 0)
         }
         return null
     }
 
     override fun configure() {
-        SceneryDefinition.forId(2309).handlers["option:open"] = this
-        SceneryDefinition.forId(2308).handlers["option:open"] = this
-        SceneryDefinition.forId(2307).handlers["option:open"] = this
-        SceneryDefinition.forId(2288).handlers["option:squeeze-through"] = this
-        SceneryDefinition.forId(2283).handlers["option:swing-on"] = this
-        SceneryDefinition.forId(37704).handlers["option:cross"] = this
-        SceneryDefinition.forId(2297).handlers["option:walk-across"] = this
-        SceneryDefinition.forId(2328).handlers["option:climb"] = this
+        SceneryDefinition.forId(Locs.DOOR_2309).handlers["option:open"] = this
+        SceneryDefinition.forId(Locs.GATE_2308).handlers["option:open"] = this
+        SceneryDefinition.forId(Locs.GATE_2307).handlers["option:open"] = this
+        SceneryDefinition.forId(Locs.OBSTACLE_PIPE_2288).handlers["option:squeeze-through"] = this
+        SceneryDefinition.forId(Locs.ROPESWING_2283).handlers["option:swing-on"] = this
+        SceneryDefinition.forId(Locs.STEPPING_STONE_37704).handlers["option:cross"] = this
+        SceneryDefinition.forId(Locs.LOG_BALANCE_2297).handlers["option:walk-across"] = this
+        SceneryDefinition.forId(Locs.ROCKS_2328).handlers["option:climb"] = this
     }
 
     override fun createInstance(player: Player): AgilityCourse = WildernessCourse(player)
