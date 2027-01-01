@@ -558,12 +558,6 @@ class VisualCommand : CommandPlugin() {
                 player!!.setAttribute("no_clip", !player.getAttribute("no_clip", false))
                 return true
             }
-
-            "disabledisease" -> {
-                player!!.setAttribute("stop-disease", !player.getAttribute("stop-disease", false))
-                sendMessage(player, "Disable disease=" + player.getAttribute("stop-disease", false))
-                return true
-            }
         }
         return false
     }

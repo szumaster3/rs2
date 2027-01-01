@@ -777,6 +777,7 @@ class InterfaceManager(val player: Player) {
             Components.AREA_TASK_259 -> Gameframe.tabChild(windowPaneId, AREA_TASKS_TAB)
             NotesInterface.ID -> Gameframe.tabChild(windowPaneId, NOTES_TAB)
             Components.FILTERBUTTONS_751 -> if (isResizable) 15 else 20
+            Components.TOPSTAT_HITPOINTS_748 -> if (isResizable) 169 else 134
             Components.TOPSTAT_RUN_750 -> if (isResizable) 171 else 137
             Components.TOPSTAT_PRAYER_749 -> if (isResizable) 170 else 136
             Components.TOPSTAT_LORE_747 -> if (isResizable) 172 else 139

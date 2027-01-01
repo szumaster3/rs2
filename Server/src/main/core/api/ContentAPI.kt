@@ -5661,9 +5661,9 @@ fun applyPoison (entity: Entity, source: Entity, severity: Int) {
  * @param source The entity responsible for applying the disease (e.g., attacker or source of disease).
  * @param hits The number of remaining hits for the disease effect.
  */
-fun applyDisease(entity: Entity, source: Entity, hits: Int) {
-    if (hasTimerActive<Disease>(entity)) return
-    registerTimer(entity, spawnTimer<Disease>(source, hits))
+fun applyDisease(player: Player, hits: Int = 25) {
+    val disease = getOrStartTimer<Disease>(player, hits)
+    disease.hitsLeft = hits
 }
 
 /**

@@ -1,6 +1,7 @@
 package core.game.system.timer.impl
 
 import com.google.gson.JsonObject
+import core.api.setVarp
 import core.api.sendMessage
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.ImpactHandler
@@ -28,11 +29,18 @@ class Poison : PersistTimer(30, "poison", flags = arrayOf(TimerFlag.ClearOnDeath
 
     override fun onRegister(entity: Entity) {
         if (entity is Player) {
+            setVarp(entity, 102, if (severity > 0) 1 else 0)
             sendMessage(entity, "You have been poisoned.")
             entity.debug("[Poison] -> Received for $severity severity.")
         }
         if (damageSource is Player)
             (damageSource as? Player)?.debug("[Poison] -> Applied for $severity severity.")
+    }
+
+    override fun onRemoval(entity: Entity) {
+        if (entity is Player && (entity.timers.activeTimers + entity.timers.newTimers).none {
+                it is Poison && it !in entity.timers.toRemoveTimers
+            }) setVarp(entity, 102, 0)
     }
 
     override fun run(entity: Entity): Boolean {

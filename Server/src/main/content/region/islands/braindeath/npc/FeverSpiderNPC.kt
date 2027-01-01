@@ -6,8 +6,8 @@ import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
+import core.game.system.timer.impl.Disease
 import core.tools.RandomFunction
-import core.tools.minutesToTicks
 import shared.consts.NPCs
 
 class FeverSpiderNPC : NPCBehavior(NPCs.DEAL_FEVER_SPIDERS1_2850) {
@@ -18,7 +18,6 @@ class FeverSpiderNPC : NPCBehavior(NPCs.DEAL_FEVER_SPIDERS1_2850) {
     ) {
         super.beforeAttackFinalized(self, victim, state)
         if (RandomFunction.roll(10)) {
-            registerTimer(victim, spawnTimer("disease", minutesToTicks(12)))
-        }
+            registerTimer(victim, spawnTimer<Disease>())        }
     }
 }

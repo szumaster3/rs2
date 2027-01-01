@@ -15,11 +15,11 @@ import core.game.node.entity.combat.ImpactHandler
 import core.game.node.entity.player.link.TeleportManager
 import core.game.node.entity.skill.Skills
 import core.game.system.task.Pulse
+import core.game.system.timer.impl.Disease
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.tools.BLUE
 import core.tools.RandomFunction
-import core.tools.minutesToTicks
 import shared.consts.*
 
 /**
@@ -213,7 +213,7 @@ class GutanothPlugin : InteractionListener {
                     sendMessage(player, "You fail to pick the lock - your fingers get numb from fumbling with the lock.")
                     if (RandomFunction.random(100) <= 4) {
                         sendMessage(player, "Your clumsiness releases a disease ridden spore cloud.")
-                        registerTimer(player, spawnTimer("disease", minutesToTicks(15)))
+                        registerTimer(player, spawnTimer<Disease>())
                     }
                     val rollDamage = (1..4).random()
                     if (RandomFunction.roll(1)) {

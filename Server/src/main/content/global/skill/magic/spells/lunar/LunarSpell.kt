@@ -129,7 +129,7 @@ class LunarSpell : SpellListener("lunar") {
 
             removeRunes(player, true)
             playAudio(player, Sounds.LUNAR_CURE_OTHER_INDIVIDUAL_2900)
-            visualizeSpell(player, Animations.QUEST_LUNAR_PUSHING_MAGIC_ANIMATION_4411, 742, 90, Sounds.LUNAR_CURE_2884)
+            visualizeSpell(player, Animations.QUEST_LUNAR_PUSHING_MAGIC_ANIMATION_4411, Gfx.QUEST_LUNAR_MAGIC_SPOT1_3_742, 90, Sounds.LUNAR_CURE_2884)
             curePoison(player)
             addXP(player, 69.0)
             sendMessage(player, "You have been cured of poison.")

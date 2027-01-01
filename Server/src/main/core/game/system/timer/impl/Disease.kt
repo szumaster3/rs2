@@ -5,6 +5,7 @@ import content.global.plugin.item.InoculationBraceOptionPlugin
 import core.api.hasTimerActive
 import core.api.playAudio
 import core.api.removeTimer
+import core.api.setVarp
 import core.api.sendMessage
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
@@ -43,6 +44,17 @@ class Disease :
         } else if (entity is Player) {
             sendMessage(entity, "You've become diseased!")
         }
+    }
+
+    override fun onRegister(entity: Entity) {
+        if (entity is Player && this !in entity.timers.toRemoveTimers)
+            setVarp(entity, 456, if (hitsLeft > 0) 1 else 0)
+    }
+
+    override fun onRemoval(entity: Entity) {
+        if (entity is Player && (entity.timers.activeTimers + entity.timers.newTimers).none {
+                it is Disease && it !in entity.timers.toRemoveTimers
+            }) setVarp(entity, 456, 0)
     }
 
     override fun run(entity: Entity): Boolean {
