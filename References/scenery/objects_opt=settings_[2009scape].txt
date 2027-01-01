@@ -1,0 +1,1 @@
+[region=14647] | Scenery.BONE_GRINDER_11163 | Location.create(3659,3525,1)

@@ -1,0 +1,1 @@
+[region=11347] | Scenery.BIG_DOOR_26384 | Location.create(2851,5333,2)

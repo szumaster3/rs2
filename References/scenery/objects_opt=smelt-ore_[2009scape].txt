@@ -1,0 +1,1 @@
+[region=9275] | Scenery.CLAY_FORGE_21303 | Location.create(2344,3811,0)

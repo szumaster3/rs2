@@ -1,0 +1,1 @@
+[region=7758] | Scenery.STAIRCASE_13505 | Location.create(1968,5004,0)

@@ -1,0 +1,2 @@
+[region=11058] | Scenery.TRAVEL_CART_2230 | Location.create(2777,3211,0)
+[region=11310] | Scenery.TRAVEL_CART_2265 | Location.create(2831,2952,0)

@@ -1,0 +1,4 @@
+[region=12337] | Scenery.RAILING_37668 | Location.create(3109,3159,2)
+[region=12337] | Scenery.RAILING_37668 | Location.create(3110,3159,2)
+[region=12337] | Scenery.RAILING_37668 | Location.create(3111,3159,2)
+[region=12337] | Scenery.RAILING_37668 | Location.create(3112,3159,2)

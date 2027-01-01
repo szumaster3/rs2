@@ -1,0 +1,2 @@
+[region=9362] | Scenery.STAIRS_25429 | Location.create(2335,9351,0)
+[region=9362] | Scenery.STAIRS_25429 | Location.create(2355,9395,0)

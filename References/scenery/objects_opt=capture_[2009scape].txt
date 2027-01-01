@@ -1,0 +1,4 @@
+[region=9520] | Scenery.ZAMORAK_STANDARD_4903 | Location.create(2370,3133,3)
+[region=9520] | Scenery.SARADOMIN_STANDARD_4902 | Location.create(2429,3074,3)
+[region=8020] | Scenery.ZAMORAK_STANDARD_4903 | Location.create(1986,5437,3)
+[region=8020] | Scenery.SARADOMIN_STANDARD_4902 | Location.create(2045,5378,3)

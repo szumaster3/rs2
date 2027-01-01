@@ -1,0 +1,5 @@
+[region=13203] | Scenery.BARREL_2681 | Location.create(3290,9422,0)
+[region=13203] | Scenery.BARREL_2681 | Location.create(3293,9421,0)
+[region=13203] | Scenery.BARREL_2681 | Location.create(3303,9415,0)
+[region=13203] | Scenery.BARREL_2681 | Location.create(3303,9418,0)
+[region=13203] | Scenery.BARREL_2681 | Location.create(3304,9416,0)

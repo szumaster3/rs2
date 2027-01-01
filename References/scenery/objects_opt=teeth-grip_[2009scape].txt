@@ -1,0 +1,3 @@
+[region=14234] | Scenery.ZIP_LINE_5140 | Location.create(3527,9910,0)
+[region=14234] | Scenery.ZIP_LINE_5139 | Location.create(3528,9911,0)
+[region=14234] | Scenery.ZIP_LINE_5141 | Location.create(3529,9910,0)

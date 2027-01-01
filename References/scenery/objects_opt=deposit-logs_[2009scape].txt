@@ -1,0 +1,2 @@
+[region=9276] | Scenery.PILE_OF_LOGS_46327 | Location.create(2316,3849,0)
+[region=9276] | Scenery.PILE_OF_LOGS_46327 | Location.create(2357,3850,0)

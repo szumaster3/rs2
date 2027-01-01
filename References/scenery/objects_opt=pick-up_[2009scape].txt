@@ -1,0 +1,9 @@
+[region=8260] | Scenery.WASTE_PAPER_BASKET_40944 | Location.create(2065,4379,1)
+[region=9805] | Scenery.NULL_7280 | Location.create(2473,4970,0) | Varbit=683 | Morphs=[7281]
+[region=9805] | Scenery.NULL_7283 | Location.create(2474,4970,0) | Varbit=685 | Morphs=[7284, 7285]
+[region=9805] | Scenery.NULL_7276 | Location.create(2475,4970,0) | Varbit=681 | Morphs=[7277, 7278]
+[region=9805] | Scenery.NULL_7275 | Location.create(2485,4974,0) | Varbit=680 | Morphs=[7277, 7278]
+[region=9805] | Scenery.NULL_7282 | Location.create(2486,4974,0) | Varbit=684 | Morphs=[7284, 7285]
+[region=9805] | Scenery.NULL_7279 | Location.create(2487,4974,0) | Varbit=682 | Morphs=[7281]
+[region=8025] | Scenery.NULL_41682 | Location.create(2029,5717,0) | Varbit=5741 | Morphs=[41683]
+[region=8025] | Scenery.NULL_41682 | Location.create(2045,5717,0) | Varbit=5741 | Morphs=[41683]

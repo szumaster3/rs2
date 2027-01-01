@@ -1,0 +1,2 @@
+[region=13110] | Scenery.WORKBENCH_46300 | Location.create(3320,3491,0)
+[region=13110] | Scenery.WORKBENCH_46300 | Location.create(3323,3491,0)

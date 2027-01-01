@@ -1,0 +1,5 @@
+[region=12879] | Scenery.BANK_CHEST_27663 | Location.create(3216,5093,0)
+[region=12879] | Scenery.BANK_CHEST_27663 | Location.create(3233,5108,0)
+[region=12879] | Scenery.BANK_CHEST_27663 | Location.create(3249,5085,0)
+[region=13363] | Scenery.BANK_CHEST_27663 | Location.create(3381,3269,0)
+[region=13363] | Scenery.BANK_CHEST_27663 | Location.create(3382,3270,0)

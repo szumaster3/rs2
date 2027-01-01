@@ -1,0 +1,1 @@
+[region=7473] | Scenery.BALANCE_PORTAL_42031 | Location.create(1889,3161,0)

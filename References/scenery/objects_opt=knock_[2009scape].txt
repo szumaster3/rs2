@@ -1,0 +1,1 @@
+[region=8519] | Scenery.DOOR_3270 | Location.create(2158,4566,1)

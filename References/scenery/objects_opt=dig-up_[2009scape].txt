@@ -1,0 +1,6 @@
+[region=11065] | Scenery.MUD_5883 | Location.create(2806,3662,0)
+[region=11065] | Scenery.MUD_5883 | Location.create(2807,3662,0)
+[region=11065] | Scenery.MUD_5883 | Location.create(2808,3661,0)
+[region=11065] | Scenery.MUD_5883 | Location.create(2808,3662,0)
+[region=11065] | Scenery.MUD_5883 | Location.create(2809,3661,0)
+[region=11065] | Scenery.MUD_5883 | Location.create(2809,3662,0)

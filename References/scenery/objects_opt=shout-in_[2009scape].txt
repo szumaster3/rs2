@@ -1,0 +1,2 @@
+[region=8025] | Scenery.NULL_41678 | Location.create(2019,5723,0) | Varbit=5733 | Morphs=[41680, 41679]
+[region=8025] | Scenery.NULL_41678 | Location.create(2035,5723,0) | Varbit=5733 | Morphs=[41680, 41679]

@@ -1,0 +1,5 @@
+[region=9781] | Scenery.SIGNPOST_43581 | Location.create(2478,3417,3)
+[region=15699] | Scenery.WEB_WALL_46618 | Location.create(3928,5350,2)
+[region=15699] | Scenery.WEB_WALL_46618 | Location.create(3933,5350,2)
+[region=15699] | Scenery.WEB_WALL_46618 | Location.create(3939,5328,2)
+[region=15699] | Scenery.WEB_WALL_46618 | Location.create(3944,5328,2)

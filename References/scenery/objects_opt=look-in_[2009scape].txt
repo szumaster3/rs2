@@ -1,0 +1,9 @@
+[region=13203] | Scenery.BARREL_2680 | Location.create(3290,9421,0)
+[region=13203] | Scenery.BARREL_2680 | Location.create(3294,9422,0)
+[region=13203] | Scenery.BARREL_2680 | Location.create(3304,9415,0)
+[region=13203] | Scenery.BARREL_2680 | Location.create(3305,9416,0)
+[region=13203] | Scenery.BARREL_2680 | Location.create(3305,9418,0)
+[region=13203] | Scenery.BARREL_2680 | Location.create(3306,9419,0)
+[region=7508] | Scenery.NULL_20267 | Location.create(1878,5410,0) | Varbit=3268 | Morphs=[20264, 20265, 20266]
+[region=7509] | Scenery.NULL_20267 | Location.create(1878,5474,0) | Varbit=3268 | Morphs=[20264, 20265, 20266]
+[region=7509] | Scenery.NULL_20267 | Location.create(1897,5474,0) | Varbit=3268 | Morphs=[20264, 20265, 20266]

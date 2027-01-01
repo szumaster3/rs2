@@ -1,0 +1,2 @@
+[region=13099] | Scenery.HOLE_6620 | Location.create(3321,2796,0)
+[region=9295] | Scenery.SHORTCUT_18444 | Location.create(2331,5096,0)

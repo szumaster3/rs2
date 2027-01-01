@@ -1,0 +1,2 @@
+[region=15159] | Scenery.CHAIN_31652 | Location.create(3818,3571,0)
+[region=12078] | Scenery.PIER_31651 | Location.create(3051,2979,0)

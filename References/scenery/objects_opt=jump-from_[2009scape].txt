@@ -1,0 +1,2 @@
+[region=10645] | Scenery.STEPPING_STONE_5111 | Location.create(2647,9558,0)
+[region=10645] | Scenery.STEPPING_STONE_5110 | Location.create(2649,9561,0)

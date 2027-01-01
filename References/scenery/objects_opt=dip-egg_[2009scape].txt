@@ -1,0 +1,1 @@
+[region=9811] | Scenery.CHOCOLATE_POOL_29869 | Location.create(2460,5328,0)

@@ -1,0 +1,2 @@
+[region=15150] | Scenery.STEAM_PUMP_15928 | Location.create(3814,2999,0)
+[region=15150] | Scenery.STEAM_PUMP_15928 | Location.create(3819,2952,0)

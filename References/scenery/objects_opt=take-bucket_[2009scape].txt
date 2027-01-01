@@ -1,0 +1,2 @@
+[region=9811] | Scenery.LARGE_TABLE_29867 | Location.create(2475,5335,0)
+[region=9811] | Scenery.LARGE_TABLE_29867 | Location.create(2481,5327,0)

@@ -1,0 +1,2 @@
+[region=7508] | Scenery.HORN_OF_GLORY_20247 | Location.create(1905,5396,0)
+[region=7509] | Scenery.HORN_OF_GLORY_20247 | Location.create(1905,5460,0)

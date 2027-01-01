@@ -1,0 +1,1 @@
+[region=7769] | Scenery.POTION_TABLE_39543 | Location.create(1926,5696,0)

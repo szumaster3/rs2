@@ -1,0 +1,5 @@
+[region=9526] | Scenery.GNOME_GOAL_2393 | Location.create(2404,3488,0)
+[region=7508] | Scenery.EGG_LAUNCHER_20133 | Location.create(1877,5410,0)
+[region=7509] | Scenery.EGG_LAUNCHER_20133 | Location.create(1877,5474,0)
+[region=7509] | Scenery.EGG_LAUNCHER_20133 | Location.create(1896,5474,0)
+[region=8007] | Scenery.CRYSTAL_BALLISTA_46496 | Location.create(2012,4579,2)

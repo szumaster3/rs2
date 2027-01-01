@@ -1,0 +1,2 @@
+[region=14135] | Scenery.CLOCK_5161 | Location.create(3540,3545,1)
+[region=14647] | Scenery.BONE_GRINDER_11163 | Location.create(3659,3525,1)

@@ -1,0 +1,1 @@
+[region=7769] | Scenery.BOW_TABLE_39539 | Location.create(1921,5703,0)

@@ -1,0 +1,2 @@
+[region=12600] | Scenery.BANK_DEPOSIT_BOX_39830 | Location.create(3138,3628,0)
+[region=7769] | Scenery.DEPOSIT_TABLE_39533 | Location.create(1923,5699,0)

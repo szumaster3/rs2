@@ -1,0 +1,7 @@
+[region=12870] | Scenery.SNAIL_PEN_39292 | Location.create(3221,4503,0)
+[region=12870] | Scenery.BAT_PEN_39287 | Location.create(3221,4512,0)
+[region=12870] | Scenery.SPIDER_PEN_39297 | Location.create(3230,4503,0)
+[region=12870] | Scenery.BLACKBIRD_PEN_39281 | Location.create(3230,4512,0)
+[region=12870] | Scenery.HOLDING_PEN_39314 | Location.create(3230,4522,0)
+[region=12870] | Scenery.REPTILE_PEN_39303 | Location.create(3239,4503,0)
+[region=12870] | Scenery.RAT_PEN_39309 | Location.create(3239,4512,0)

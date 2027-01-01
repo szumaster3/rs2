@@ -1,0 +1,3 @@
+[region=9811] | Scenery.WATER_POOL_29871 | Location.create(2478,5326,0)
+[region=9811] | Scenery.WATER_POOL_29871 | Location.create(2479,5326,0)
+[region=9811] | Scenery.COAL_29868 | Location.create(2479,5338,0)

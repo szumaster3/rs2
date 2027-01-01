@@ -1,0 +1,5 @@
+[region=11824] | Scenery.OMINOUS_FISHING_SPOT_10087 | Location.create(2982,3113,0)
+[region=11824] | Scenery.OMINOUS_FISHING_SPOT_10088 | Location.create(2996,3106,0)
+[region=11824] | Scenery.OMINOUS_FISHING_SPOT_10089 | Location.create(3005,3117,0)
+[region=12091] | Scenery.FISHING_SPOT_14428 | Location.create(3070,3839,0)
+[region=12091] | Scenery.FISHING_SPOT_14428 | Location.create(3071,3839,0)

@@ -1,0 +1,5 @@
+[region=12591] | Scenery.TENT_DOOR_2700 | Location.create(3169,3046,0)
+[region=9545] | Scenery.SHIMMERING_FIELD_2971 | Location.create(2420,4690,0)
+[region=9545] | Scenery.SHIMMERING_FIELD_2971 | Location.create(2421,4690,0)
+[region=9799] | Scenery.DOORWAY_4577 | Location.create(2445,4596,0)
+[region=10040] | Scenery.DOORWAY_4577 | Location.create(2509,3636,0)

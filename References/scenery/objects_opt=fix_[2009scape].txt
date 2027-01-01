@@ -1,0 +1,1 @@
+[region=10546] | Scenery.PRESSURE_MACHINE_21873 | Location.create(2648,3222,1)

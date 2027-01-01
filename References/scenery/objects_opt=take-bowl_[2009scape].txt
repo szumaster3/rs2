@@ -1,0 +1,1 @@
+[region=9625] | Scenery.TABLE_17235 | Location.create(2408,9818,0)

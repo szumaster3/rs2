@@ -1,0 +1,2 @@
+[region=13720] | Scenery.WISHING_WELL_28715 | Location.create(3445,9736,0)
+[region=13720] | Scenery.WISHING_WELL_28715 | Location.create(3445,9736,1)

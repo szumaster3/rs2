@@ -1,0 +1,4 @@
+[region=13877] | Scenery.ROPE_BRIDGE_5002 | Location.create(3502,3427,0)
+[region=13877] | Scenery.ROPE_BRIDGE_5002 | Location.create(3502,3428,0)
+[region=13877] | Scenery.ROPE_BRIDGE_5002 | Location.create(3502,3429,0)
+[region=13877] | Scenery.ROPE_BRIDGE_5002 | Location.create(3502,3430,0)

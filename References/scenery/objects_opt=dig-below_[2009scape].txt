@@ -1,0 +1,6 @@
+[region=11065] | Scenery.ROOTS_5885 | Location.create(2805,3661,0)
+[region=11065] | Scenery.ROOTS_5885 | Location.create(2808,3660,0)
+[region=11065] | Scenery.ROOTS_5885 | Location.create(2809,3660,0)
+[region=11065] | Scenery.ROOTS_5885 | Location.create(2809,3663,0)
+[region=11065] | Scenery.ROOTS_5885 | Location.create(2810,3661,0)
+[region=11065] | Scenery.ROOTS_5885 | Location.create(2810,3662,0)

@@ -1,0 +1,2 @@
+[region=14386] | Scenery.WALL_18088 | Location.create(3596,3223,1)
+[region=14386] | Scenery.WALL_18078 | Location.create(3606,3208,1)

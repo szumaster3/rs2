@@ -1,0 +1,2 @@
+[region=13622] | Scenery.CELL_DOOR_3463 | Location.create(3413,3487,2)
+[region=11074] | Scenery.PRISON_DOOR_27525 | Location.create(2792,4278,0)

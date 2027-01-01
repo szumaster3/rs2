@@ -1,0 +1,1 @@
+[region=7243] | Scenery.NULL_11230 | Location.create(1823,4840,0) | Varbit=1754 | Morphs=[11231, 11232]

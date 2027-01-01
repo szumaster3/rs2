@@ -1,0 +1,4 @@
+[region=10133] | Scenery.TUNNEL_26749 | Location.create(2544,9571,0)
+[region=10309] | Scenery.TUNNEL_26749 | Location.create(2608,4451,0)
+[region=8022] | Scenery.TUNNEL_26754 | Location.create(2021,5521,0)
+[region=8022] | Scenery.TUNNEL_26754 | Location.create(2021,5543,0)

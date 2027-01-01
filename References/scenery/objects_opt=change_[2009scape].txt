@@ -1,0 +1,1 @@
+[region=14167] | Scenery.AGILITY_CHANGING_ROOM_38552 | Location.create(3551,5592,0)

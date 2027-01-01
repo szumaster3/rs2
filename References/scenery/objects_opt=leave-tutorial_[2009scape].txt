@@ -1,0 +1,2 @@
+[region=14164] | Scenery.PORTAL_42278 | Location.create(3551,5400,0)
+[region=14676] | Scenery.PORTAL_42279 | Location.create(3679,5414,0)

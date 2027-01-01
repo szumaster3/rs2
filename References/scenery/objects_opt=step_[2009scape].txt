@@ -1,0 +1,1 @@
+[region=10300] | Scenery.BROKEN_PIER_41531 | Location.create(2573,3862,0)

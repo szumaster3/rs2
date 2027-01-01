@@ -1,0 +1,3 @@
+[region=10057] | Scenery.STATUE_OF_SARADOMIN_2873 | Location.create(2500,4721,0)
+[region=10057] | Scenery.STATUE_OF_GUTHIX_2875 | Location.create(2507,4724,0)
+[region=10057] | Scenery.STATUE_OF_ZAMORAK_2874 | Location.create(2516,4721,0)

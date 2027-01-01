@@ -1,0 +1,1 @@
+[region=9538] | Scenery.FALLEN_ROCKS_42583 | Location.create(2379,4234,0)

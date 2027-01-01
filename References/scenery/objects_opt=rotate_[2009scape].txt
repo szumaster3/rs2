@@ -1,0 +1,1 @@
+[region=11059] | Scenery.CRANE_18327 | Location.create(2770,3287,1)

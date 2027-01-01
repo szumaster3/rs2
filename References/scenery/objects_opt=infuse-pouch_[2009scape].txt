@@ -1,0 +1,8 @@
+[region=8787] | Scenery.OBELISK_28716 | Location.create(2209,5344,0)
+[region=13201] | Scenery.OBELISK_28725 | Location.create(3295,9311,0)
+[region=9366] | Scenery.OBELISK_28728 | Location.create(2323,9629,0)
+[region=9372] | Scenery.OBELISK_28734 | Location.create(2332,10009,0)
+[region=13720] | Scenery.OBELISK_28719 | Location.create(3441,9749,0)
+[region=13720] | Scenery.OBELISK_28719 | Location.create(3441,9749,1)
+[region=10031] | Scenery.OBELISK_28722 | Location.create(2521,3055,0)
+[region=10802] | Scenery.OBELISK_28731 | Location.create(2716,3211,0)

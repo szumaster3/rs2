@@ -1,0 +1,2 @@
+[region=7769] | Scenery.MELEE_WEAPON_TABLE_39537 | Location.create(1920,5701,0)
+[region=7769] | Scenery.MAGE_WEAPON_TABLE_39541 | Location.create(1927,5697,0)

@@ -1,0 +1,5 @@
+[region=12850] | Scenery.ORGAN_36978 | Location.create(3243,3214,0)
+[region=9305] | Scenery.ORGAN_36978 | Location.create(2347,5710,0)
+[region=13622] | Scenery.CHURCH_ORGAN_30754 | Location.create(3414,3494,0)
+[region=10806] | Scenery.CHURCH_ORGAN_25818 | Location.create(2691,3461,0)
+[region=11316] | Scenery.CHURCH_ORGAN_416 | Location.create(2855,3347,1)

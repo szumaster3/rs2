@@ -1,0 +1,5 @@
+[region=10290] | Scenery.SEWER_VALVE_2844 | Location.create(2562,3247,0)
+[region=10290] | Scenery.SEWER_VALVE_2845 | Location.create(2572,3263,0)
+[region=10290] | Scenery.SEWER_VALVE_2846 | Location.create(2585,3245,0)
+[region=10290] | Scenery.SEWER_VALVE_2847 | Location.create(2597,3263,0)
+[region=10290] | Scenery.SEWER_VALVE_2848 | Location.create(2611,3242,0)

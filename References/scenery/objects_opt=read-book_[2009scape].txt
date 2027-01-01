@@ -1,0 +1,1 @@
+[region=14161] | Scenery.SHRINE_41979 | Location.create(3535,5208,0)

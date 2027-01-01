@@ -1,0 +1,2 @@
+[region=11343] | Scenery.TRELLIS_10323 | Location.create(2844,5105,0)
+[region=11343] | Scenery.TRELLIS_10323 | Location.create(2851,5105,0)

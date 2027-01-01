@@ -1,0 +1,2 @@
+[region=11581] | Scenery.DAMAGED_WALL_47137 | Location.create(2909,3942,0)
+[region=11581] | Scenery.DAMAGED_WALL_47138 | Location.create(2921,3937,0)

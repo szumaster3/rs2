@@ -1,0 +1,1 @@
+[region=10038] | Scenery.WHIRLPOOL_25274 | Location.create(2510,3506,0)

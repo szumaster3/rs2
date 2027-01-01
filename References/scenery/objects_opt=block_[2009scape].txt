@@ -1,0 +1,8 @@
+[region=7508] | Scenery.PENANCE_CAVE_20237 | Location.create(1873,5423,0)
+[region=7508] | Scenery.PENANCE_CAVE_20237 | Location.create(1879,5424,0)
+[region=7508] | Scenery.PENANCE_CAVE_20237 | Location.create(1891,5424,0)
+[region=7508] | Scenery.PENANCE_CAVE_20237 | Location.create(1897,5423,0)
+[region=7509] | Scenery.PENANCE_CAVE_20237 | Location.create(1873,5487,0)
+[region=7509] | Scenery.PENANCE_CAVE_20237 | Location.create(1879,5488,0)
+[region=7509] | Scenery.PENANCE_CAVE_20237 | Location.create(1891,5488,0)
+[region=7509] | Scenery.PENANCE_CAVE_20237 | Location.create(1897,5487,0)

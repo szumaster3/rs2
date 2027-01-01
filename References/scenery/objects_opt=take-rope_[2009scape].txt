@@ -1,0 +1,1 @@
+[region=10144] | Scenery.CRATE_15245 | Location.create(2506,10289,0)

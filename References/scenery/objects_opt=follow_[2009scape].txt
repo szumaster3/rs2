@@ -1,0 +1,2 @@
+[region=9009] | Scenery.TRACKS_3941 | Location.create(2240,3150,0)
+[region=9009] | Scenery.TRACKS_3941 | Location.create(2241,3150,0)

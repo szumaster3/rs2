@@ -1,0 +1,4 @@
+[region=10039] | Scenery.ROOF_43532 | Location.create(2540,3552,2)
+[region=10039] | Scenery.ROOF_43532 | Location.create(2540,3553,2)
+[region=10039] | Scenery.ROOF_43532 | Location.create(2540,3554,2)
+[region=6475] | Scenery.SLIDE_27218 | Location.create(1642,4824,0)

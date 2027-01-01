@@ -1,0 +1,2 @@
+[region=5959] | Scenery.DWARVEN_MACHINERY_45027 | Location.create(1524,4588,1)
+[region=7501] | Scenery.DWARVEN_MACHINERY_8878 | Location.create(1860,4955,1)

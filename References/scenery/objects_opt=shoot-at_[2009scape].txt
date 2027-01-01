@@ -1,0 +1,4 @@
+[region=12850] | Scenery.ARCHERY_TARGET_45305 | Location.create(3202,3255,0)
+[region=12850] | Scenery.ARCHERY_TARGET_45305 | Location.create(3202,3256,0)
+[region=9305] | Scenery.ARCHERY_TARGET_37626 | Location.create(2306,5751,0)
+[region=9305] | Scenery.ARCHERY_TARGET_37626 | Location.create(2306,5752,0)

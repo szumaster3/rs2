@@ -1,0 +1,1 @@
+[region=11574] | Scenery.POTTED_PLANT_2867 | Location.create(2900,3474,0)

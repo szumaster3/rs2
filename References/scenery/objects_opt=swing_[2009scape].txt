@@ -1,0 +1,5 @@
+[region=10833] | Scenery.CABLE_22572 | Location.create(2728,5215,3)
+[region=10833] | Scenery.CABLE_22572 | Location.create(2728,5216,3)
+[region=10833] | Scenery.CABLE_22572 | Location.create(2729,5228,3)
+[region=10833] | Scenery.CABLE_22572 | Location.create(2729,5229,3)
+[region=11050] | Scenery.ROPE_12578 | Location.create(2752,2731,0)

@@ -1,0 +1,2 @@
+[region=9531] | Scenery.BELL_21394 | Location.create(2374,3801,2)
+[region=10545] | Scenery.ANTIQUES_SHOP_STALL_5831 | Location.create(2678,3153,0)

@@ -1,0 +1,4 @@
+[region=7756] | Scenery.NULL_19947 | Location.create(1925,4915,2) | Varbit=3091 | Morphs=[19877, 19878]
+[region=7756] | Scenery.NULL_19946 | Location.create(1935,4902,2) | Varbit=3090 | Morphs=[19877, 19878]
+[region=7756] | Scenery.NULL_19948 | Location.create(1943,4911,2) | Varbit=3092 | Morphs=[19877, 19878]
+[region=7756] | Scenery.NULL_19949 | Location.create(1978,4891,2) | Varbit=3093 | Morphs=[19877, 19878]

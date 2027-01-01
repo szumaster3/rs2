@@ -1,0 +1,6 @@
+[region=12113] | Scenery.DARK_HOLE_13895 | Location.create(3046,5229,0)
+[region=12113] | Scenery.DARK_HOLE_13896 | Location.create(3046,5239,0)
+[region=12113] | Scenery.DARK_HOLE_13894 | Location.create(3052,5219,0)
+[region=12113] | Scenery.DARK_HOLE_13893 | Location.create(3063,5219,0)
+[region=12113] | Scenery.DARK_HOLE_13891 | Location.create(3065,5245,0)
+[region=12113] | Scenery.DARK_HOLE_13892 | Location.create(3068,5227,0)

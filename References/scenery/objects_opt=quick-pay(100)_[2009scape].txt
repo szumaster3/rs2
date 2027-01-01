@@ -1,0 +1,2 @@
+[region=11312] | Scenery.HARDWOOD_GROVE_DOORS_9038 | Location.create(2817,3083,0)
+[region=11312] | Scenery.HARDWOOD_GROVE_DOORS_9039 | Location.create(2817,3084,0)

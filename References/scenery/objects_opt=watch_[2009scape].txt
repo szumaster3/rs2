@@ -1,0 +1,2 @@
+[region=13103] | Scenery.MINE_DOOR_ENTRANCE_2675 | Location.create(3301,3036,0)
+[region=13103] | Scenery.MINE_DOOR_ENTRANCE_2676 | Location.create(3302,3036,0)

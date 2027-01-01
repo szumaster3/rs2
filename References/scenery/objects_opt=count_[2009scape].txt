@@ -1,0 +1,1 @@
+[region=8527] | Scenery.PRESSURE_BARREL_10171 | Location.create(2141,5102,2)

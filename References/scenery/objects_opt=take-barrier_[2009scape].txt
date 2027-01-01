@@ -1,0 +1,1 @@
+[region=7769] | Scenery.BARRIER_TABLE_39535 | Location.create(1923,5696,0)

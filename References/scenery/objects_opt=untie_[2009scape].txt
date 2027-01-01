@@ -1,0 +1,1 @@
+[region=10070] | Scenery.ZANIK_23284 | Location.create(2542,5512,0)

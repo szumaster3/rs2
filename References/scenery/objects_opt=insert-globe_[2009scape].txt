@@ -1,0 +1,1 @@
+[region=11581] | Scenery.SMASHED_PEDESTAL_47201 | Location.create(2920,3941,1)

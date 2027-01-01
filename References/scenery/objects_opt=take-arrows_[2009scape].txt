@@ -1,0 +1,2 @@
+[region=7508] | Scenery.ATTACKER_ITEM_MACHINE_20241 | Location.create(1889,5390,0)
+[region=7509] | Scenery.ATTACKER_ITEM_MACHINE_20241 | Location.create(1889,5454,0)

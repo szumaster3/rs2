@@ -1,0 +1,7 @@
+[region=13108] | Scenery.CADAVA_BUSH_23625 | Location.create(3268,3370,0)
+[region=13108] | Scenery.CADAVA_BUSH_23625 | Location.create(3271,3367,0)
+[region=13108] | Scenery.REDBERRY_BUSH_23628 | Location.create(3272,3375,0)
+[region=13108] | Scenery.REDBERRY_BUSH_23628 | Location.create(3277,3371,0)
+[region=13108] | Scenery.CADAVA_BUSH_23625 | Location.create(3277,3374,0)
+[region=11318] | Scenery.THORNY_BUSHES_5856 | Location.create(2849,3497,0)
+[region=11318] | Scenery.THORNY_BUSHES_5856 | Location.create(2853,3502,0)

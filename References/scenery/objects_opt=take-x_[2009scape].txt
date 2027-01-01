@@ -1,0 +1,6 @@
+[region=14164] | Scenery.POTION_TABLE_42282 | Location.create(3532,5433,0)
+[region=14164] | Scenery.BANDAGE_TABLE_42280 | Location.create(3538,5430,0)
+[region=7218] | Scenery.POTION_TABLE_42027 | Location.create(1804,3257,0)
+[region=7218] | Scenery.BANDAGE_TABLE_42023 | Location.create(1810,3254,0)
+[region=7730] | Scenery.BANDAGE_TABLE_42024 | Location.create(1963,3207,0)
+[region=7730] | Scenery.POTION_TABLE_42028 | Location.create(1969,3206,0)

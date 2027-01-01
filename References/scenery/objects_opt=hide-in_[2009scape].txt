@@ -1,0 +1,3 @@
+[region=6722] | Scenery.CRATE_25655 | Location.create(1705,4256,0)
+[region=11061] | Scenery.CRATE_64 | Location.create(2779,3401,0)
+[region=11061] | Scenery.CRATE_63 | Location.create(2801,3441,0)

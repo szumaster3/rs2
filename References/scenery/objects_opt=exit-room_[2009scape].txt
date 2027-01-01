@@ -1,0 +1,6 @@
+[region=8025] | Scenery.ARCHWAY_41671 | Location.create(1984,5702,0)
+[region=8025] | Scenery.ARCHWAY_41671 | Location.create(1984,5718,0)
+[region=8025] | Scenery.ARCHWAY_41671 | Location.create(2000,5702,0)
+[region=8025] | Scenery.ARCHWAY_41671 | Location.create(2000,5719,0)
+[region=8025] | Scenery.ARCHWAY_41671 | Location.create(2016,5702,0)
+[region=8025] | Scenery.ARCHWAY_41671 | Location.create(2032,5702,0)

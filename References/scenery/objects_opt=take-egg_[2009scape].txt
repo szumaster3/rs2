@@ -1,0 +1,6 @@
+[region=9811] | Scenery.COCKATRICE_EGGS_29866 | Location.create(2448,5337,0)
+[region=9811] | Scenery.COCKATRICE_EGGS_29866 | Location.create(2448,5338,0)
+[region=9811] | Scenery.COCKATRICE_EGGS_29865 | Location.create(2449,5337,0)
+[region=9811] | Scenery.COCKATRICE_EGGS_29865 | Location.create(2449,5338,0)
+[region=9811] | Scenery.COCKATRICE_EGGS_29866 | Location.create(2450,5337,0)
+[region=9811] | Scenery.COCKATRICE_EGGS_29866 | Location.create(2450,5338,0)

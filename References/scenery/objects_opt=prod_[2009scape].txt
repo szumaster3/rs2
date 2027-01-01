@@ -1,0 +1,2 @@
+[region=9812] | Scenery.SACKS_23 | Location.create(2450,5426,0)
+[region=11830] | Scenery.SACKS_23 | Location.create(2962,3505,0)

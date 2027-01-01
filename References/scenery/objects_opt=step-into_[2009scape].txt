@@ -1,0 +1,2 @@
+[region=10057] | Scenery.SPARKLING_POOL_2879 | Location.create(2508,4686,0)
+[region=10057] | Scenery.SPARKLING_POOL_2878 | Location.create(2541,4719,0)

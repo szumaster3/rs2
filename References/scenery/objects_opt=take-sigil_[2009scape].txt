@@ -1,0 +1,4 @@
+[region=12433] | Scenery.PEDESTAL_11063 | Location.create(3080,9305,0)
+[region=12433] | Scenery.PEDESTAL_11060 | Location.create(3097,9336,0)
+[region=12433] | Scenery.PEDESTAL_11062 | Location.create(3111,9288,0)
+[region=12433] | Scenery.PEDESTAL_11061 | Location.create(3128,9319,0)

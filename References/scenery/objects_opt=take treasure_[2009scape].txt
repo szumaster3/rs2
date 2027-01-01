@@ -1,0 +1,2 @@
+[region=10394] | Scenery.CHALICE_OF_ETERNITY_2014 | Location.create(2603,9910,0)
+[region=10394] | Scenery.CHALICE_OF_ETERNITY_2014 | Location.create(2565,9911,1)

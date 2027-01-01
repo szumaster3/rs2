@@ -1,0 +1,6 @@
+[region=9369] | Scenery.CAVE_STAIRS_3223 | Location.create(2336,9793,0)
+[region=9370] | Scenery.CAVE_STAIRS_3223 | Location.create(2304,9915,0)
+[region=10811] | Scenery.STEPS_19690 | Location.create(2715,3799,0)
+[region=10811] | Scenery.STEPS_19690 | Location.create(2726,3802,0)
+[region=11681] | Scenery.STAIRS_47156 | Location.create(2908,10354,1)
+[region=11682] | Scenery.STAIRS_47157 | Location.create(2908,10418,1)

@@ -1,0 +1,6 @@
+[region=12596] | Scenery.STONE_9315 | Location.create(3150,3363,0)
+[region=12596] | Scenery.STONE_9315 | Location.create(3151,3363,0)
+[region=12596] | Scenery.STONE_9315 | Location.create(3152,3363,0)
+[region=12596] | Scenery.STONE_9315 | Location.create(3153,3363,0)
+[region=14385] | Scenery.BOAT_17961 | Location.create(3605,3161,1)
+[region=14385] | Scenery.ROCK_17958 | Location.create(3605,3163,1)

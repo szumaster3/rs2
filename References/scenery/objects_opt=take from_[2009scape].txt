@@ -1,0 +1,1 @@
+[region=10807] | Scenery.BARREL_OF_FLOUR_26122 | Location.create(2733,3582,0)

@@ -1,0 +1,4 @@
+[region=11605] | Scenery.SQ_IRK_TREE_21769 | Location.create(2891,5475,0)
+[region=11605] | Scenery.SQ_IRK_TREE_21768 | Location.create(2912,5450,0)
+[region=11605] | Scenery.SQ_IRK_TREE_21766 | Location.create(2915,5491,0)
+[region=11605] | Scenery.SQ_IRK_TREE_21767 | Location.create(2931,5463,0)

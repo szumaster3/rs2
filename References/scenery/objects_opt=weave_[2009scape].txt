@@ -1,0 +1,2 @@
+[region=8754] | Scenery.LOOM_787 | Location.create(2198,3249,0)
+[region=12083] | Scenery.LOOM_8717 | Location.create(3039,3287,0)

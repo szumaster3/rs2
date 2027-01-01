@@ -1,0 +1,3 @@
+[region=17500] | Scenery.PIPE_4162 | Location.create(4386,5939,0)
+[region=18012] | Scenery.PIPE_4162 | Location.create(4536,5914,0)
+[region=10553] | Scenery.PIPE_4162 | Location.create(2663,3674,0)

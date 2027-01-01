@@ -1,0 +1,2 @@
+[region=11603] | Scenery.ICE_BRIDGE_26439 | Location.create(2885,5333,2)
+[region=11603] | Scenery.ICE_BRIDGE_26439 | Location.create(2885,5344,2)

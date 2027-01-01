@@ -1,0 +1,4 @@
+[region=13203] | Scenery.MINE_CAVE_2698 | Location.create(3281,9414,0)
+[region=13203] | Scenery.MINE_CAVE_2699 | Location.create(3281,9415,0)
+[region=13203] | Scenery.MINE_CAVE_2699 | Location.create(3283,9414,0)
+[region=13203] | Scenery.MINE_CAVE_2698 | Location.create(3283,9415,0)

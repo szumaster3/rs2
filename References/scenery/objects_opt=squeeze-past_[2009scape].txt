@@ -1,0 +1,8 @@
+[region=9540] | Scenery.JUTTING_WALL_12127 | Location.create(2400,4403,0)
+[region=9540] | Scenery.JUTTING_WALL_12127 | Location.create(2408,4395,0)
+[region=9540] | Scenery.JUTTING_WALL_12127 | Location.create(2415,4402,0)
+[region=13977] | Scenery.STALAGMITE_5050 | Location.create(3492,9824,0)
+[region=14233] | Scenery.JUTTING_WALL_30556 | Location.create(3546,9826,0)
+[region=14233] | Scenery.JUTTING_WALL_30555 | Location.create(3547,9826,0)
+[region=14233] | Scenery.JUTTING_WALL_30557 | Location.create(3548,9826,0)
+[region=10833] | Scenery.JUTTING_WALL_22552 | Location.create(2721,5214,3)

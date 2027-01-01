@@ -1,0 +1,3 @@
+[region=5963] | Scenery.BROKEN_TABLE_42969 | Location.create(1489,4812,0)
+[region=5963] | Scenery.BROKEN_JUG_42960 | Location.create(1495,4813,0)
+[region=5963] | Scenery.BROKEN_POT_42962 | Location.create(1495,4814,0)

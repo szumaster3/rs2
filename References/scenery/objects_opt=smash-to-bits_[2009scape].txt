@@ -1,0 +1,3 @@
+[region=11153] | Scenery.BOULDER_2921 | Location.create(2809,9319,0)
+[region=11153] | Scenery.BOULDER_2920 | Location.create(2809,9323,0)
+[region=11153] | Scenery.BOULDER_2919 | Location.create(2809,9327,0)

@@ -1,0 +1,1 @@
+[region=7473] | Scenery.EDGEVILLE_PORTAL_42220 | Location.create(1885,3177,0)

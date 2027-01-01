@@ -1,0 +1,2 @@
+[region=11323] | Scenery.ICE_LEDGE_6456 | Location.create(2852,3809,2)
+[region=11323] | Scenery.ICE_LEDGE_6456 | Location.create(2852,3810,2)

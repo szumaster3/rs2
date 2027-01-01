@@ -1,0 +1,2 @@
+[region=12589] | Scenery.ROCK_11097 | Location.create(3173,2918,0)
+[region=10144] | Scenery.ROCKS_15127 | Location.create(2506,10279,0)

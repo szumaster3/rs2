@@ -1,0 +1,2 @@
+[region=7243] | Scenery.POWDER_BARREL_11245 | Location.create(1817,4832,1)
+[region=7243] | Scenery.NULL_11237 | Location.create(1822,4831,1) | Varbit=1756 | Morphs=[11238, 11239, 11315]

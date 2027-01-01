@@ -1,0 +1,8 @@
+[region=13358] | Scenery.CACTUS_6277 | Location.create(3363,2967,0)
+[region=9558] | Scenery.CRATE_23283 | Location.create(2400,5535,0)
+[region=9558] | Scenery.CRATE_23283 | Location.create(2401,5538,0)
+[region=9558] | Scenery.CRATE_23283 | Location.create(2404,5535,0)
+[region=9558] | Scenery.CRATE_23283 | Location.create(2404,5538,0)
+[region=9558] | Scenery.CRATE_23283 | Location.create(2407,5535,0)
+[region=9558] | Scenery.CRATE_23283 | Location.create(2408,5538,0)
+[region=9812] | Scenery.CRATE_23533 | Location.create(2444,5416,2)

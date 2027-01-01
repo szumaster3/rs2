@@ -1,0 +1,8 @@
+[region=12086] | Scenery.ROSES_9261 | Location.create(3050,3506,0)
+[region=12086] | Scenery.ROSES_9261 | Location.create(3051,3506,0)
+[region=12086] | Scenery.ROSES_9261 | Location.create(3052,3506,0)
+[region=12086] | Scenery.ROSES_9261 | Location.create(3053,3506,0)
+[region=12086] | Scenery.ROSES_9262 | Location.create(3055,3503,0)
+[region=12086] | Scenery.ROSES_9262 | Location.create(3055,3504,0)
+[region=12086] | Scenery.ROSES_9262 | Location.create(3055,3505,0)
+[region=12086] | Scenery.ROSES_9262 | Location.create(3055,3506,0)

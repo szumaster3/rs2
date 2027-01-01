@@ -1,0 +1,8 @@
+[region=11317] | Scenery.AQUARIUM_10091 | Location.create(2830,3442,0)
+[region=11317] | Scenery.AQUARIUM_10091 | Location.create(2830,3443,0)
+[region=11317] | Scenery.AQUARIUM_10091 | Location.create(2830,3445,0)
+[region=11317] | Scenery.AQUARIUM_10091 | Location.create(2830,3446,0)
+[region=11317] | Scenery.AQUARIUM_10091 | Location.create(2831,3442,0)
+[region=11317] | Scenery.AQUARIUM_10091 | Location.create(2831,3443,0)
+[region=11317] | Scenery.AQUARIUM_10091 | Location.create(2831,3445,0)
+[region=11317] | Scenery.AQUARIUM_10091 | Location.create(2831,3446,0)

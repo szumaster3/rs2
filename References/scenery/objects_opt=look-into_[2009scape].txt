@@ -1,0 +1,1 @@
+[region=9552] | Scenery.VIEWING_ORB_9391 | Location.create(2399,5172,0)

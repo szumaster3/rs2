@@ -1,0 +1,8 @@
+[region=13110] | Scenery.STACK_OF_LOGS_46297 | Location.create(3314,3496,0)
+[region=13110] | Scenery.STACK_OF_LOGS_46297 | Location.create(3315,3495,0)
+[region=13110] | Scenery.STACK_OF_LOGS_46297 | Location.create(3315,3496,0)
+[region=13110] | Scenery.STACK_OF_LOGS_46297 | Location.create(3315,3497,0)
+[region=13110] | Scenery.STACK_OF_LOGS_46297 | Location.create(3316,3495,0)
+[region=13110] | Scenery.STACK_OF_LOGS_46297 | Location.create(3316,3496,0)
+[region=15150] | Scenery.LOG_STORE_15931 | Location.create(3809,2997,0)
+[region=15150] | Scenery.LOG_STORE_15931 | Location.create(3810,2946,0)

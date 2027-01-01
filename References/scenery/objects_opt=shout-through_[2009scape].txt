@@ -1,0 +1,2 @@
+[region=12078] | Scenery.DOOR_31534 | Location.create(3033,2986,0)
+[region=12078] | Scenery.BARRED_WINDOW_31495 | Location.create(3034,2987,0)

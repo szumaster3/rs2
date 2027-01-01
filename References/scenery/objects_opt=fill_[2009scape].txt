@@ -1,0 +1,3 @@
+[region=14647] | Scenery.HOPPER_11162 | Location.create(3660,3525,1)
+[region=10795] | Scenery.CRATE_2072 | Location.create(2746,2768,0)
+[region=11569] | Scenery.CRATE_2072 | Location.create(2943,3151,0)

@@ -1,0 +1,1 @@
+[region=9532] | Scenery.ROPE_BRIDGE_21314 | Location.create(2378,3840,0)

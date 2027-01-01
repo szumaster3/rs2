@@ -1,0 +1,6 @@
+[region=13611] | Scenery.REEDS_28474 | Location.create(3413,2776,0)
+[region=13611] | Scenery.REEDS_28474 | Location.create(3416,2771,0)
+[region=13611] | Scenery.REEDS_28474 | Location.create(3418,2797,0)
+[region=13611] | Scenery.REEDS_28474 | Location.create(3421,2783,0)
+[region=13611] | Scenery.REEDS_28474 | Location.create(3429,2783,0)
+[region=13611] | Scenery.REEDS_28474 | Location.create(3429,2795,0)

@@ -1,0 +1,6 @@
+[region=8252] | Scenery.TALL_MIRROR_16708 | Location.create(2084,3895,1)
+[region=8252] | Scenery.TALL_MIRROR_16708 | Location.create(2092,3891,1)
+[region=8253] | Scenery.TALL_MIRROR_16708 | Location.create(2107,3906,0)
+[region=8253] | Scenery.TALL_MIRROR_16708 | Location.create(2090,3905,1)
+[region=8253] | Scenery.TALL_MIRROR_16708 | Location.create(2092,3921,1)
+[region=8253] | Scenery.TALL_MIRROR_16708 | Location.create(2107,3904,1)

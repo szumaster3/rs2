@@ -1,0 +1,6 @@
+[region=12598] | Scenery.UNDERWALL_TUNNEL_9311 | Location.create(3139,3516,0)
+[region=12598] | Scenery.UNDERWALL_TUNNEL_9312 | Location.create(3143,3514,0)
+[region=10288] | Scenery.UNDERWALL_TUNNEL_9302 | Location.create(2575,3111,0)
+[region=14386] | Scenery.TUNNEL_18085 | Location.create(3598,3219,0)
+[region=11827] | Scenery.UNDERWALL_TUNNEL_9309 | Location.create(2948,3310,0)
+[region=11827] | Scenery.UNDERWALL_TUNNEL_9310 | Location.create(2948,3312,0)

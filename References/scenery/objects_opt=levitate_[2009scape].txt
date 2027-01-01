@@ -1,0 +1,5 @@
+[region=14167] | Scenery.RAT_LEVEL_10_APPROX_38649 | Location.create(3557,5591,0)
+[region=14167] | Scenery.BOWL_LEVEL_30_APPROX_38651 | Location.create(3559,5591,0)
+[region=14167] | Scenery.ORK_LEVEL_50_APPROX_38653 | Location.create(3561,5592,0)
+[region=14167] | Scenery.PENGUIN_LEVEL_40_APPROX_38652 | Location.create(3562,5594,0)
+[region=14167] | Scenery.CAT_LEVEL_20_APPROX_38650 | Location.create(3562,5596,0)

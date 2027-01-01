@@ -1,0 +1,2 @@
+[region=12851] | Scenery.LOGS_36974 | Location.create(3232,3296,0)
+[region=9306] | Scenery.LOGS_36974 | Location.create(2336,5792,0)

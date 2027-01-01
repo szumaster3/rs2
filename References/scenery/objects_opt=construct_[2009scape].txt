@@ -1,0 +1,6 @@
+[region=10038] | Scenery.PYRE_SITE_25286 | Location.create(2503,3498,0)
+[region=10038] | Scenery.PYRE_SITE_25286 | Location.create(2503,3499,0)
+[region=10038] | Scenery.PYRE_SITE_25286 | Location.create(2506,3518,0)
+[region=10038] | Scenery.PYRE_SITE_25286 | Location.create(2507,3518,0)
+[region=10038] | Scenery.PYRE_SITE_25286 | Location.create(2518,3519,0)
+[region=10038] | Scenery.PYRE_SITE_25286 | Location.create(2519,3519,0)

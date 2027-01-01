@@ -1,0 +1,5 @@
+[region=10068] | Scenery.SEED_BOWL_30098 | Location.create(2516,5419,1)
+[region=10068] | Scenery.SEED_BOWL_30098 | Location.create(2520,5431,1)
+[region=10068] | Scenery.SEED_BOWL_30098 | Location.create(2524,5427,1)
+[region=10068] | Scenery.SEED_BOWL_30098 | Location.create(2526,5420,1)
+[region=14647] | Scenery.BIN_11164 | Location.create(3658,3525,1)

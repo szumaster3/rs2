@@ -1,0 +1,2 @@
+[region=13654] | Scenery.CAVE_OPENING_42891 | Location.create(3420,5509,0)
+[region=13910] | Scenery.CAVE_OPENING_42891 | Location.create(3484,5509,0)

@@ -1,0 +1,4 @@
+[region=7508] | Scenery.DEFENDER_ITEM_MACHINE_20242 | Location.create(1890,5390,0)
+[region=7508] | Scenery.HEALER_ITEM_MACHINE_20243 | Location.create(1891,5390,0)
+[region=7509] | Scenery.DEFENDER_ITEM_MACHINE_20242 | Location.create(1890,5454,0)
+[region=7509] | Scenery.HEALER_ITEM_MACHINE_20243 | Location.create(1891,5454,0)

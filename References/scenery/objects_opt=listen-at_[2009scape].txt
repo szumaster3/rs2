@@ -1,0 +1,2 @@
+[region=11671] | Scenery.GRILL_2342 | Location.create(2917,9685,0)
+[region=12086] | Scenery.GRILL_2342 | Location.create(3026,3507,0)

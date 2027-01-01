@@ -1,0 +1,1 @@
+[region=13110] | Scenery.FENCE_31149 | Location.create(3295,3498,0)

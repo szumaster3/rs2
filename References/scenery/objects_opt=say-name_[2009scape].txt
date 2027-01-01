@@ -1,0 +1,5 @@
+[region=9794] | Scenery.GRAVE_27283 | Location.create(2458,4257,0)
+[region=9794] | Scenery.GRAVE_27285 | Location.create(2458,4262,0)
+[region=9794] | Scenery.GRAVE_27287 | Location.create(2462,4266,0)
+[region=9794] | Scenery.GRAVE_27284 | Location.create(2466,4257,0)
+[region=9794] | Scenery.GRAVE_27286 | Location.create(2466,4262,0)

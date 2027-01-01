@@ -1,0 +1,3 @@
+[region=7769] | Scenery.MAGE_ARMOUR_TABLE_39542 | Location.create(1920,5699,0)
+[region=7769] | Scenery.RANGER_ARMOUR_TABLE_39540 | Location.create(1920,5700,0)
+[region=7769] | Scenery.MELEE_ARMOUR_TABLE_39538 | Location.create(1920,5702,0)

@@ -1,0 +1,4 @@
+[region=9275] | Scenery.WOODCUTTING_STUMP_21305 | Location.create(2324,3831,0)
+[region=9275] | Scenery.WOODCUTTING_STUMP_21305 | Location.create(2351,3830,0)
+[region=9276] | Scenery.WOODCUTTING_STUMP_21305 | Location.create(2321,3853,0)
+[region=9276] | Scenery.WOODCUTTING_STUMP_21305 | Location.create(2350,3856,0)

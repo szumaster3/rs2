@@ -1,0 +1,6 @@
+[region=13654] | Scenery.ICE_MOUND_42801 | Location.create(3401,5541,0)
+[region=13654] | Scenery.ICE_MOUND_42802 | Location.create(3430,5532,0)
+[region=13654] | Scenery.ICE_MOUND_42800 | Location.create(3444,5546,0)
+[region=13910] | Scenery.ICE_MOUND_42801 | Location.create(3465,5541,0)
+[region=13910] | Scenery.ICE_MOUND_42802 | Location.create(3494,5532,0)
+[region=13910] | Scenery.ICE_MOUND_42800 | Location.create(3508,5546,0)

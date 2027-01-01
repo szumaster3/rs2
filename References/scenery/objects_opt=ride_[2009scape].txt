@@ -1,0 +1,4 @@
+[region=6995] | Scenery.AGED_LOG_25216 | Location.create(1742,5352,0)
+[region=6995] | Scenery.AGED_LOG_25216 | Location.create(1761,5362,0)
+[region=11418] | Scenery.TRAIN_CART_7030 | Location.create(2875,9868,0)
+[region=11929] | Scenery.TRAIN_CART_7029 | Location.create(2995,9836,0)

@@ -1,0 +1,1 @@
+[region=5963] | Scenery.STATUE_BASE_42971 | Location.create(1495,4812,0)

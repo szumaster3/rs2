@@ -1,0 +1,3 @@
+[region=9556] | Scenery.RABBIT_HOLE_30074 | Location.create(2396,5411,0)
+[region=9810] | Scenery.RABBIT_HOLE_30074 | Location.create(2482,5256,0)
+[region=9811] | Scenery.RABBIT_HOLE_29829 | Location.create(2455,5320,0)

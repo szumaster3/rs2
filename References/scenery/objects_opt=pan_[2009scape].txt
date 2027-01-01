@@ -1,0 +1,6 @@
+[region=13364] | Scenery.PANNING_POINT_2363 | Location.create(3376,3372,0)
+[region=13364] | Scenery.PANNING_POINT_2363 | Location.create(3378,3374,0)
+[region=13364] | Scenery.PANNING_POINT_2363 | Location.create(3378,3375,0)
+[region=13364] | Scenery.PANNING_POINT_2363 | Location.create(3379,3377,0)
+[region=13364] | Scenery.PANNING_POINT_2363 | Location.create(3381,3378,0)
+[region=13364] | Scenery.PANNING_POINT_2363 | Location.create(3384,3381,0)

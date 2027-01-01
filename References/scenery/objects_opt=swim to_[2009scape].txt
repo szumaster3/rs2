@@ -1,0 +1,1 @@
+[region=10038] | Scenery.ROCK_1996 | Location.create(2512,3468,0)

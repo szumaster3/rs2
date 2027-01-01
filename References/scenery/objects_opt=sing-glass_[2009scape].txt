@@ -1,0 +1,2 @@
+[region=9625] | Scenery.SINGING_BOWL_17239 | Location.create(2388,9813,0)
+[region=8022] | Scenery.SINGING_BOWL_26742 | Location.create(2025,5536,0)

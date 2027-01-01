@@ -1,0 +1,1 @@
+[region=7769] | Scenery.FOOD_TABLE_39544 | Location.create(1925,5696,0)

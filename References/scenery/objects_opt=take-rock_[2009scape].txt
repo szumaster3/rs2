@@ -1,0 +1,1 @@
+[region=12433] | Scenery.RUBBLE_11040 | Location.create(3108,9295,1)

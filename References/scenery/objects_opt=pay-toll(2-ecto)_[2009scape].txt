@@ -1,0 +1,2 @@
+[region=14646] | Scenery.ENERGY_BARRIER_5259 | Location.create(3652,3485,0)
+[region=14646] | Scenery.ENERGY_BARRIER_5259 | Location.create(3659,3508,0)

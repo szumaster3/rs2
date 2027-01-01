@@ -1,0 +1,1 @@
+[region=11666] | Scenery.SMASHED_TABLE_2226 | Location.create(2896,9377,0)

@@ -1,0 +1,3 @@
+[region=12850] | Scenery.BELL_36976 | Location.create(3243,3206,2)
+[region=9305] | Scenery.BELL_37475 | Location.create(2347,5702,2)
+[region=10288] | Scenery.BELL_6847 | Location.create(2598,3085,0)

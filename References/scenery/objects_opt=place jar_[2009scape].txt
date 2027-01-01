@@ -1,0 +1,1 @@
+[region=5963] | Scenery.EMPTY_SHELVES_42963 | Location.create(1484,4813,0)

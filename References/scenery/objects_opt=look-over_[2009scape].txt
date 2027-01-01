@@ -1,0 +1,6 @@
+[region=12956] | Scenery.BALCONY_39195 | Location.create(3241,10031,0)
+[region=12956] | Scenery.BALCONY_39195 | Location.create(3242,10031,0)
+[region=12956] | Scenery.BALCONY_39195 | Location.create(3243,10031,0)
+[region=12956] | Scenery.BALCONY_39192 | Location.create(3244,10009,0)
+[region=12956] | Scenery.BALCONY_39194 | Location.create(3244,10010,0)
+[region=12956] | Scenery.BALCONY_39196 | Location.create(3244,10031,0)

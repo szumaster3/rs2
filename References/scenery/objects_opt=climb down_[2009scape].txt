@@ -1,0 +1,2 @@
+[region=13712] | Scenery.LADDER_28444 | Location.create(3432,9259,1)
+[region=13712] | Scenery.LADDER_28444 | Location.create(3434,9264,1)

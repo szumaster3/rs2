@@ -1,0 +1,3 @@
+[region=13618] | Scenery.CART_TUNNEL_4915 | Location.create(3429,3225,0)
+[region=13618] | Scenery.CART_TUNNEL_4914 | Location.create(3430,3233,0)
+[region=13618] | Scenery.CART_TUNNEL_4913 | Location.create(3440,3232,0)

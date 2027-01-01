@@ -1,0 +1,2 @@
+[region=11319] | Scenery.SHOT_15665 | Location.create(2861,3548,1)
+[region=11319] | Scenery.SHOT_15664 | Location.create(2861,3554,1)

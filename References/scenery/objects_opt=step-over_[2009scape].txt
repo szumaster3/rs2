@@ -1,0 +1,7 @@
+[region=8753] | Scenery.TRIPWIRE_3921 | Location.create(2215,3154,0)
+[region=8753] | Scenery.TRIPWIRE_3921 | Location.create(2220,3153,0)
+[region=9009] | Scenery.TRIPWIRE_3921 | Location.create(2251,3168,0)
+[region=9009] | Scenery.TRIPWIRE_3921 | Location.create(2285,3188,0)
+[region=9010] | Scenery.TRIPWIRE_3921 | Location.create(2294,3243,0)
+[region=9287] | Scenery.TRIPWIRE_3921 | Location.create(2343,4562,0)
+[region=9287] | Scenery.TRIPWIRE_3921 | Location.create(2348,4561,0)

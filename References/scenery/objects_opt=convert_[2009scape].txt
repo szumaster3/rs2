@@ -1,0 +1,2 @@
+[region=7508] | Scenery.COLLECTOR_CONVERTER_21250 | Location.create(1892,5390,0)
+[region=7509] | Scenery.COLLECTOR_CONVERTER_21250 | Location.create(1892,5454,0)

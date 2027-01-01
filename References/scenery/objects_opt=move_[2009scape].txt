@@ -1,0 +1,1 @@
+[region=11578] | Scenery.BOULDER_26338 | Location.create(2898,3716,0)

@@ -1,0 +1,2 @@
+[region=6726] | Scenery.LARGE_ROOT_19032 | Location.create(1697,4522,0)
+[region=6726] | Scenery.LARGE_ROOT_19032 | Location.create(1697,4526,0)

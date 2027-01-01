@@ -1,0 +1,2 @@
+[region=12850] | Scenery.FLAG_37335 | Location.create(3210,3218,3)
+[region=9305] | Scenery.FLAG_37504 | Location.create(2314,5714,3)

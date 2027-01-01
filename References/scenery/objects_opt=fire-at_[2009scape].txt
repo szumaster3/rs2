@@ -1,0 +1,6 @@
+[region=9879] | Scenery.GUIDE_ROPE_3340 | Location.create(2443,9718,0)
+[region=10549] | Scenery.TARGET_2513 | Location.create(2679,3426,0)
+[region=10549] | Scenery.TARGET_2513 | Location.create(2679,3428,0)
+[region=10549] | Scenery.TARGET_2513 | Location.create(2681,3425,0)
+[region=10549] | Scenery.TARGET_2513 | Location.create(2681,3427,0)
+[region=10549] | Scenery.TARGET_2513 | Location.create(2682,3425,0)

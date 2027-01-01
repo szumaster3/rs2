@@ -1,0 +1,4 @@
+[region=10558] | Scenery.BOAT_21177 | Location.create(2654,3985,0)
+[region=10558] | Scenery.BOAT_21175 | Location.create(2654,3985,1)
+[region=10810] | Scenery.BOAT_21176 | Location.create(2708,3732,0)
+[region=11325] | Scenery.CANOE_42858 | Location.create(2855,3934,0)

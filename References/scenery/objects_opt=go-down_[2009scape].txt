@@ -1,0 +1,7 @@
+[region=9520] | Scenery.TRAPDOOR_4472 | Location.create(2370,3133,2)
+[region=9520] | Scenery.TRAPDOOR_4471 | Location.create(2429,3074,2)
+[region=11078] | Scenery.LIFT_4938 | Location.create(2807,4492,0)
+[region=11078] | Scenery.LIFT_4937 | Location.create(2807,4494,0)
+[region=11078] | Scenery.LIFT_4940 | Location.create(2808,4493,0)
+[region=8020] | Scenery.TRAPDOOR_4472 | Location.create(1986,5437,2)
+[region=8020] | Scenery.TRAPDOOR_4471 | Location.create(2045,5378,2)

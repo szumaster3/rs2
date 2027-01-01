@@ -1,0 +1,2 @@
+[region=12338] | Scenery.TELESCOPE_7092 | Location.create(3089,3251,1)
+[region=8524] | Scenery.TELESCOPE_7092 | Location.create(2129,4915,1)

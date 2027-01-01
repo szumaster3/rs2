@@ -1,0 +1,1 @@
+[region=7769] | Scenery.CREATION_KILN_39546 | Location.create(1923,5715,0)

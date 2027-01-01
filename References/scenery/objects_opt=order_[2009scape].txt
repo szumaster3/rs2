@@ -1,0 +1,1 @@
+[region=10547] | Scenery.BAR_44294 | Location.create(2660,3270,0)
