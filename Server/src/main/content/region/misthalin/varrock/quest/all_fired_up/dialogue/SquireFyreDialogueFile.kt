@@ -1,6 +1,6 @@
 package content.region.misthalin.varrock.quest.all_fired_up.dialogue
 
-import content.global.skill.firemaking.LogItem
+import content.global.skill.firemaking.Log
 import content.minigame.all_fired_up.plugin.BeaconMapInterface.Companion.BEACON_MAP_575
 import content.minigame.all_fired_up.plugin.BeaconMapInterface.Companion.BEACON_MAP_LOCATION_VARBIT
 import content.minigame.all_fired_up.plugin.BeaconMapInterface.Companion.BEACON_MAP_VARP
@@ -38,7 +38,7 @@ class SquireFyreDialogueFile : DialogueFile() {
                     BeaconState.EMPTY.ordinal -> npcl(Chathead.FRIENDLY, "Of course. Once the beacon is lit, just leave 5 logs with me and I'll take care of the fire for as long as I can.").also { stage = END_DIALOGUE }
                     BeaconState.DYING.ordinal -> npcl(Chathead.FRIENDLY, "Well, I could, but since you're here, you might as well do it yourself.").also { stage = END_DIALOGUE }
                     else -> {
-                        val logs = LogItem.values().map { it.logId }
+                        val logs = Log.values().map { it.logId }
                         validLog = logs.firstOrNull { player!!.inventory.getAmount(it) >= 5 } ?: -1
                         if (validLog == -1) {
                             npcl(Chathead.FRIENDLY,"I'm afraid you don't have enough of the right type of log for me to use.").also { stage = END_DIALOGUE }

@@ -4,10 +4,8 @@ import content.global.skill.thieving.Stall
 
 import content.data.Quests
 import content.global.plugin.iface.ClaimRewardInterface
-
 import content.region.kandarin.east_ardougne.quest.biohazard.dialogue.GuidorsWifeQuestDialogue
 import content.region.misthalin.varrock.dialogue.KnockatDoorDialogue
-import content.region.misthalin.varrock.dialogue.SawmillOperatorDialogue
 import core.GlobalStatistics
 import core.api.*
 import core.game.dialogue.DialogueFile
@@ -38,6 +36,7 @@ class VarrockPlugin : InteractionListener {
         /*
          * Handles interaction with Iffie in Varrock clothes store.
          */
+
         on(NPCs.IFFIE_5914, IntType.NPC, "claim-costume") { player, _ ->
             openInterface(player, ClaimRewardInterface.ID)
             return@on true
@@ -239,7 +238,7 @@ class VarrockPlugin : InteractionListener {
         }
 
         /*
-         * Handles opening the gates near .
+         * Handles opening the gates near bank.
          */
 
         on(VARROCK_GATES, IntType.SCENERY, "open") { player, node ->
@@ -462,41 +461,6 @@ class VarrockPlugin : InteractionListener {
         }
 
         /*
-         * Handles talking to Sawmill Operator.
-         */
-
-        on(SAWMILL_OPERATOR, IntType.NPC, "talk-to") { player, _ ->
-            openDialogue(player, SawmillOperatorDialogue())
-            return@on true
-        }
-
-        /*
-         * Handles buy planks interaction with Sawmill Operator.
-         */
-
-        on(SAWMILL_OPERATOR, IntType.NPC, "buy-plank") { player, _ ->
-            openInterface(player, Components.POH_SAWMILL_403)
-            return@on true
-        }
-
-        /*
-         * Handles trade interaction with Sawmill Operator.
-         */
-
-        on(SAWMILL_OPERATOR, IntType.NPC, "trade") { player, _ ->
-            openNpcShop(player, SAWMILL_OPERATOR)
-            return@on true
-        }
-
-        /*
-         * Set destination for all Sawmill Operator interactions
-         */
-
-        setDest(IntType.NPC, intArrayOf(SAWMILL_OPERATOR), "talk-to", "buy-plank", "trade") { _, _ ->
-            return@setDest Location.create(3302, 3491, 0)
-        }
-
-        /*
          * Handles reading the Varrock Census book
          */
 
@@ -563,7 +527,6 @@ class VarrockPlugin : InteractionListener {
     companion object {
         private var COUNTER = 0
         private val BERRIES = intArrayOf(Scenery.CADAVA_BUSH_23625, Scenery.CADAVA_BUSH_23626, Scenery.CADAVA_BUSH_23627, Scenery.REDBERRY_BUSH_23628, Scenery.REDBERRY_BUSH_23629, Scenery.REDBERRY_BUSH_23630)
-        private const val SAWMILL_OPERATOR = NPCs.POH_SAWMILL_OPP_4250
         private val VARROCK_GATES = intArrayOf(Scenery.GATE_2050, Scenery.GATE_2051)
     }
 }

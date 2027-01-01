@@ -2460,6 +2460,12 @@
     "tabIndex": "-1"
   },
   {
+    "id": "890",
+    "interfaceType": "9",
+    "walkable": "true",
+    "tabIndex": "-1"
+  },
+  {
     "id": "891",
     "interfaceType": "2",
     "walkable": "true",

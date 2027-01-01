@@ -2,7 +2,7 @@ package content.global.skill.summoning.familiar.npc
 
 import content.global.skill.crafting.JewelleryCraftingPlugin
 import content.global.skill.firemaking.FiremakingListener
-import content.global.skill.firemaking.LogItem
+import content.global.skill.firemaking.Log
 import content.global.skill.summoning.familiar.Familiar
 import content.global.skill.summoning.familiar.FamiliarSpecial
 import core.api.finishDiaryTask
@@ -86,14 +86,14 @@ class PyrelordNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPC
 
         override fun handle(event: NodeUsageEvent): Boolean {
             val player = event.player
-            val logItem = LogItem.forId(event.usedItem.id) ?: return false
+            val log = Log.forId(event.usedItem.id) ?: return false
             val familiar = event.usedWith as? PyrelordNPC ?: return false
             val ticks = FIREMAKING_ANIMATION.definition.durationTicks
             if (!player.familiarManager.isOwner(familiar)) {
                 return true
             }
-            if (player.skills.getStaticLevel(Skills.FIREMAKING) < logItem.defaultLevel) {
-                sendMessage(player, "You need a Firemaking level of ${logItem.defaultLevel} to light this log.")
+            if (player.skills.getStaticLevel(Skills.FIREMAKING) < log.defaultLevel) {
+                sendMessage(player, "You need a Firemaking level of ${log.defaultLevel} to light this log.")
                 return true
             }
             val location = familiar.location
@@ -110,12 +110,12 @@ class PyrelordNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPC
                         if (!ground.isActive || player.familiarManager.familiar !== familiar || !familiar.isActive || familiar.isInvisible || familiar.location != location || getObject(location) != null) {
                             return true
                         }
-                        val `object` = Scenery(logItem.fireId, location)
+                        val `object` = Scenery(log.fireId, location)
                         familiar.moveStep()
                         GroundItemManager.destroy(ground)
-                        player.getSkills().addExperience(Skills.FIREMAKING, logItem.xp + 10)
+                        player.getSkills().addExperience(Skills.FIREMAKING, log.xp + 10)
                         familiar.faceLocation(`object`.getFaceLocation(familiar.location))
-                        SceneryBuilder.add(`object`, logItem.life, FiremakingListener.getAsh(player, logItem, `object`))
+                        SceneryBuilder.add(`object`, log.life, FiremakingListener.getAsh(player, log, `object`))
                         if (player.viewport.region?.id == 10806) {
                             finishDiaryTask(player, DiaryType.SEERS_VILLAGE, 1, 9)
                         }

@@ -6,7 +6,7 @@ import content.data.skill.SkillingTool
 import content.data.tables.BirdNestDropTable
 import content.global.activity.evil_tree.WoodcuttingBonus
 import content.global.skill.farming.patch.FarmingPatch
-import content.global.skill.firemaking.LogItem
+import content.global.skill.firemaking.Log
 import content.global.skill.gather.ROLL
 import content.global.skill.gather.SkillUtils
 import content.global.skill.gather.delayAttempt
@@ -137,14 +137,14 @@ internal object Woodcutting {
         if (!SkillUtils.checkWoodcuttingReward(player, resource, tool)) return false
 
         val reward = when (resource.type) {
-            Tree.TEAK -> if (RandomFunction.roll(40)) Items.SPECIAL_TEAK_LOG_15289 else resource.reward
-            Tree.MAHOGANY -> if (RandomFunction.roll(40)) Items.SPECIAL_MAHOGANY_LOG_15290 else resource.reward
+            Tree.TEAK -> if (RandomFunction.roll(50))/*2%*/ Items.SPECIAL_TEAK_LOG_15289 else resource.reward
+            Tree.MAHOGANY -> if (RandomFunction.roll(50))/*2%*/ Items.SPECIAL_MAHOGANY_LOG_15290 else resource.reward
             else -> resource.reward
         }
         val bonus = WoodcuttingBonus.active(player, resource)
         val bark = reward == Items.BARK_3239
         val hasItem = reward > 0 && (!bark || RandomFunction.roll(10))
-        val fire = if (tool == SkillingTool.INFERNO_ADZE && hasItem) LogItem.forId(reward) else null
+        val fire = if (tool == SkillingTool.INFERNO_ADZE && hasItem) Log.forId(reward) else null
         val xp = when {
             bark && hasItem -> 357.7
             reward == Items.MAPLE_LOGS_1517 && player.achievementDiaryManager.headband >= 1 -> resource.experience * 1.1
@@ -177,6 +177,8 @@ internal object Woodcutting {
                         sendMessage(player, "You move deeper into the jungle.")
                     }
                 }
+                reward == Items.SPECIAL_TEAK_LOG_15289 -> sendMessage(player, "You cut down a special teak log with an interesting grain pattern.")
+                reward == Items.SPECIAL_MAHOGANY_LOG_15290 -> sendMessage(player, "You cut down a special mahogany log with an interesting grain pattern.")
                 else -> sendMessage(player, "You get some ${getItemName(reward).lowercase()}.")
             }
         }

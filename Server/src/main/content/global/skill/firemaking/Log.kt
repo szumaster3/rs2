@@ -4,10 +4,10 @@ import shared.consts.Items
 import shared.consts.Scenery
 
 /**
- * Represents logs.
- * @author 'Vexia (original Log)
+ * Represents burnable logs.
+ * @author 'Vexia
  */
-enum class LogItem(val logId: Int, val defaultLevel: Int, val barbarianLevel: Int, val life: Int, val fireId: Int, val xp: Double) {
+enum class Log(val logId: Int, val defaultLevel: Int, val barbarianLevel: Int, val life: Int, val fireId: Int, val xp: Double) {
     NORMAL(Items.LOGS_1511, 1, 21, 180, Scenery.FIRE_2732, 40.0),
     PURPLE(Items.PURPLE_LOGS_10329, 1, 21, 200, Scenery.FIRE_20001, 50.0),
     WHITE(Items.WHITE_LOGS_10328, 1, 21, 200, Scenery.FIRE_20000, 50.0),
@@ -29,15 +29,14 @@ enum class LogItem(val logId: Int, val defaultLevel: Int, val barbarianLevel: In
     ;
 
     companion object {
-        private var logItemMap: HashMap<Int, LogItem> = HashMap()
-
-        init {
-            for (log in values()) {
-                logItemMap[log.logId] = log
-            }
-        }
+        private val logsMap = values().associateByTo(HashMap()) { it.logId }
 
         @JvmStatic
-        fun forId(id: Int): LogItem? = logItemMap[id]
+        fun forId(id: Int): Log? = logsMap[id]
+
+        @JvmStatic
+        val ids: IntArray = values().let { logs ->
+            IntArray(logs.size) { logs[it].logId }
+        }
     }
 }

@@ -115,7 +115,6 @@ class ShopNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, locatio
             NPCs.FEVER_SMITHING_SMITH_3162,
             NPCs.FEVER_DODGY_MIKE_3166,
             NPCs.ROMILY_WEAKLAX_3205,
-            NPCs.POH_SAWMILL_OPP_4250,
             NPCs.LUNAR_MOONCLAN_BABA_YAGA_4513,
             NPCs.ARTIMEUS_5109,
             NPCs.ALECK_5110,

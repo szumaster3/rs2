@@ -5,13 +5,14 @@ import core.game.node.item.Item
 import core.tools.StringUtils
 
 /**
- * Handles production dialogue data and runs the selected recipe.
+ * Handles item quantity dialogue data and runs the selected action.
  * @author Vexia
  */
 open class SkillDialogueHandler(val player: Player, val type: SkillDialogue?, vararg data: Any) {
     @Suppress("UNCHECKED_CAST")
     val data: Array<Any> = data as Array<Any>
     open val amountTitle: String? = null
+    open val sellAll: Boolean = false
 
     fun open() = player.dialogueInterpreter.open(SKILL_DIALOGUE, this)
 
@@ -20,6 +21,7 @@ open class SkillDialogueHandler(val player: Player, val type: SkillDialogue?, va
     open fun getAll(index: Int): Int = player.inventory.getAmount(data[index] as Item)
 
     protected open fun getName(item: Item): String = when (type) {
+        SkillDialogue.SELL_OPTION -> if (data.size == 1) "Sell" else item.name
         SkillDialogue.TWO_OPTION,
         SkillDialogue.WIDE_TWO_OPTION,
         SkillDialogue.FIVE_OPTION ->
@@ -43,14 +45,10 @@ open class SkillDialogueHandler(val player: Player, val type: SkillDialogue?, va
         FIVE_OPTION,
         SIX_OPTION,
         COOK_ONE_OPTION,
-        /*
-         * Two-product layout (varc 754 = 102) with 200 x 105 panels at x offsets -100 and +100.
-         * Uses the same Make 1/5/10/X operations as TWO_OPTION (CS2 951/952).
-         * No specific recipe is identified by the client scripts.
-         */
         WIDE_TWO_OPTION,
         ROAST_ONE_OPTION,
         OFFER_ONE_OPTION,
+        SELL_OPTION,
     }
 
     companion object {

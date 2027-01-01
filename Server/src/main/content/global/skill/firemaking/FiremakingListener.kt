@@ -37,7 +37,7 @@ class FiremakingListener : InteractionListener {
          */
 
         on(LOG_IDS, IntType.ITEM, "light") { player, node ->
-            val log = LogItem.forId(node.id) ?: return@on false
+            val log = Log.forId(node.id) ?: return@on false
 
             if (!inInventory(player, Items.TINDERBOX_590, 1)) {
                 sendMessage(player, "You do not have the required items to light this.")
@@ -61,7 +61,7 @@ class FiremakingListener : InteractionListener {
 
         on(LOG_IDS, IntType.GROUND_ITEM, "light") { player, node ->
             val groundItem = node as? GroundItem ?: return@on false
-            val log = LogItem.forId(groundItem.id) ?: return@on false
+            val log = Log.forId(groundItem.id) ?: return@on false
 
             if (!inInventory(player, Items.TINDERBOX_590, 1)) {
                 sendMessage(player, "You do not have the required items to light this.")
@@ -84,7 +84,7 @@ class FiremakingListener : InteractionListener {
          */
 
         onUseWith(IntType.ITEM, Items.TINDERBOX_590, *LOG_IDS) { player, _, with ->
-            val log = LogItem.forId(with.id) ?: return@onUseWith true
+            val log = Log.forId(with.id) ?: return@onUseWith true
 
             startFiremaking(
                 player = player,
@@ -103,7 +103,7 @@ class FiremakingListener : InteractionListener {
 
         onUseWith(IntType.GROUND_ITEM, Items.TINDERBOX_590, *LOG_IDS) { player, _, with ->
             val groundItem = with as? GroundItem ?: return@onUseWith true
-            val log = LogItem.forId(groundItem.id) ?: return@onUseWith true
+            val log = Log.forId(groundItem.id) ?: return@onUseWith true
 
             startFiremaking(
                 player = player,
@@ -165,7 +165,7 @@ class FiremakingListener : InteractionListener {
                 return@onUseWith false
             }
 
-            val log = LogItem.forId(with.id) ?: return@onUseWith false
+            val log = Log.forId(with.id) ?: return@onUseWith false
 
             startFiremaking(
                 player = player,
@@ -269,7 +269,7 @@ class FiremakingListener : InteractionListener {
          */
         fun startFiremaking(
             player: Player,
-            fire: LogItem,
+            fire: Log,
             node: Item,
             ground: GroundItem?,
             type: FiremakingType,
@@ -388,7 +388,7 @@ class FiremakingListener : InteractionListener {
 
         private fun checkRequirements(
             player: Player,
-            fire: LogItem,
+            fire: Log,
             mode: FiremakingType,
         ): Boolean {
             if (mode == FiremakingType.BARBARIAN &&
@@ -439,14 +439,14 @@ class FiremakingListener : InteractionListener {
 
         private fun rollSuccess(
             player: Player,
-            fire: LogItem,
+            fire: Log,
             mode: FiremakingType,
         ): Boolean {
             val level = getDynLevel(player, Skills.FIREMAKING) + getFamiliarBoost(player, Skills.FIREMAKING)
 
             if (mode == FiremakingType.STANDARD) {
                 when (fire) {
-                    LogItem.RED, LogItem.GREEN, LogItem.BLUE, LogItem.PURPLE, LogItem.WHITE, LogItem.JOGRE -> return true
+                    Log.RED, Log.GREEN, Log.BLUE, Log.PURPLE, Log.WHITE, Log.JOGRE -> return true
                     else -> {
                         val chance = (65 + (level.coerceIn(1, 99) - 1) * 448 / 98).coerceAtMost(256)
                         return RandomFunction.random(256) < chance
@@ -462,7 +462,7 @@ class FiremakingListener : InteractionListener {
 
         private fun finishFire(
             player: Player,
-            fire: LogItem,
+            fire: Log,
             node: Item,
             groundItem: GroundItem,
             mode: FiremakingType,
@@ -523,7 +523,7 @@ class FiremakingListener : InteractionListener {
 
         fun getAsh(
             player: Player,
-            fire: LogItem,
+            fire: Log,
             scenery: Scenery,
         ): GroundItem {
             val ash = GroundItem(
