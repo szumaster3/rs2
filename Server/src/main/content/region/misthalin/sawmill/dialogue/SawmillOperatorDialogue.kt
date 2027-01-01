@@ -86,11 +86,11 @@ class SawmillOperatorDialogue : DialogueFile() {
                 stage = 50
                 when {
                     check(p, SPECIAL_MAHOGANY) -> {
-                        npcl(Chathead.FRIENDLY, "...Or, I could convert the rest of your regular teak and mahogany logs into planks, in exchange for two special mahogany logs.")
+                        npcl(Chathead.HALF_ASKING, "...Or, I could convert the rest of your regular teak and mahogany logs into planks, in exchange for two special mahogany logs.")
                     }
 
                     check(p, SPECIAL_TEAK) -> {
-                        npcl(Chathead.FRIENDLY, "...Or, I could convert the rest of your regular teak logs into planks, in exchange for two special teak logs.")
+                        npcl(Chathead.HALF_ASKING, "...Or, I could convert the rest of your regular teak logs into planks, in exchange for two special teak logs.")
                     }
 
                     else -> handle(componentID, buttonID)
@@ -131,7 +131,9 @@ class SawmillOperatorDialogue : DialogueFile() {
 
                 if (exchange(p, special)) {
                     val logs = if (special == SPECIAL_TEAK) "teak" else "teak and mahogany"
-                    sendDialogue(p, "The vendor takes two special $wood logs and converts all of your regular $logs logs into planks.")
+                    val plank = if (special == SPECIAL_TEAK) PlankType.TEAK.plank else PlankType.MAHOGANY.plank
+                    // https://youtu.be/FO_diqJyXQo?si=_j3KQOgGAqzL6iwR
+                    sendItemDialogue(p, plank, "The vendor takes two special $wood logs and converts all of your regular $logs logs into planks.")
                 } else {
                     npc(Chathead.FRIENDLY, "Sorry, I couldn't convert your logs.")
                 }
@@ -139,7 +141,7 @@ class SawmillOperatorDialogue : DialogueFile() {
             }
 
             63 -> {
-                sendItemDialogue(player!!, Items.COINS_8897, "The vendor hands you $saleCoins coins.")
+                sendItemDialogue(player!!, Items.COINS_8898, "The vendor hands you $saleCoins coins.")
                 stage = 64
             }
 
