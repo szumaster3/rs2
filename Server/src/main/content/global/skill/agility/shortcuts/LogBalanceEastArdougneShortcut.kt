@@ -102,7 +102,7 @@ class LogBalanceEastArdougneShortcut : InteractionListener {
                 if (player.location == FAIL_LOCATION) {
                     AgilityHandler.move(player, FAIL_LOCATION, startLoc, 30, SWIMMING_ANIMATION, direction = Direction.SOUTH, recovery = start) {
                         AgilityHandler.move(player, startLoc, endLoc, swimmingCycle, SWIMMING_ANIMATION, direction = direction, recovery = start) {
-                            AgilityHandler.move(player, endLoc, exitLoc, 45, Animations.HUMAN_WALK_819, direction = direction, recovery = start) {
+                            AgilityHandler.move(player, endLoc, exitLoc, 45, Animations.HUMAN_WALK_F_819, direction = direction, recovery = start) {
                                 rewardXP(player, Skills.AGILITY, 2.0)
                                 impact(player, (2..6).random(), ImpactHandler.HitsplatType.NORMAL)
                             }
