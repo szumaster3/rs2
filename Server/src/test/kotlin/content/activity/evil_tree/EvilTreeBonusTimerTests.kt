@@ -133,14 +133,14 @@ class EvilTreeBonusTimerTests {
         TestUtils.getMockPlayer("et-trees").use { p ->
             Assertions.assertFalse(WoodcuttingBonus.active(p, WoodcuttingNode.STANDARD_TREE_1))
             WoodcuttingBonus.grant(p, 120)
-            for (tree in listOf(WoodcuttingNode.STANDARD_TREE_1, WoodcuttingNode.OAK_TREE_1,
-                WoodcuttingNode.WILLOW_TREE_1, WoodcuttingNode.MAPLE_TREE_1,
-                WoodcuttingNode.YEW, WoodcuttingNode.MAGIC_TREE_1)) {
-                Assertions.assertTrue(WoodcuttingBonus.active(p, tree), tree.name)
+            val supportedTrees = listOf(WoodcuttingNode.STANDARD_TREE_1, WoodcuttingNode.OAK_TREE_1, WoodcuttingNode.WILLOW_TREE_1, WoodcuttingNode.MAPLE_TREE_1, WoodcuttingNode.YEW, WoodcuttingNode.MAGIC_TREE_1)
+            for (tree in supportedTrees) {
+                Assertions.assertTrue(WoodcuttingBonus.active(p, tree), "Expected bonus for $tree")
             }
-            Assertions.assertFalse(WoodcuttingBonus.active(p, WoodcuttingNode.OAK_TREE_4))
-            Assertions.assertFalse(WoodcuttingBonus.active(p, WoodcuttingNode.TEAK_1))
-            Assertions.assertFalse(WoodcuttingBonus.active(p, WoodcuttingNode.DEAD_TREE_1))
+            val unsupportedTrees = listOf(WoodcuttingNode.OAK_TREE_4, WoodcuttingNode.TEAK_1, WoodcuttingNode.DEAD_TREE_1)
+            for (tree in unsupportedTrees) {
+                Assertions.assertFalse(WoodcuttingBonus.active(p, tree), "Unexpected bonus for $tree")
+            }
         }
     }
 }
