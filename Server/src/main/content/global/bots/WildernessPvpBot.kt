@@ -2,7 +2,6 @@ package content.global.bots
 
 import content.data.GameAttributes
 import content.data.consumables.Consumables
-import content.data.consumables.definitions.PotionConsumables
 import core.ServerConstants
 import core.game.bots.AIPlayer
 import core.game.bots.GeneralBotCreator
@@ -379,16 +378,16 @@ class WildernessPvpBot(private val variant: PvpVariant, private val preferredSty
 
     private fun drinkIfNeeded(): Boolean {
         if (bot.clocks[Clocks.NEXT_CONSUME] >= GameWorld.ticks || bot.clocks[Clocks.NEXT_DRINK] >= GameWorld.ticks) return false
-        if (bot.skills.prayerPoints <= 18.0 && drink(PotionConsumables.PRAYER)) return true
-        if (needsBoost(Skills.STRENGTH) && drink(PotionConsumables.SUPER_STRENGTH)) return true
-        if (needsBoost(Skills.ATTACK) && drink(PotionConsumables.SUPER_ATTACK)) return true
-        if (needsBoost(Skills.DEFENCE) && drink(PotionConsumables.SUPER_DEFENCE)) return true
-        return needsBoost(Skills.RANGE) && drink(PotionConsumables.RANGING)
+        if (bot.skills.prayerPoints <= 18.0 && drink(Consumables.PRAYER)) return true
+        if (needsBoost(Skills.STRENGTH) && drink(Consumables.SUPER_STRENGTH)) return true
+        if (needsBoost(Skills.ATTACK) && drink(Consumables.SUPER_ATTACK)) return true
+        if (needsBoost(Skills.DEFENCE) && drink(Consumables.SUPER_DEFENCE)) return true
+        return needsBoost(Skills.RANGE) && drink(Consumables.RANGING)
     }
 
     private fun needsBoost(skill: Int): Boolean = bot.skills.getLevel(skill) <= bot.skills.getStaticLevel(skill) + 2
 
-    private fun drink(potion: PotionConsumables): Boolean {
+    private fun drink(potion: Consumables): Boolean {
         for (id in potion.consumable.ids) {
             val item = ai.getItemById(id) ?: continue
             if (Consumables.getConsumableById(item.id) == null) continue
