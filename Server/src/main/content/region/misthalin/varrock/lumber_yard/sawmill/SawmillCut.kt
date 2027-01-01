@@ -8,7 +8,7 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
-import core.tools.secondsToTicks
+import core.tools.cyclesToTicks
 import shared.consts.Items
 
 internal enum class SawmillCut(
@@ -16,7 +16,7 @@ internal enum class SawmillCut(
     private val xp: Int,
     private val low: Int,
     private val high: Int,
-    private val sawAnimation: Int,
+    private val sawAnimation: Int, // Prefix WC_UPDATE09_
     private val sawLoop: Int,
     private val crystalAnimation: Int,
     private val crystalLoop: Int,
@@ -75,7 +75,7 @@ internal enum class SawmillCut(
         var ownedAnimation: Animation? = null
         queueScript(
             entity = player,
-            delay = secondsToTicks(3),
+            delay = 1,
             strength = QueueStrength.WEAK,
             persist = false,
             onEnd = {
@@ -106,10 +106,11 @@ internal enum class SawmillCut(
                     return@queueScript stopExecuting(player)
                 }
                 if (left == 0) return@queueScript stopExecuting(player)
+                if (!job.canFitCut(output)) return@queueScript stopExecuting(player)
                 visualize(player, cuttingAnimation, loopGraphic)
             }
             ownedAnimation = player.animator.animation
-            return@queueScript delayScript(player, secondsToTicks(2))
+            return@queueScript delayScript(player, cyclesToTicks(animationCycles(if (stage == 0) anim else cuttingAnimation)).coerceAtLeast(1))
         }
     }
 }

@@ -18,10 +18,7 @@ class SawmillTrainingInterface : InterfaceListener {
             if (op != InterfaceOperation.OP1) return@onNative false
             when (button) {
                 18 -> closeInterface(player)
-                25, 34 -> {
-                    closeInterface(player)
-                    SawmillJob(player).accept(button == 25)
-                }
+                25, 34 -> SawmillJob(player).accept(button == 25)
                 else -> return@onNative false
             }
             return@onNative true

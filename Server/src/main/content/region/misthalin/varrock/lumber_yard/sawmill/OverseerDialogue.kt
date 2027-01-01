@@ -19,7 +19,7 @@ class OverseerDialogue(private val finishJob: Boolean = false) : DialogueFile() 
         when (stage) {
             0 -> {
                 if (!finishJob) {
-                    npc("Yes? What do you want? I'm very busy!")
+                    npc(Chathead.HALF_ASKING,"Yes? What do you want? I'm very busy!")
                     stage = 1
                     return
                 }
@@ -35,36 +35,36 @@ class OverseerDialogue(private val finishJob: Boolean = false) : DialogueFile() 
                 val job = SawmillJob(player!!)
                 val repeat = job.hasCompletedJob
                 if (!job.deliver()) return end()
-                if (repeat) npc("Ah, another order complete! There's plenty more to", "keep you busy")
-                else npc("Good job! I'll fill in the paperwork and send them on", "their way.")
+                if (repeat) npc(Chathead.FRIENDLY,"Ah, another order complete! There's plenty more to", "keep you busy")
+                else npc(Chathead.FRIENDLY,"Good job! I'll fill in the paperwork and send them on", "their way.")
                 stage = END_DIALOGUE
             }
             1 -> {
                 val explained = getAttribute(player!!, GameAttributes.SAWMILL_TRAINING_GUIDE, false)
                 showTopics(
-                    IfTopic("What is this place?", 3, !explained),
-                    Topic("Who are you?", 20),
-                    Topic("What should I be doing?", 30),
-                    Topic(if (explained) "Bye." else "Nothing, thanks.", END_DIALOGUE)
+                    IfTopic(Chathead.HALF_ASKING,"What is this place?", 3, !explained),
+                    Topic(Chathead.HALF_ASKING,"Who are you?", 20),
+                    Topic(Chathead.HALF_ASKING,"What should I be doing?", 30),
+                    Topic(Chathead.NEUTRAL,if (explained) "Bye." else "Nothing, thanks.", END_DIALOGUE)
                 )
             }
-            3 -> npcl("This is the sawmill training area, where we take the more qualified woodcutters on work experience.").also { stage++ }
-            4 -> player("Work experience?").also { stage++ }
-            5 -> npcl("Yeah. You work, you gain experience. You DO NOT gain planks, as I have to tell everyone.").also { stage++ }
-            6 -> player("Not even a few...").also { stage++ }
-            7 -> npc("NO PLANKS!").also { stage++ }
+            3 -> npcl(Chathead.FRIENDLY,"This is the sawmill training area, where we take the more qualified woodcutters on work experience.").also { stage++ }
+            4 -> player(Chathead.HALF_ASKING,"Work experience?").also { stage++ }
+            5 -> npcl(Chathead.FRIENDLY,"Yeah. You work, you gain experience. You DO NOT gain planks, as I have to tell everyone.").also { stage++ }
+            6 -> player(Chathead.HALF_ASKING,"Not even a few...").also { stage++ }
+            7 -> npc(Chathead.FRIENDLY,"NO PLANKS!").also { stage++ }
             8 -> {
-                player("Okay, okay.")
+                player(Chathead.NEUTRAL,"Okay, okay.")
                 setAttribute(player!!, GameAttributes.SAWMILL_TRAINING_GUIDE, true)
                 stage = 1
             }
-            20 -> npc("The name's Jill. I'm the sawmill overseer.").also { stage++ }
-            21 -> player("Pleased to meet y-").also { stage++ }
-            22 -> npc("I'm in charge of this place, so no fooling around!").also { stage = 1 }
-            30 -> npcl("Well, first grab a job from the board. There's short and long jobs: pick whichever you fancy.").also { stage++ }
-            31 -> npc("Then you stock up on wood from the piles and stack", "it in the hopper. The machine will do its magic and,", "before you know it, you'll have a stack of planks at", "the other end.").also { stage++ }
-            32 -> npcl("Take these, with a saw, to the workbench to cut the planks you need.").also { stage++ }
-            33 -> npcl("All the finished planks go straight into the cart, but you can take out any excess planks and use them for the next batch, if you like.").also { stage = END_DIALOGUE }
+            20 -> npc(Chathead.FRIENDLY,"The name's Jill. I'm the sawmill overseer.").also { stage++ }
+            21 -> player(Chathead.FRIENDLY,"Pleased to meet y-").also { stage++ }
+            22 -> npc(Chathead.FRIENDLY,"I'm in charge of this place, so no fooling around!").also { stage = 1 }
+            30 -> npcl(Chathead.FRIENDLY,"Well, first grab a job from the board. There's short and long jobs: pick whichever you fancy.").also { stage++ }
+            31 -> npc(Chathead.FRIENDLY,"Then you stock up on wood from the piles and stack", "it in the hopper. The machine will do its magic and,", "before you know it, you'll have a stack of planks at", "the other end.").also { stage++ }
+            32 -> npcl(Chathead.FRIENDLY,"Take these, with a saw, to the workbench to cut the planks you need.").also { stage++ }
+            33 -> npcl(Chathead.FRIENDLY,"All the finished planks go straight into the cart, but you can take out any excess planks and use them for the next batch, if you like.").also { stage = END_DIALOGUE }
         }
     }
 }
@@ -73,7 +73,7 @@ internal class SawmillExitDialogue(private val door: Scenery, private val origin
     override fun handle(componentID: Int, buttonID: Int) {
         when (stage) {
             0 -> {
-                npcl(JILL, Chathead.OLD_NORMAL, "You can't leave with sawmill wood in your inventory.")
+                npcl(JILL, Chathead.FRIENDLY, "You can't leave with sawmill wood in your inventory.")
                 stage = 1
             }
             1 -> showTopics(

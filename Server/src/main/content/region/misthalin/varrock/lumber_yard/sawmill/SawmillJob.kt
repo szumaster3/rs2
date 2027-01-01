@@ -13,12 +13,12 @@ import shared.consts.NPCs
 
 // Order used by the saved keys and the target varbits.
 internal enum class BoardType(val label: String, val withdraw: Int, val progressBit: Int, val item: Int) {
-    SHORT("Short", 76, 4216, 15292),
-    LONG("Long", 68, 4217, 15293),
-    DIAGONAL("Diagonal", 58, 4218, 15294),
-    TOOTH("Tooth", 50, 4219, 15295),
-    GROOVE("Groove", 42, 4220, 15296),
-    CURVED("Curved", 34, 5008, 15297);
+    SHORT("Short", 76, 4216, Items.SHORT_PLANK_15292),
+    LONG("Long", 68, 4217, Items.LONG_PLANK_15293),
+    DIAGONAL("Diagonal", 58, 4218, Items.DIAGONAL_CUT_PLANK_15294),
+    TOOTH("Tooth", 50, 4219, Items.TOOTH_PLANK_15295),
+    GROOVE("Groove", 42, 4220, Items.GROOVE_PLANK_15296),
+    CURVED("Curved", 34, 5008, Items.CURVED_PLANK_15297);
 
     companion object {
         val boards = values()
@@ -87,6 +87,22 @@ internal class SawmillJob(val player: Player) {
         offer(big).forEachIndexed { i, amount -> save("need:$i", amount) }
         save("size", if (big) LARGE_JOB else QUICK_JOB)
         refresh()
+        refreshBoard()
+    }
+
+    fun refreshBoard() {
+        if (player.interfaceManager.opened?.id != BOARD) return
+        for ((child, big) in listOf(24 to true, 33 to false)) {
+            val offer = offer(big)
+            val lines = boards.joinToString("<br>") { "${offer[it.ordinal]} x ${it.label} Plank" }
+            sendString(player, lines, BOARD, child)
+        }
+        for (child in intArrayOf(30, 31, 39, 40)) {
+            setComponentVisibility(player, BOARD, child, !active)
+        }
+        for (button in intArrayOf(25, 34)) {
+            sendIfaceSettings(player, if (active) 0 else 2, button, BOARD, -1, -1)
+        }
     }
 
     fun refresh() {

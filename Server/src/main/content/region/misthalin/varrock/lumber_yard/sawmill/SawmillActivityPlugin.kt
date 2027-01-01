@@ -138,13 +138,8 @@ class SawmillActivityPlugin : InteractionListener {
                 "take-job(quick)" -> job.accept(false)
                 "take-job(large)" -> job.accept(true)
                 else -> {
-                    if (job.active) return@on true
                     openInterface(p, BOARD)
-                    for ((child, big) in listOf(24 to true, 33 to false)) {
-                        val offer = job.offer(big)
-                        val lines = boards.joinToString("<br>") { "${offer[it.ordinal]} x ${it.label} Plank" }
-                        sendString(p, lines, BOARD, child)
-                    }
+                    job.refreshBoard()
                 }
             }
             return@on true
@@ -280,14 +275,23 @@ class SawmillActivityPlugin : InteractionListener {
             if (addItem(p, LOG)) animate(p, Animations.HUMAN_PICKUPFLOOR_827)
             return
         }
-        if (!takingPlanks) sendMessage(p, "You start selecting suitable logs from the pile.")
-        queueScript(p, if (takingPlanks) 1 else 2, QueueStrength.WEAK) {
+
+        queueScript(p, if (takingPlanks) 1 else 2, QueueStrength.WEAK) { stage ->
             if (!job.canWork) return@queueScript stopExecuting(p)
             if (takingPlanks && job.tray == 0) return@queueScript stopExecuting(p)
             if (!hasInventorySpace() || !addItem(p, item)) return@queueScript stopExecuting(p)
+
+            if (stage == 0 && !takingPlanks) {
+                sendMessage(p, "You start selecting suitable logs from the pile.")
+            }
+
             animate(p, Animations.HUMAN_PICKUPFLOOR_827)
             if (takingPlanks) job.tray--
-            if (single || !hasInventorySpace() || (takingPlanks && job.tray == 0)) return@queueScript stopExecuting(p)
+
+            if (single || !hasInventorySpace() || (takingPlanks && job.tray == 0)) {
+                return@queueScript stopExecuting(p)
+            }
+
             delayScript(p, 2)
         }
     }
@@ -306,22 +310,20 @@ class SawmillActivityPlugin : InteractionListener {
         }
 
         if (!canLoad()) return
-        queueScript(p, 3, QueueStrength.WEAK) { stage ->
+        queueScript(p, 1, QueueStrength.WEAK) {
             if (!job.canWork) return@queueScript stopExecuting(p)
             if (!canLoad() || !removeItem(p, LOG)) return@queueScript stopExecuting(p)
             job.tray += 2
             animate(p, LOAD_LOG_ANIMATION)
-            if (stage == 0) {
-                animateScenery(p, hopper, HOPPER_ANIMATION)
-                for (scenery in RegionManager.getLocalScenery(hopper.location, 15)) {
-                    when (scenery.id) {
-                        in CONVEYORS -> animateScenery(p, scenery, CONVEYOR_ANIMATION)
-                        in PLANK_PILES -> animateScenery(p, scenery, PLANK_PILE_ANIMATION)
-                    }
+            animateScenery(p, hopper, HOPPER_ANIMATION)
+            for (scenery in RegionManager.getLocalScenery(hopper.location, 15)) {
+                when (scenery.id) {
+                    in CONVEYORS -> animateScenery(p, scenery, CONVEYOR_ANIMATION)
+                    in PLANK_PILES -> animateScenery(p, scenery, PLANK_PILE_ANIMATION)
                 }
             }
             if (single || !canLoad()) return@queueScript stopExecuting(p)
-            delayScript(p, cyclesToTicks(50))
+            delayScript(p, cyclesToTicks(animationCycles(LOAD_LOG_ANIMATION)).coerceAtLeast(1))
         }
     }
 
