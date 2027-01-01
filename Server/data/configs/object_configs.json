@@ -15866,5 +15866,17 @@
   {
     "examine": "This will take my picture and send it to the web.",
     "ids": "46396"
+  },
+  {
+    "examine": "I can see the available jobs here.",
+    "ids": "46296"
+  },
+  {
+    "examine": "The entrance to the sawmill training area.",
+    "ids": "46306"
+  },
+  {
+    "examine": "What's powering it?",
+    "ids": "46298,46299"
   }
 ]

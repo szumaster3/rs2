@@ -16,6 +16,7 @@ import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
 import core.game.world.GameWorld
 import core.game.world.map.RegionManager
+import core.game.world.map.zone.ZoneRestriction
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
@@ -402,7 +403,8 @@ class FiremakingListener : InteractionListener {
                 return false
             }
 
-            if (RegionManager.getObject(player.location) != null ||
+            if (player.zoneMonitor.isRestricted(ZoneRestriction.FIRES) ||
+                RegionManager.getObject(player.location) != null ||
                 inZone(player, "bank")
             ) {
                 sendMessage(player, "You can't light a fire here.")

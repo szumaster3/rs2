@@ -445,4 +445,11 @@ internal object GameAttributes {
     const val EW2_QUEST_FLATTENED = "/save:quest:ew2-flattened"
     const val EW2_QUEST_WATERED = "/save:quest:ew2-watered"
     const val EW2_QUEST_WINDED = "/save:quest:ew2-winded"
+
+    // Sawmill training area activity
+
+    const val SAWMILL_STATE_PREFIX = "/save:sawmill:"
+    const val SAWMILL_TRAINING_GUIDE = SAWMILL_STATE_PREFIX + "explained"
+    const val SAWMILL_BENCH = "sawmill:bench"
+    const val SAWMILL_IN_AREA = "sawmill:in-area"
 }
